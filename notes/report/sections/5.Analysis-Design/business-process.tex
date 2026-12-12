@@ -1,0 +1,18 @@
+UDA-StrokeSeg receives magnetic resonance imaging (MRI) studies from the picture archiving and communication system (PACS). The design organizes the process around three handoffs. Table~\ref{tab:design-handoffs} describes the information transferred at each handoff and the conditions that govern it. Chapter~\ref{ch:proposed-solution} defines the associated business rules.
+
+\begin{table}[!htbp]
+    \caption{Handoffs in the study review process.}\label{tab:design-handoffs}
+    \centering\small
+    \begin{tabularx}{\linewidth}{P{3.2cm}YY}
+        \toprule
+        \textbf{Handoff} & \textbf{Normal path} & \textbf{Exception path} \\
+        \midrule
+        Receipt to processing & Collect diffusion-weighted imaging (DWI), apparent diffusion coefficient (ADC), and fluid-attenuated inversion recovery (FLAIR) series. Validate study identity, completeness, spatial units, orientation, geometry, and dimensions before queuing inference. & Missing series may arrive within the intake waiting period. An expired or invalid study remains in the worklist with a quality control (QC) failure reason. \\
+        Processing to review & Store the artificial intelligence (AI) output as a draft, with its mask, measurements, and model version. Make the study available to the assigned radiologist. & Failed processing preserves the original images and displays the failure reason. A valid empty mask is a successful result. When AI is disabled, a validated study becomes available for manual review. \\
+        Review to clinical release & The assigned radiologist reviews the images and, where available, the AI draft. Sign-off confirms the impression and locks the report and any applicable mask revision. The ordering stroke physician may then view and export the signed result. & Before sign-off, the ordering physician can view the original series. A correction to a signed case starts a new case from a study re-sent through PACS. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The study state and the availability of AI output serve different purposes. A failed study remains available to the radiologist for manual reading and retains its failure reason after sign-off. A manually signed report records that no AI result was available when applicable. This preserves the distinction between completion of the clinical workflow and success of automated processing.
+

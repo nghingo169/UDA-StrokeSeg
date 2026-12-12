@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T13:56:22.562Z",
+  "title": "Design System: UDA-StrokeSeg",
+  "extensions": {
+    "colorMeta": {
+      "desk": {
+        "role": "neutral",
+        "displayName": "desk",
+        "canonical": "#17191C"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "surface",
+        "canonical": "#1E2124"
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "raised",
+        "canonical": "#272C30"
+      },
+      "scan": {
+        "role": "neutral",
+        "displayName": "scan",
+        "canonical": "#000000"
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "text",
+        "canonical": "#D7DDE0"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "muted",
+        "canonical": "#A8B1B7"
+      },
+      "divider": {
+        "role": "neutral",
+        "displayName": "divider",
+        "canonical": "#3B4248"
+      },
+      "control-edge": {
+        "role": "neutral",
+        "displayName": "control edge",
+        "canonical": "#68757C"
+      },
+      "action": {
+        "role": "primary",
+        "displayName": "action",
+        "canonical": "#BFCBCE"
+      },
+      "action-hover": {
+        "role": "neutral",
+        "displayName": "action hover",
+        "canonical": "#D3DDE0"
+      },
+      "action-ink": {
+        "role": "neutral",
+        "displayName": "action ink",
+        "canonical": "#151B1D"
+      },
+      "accent": {
+        "role": "accent",
+        "displayName": "accent",
+        "canonical": "#82BDC0"
+      },
+      "active": {
+        "role": "accent",
+        "displayName": "active",
+        "canonical": "#263A3D"
+      },
+      "mask": {
+        "role": "accent",
+        "displayName": "mask",
+        "canonical": "#61B8BE"
+      },
+      "mask-rim": {
+        "role": "accent",
+        "displayName": "mask rim",
+        "canonical": "#57969B"
+      },
+      "urgent": {
+        "role": "neutral",
+        "displayName": "urgent",
+        "canonical": "#E1A29B"
+      },
+      "urgent-surface": {
+        "role": "neutral",
+        "displayName": "urgent surface",
+        "canonical": "#38292B"
+      },
+      "warning": {
+        "role": "neutral",
+        "displayName": "warning",
+        "canonical": "#D6BD85"
+      },
+      "warning-surface": {
+        "role": "neutral",
+        "displayName": "warning surface",
+        "canonical": "#332D24"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Sign-in brand title and the sign-off success title."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Workspace and dialog titles"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel headings and the top bar title, in White on Black."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Clinical labels and notes in IBM Plex Sans"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sentence-case headers, buttons, chips, and field labels."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Study IDs, timestamps, slice positions, volumes, Dice similarity and volume change"
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "loading",
+        "value": "800ms linear",
+        "purpose": "Indeterminate loading only. Use a static indicator with reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "metrics-two",
+        "value": "1360px"
+      },
+      {
+        "name": "viewer-stack",
+        "value": "1100px"
+      },
+      {
+        "name": "rail-overlay",
+        "value": "900px"
+      },
+      {
+        "name": "compact",
+        "value": "700px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action",
+      "html": "<button class=\"ds-btn-primary\">Sign and release</button>",
+      "css": ".ds-btn-primary { min-height: 40px; padding: 0 12px; border-radius: 6px; font: 600 12px \"IBM Plex Sans\", \"Segoe UI\", sans-serif; border: 1px solid #3B4248; background: #BFCBCE; color: #151B1D; } .ds-btn-primary:hover { background: #D3DDE0; } .ds-btn-primary:focus-visible { outline: 2px solid #82BDC0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Secondary action",
+      "html": "<button class=\"ds-btn-secondary\">Back to worklist</button>",
+      "css": ".ds-btn-secondary { min-height: 40px; padding: 0 12px; border-radius: 6px; font: 600 12px \"IBM Plex Sans\", \"Segoe UI\", sans-serif; border: 1px solid #3B4248; background: #1E2124; color: #D7DDE0; } .ds-btn-secondary:hover { background: #272C30; } .ds-btn-secondary:focus-visible { outline: 2px solid #82BDC0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Text field",
+      "html": "<label class=\"ds-field\"><span>Study</span><input placeholder=\"AIS-000000\" /></label>",
+      "css": ".ds-field { display: grid; gap: 4px; color: #D7DDE0; font: 600 12px \"IBM Plex Sans\", \"Segoe UI\", sans-serif; } .ds-field input { min-height: 40px; border: 1px solid #68757C; border-radius: 6px; background: #1E2124; color: #D7DDE0; font: 400 14px \"IBM Plex Mono\", monospace; } .ds-field input::placeholder { color: #A8B1B7; } .ds-field input:focus-visible { outline: 2px solid #82BDC0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Active state",
+      "kind": "chip",
+      "refersTo": "chip-info",
+      "description": "Active state",
+      "html": "<span class=\"ds-chip\">Awaiting review</span>",
+      "css": ".ds-chip { display: inline-flex; padding: 4px 8px; border: 1px solid #82BDC0; border-radius: 6px; background: #263A3D; color: #D7DDE0; font: 600 12px \"IBM Plex Sans\", \"Segoe UI\", sans-serif; }"
+    },
+    {
+      "name": "Clinical panel",
+      "kind": "card",
+      "refersTo": "card-panel",
+      "description": "Clinical panel",
+      "html": "<article class=\"ds-panel\"><h2>Case</h2><p>Restricted diffusion in the left MCA territory.</p></article>",
+      "css": ".ds-panel { padding: 16px; border: 1px solid #3B4248; border-radius: 9px; background: #1E2124; color: #D7DDE0; font: 400 14px \"IBM Plex Sans\", \"Segoe UI\", sans-serif; } .ds-panel h2 { margin: 0 0 8px; font-size: 16px; }"
+    },
+    {
+      "name": "Workspace navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Workspace navigation",
+      "html": "<nav class=\"ds-rail\"><button class=\"ds-rail-item is-active\">Worklist</button><button class=\"ds-rail-item\">Report</button></nav>",
+      "css": ".ds-rail { display: grid; gap: 4px; padding: 8px; background: #1E2124; } .ds-rail-item { min-height: 40px; padding: 0 12px; border-radius: 6px; font: 600 12px \"IBM Plex Sans\", \"Segoe UI\", sans-serif; background: #1E2124; color: #D7DDE0; border: 1px solid transparent; text-align: start; } .ds-rail-item.is-active { background: #263A3D; border-color: #82BDC0; } .ds-rail-item:focus-visible { outline: 2px solid #82BDC0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Clinical figures",
+      "kind": "custom",
+      "refersTo": "data-figure",
+      "description": "Clinical figures",
+      "html": "<p class=\"ds-data\"><span>AIS-240913-084</span><span>18 / 34</span><span>12.4 mL</span></p>",
+      "css": ".ds-data { display: flex; gap: 12px; color: #D7DDE0; font: 400 14px \"IBM Plex Mono\", monospace; font-variant-numeric: tabular-nums slashed-zero; }"
+    },
+    {
+      "name": "Imaging well",
+      "kind": "custom",
+      "refersTo": "imaging-viewport",
+      "description": "Imaging well",
+      "html": "<div class=\"ds-well\"><span class=\"ds-slice\">18</span><i class=\"ds-mask\"></i></div>",
+      "css": ".ds-viewport, .ds-scan { background: #000000; color: #D7DDE0; border: 1px solid #3B4248; padding: 8px; font: 400 14px \"IBM Plex Mono\", monospace; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A quiet clinical reading desk",
+    "overview": "Dark slate surfaces support sustained review. Black imaging wells let MRI take the largest share of the screen.",
+    "keyCharacteristics": [
+      "Quiet 1px dividers",
+      "Teal active states and mask overlay",
+      "IBM Plex Sans and tabular IBM Plex Mono"
+    ],
+    "rules": [
+      {
+        "name": "Image first",
+        "body": "Preserve the black MRI well and reserve the largest workspace region for imaging.",
+        "section": "layout"
+      },
+      {
+        "name": "Interfaces and measurements",
+        "body": "Use Plex Sans for clinical labels and Plex Mono for values that need stable digits.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Pair priority color with a written state.",
+      "Use solid dark surfaces and distinct focus outlines.",
+      "Use sentence case."
+    ],
+    "donts": [
+      "Avoid decorative gradients, glow and moving chrome."
+    ]
+  }
+}

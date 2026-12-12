@@ -1,5 +1,7 @@
 # UDA-StrokeSeg: Use Case Modeling & Detailed Specifications
 
+> **Process baseline (Dec 2026):** UC-02 is a two-stage exchange through the Shared Platform: each center uploads from PACS/MRI gateway (C-STORE/STOW-RS or agreed normalized exchange), then UDA-StrokeSeg fetches selected studies (QIDO-RS/WADO-RS) or receives sync events. Only after intake does it de-identify/sanitize, validate DWI/ADC/FLAIR and geometry, convert to NIfTI, store, verify checksums, and run QC. The radiologist receives an editable diagnostic suggestion derived from lesion measurements; mask recalculation refreshes the suggestion. At sign-off, save suggested and final text and infer edit level (none/wording/major) and aggregate assessment implicitly. Do not request manual system ratings. Backup is supported; restore is not supported by the system.
+
 Tài liệu này tổng hợp toàn bộ mô hình Use Case của hệ thống **UDA-StrokeSeg** (*An AI-based Diagnostic Support System for Acute Ischemic Stroke Using Lesion Segmentation on Multi-center MRI*), được chuẩn hóa từ Báo cáo Chuyên đề tốt nghiệp (Chương 4 & Chương 5).
 
 ---

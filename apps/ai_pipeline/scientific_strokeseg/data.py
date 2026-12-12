@@ -310,23 +310,13 @@ def compute_bounding_box_3d(mask: np.ndarray, margin: int = 4) -> Tuple[slice, s
     z_min, z_max = max(0, where[2].min() - margin), min(mask.shape[2], where[2].max() + margin)
     return slice(x_min, x_max), slice(y_min, y_max), slice(z_min, z_max)
 
-def crop_or_pad_around_brain_bbox(
-    arr: np.ndarray, 
-    brain_mask: np.ndarray, 
-    target_shape: Tuple[int, int, int], 
-    pad_val: float = 0.0
-) -> np.ndarray:
-    """
-    Cắt hoặc đệm volume xung quanh tâm thực tế của nhu mô não (từ compute_bounding_box_3d)
-    đảm bảo cân đối hai đầu khi hộp sọ lớn hơn hoặc nhỏ hơn target_shape.
-    """
+def brain_crop_slices(brain_mask: np.ndarray, target_shape: Tuple[int, int, int]):
+    """Return matching slices in the source grid and the padded model grid."""
     sx, sy, sz = compute_bounding_box_3d(brain_mask, margin=4)
     centers = [(sx.start + sx.stop) // 2, (sy.start + sy.stop) // 2, (sz.start + sz.stop) // 2]
-    
-    out = np.full(target_shape, pad_val, dtype=arr.dtype)
     s_src, s_dst = [], []
-    
-    for cur_dim, targ_dim, c in zip(arr.shape, target_shape, centers):
+
+    for cur_dim, targ_dim, c in zip(brain_mask.shape, target_shape, centers):
         if cur_dim >= targ_dim:
             start_s = max(0, min(cur_dim - targ_dim, c - targ_dim // 2))
             s_src.append(slice(start_s, start_s + targ_dim))
@@ -336,7 +326,19 @@ def crop_or_pad_around_brain_bbox(
             s_src.append(slice(0, cur_dim))
             s_dst.append(slice(start_d, start_d + cur_dim))
             
-    out[tuple(s_dst)] = arr[tuple(s_src)]
+    return tuple(s_src), tuple(s_dst)
+
+
+def crop_or_pad_around_brain_bbox(
+    arr: np.ndarray,
+    brain_mask: np.ndarray,
+    target_shape: Tuple[int, int, int],
+    pad_val: float = 0.0,
+) -> np.ndarray:
+    """Crop or pad around the center of the brain bounding box."""
+    source, destination = brain_crop_slices(brain_mask, target_shape)
+    out = np.full(target_shape, pad_val, dtype=arr.dtype)
+    out[destination] = arr[source]
     return out
 
 def compute_exact_signed_distance_mm(mask_bin: np.ndarray, spacing_mm: Tuple[float, float, float]) -> np.ndarray:

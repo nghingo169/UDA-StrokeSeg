@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from secrets import compare_digest
+
 from fastapi import HTTPException, status
 
 from app.core.config import settings
@@ -20,5 +22,5 @@ def parse_token(token: str) -> tuple[str, str]:
 
 
 def verify_demo_password(password: str) -> None:
-    if password != settings.demo_password:
+    if not settings.demo_password or not compare_digest(password.encode(), settings.demo_password.encode()):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")

@@ -55,7 +55,6 @@ def seed_everything(seed: int = 42):
 
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-print(f"✅ PyTorch: {torch.__version__} | Device: {DEVICE}")
 
 
 def _resolve_environment_paths():
@@ -128,7 +127,6 @@ class ScientificPipelineConfig:
     min_lesion_volume_ml: float = 0.05
 
 CFG = ScientificPipelineConfig()
-CFG.work_dir.mkdir(parents=True, exist_ok=True)
 
 DOM_D1 = "D1: C1 DWI 2mm + 3D FLAIR"
 DOM_D2 = "D2: C1 DWI 2mm + 2D FLAIR"

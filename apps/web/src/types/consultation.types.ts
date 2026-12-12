@@ -20,8 +20,11 @@ export type AgreementWithAI =
   | "Disagree"
   | "Agree with AI mask"
   | "Adjust mask"
+  | "Need further review"
+  | "Abstain / insufficient context"
   | "Recommend thrombectomy"
   | "Recommend thrombolysis"
+  | "Defer / insufficient context"
   | "";
 export type ClinicalRole = "radiologist" | "physician" | "hod" | "it";
 
@@ -39,16 +42,6 @@ export function sameClinician(
     (employeeId !== "" && employeeId === actor.employeeId)
   );
 }
-
-export const DEMO_ACTORS: Record<
-  ClinicalRole,
-  { id: string; username: string; employeeId: string }
-> = {
-  radiologist: { id: "u-rad-011", username: "lena.morgan", employeeId: "RAD-011" },
-  physician: { id: "u-phy-024", username: "maya.harris", employeeId: "PHY-024" },
-  hod: { id: "u-hod-003", username: "thomas.nguyen", employeeId: "HOD-003" },
-  it: { id: "u-it-008", username: "alex.nguyen", employeeId: "IT-008" },
-};
 
 export interface ConsultationViewport {
   slice: number;
@@ -85,6 +78,7 @@ export interface DiscussionMessage {
 export interface Consultationession {
   id: string;
   study_id: string;
+  study_priority?: string;
   status: ConsultationStatus;
   lifecycle_phase?: LifecyclePhase;
   trigger_reason: string;
@@ -108,6 +102,8 @@ export interface Consultationession {
   discussion?: DiscussionMessage[];
   started_at: string | null;
   ended_at: string | null;
+  scheduled_at?: string | null;
+  scheduled_end_at?: string | null;
   created_at: string | null;
   zoom_meeting_number: string | null;
   zoom_join_url: string | null;
@@ -142,13 +138,6 @@ export const CLOSED_CONSULTATION_STATUSES: ConsultationStatus[] = [
   "CANCELLED",
   "ENDED_WITHOUT_CONSENSUS",
 ];
-
-export const ON_DUTY_SHIFT = [
-  { id: "u-rad-011", display_name: "Dr. Lena Morgan", employee_id: "RAD-011", initials: "LA", shift: "07:00–15:00" },
-  { id: "u-rad-014", display_name: "Dr. Priya Shah", employee_id: "RAD-014", initials: "PS", shift: "07:00–15:00" },
-  { id: "u-phy-024", display_name: "Dr. Maya Harris", employee_id: "PHY-024", initials: "MH", shift: "07:00–15:00" },
-  { id: "u-hod-003", display_name: "Dr. Thomas Nguyen", employee_id: "HOD-003", initials: "TN", shift: "07:00–15:00" },
-] as const;
 
 export function formatMeetingNumber(value: string | null | undefined): string {
   const digits = String(value || "").replace(/\D/g, "");

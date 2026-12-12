@@ -1,0 +1,85 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontSize: '15px'
+    actorFontSize: '15px'
+    messageFontSize: '14px'
+    noteFontSize: '14px'
+    background: '#FFFFFF'
+    primaryColor: '#FFFFFF'
+    primaryTextColor: '#111827'
+    primaryBorderColor: '#111827'
+    lineColor: '#111827'
+    actorBkg: '#FFFFFF'
+    actorBorder: '#111827'
+    actorTextColor: '#111827'
+    actorLineColor: '#111827'
+    signalColor: '#111827'
+    signalTextColor: '#111827'
+    labelBoxBkgColor: '#FFFFFF'
+    labelBoxBorderColor: '#111827'
+    labelTextColor: '#111827'
+    loopTextColor: '#111827'
+    noteBkgColor: '#F9FAFB'
+    noteBorderColor: '#111827'
+    noteTextColor: '#111827'
+    activationBkgColor: '#E5E7EB'
+    activationBorderColor: '#111827'
+---
+sequenceDiagram
+    actor HoD as Head of Department
+    participant WebUI as Web UI
+    participant APIGateway as API Gateway
+    participant WorklistReview as Worklist & Review
+    participant CaseStateAudit as Case State & Audit
+    participant DB as PostgreSQL
+
+    Note over HoD,DB: 12 - Department dashboard and case details
+
+    HoD->>+WebUI: 1: Open department dashboard(timeRange)
+    WebUI->>+APIGateway: 2: GET /department/dashboard(accessToken, timeRange)
+    APIGateway->>APIGateway: 3: Verify JWT, HoD role and resolve departmentId(accessToken)
+    APIGateway->>+WorklistReview: 4: Get department dashboard summary(userId, departmentId, timeRange)
+    WorklistReview->>+DB: 5: Aggregate Study counts by status and studies per responsible doctor via Responsible_for and User.Department filtered by Study.AcquiredAt(departmentId, timeRange)
+    DB-->>-WorklistReview: 6: Study counts by status and study counts per responsible doctor
+    WorklistReview->>+DB: 7: Aggregate QC status, InferenceTask.ExecutionStatus, Report status and linked QuarantineLog counts via Study.AcquiredAt(departmentId, timeRange)
+    DB-->>-WorklistReview: 8: QC status counts, inference execution status counts, report status counts and linked quarantine counts
+    WorklistReview-->>-APIGateway: 9: Department scoped dashboard metrics
+    APIGateway-->>-WebUI: 10: Return department dashboard metrics
+    WebUI-->>-HoD: 11: Display department dashboard summary and per-doctor study counts
+
+    HoD->>+WebUI: 12: Open department cases list(responsibleDoctorId, status, timeRange, page)
+    WebUI->>+APIGateway: 13: GET /department/cases(accessToken, responsibleDoctorId, status, timeRange, page)
+    APIGateway->>APIGateway: 14: Verify JWT, HoD role and department scope(accessToken)
+    APIGateway->>+WorklistReview: 15: List department cases(userId, departmentId, responsibleDoctorId, status, timeRange, page)
+    WorklistReview->>+DB: 16: Query Study via Responsible_for and User.Department filtered by Study.AcquiredAt(departmentId, responsibleDoctorId, status, timeRange, page)
+    DB-->>-WorklistReview: 17: Matching Study rows and responsible doctor(s)
+    WorklistReview-->>-APIGateway: 18: Authorized department case list
+    APIGateway-->>-WebUI: 19: Return department case list
+    WebUI-->>-HoD: 20: Display filtered department case list
+
+    HoD->>+WebUI: 21: Select case to inspect details(studyId)
+    WebUI->>+APIGateway: 22: GET /department/cases/{studyId}(accessToken, studyId)
+    APIGateway->>APIGateway: 23: Verify JWT, HoD role and department scope(accessToken)
+    APIGateway->>+WorklistReview: 24: Load case details within department scope(userId, departmentId, studyId)
+    WorklistReview->>+DB: 25: Check Study exists and resolve department scope through Responsible_for to User.Department(studyId, departmentId)
+    DB-->>-WorklistReview: 26: Study existence and responsible doctor(s) department match
+
+    alt Case not found or responsible doctor(s) outside department scope
+        WorklistReview-->>APIGateway: 27a: 404 Not Found - case not found or outside department scope
+        APIGateway-->>WebUI: 28a: Forward 404 Not Found error
+        WebUI-->>HoD: 29a: Show 404 not found notice and withhold case data
+    else Case exists and responsible doctor(s) belong to department scope
+        WorklistReview->>+DB: 27b.1: Load Study, responsible doctor(s), QC data, InferenceTask.ExecutionStatus, Report and linked QuarantineLog records(studyId)
+        DB-->>-WorklistReview: 27b.2: Case record, responsible doctor(s), QC, inference, report and quarantine data
+        WorklistReview->>+CaseStateAudit: 27b.3: Load current case state and audit history(userId, studyId)
+        CaseStateAudit->>+DB: 27b.4: Read current Study/report/QC/inference/quarantine state and AuditLog events ordered by Timestamp(studyId)
+        DB-->>-CaseStateAudit: 27b.5: Current operational state and timestamped AuditLog events
+        CaseStateAudit-->>-WorklistReview: 27b.6: Current case state and authorized AuditLog history
+        WorklistReview-->>-APIGateway: 27b.7: Authorized case details, operational state and AuditLog history
+        APIGateway-->>-WebUI: 27b.8: Return case details and Audit history
+        WebUI-->>HoD: 29b: Display case details, current operational state, Audit history and allowed actions
+    end
+    WebUI-->>-HoD: 30: Complete case details view render

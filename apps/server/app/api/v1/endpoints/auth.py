@@ -4,7 +4,7 @@ from app.api.deps import CurrentUser, get_current_user
 from app.core.security import verify_demo_password
 from app.schemas.auth_schema import LoginRequest, LoginResponse, MessageResponse, StepUpRequest
 from app.services import auth_service
-from app.demo_store import store
+from app.db import state as store
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

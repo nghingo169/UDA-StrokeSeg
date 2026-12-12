@@ -23,7 +23,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSo
 from app.api.deps import CurrentUser, get_current_user
 from app.core.config import settings
 from app.core.security import parse_token, verify_demo_password
-from app.db import state as store
+from app.db import domain, state as store
 from app.models.consultation import RoleInSession, empty_member, empty_session
 from app.schemas.consultation_schema import (
     AgreementRequest,
@@ -34,6 +34,7 @@ from app.schemas.consultation_schema import (
     DiscussionRequest,
     InviteMemberRequest,
 )
+from app.services import user_service
 from app.services.consultation_hub import consultation_hub
 from app.services.zoom_meeting import (
     ZoomUnavailable,
@@ -54,10 +55,13 @@ _AGREEMENTS = {
     "disagree": "Disagree",
     "agree with ai mask": "Agree with AI mask",
     "adjust mask": "Adjust mask",
+    "need further review": "Need further review",
+    "abstain / insufficient context": "Abstain / insufficient context",
     "recommend thrombectomy": "Recommend thrombectomy",
     "recommend thrombolysis": "Recommend thrombolysis",
+    "defer / insufficient context": "Defer / insufficient context",
 }
-_NOTE_REQUIRED = {"Partial", "Disagree", "Adjust mask"}
+_NOTE_REQUIRED = {"Partial", "Disagree", "Adjust mask", "Need further review"}
 _PRIVATE_ZOOM = ("zoom_start_url", "zoom_zak", "zoom_password")
 
 
@@ -68,10 +72,9 @@ def _now() -> str:
 def _public_session(item: dict[str, Any]) -> dict[str, Any]:
     """Hide the host ZAK, start URL, and meeting password from list/detail payloads."""
     out = dict(item)
-    # Keep the demo/live integration state explicit for the UI and API tests.
-    # The value is stored on the session when the meeting is created; the
-    # fallback keeps older seeded sessions compatible with demo mode.
-    out["zoom_mock"] = bool(item.get("zoom_mock", settings.demo_mode))
+    if out.pop("zoom_mock", False):
+        out["zoom_meeting_number"] = None
+        out["zoom_join_url"] = None
     for key in _PRIVATE_ZOOM:
         out.pop(key, None)
     return out
@@ -125,48 +128,9 @@ def _is_chair(session: dict[str, Any], user: CurrentUser) -> bool:
     return bool(session.get("lead_chair_id")) and session.get("lead_chair_id") == user.get("id")
 
 
-def _user_by_id(state: dict[str, Any], user_id: str) -> dict[str, Any] | None:
-    target = str(user_id or "").strip()
-    if not target:
-        return None
-    folded = target.lower()
-    for user in state.get("users", []):
-        current = str(user.get("id") or "")
-        if current == target or current.lower() == folded:
-            return user
-    return None
-
-
-def _profile_by_id(state: dict[str, Any], user_id: str) -> dict[str, Any] | None:
-    """Prefer the consultation state, then the production HRM directory.
-
-    Demo sessions still use ids such as ``u-rad-011``. Production ``/users``
-    returns PostgreSQL UUIDs, which are not in that seeded state.
-    """
-    profile = _user_by_id(state, user_id)
-    if profile or settings.demo_mode:
-        return profile
-    from app.services import user_service
-
-    return user_service.get_user(user_id)
-
-
-def _study_record(state: dict[str, Any], study_id: str) -> dict[str, Any] | None:
-    for pool in ("studies", "signed_studies"):
-        for item in state.get(pool, []):
-            if item.get("id") == study_id:
-                return item
-    return None
-
-
-def _study_exists(state: dict[str, Any], study_id: str) -> bool:
-    return _study_record(state, study_id) is not None
-
-
 def _is_emergency_self_assign(
     user: CurrentUser,
     session: dict[str, Any],
-    state: dict[str, Any],
     chairman_user_id: str,
 ) -> bool:
     """Standing chairman opens a Critical study without waiting for HoD."""
@@ -176,7 +140,7 @@ def _is_emergency_self_assign(
         return False
     if chairman_user_id != user.get("id"):
         return False
-    study = _study_record(state, str(session.get("study_id") or ""))
+    study = domain.get_study(str(session.get("study_id") or ""))
     return bool(study) and study.get("status") == "Critical"
 
 
@@ -231,16 +195,6 @@ def _notify(
             "join_path": f"Consultation/session/{consultation_id}",
         },
     )
-    state.setdefault("email_log", []).insert(
-        0,
-        {
-            "to": f"{recipient}@demo.uda.local",
-            "subject": title,
-            "body": body,
-            "consultation_id": consultation_id,
-            "sent_at": _now(),
-        },
-    )
 
 
 def _require_assigned(session: dict[str, Any]) -> None:
@@ -257,22 +211,17 @@ def _ensure_live_meeting(session: dict[str, Any]) -> None:
     meeting number is reused.
     """
     number = str(session.get("zoom_meeting_number") or "").strip()
-    mock = bool(session.get("zoom_mock", settings.demo_mode))
+    mock = bool(session.pop("zoom_mock", False))
     if number and number != "0" and not mock:
-        return
-    if settings.demo_mode:
-        if not number or number == "0":
-            session["zoom_meeting_number"] = "90000000001"
-            session["zoom_password"] = session.get("zoom_password") or "uda1234"
-        session["zoom_mock"] = True
         return
     try:
         meeting = create_meeting(
             topic=f"UDA-StrokeSeg consultation {session.get('id')} · {session.get('study_id')}"
         )
-    except ZoomUnavailable as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
-    session["zoom_mock"] = bool(meeting.get("mock", False))
+    except ZoomUnavailable:
+        for key in (*_PRIVATE_ZOOM, "zoom_meeting_number", "zoom_join_url"):
+            session[key] = None
+        return
     session["zoom_meeting_number"] = str(meeting["id"])
     session["zoom_password"] = meeting.get("password") or ""
     session["zoom_zak"] = meeting.get("zak")
@@ -288,18 +237,18 @@ def _host_zak(session: dict[str, Any]) -> str | None:
     return zak
 
 
-def _zoom_for(session: dict[str, Any], user: CurrentUser, role: int) -> dict[str, Any]:
-    payload = join_payload(
-        meeting_number=session.get("zoom_meeting_number") or "0",
+def _zoom_for(session: dict[str, Any], user: CurrentUser, role: int) -> dict[str, Any] | None:
+    if not session.get("zoom_meeting_number"):
+        return None
+    return join_payload(
+        meeting_number=session["zoom_meeting_number"],
         password=session.get("zoom_password") or "",
         display_name=user.display_name,
-        email=f"{user.username}@demo.uda.local",
+        email=user.get("email") or "",
         role=role,
         staff_id=_staff_id(user),
         zak=_host_zak(session) if role == 1 else None,
     )
-    payload["mock"] = bool(session.get("zoom_mock", settings.demo_mode))
-    return payload
 
 
 def _record_attendance(session: dict[str, Any], user: CurrentUser, zoom_role: str) -> None:
@@ -403,7 +352,7 @@ async def zoom_webhook(request: Request):
         expected = hmac.new(secret.encode("utf-8"), raw, hashlib.sha256).hexdigest()
         if not hmac.compare_digest(provided, expected):
             raise HTTPException(status_code=401, detail="Invalid webhook signature")
-    elif not settings.demo_mode:
+    else:
         raise HTTPException(status_code=401, detail="Webhook secret is not configured")
 
     try:
@@ -468,7 +417,7 @@ def create_consultation(
         )
 
     def write(state):
-        study = _study_record(state, body.study_id)
+        study = domain.get_study(body.study_id)
         if not study:
             raise HTTPException(status_code=404, detail="Study not found")
         if user.role == "physician" and study.get("status") != "Critical":
@@ -476,23 +425,17 @@ def create_consultation(
                 status_code=403,
                 detail="The standing chairman can only open a room for a Critical study",
             )
-        profile = _user_by_id(state, user.get("id")) or dict(user)
+        profile = dict(user)
         consultation_id = _next_id(state)
         session = empty_session(
             consultation_id=consultation_id,
-            study_id=body.study_id,
+            study_id=study["id"],
             trigger_reason=body.trigger_reason.strip(),
             requested_by_id=profile["id"],
             members=[_member_from_user(profile, "Requester")],
         )
         session["created_at"] = _now()
-        meeting = create_meeting(topic=f"UDA-StrokeSeg consultation {consultation_id} · {body.study_id}")
-        session["zoom_mock"] = bool(meeting.get("mock", settings.demo_mode))
-        session["zoom_meeting_number"] = str(meeting["id"])
-        session["zoom_password"] = meeting.get("password") or ""
-        session["zoom_zak"] = meeting.get("zak")
-        session["zoom_start_url"] = meeting.get("start_url")
-        session["zoom_join_url"] = meeting.get("join_url")
+        session["study_priority"] = study.get("status")
         state["Consultation"].insert(0, session)
         return _public_session(session)
 
@@ -509,7 +452,7 @@ async def assign_consultation(
 ):
     def write(state):
         session = _find_session(state, consultation_id)
-        emergency = _is_emergency_self_assign(user, session, state, body.chairman_user_id)
+        emergency = _is_emergency_self_assign(user, session, body.chairman_user_id)
         if not _can_assign(user) and not emergency:
             raise HTTPException(
                 status_code=403,
@@ -518,7 +461,7 @@ async def assign_consultation(
         if session["status"] not in _ASSIGNABLE:
             raise HTTPException(status_code=409, detail="Consultation can no longer be assigned")
 
-        chairman = _profile_by_id(state, body.chairman_user_id)
+        chairman = user_service.get_user(body.chairman_user_id)
         if not chairman or str(chairman.get("role") or "").lower() == "it":
             raise HTTPException(status_code=400, detail="Chairman must be a clinician")
 
@@ -537,13 +480,13 @@ async def assign_consultation(
 
         add(chairman, "Chair")
         for participant_id in body.participant_user_ids:
-            profile = _profile_by_id(state, participant_id)
+            profile = user_service.get_user(participant_id)
             if not profile:
                 raise HTTPException(status_code=400, detail=f"Unknown participant {participant_id}")
             add(profile, "Member")
         requester_id = session.get("requested_by_id")
         if requester_id:
-            requester = _profile_by_id(state, requester_id)
+            requester = user_service.get_user(requester_id)
             if requester:
                 add(requester, "Member")
 
@@ -736,7 +679,7 @@ async def invite_member(
             raise HTTPException(status_code=409, detail="This room is not open for new invitations")
         if not _is_chair(session, user) and not _can_assign(user):
             raise HTTPException(status_code=403, detail="Only the Chairman or Head of Department can invite")
-        profile = _profile_by_id(state, body.user_id)
+        profile = user_service.get_user(body.user_id)
         if not profile or str(profile.get("role") or "").lower() == "it":
             raise HTTPException(status_code=400, detail="Choose an on-duty clinician")
         existing = next(
@@ -910,17 +853,7 @@ async def consultation_ws(websocket: WebSocket, consultation_id: str):
         await websocket.close(code=4401)
         return
 
-    def find_user(state):
-        for user in state["users"]:
-            if user["username"] == username and user["role"] == role:
-                return user
-        return None
-
-    user = store.mutate(find_user)
-    if not user and not settings.demo_mode:
-        from app.db import domain
-
-        user = domain.find_user(username, role)
+    user = domain.find_user(username, role)
     if not user:
         await websocket.close(code=4401)
         return
@@ -981,6 +914,41 @@ async def consultation_ws(websocket: WebSocket, consultation_id: str):
                         "initials": user.get("initials", "??"),
                     },
                 )
+
+            elif event == "canvas.mask_stroke":
+                raw_indices = payload.get("indices")
+                if not isinstance(raw_indices, list) or not raw_indices:
+                    continue
+                clean_indices = [
+                    int(idx)
+                    for idx in raw_indices[:50000]
+                    if isinstance(idx, (int, float)) and int(idx) >= 0
+                ]
+                if not clean_indices:
+                    continue
+                val = 0 if int(payload.get("value", 1)) == 0 else 1
+
+                def write_stroke(state):
+                    session = _find_session(state, consultation_id)
+                    if session["status"] != "LIVE":
+                        return False
+                    overrides = session.setdefault("mask_overrides", {})
+                    for idx in clean_indices:
+                        overrides[str(idx)] = val
+                    return True
+
+                applied = store.mutate(write_stroke)
+                if applied:
+                    await consultation_hub.broadcast(
+                        consultation_id,
+                        "canvas.mask_stroke",
+                        {
+                            "indices": clean_indices,
+                            "value": val,
+                            "actor": username,
+                            "display_name": user["display_name"],
+                        },
+                    )
     except WebSocketDisconnect:
         await consultation_hub.disconnect(consultation_id, websocket)
     except Exception:

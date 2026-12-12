@@ -1,0 +1,98 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontSize: '15px'
+    actorFontSize: '15px'
+    messageFontSize: '14px'
+    noteFontSize: '14px'
+    background: '#FFFFFF'
+    primaryColor: '#FFFFFF'
+    primaryTextColor: '#111827'
+    primaryBorderColor: '#111827'
+    lineColor: '#111827'
+    actorBkg: '#FFFFFF'
+    actorBorder: '#111827'
+    actorTextColor: '#111827'
+    actorLineColor: '#111827'
+    signalColor: '#111827'
+    signalTextColor: '#111827'
+    labelBoxBkgColor: '#FFFFFF'
+    labelBoxBorderColor: '#111827'
+    labelTextColor: '#111827'
+    loopTextColor: '#111827'
+    noteBkgColor: '#F9FAFB'
+    noteBorderColor: '#111827'
+    noteTextColor: '#111827'
+    activationBkgColor: '#E5E7EB'
+    activationBorderColor: '#111827'
+---
+sequenceDiagram
+    actor User
+    participant WebUI as Web UI
+    participant Gateway as API Gateway
+    participant Auth as Auth and RBAC
+    participant DB as Relational database
+
+    Note over User,DB: 02 - Sign-out and session expiry
+
+    alt User explicitly signs out
+        User->>WebUI: 1a: Select sign out
+        WebUI->>Gateway: 2a: Sign out(sessionId)
+        Gateway->>Auth: 3a: Revoke session(sessionId)
+        Auth->>DB: 4a: Update UserSession status to revoked(sessionId)
+        DB-->>Auth: 5a: Session revoked
+        Auth->>DB: 6a: Record sign-out in AuditLog(user, timestamp, IP)
+        DB-->>Auth: 7a: Audit entry saved
+        Auth-->>Gateway: 8a: Sign-out acknowledged
+        Gateway-->>WebUI: 9a: Sign-out succeeded
+        WebUI->>WebUI: 10a: Close connections and clear sensitive session data
+        WebUI-->>User: 11a: Show sign-in view
+    else Idle timer reaches 15 minutes
+        Auth->>DB: 1b: Check active emergency read state(sessionId)
+        DB-->>Auth: 2b: Emergency read status
+
+        alt Active emergency read is verified
+            Auth->>Auth: 3b.1: Bypass idle lock and grace expiry; keep RBAC enforced
+            Auth->>DB: 4b.1: Record emergency session continuation in AuditLog(sessionId)
+            DB-->>Auth: 5b.1: Audit entry saved
+            Auth-->>Gateway: 6b.1: Emergency read active
+
+            opt Active emergency read ends
+                Auth->>DB: 7b.1: Record emergency read ended(sessionId)
+                DB-->>Auth: 8b.1: Audit entry saved
+                Auth->>Auth: 9b.1: Resume 15-minute idle timer
+            end
+        else No active emergency read
+            Auth->>DB: 3b.2: Lock session and start 5-minute grace window(sessionId)
+            DB-->>Auth: 4b.2: Session locked in grace period
+            Auth->>DB: 5b.2: Record idle lock in AuditLog(sessionId, timestamp)
+            DB-->>Auth: 6b.2: Audit entry saved
+            Auth-->>Gateway: 7b.2: Session locked (5-min grace)
+            Gateway-->>WebUI: 8b.2: Notify session locked - grace countdown (5 min)
+            WebUI-->>User: 9b.2: Show lock screen and grace timer
+
+            alt User re-authenticates or unlocks within 5-minute grace
+                User->>WebUI: 10b.2a: Unlock or re-authenticate within grace
+                WebUI->>Gateway: 11b.2a: Resume session(sessionId)
+                Gateway->>Auth: 12b.2a: Unlock session and refresh state(sessionId)
+                Auth->>DB: 13b.2a: Restore active UserSession and LastState(sessionId)
+                DB-->>Auth: 14b.2a: Session unlocked
+                Auth->>DB: 15b.2a: Record session resumed in AuditLog(sessionId, timestamp)
+                DB-->>Auth: 16b.2a: Audit entry saved
+                Auth-->>Gateway: 17b.2a: Session active
+                Gateway-->>WebUI: 18b.2a: Unlock succeeded
+                WebUI-->>User: 19b.2a: Return to clinical workspace
+            else 5-minute grace expires
+                Auth->>DB: 10b.2b: Expire and revoke UserSession(sessionId)
+                DB-->>Auth: 11b.2b: Session expired and revoked
+                Auth->>DB: 12b.2b: Record session expiry in AuditLog(sessionId, timestamp)
+                DB-->>Auth: 13b.2b: Audit entry saved
+                Auth-->>Gateway: 14b.2b: Session expired - force sign-out
+                Gateway-->>WebUI: 15b.2b: Clear session and redirect to sign-in
+                WebUI->>WebUI: 16b.2b: Close connections and clear sensitive session data
+                WebUI-->>User: 17b.2b: 401 session expired - show sign-in view
+            end
+        end
+    end

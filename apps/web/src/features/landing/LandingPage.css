@@ -1,0 +1,390 @@
+.landing {
+  color-scheme: dark;
+  background: var(--ds-canvas);
+  color: var(--ds-text);
+  font: var(--ds-type-body);
+}
+
+.landing *,
+.landing *::before,
+.landing *::after {
+  box-sizing: border-box;
+}
+
+.landing ::selection {
+  background: var(--ds-amber);
+  color: var(--ds-action-ink);
+}
+
+.landing a {
+  color: inherit;
+}
+
+.landing :is(a, button, input, summary, #sign-in):focus-visible {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: 2px;
+}
+
+.landing .landing-skip {
+  position: fixed;
+  inset: var(--ds-space-8) auto auto var(--ds-space-8);
+  z-index: 5;
+  padding: var(--ds-space-8) var(--ds-space-12);
+  background: var(--ds-surface-raised);
+  transform: translateY(-200%);
+}
+
+.landing .landing-skip:focus {
+  transform: none;
+}
+
+.landing-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100svh;
+  padding: 0 var(--ds-gutter-landing) var(--ds-space-32);
+  background: radial-gradient(ellipse at 40% 44%, var(--ds-canvas), var(--ds-canvas-edge));
+  overflow: clip;
+}
+
+.landing-hero::after {
+  position: absolute;
+  inset: auto var(--ds-gutter-landing) var(--ds-space-32);
+  border-bottom: var(--ds-border-width) solid var(--ds-divider);
+  pointer-events: none;
+  content: "";
+}
+
+.landing-scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 78%;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 38%, #000 91%, transparent),
+    linear-gradient(180deg, transparent, #000 16%, #000 77%, transparent);
+  mask-composite: intersect;
+}
+
+.landing-scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: .79;
+  object-fit: cover;
+  object-position: 70% center;
+}
+
+.landing-beam {
+  position: absolute;
+  inset: 4% 0 auto auto;
+  width: 63%;
+  height: 67%;
+  opacity: .22;
+  background: radial-gradient(ellipse at 65% 18%, color-mix(in srgb, var(--ds-amber) 32%, transparent), transparent 53%);
+  mix-blend-mode: screen;
+}
+
+.landing-header {
+  display: flex;
+  min-height: clamp(68px, 10.2vh, 96px);
+  align-items: center;
+  border-bottom: var(--ds-border-width) solid var(--ds-divider);
+}
+
+.landing-wordmark {
+  display: inline-flex;
+  min-height: var(--ds-control-touch);
+  align-items: center;
+  font: var(--ds-type-label);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.landing-wordmark span {
+  color: var(--ds-text-secondary);
+}
+
+.landing-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  align-items: center;
+  gap: clamp(28px, 6vw, 100px);
+  padding-block: clamp(40px, 7vh, 96px);
+}
+
+.landing-content {
+  min-width: 0;
+}
+
+.landing-content h1 {
+  margin: 0;
+  font: 600 clamp(2.5rem, 5.2vw, 5.6rem)/1.04 var(--ds-font-sans);
+  letter-spacing: -.04em;
+}
+
+.hero-line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: .13em;
+  margin-bottom: -.13em;
+}
+
+[data-hero-line] {
+  display: block;
+}
+
+.landing-content h1 em {
+  color: var(--ds-amber);
+  font-style: normal;
+}
+
+.landing-content p {
+  max-width: 41ch;
+  margin: var(--ds-space-24) 0;
+  color: var(--ds-text);
+  text-wrap: pretty;
+}
+
+.landing .landing-watch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-12);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ds-text);
+  font: var(--ds-type-label);
+  cursor: pointer;
+}
+
+.landing .landing-circle {
+  display: inline-grid;
+  width: var(--ds-control-touch);
+  height: var(--ds-control-touch);
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: var(--ds-border-width) solid var(--ds-control-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ds-text);
+  transition: border-color var(--motion-feedback) ease-out, background-color var(--motion-feedback) ease-out;
+}
+
+.landing-watch .landing-circle,
+.landing .landing-circle:hover {
+  border-color: var(--ds-amber);
+  color: var(--ds-amber);
+}
+
+.landing-watch:hover .landing-circle,
+.landing button.landing-circle:hover:not([aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--ds-amber) 9%, transparent);
+}
+
+.landing-tilt {
+  position: relative;
+  min-width: 0;
+  perspective: 900px;
+}
+
+.tilt-surface {
+  position: relative;
+}
+
+.tilt-surface::after {
+  position: absolute;
+  inset: 0;
+  padding: var(--ds-border-width);
+  border-radius: inherit;
+  background: radial-gradient(160px circle at var(--edge-x, 50%) var(--edge-y, 50%),
+    var(--ds-amber), transparent 90%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-feedback) ease-out;
+  content: "";
+}
+
+.landing-tilt[data-tilting] .tilt-surface::after {
+  opacity: .72;
+}
+
+.landing-tilt:focus-within .tilt-surface {
+  transform: none !important;
+}
+
+.landing-tilt:focus-within .tilt-surface::after {
+  opacity: 0;
+}
+
+.landing-story {
+  width: min(580px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: var(--ds-space-32);
+  border: var(--ds-border-width) solid var(--ds-divider);
+  border-radius: var(--ds-radius-panel);
+  background: var(--ds-surface-raised);
+  color: var(--ds-text);
+}
+
+.landing-story::backdrop {
+  background: rgb(0 0 0 / 76%);
+}
+
+.landing .landing-story-close {
+  position: absolute;
+  top: var(--ds-space-12);
+  right: var(--ds-space-12);
+}
+
+.landing-story > h2 {
+  margin: 0 0 var(--ds-space-24);
+  padding-right: var(--ds-space-48);
+  font: var(--ds-type-page);
+  text-wrap: balance;
+}
+
+.story-stage {
+  display: grid;
+  overflow: hidden;
+  padding: var(--ds-space-24);
+  border: var(--ds-border-width) solid var(--ds-control-border);
+  border-radius: var(--ds-radius-panel);
+  background: var(--ds-surface);
+}
+
+.story-stage article {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.story-stage article[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+.story-stage h3 {
+  margin: 0 0 var(--ds-space-8);
+  font: var(--ds-type-section);
+}
+
+.story-stage p {
+  margin: 0;
+  color: var(--ds-text);
+}
+
+.story-controls {
+  display: flex;
+  align-items: end;
+  gap: var(--ds-space-8);
+  margin-top: var(--ds-space-16);
+}
+
+.story-position {
+  display: grid;
+  flex: 1;
+  gap: var(--ds-space-8);
+  padding-bottom: var(--ds-space-8);
+}
+
+.story-count {
+  color: var(--ds-text-secondary);
+  font: var(--ds-type-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.story-count strong {
+  color: var(--ds-text);
+  font-weight: 400;
+}
+
+.story-progress {
+  height: 2px;
+  background: var(--ds-divider);
+}
+
+.story-progress span {
+  display: block;
+  height: 100%;
+  background: var(--ds-amber);
+  transform-origin: left center;
+  transition: transform var(--motion-standard) var(--motion-ease);
+}
+
+.story-arrow-previous {
+  transform: rotate(180deg);
+}
+
+.story-controls button[aria-disabled="true"] {
+  opacity: .48;
+  cursor: default;
+}
+
+@media (min-width: 841px) and (max-width: 1040px) {
+  .landing-layout {
+    gap: var(--ds-space-32);
+  }
+
+  .landing-content h1 {
+    font-size: clamp(2.3rem, 4.5vw, 3.2rem);
+  }
+}
+
+@media (max-width: 840px) {
+  .landing-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-32);
+    padding-block: clamp(146px, 38vw, 255px) var(--ds-space-48);
+  }
+
+  .landing-scene {
+    inset: 0 -6% auto;
+    width: auto;
+    height: clamp(280px, 78vw, 520px);
+    mask-image:
+      linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent),
+      linear-gradient(180deg, transparent, #000 22%, #000 42%, transparent);
+  }
+
+  .landing-scene img {
+    object-position: 72% 62%;
+  }
+
+  .landing-content h1 {
+    font-size: clamp(1.85rem, 8.5vw, 4.6rem);
+  }
+
+  .sign-in-frame {
+    width: 100%;
+    max-width: 460px;
+  }
+}
+
+@media (max-width: 440px) {
+  .landing-story,
+  .story-stage {
+    padding: var(--ds-space-16);
+  }
+
+  .landing-story h2 {
+    padding-right: var(--ds-space-32);
+    font: var(--ds-type-section);
+  }
+
+  .landing-content p {
+    margin-block: var(--ds-space-16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing :is(.landing-circle, .tilt-surface::after, .story-progress span) {
+    transition: none;
+  }
+}

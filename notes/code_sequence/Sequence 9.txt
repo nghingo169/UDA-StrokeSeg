@@ -1,0 +1,68 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontSize: '15px'
+    actorFontSize: '15px'
+    messageFontSize: '14px'
+    noteFontSize: '14px'
+    background: '#FFFFFF'
+    primaryColor: '#FFFFFF'
+    primaryTextColor: '#111827'
+    primaryBorderColor: '#111827'
+    lineColor: '#111827'
+    actorBkg: '#FFFFFF'
+    actorBorder: '#111827'
+    actorTextColor: '#111827'
+    actorLineColor: '#111827'
+    signalColor: '#111827'
+    signalTextColor: '#111827'
+    labelBoxBkgColor: '#FFFFFF'
+    labelBoxBorderColor: '#111827'
+    labelTextColor: '#111827'
+    loopTextColor: '#111827'
+    noteBkgColor: '#F9FAFB'
+    noteBorderColor: '#111827'
+    noteTextColor: '#111827'
+    activationBkgColor: '#E5E7EB'
+    activationBorderColor: '#111827'
+---
+sequenceDiagram
+    actor Physician as Stroke Physician
+    participant WebUI as Web UI
+    participant GatewayAuth as API Gateway / Auth and RBAC
+    participant ReportingFeedback as Reporting & feedback
+    participant DB as PostgreSQL
+    participant EventBus as Event Bus
+
+    Note over Physician,EventBus: 09 - Clinical feedback and treatment planning
+
+    Physician->>+WebUI: 1: Open signed result and select clinical assessment(studyId)
+    WebUI->>+GatewayAuth: 2: Get signed study context and approved mask(accessToken, studyId)
+    GatewayAuth->>+ReportingFeedback: 3: Authorize physician role and case scope(userId, studyId)
+    ReportingFeedback->>+DB: 4: Load Study, signed Report, approved SegmentationMask and LesionMeasurement(studyId)
+    DB-->>-ReportingFeedback: 5: Signed result context, approved mask and measurements
+    ReportingFeedback-->>-GatewayAuth: 6: Authorized clinical context
+    GatewayAuth-->>-WebUI: 7: Return signed result and assessment form
+    WebUI-->>-Physician: 8: Display signed findings, measurements and assessment controls
+
+    Physician->>WebUI: 9: Enter clinical comments and optional treatmentDecision for mask(comments, treatmentDecision, maskId)
+    WebUI->>GatewayAuth: 10: Submit clinical feedback and assessment(accessToken, studyId, maskId, comments, treatmentDecision)
+    GatewayAuth->>ReportingFeedback: 11: Validate physician scope and payload(userId, studyId, maskId)
+    ReportingFeedback->>+DB: 12: Save ClinicalFeedback and AuditLog entry(userId, studyId, maskId, comments, treatmentDecision)
+    DB-->>-ReportingFeedback: 13: ClinicalFeedback persisted(feedbackId)
+    ReportingFeedback->>EventBus: 14: Publish ClinicalFeedbackSaved or ClinicalAssessmentUpdated(studyId, maskId, feedbackId)
+    ReportingFeedback-->>GatewayAuth: 15: Clinical record saved confirmation
+    GatewayAuth-->>WebUI: 16: Clinical record saved response
+    WebUI-->>Physician: 17: Show saved feedback, treatment decision, author, timestamp and mask reference
+
+    opt Physician attempts a radiologist-only operation
+        Physician->>WebUI: 18: Request mask edit or radiology report sign-off(studyId, maskId)
+        WebUI->>GatewayAuth: 19: Request restricted operation(accessToken, studyId, maskId)
+        GatewayAuth->>GatewayAuth: 20: Enforce require_roles("radiologist") and reject physician role
+        GatewayAuth->>+DB: 21: Record forbidden action in AuditLog(userId, studyId, action)
+        DB-->>-GatewayAuth: 22: AuditLog entry saved
+        GatewayAuth-->>WebUI: 23: 403 Forbidden - no mask editing or report sign-off rights
+        WebUI-->>Physician: 24: Show access denied notice (physician role cannot edit mask or sign report)
+    end

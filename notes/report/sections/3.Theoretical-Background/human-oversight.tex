@@ -1,0 +1,31 @@
+% Retained for reference. The report entry point deliberately does not include this file.
+% For the current report, see sections/3.Theoretical-Background/chapter2.tex.
+\endinput
+
+\subsection{Clinical AI governance}\label{sec:oversight-theory}
+
+\subsubsection{Oversight paradigms (HITL \& HOTL)}
+
+Operational AI oversight must be tied to specific decision points, actors, interfaces, and intervention rights rather than generalized across an entire product. Following international governance frameworks, UDA-StrokeSeg implements two complementary oversight tiers~\cite{euhleg2019,lekadir2025futureai}.
+
+\paragraph{Case-level human-in-the-loop (HITL).}
+HITL governs patient-specific outputs. Automated preprocessing, three-dimensional domain-adapted inference, and draft volumetry execute without manual intermediate steps, but their outputs remain provisional. Through the clinical case viewer, an assigned radiologist inspects the DWI, ADC, and FLAIR sequences, probability overlay, lesion contour, physical measurements, and warnings. The reviewer must accept, edit, or reject the mask before a reviewed report can be released. The stroke physician subsequently interprets the approved imaging result with the broader clinical record. Corrective contours do not trigger online retraining, preserving model stability and evaluation-label isolation.
+
+\paragraph{System-level human-on-the-loop (HOTL).}
+HOTL governs background service integrity and model lifecycle without replacing routine case-level review. The Head of Department and IT Administrator operate through a centralized Operational Telemetry Dashboard that is separate from the clinician's image viewer. The manager monitors queue backlog, review turnaround, correction and rejection spikes, unresolved quality incidents, and configured drift alerts. The IT administrator monitors DICOM/NIfTI intake failures, inference failures, workstation resources, version mismatches, security events, and rolling automated latency against the 180-second engineering target. These indicators support investigation but do not independently establish diagnostic accuracy.
+
+HOTL includes an operational circuit-breaker. The Head of Department may suspend AI-assisted processing for a clinical-quality concern, while the IT Administrator may suspend it for a technical, capacity, or security failure. A configured circuit-breaker may enter the same suspended state when rolling failure or latency thresholds exceed predefined tolerances. New studies then bypass AI inference and follow the established manual radiology pathway, ensuring that AI unavailability does not interrupt emergency review. In-flight jobs preserve their version and state, no pending report is approved automatically, and service resumption requires documented clinical suitability and technical readiness.
+
+HOTL also controls model activation. Offline UDA produces a candidate checkpoint rather than a self-updating service. The AI engineer submits a signed manifest, data-partition record, validation results, intended input range, and known failure modes. The Head of Department records clinical-release approval, while the IT Administrator verifies compatibility, resource limits, integrity, and rollback readiness before activating a fixed version. No actor can independently prepare and approve the same release.
+
+\subsubsection{Human factors and verification}
+
+Trustworthy verification requires reviewers to access the native multimodal sequences, adjustable probability and mask overlays, measurements in physical units, quality warnings, and processing provenance~\cite{fdatransparency2024}. An empty predicted mask requires ordinary expert review and cannot be presented as proof of a negative stroke finding. A probability heatmap is described as model output rather than calibrated clinical confidence unless a separate calibration study supports that interpretation.
+
+To reduce automation and confirmation bias, the interface provides no preselected approval option, records reasons for rejection or contour correction, and preserves immutable references to both original and revised masks and measurements. Verification tests cover authorization, stale-version protection, correction-dependent recomputation, rejection handling, warning visibility, and attempts to release an unreviewed result. Mandatory review is therefore a testable workflow constraint, not evidence that diagnostic errors have been eliminated.
+
+\subsubsection{Lifecycle accountability}
+
+UDA-StrokeSeg applies separation of duties across the model and service lifecycle~\cite{lekadir2025futureai}. The Head of Department governs reviewer eligibility, assignment policy, quality escalation, suspension, and clinical-release approval. The IT Administrator provisions infrastructure, monitors technical telemetry, and executes approved deployment or rollback without clinical report sign-off rights. The AI engineer prepares candidate checkpoints without self-activation authority.
+
+The current retrospective benchmark and prototype tests can establish segmentation performance, access-control behavior, state transitions, telemetry, suspension, fallback, and activation gates. They do not demonstrate clinical benefit or regulatory compliance. A claim about clinician performance or patient care requires a separately authorized prospective evaluation reported in its clinical context, for which DECIDE-AI provides relevant guidance~\cite{vasey2022decideai}.

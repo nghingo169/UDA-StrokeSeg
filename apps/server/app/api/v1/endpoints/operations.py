@@ -1,58 +1,71 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from app.api.deps import CurrentUser, require_roles
-from app.db import state as store
-from app.core.config import settings
+from app.db import domain
+from app.db.session import SessionLocal
+from sqlalchemy import text
 from app.schemas.telemetry_schema import SuspendRequest
-from app.services import storage_service
-from app.services.event_publisher import publish, recent
 
 router = APIRouter(prefix="/operations", tags=["operations"])
 
 
 @router.get("/health")
 def health():
-    snap = store.snapshot()
+    with SessionLocal() as db:
+        db.execute(text("SELECT 1"))
     return {
         "status": "ok",
-        "demo_mode": settings.demo_mode,
-        "ai_active": snap["ops"]["ai_active"],
-        "components": snap["ops"]["health"],
-        "processing": snap["processing"],
-        "events": recent(5),
+        "components": {"api": "healthy", "database": "healthy"},
     }
 
 
 @router.get("/dashboard")
 def dashboard(_user: CurrentUser = Depends(require_roles("it", "hod"))):
-    snap = store.snapshot()
+    with SessionLocal() as db:
+        study_count = db.execute(text("SELECT COUNT(*) FROM study")).scalar_one()
+        task_counts = db.execute(text("""
+            SELECT status, COUNT(*) AS count
+            FROM inference_task
+            GROUP BY status
+        """)).mappings().all()
+        object_stats = db.execute(text("""
+            SELECT COUNT(*) AS object_count, COALESCE(SUM(file_size), 0) AS bytes_used
+            FROM storage_object
+        """)).mappings().one()
+        quarantine = db.execute(text("""
+            SELECT q.reason_code, q.created_at, s.external_id AS study_id
+            FROM quarantine_log q
+            LEFT JOIN study s ON s.study_id = q.study_id
+            WHERE q.resolved_at IS NULL
+            ORDER BY q.created_at DESC
+            LIMIT 20
+        """)).mappings().all()
+    tasks = {str(row["status"]).lower(): int(row["count"]) for row in task_counts}
     return {
-        "health": snap["ops"]["health"],
-        "ai_active": snap["ops"]["ai_active"],
-        "suspend_reason": snap["ops"]["suspend_reason"],
-        "fallback_queue": snap["ops"]["fallback_queue"],
-        "storage": storage_service.storage_usage(),
-        "quarantine_count": len(snap["quarantine"]),
-        "events": recent(10),
+        "health": {"api": "healthy", "database": "healthy"},
+        "inference_control_available": False,
+        "study_count": int(study_count),
+        "inference_tasks": tasks,
+        "storage": {
+            "object_count": int(object_stats["object_count"]),
+            "bytes_used": int(object_stats["bytes_used"]),
+        },
+        "quarantine_count": len(quarantine),
+        "quarantine": [
+            {
+                "study_id": row["study_id"] or "Unknown study",
+                "reason": row["reason_code"],
+                "created_at": row["created_at"].isoformat(),
+            }
+            for row in quarantine
+        ],
+        "events": domain.list_audit(10),
     }
 
 
 @router.post("/suspension")
 def suspension(body: SuspendRequest, user: CurrentUser = Depends(require_roles("hod", "it"))):
-    def write(state):
-        if body.resume:
-            state["ops"]["ai_active"] = True
-            state["ops"]["suspend_reason"] = None
-        else:
-            state["ops"]["ai_active"] = False
-            state["ops"]["suspend_reason"] = body.reason
-        return {
-            "ai_active": state["ops"]["ai_active"],
-            "reason": state["ops"]["suspend_reason"],
-        }
-
-    result = store.mutate(write)
-    topic = "InferenceResumed" if body.resume else "InferenceSuspended"
-    publish(topic, {"actor": user.username, "reason": body.reason})
-    store.audit(topic.upper(), user.username, "ai_service")
-    return result
+    raise HTTPException(
+        status_code=503,
+        detail="Inference worker control is not connected to the database API",
+    )

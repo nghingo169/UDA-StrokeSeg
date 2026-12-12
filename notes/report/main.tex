@@ -1,0 +1,144 @@
+\PassOptionsToPackage{gray}{xcolor}
+\documentclass[12pt]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T5,T1]{fontenc}
+\usepackage{fix-cm}
+\usepackage{mathptmx} % Font Times New Roman chuẩn pdfLaTeX
+\usepackage[backend=bibtex,style=ieee,sorting=none]{biblatex}
+\addbibresource{sections/ref.bib}
+
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage[a4paper,top=2cm,bottom=2cm,left=3cm,right=2cm]{geometry}
+\usepackage{eso-pic}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+% Keep calligraphic mathematical symbols visually distinct under mathptmx.
+% In particular, the Times-compatible glyph for \mathcal{L} can resemble Z.
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\usetikzlibrary{arrows.meta,calc,fit,positioning,shapes.geometric}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{pdflscape}
+\linespread{1.5}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{longtable}
+\usepackage{subcaption}
+\captionsetup{labelsep=colon}
+\usepackage{booktabs}
+
+\setlength{\emergencystretch}{3em}
+\hbadness=5000
+\raggedbottom%
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\hypersetup{
+    colorlinks,
+    citecolor=black,
+    filecolor=black,
+    linkcolor=black,
+    urlcolor=black
+}
+
+\lstset{
+    basicstyle=\small\ttfamily,
+    numbers=left,
+    frame=single,
+}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+
+\titleformat{\chapter}[hang]{\normalfont\Huge\bfseries}{\thechapter}{1em}{}
+\titlespacing*{\chapter}{0pt}{10pt}{15pt}
+
+\newcommand{\DesignLandscapeFigure}[3]{%
+    \begin{landscape}
+    \begin{figure}[p]
+        \centering
+        \includegraphics[width=\linewidth,height=13.5cm,keepaspectratio]{\detokenize{#1}}
+        \caption{#2}\label{#3}
+    \end{figure}
+    \end{landscape}%
+}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\input{sections/cover-page.tex}
+
+\clearpage
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\input{sections/decl-of-authen.tex}
+\clearpage
+\input{sections/ack.tex}
+\clearpage
+\input{sections/abstract.tex}
+\clearpage
+\input{sections/contents.tex}
+\clearpage
+\input{sections/list-of-abbreviations}
+\clearpage
+\listoffigures
+\addcontentsline{toc}{chapter}{List of figures}
+\clearpage
+\listoftables
+\addcontentsline{toc}{chapter}{List of tables}
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Introduction}\label{ch:introduction}
+
+\input{sections/1.Introduction/1.1.Motivation.tex}
+\input{sections/1.Introduction/1.2.Goals.tex}
+\input{sections/1.Introduction/1.3.Scope.tex}
+\input{sections/1.Introduction/1.3.Significance.tex}
+\input{sections/1.Introduction/1.4.Thesis-structure.tex}
+
+\chapter{Background knowledge and technologies}\label{ch:background}
+\input{sections/3.Theoretical-Background/chapter2.tex}
+
+\chapter{Related work}\label{chapter:related}
+\input{sections/2.Related-works/related_work.tex}
+
+\chapter{The proposed system}\label{ch:proposed-solution}
+\input{sections/4.Proposed-system/chapter.tex}
+
+\input{sections/5.Analysis-Design/chapter.tex}
+
+\input{sections/6.Implementation-Testing/chapter.tex}
+
+\chapter{System evaluation}\label{ch:evaluation}
+\input{sections/7.System-Evaluation/chapter.tex}
+
+\chapter{Conclusion}\label{ch:conclusion}
+\input{sections/8.Conclusion/chapter.tex}
+\input{sections/appendixes/plan.tex}
+\input{sections/references.tex}
+
+\input{sections/appendixes/appendix.tex}
+\chapter{Notebook protocol and reproducibility}\label{app:research-protocol}
+\input{sections/pipeline.tex}
+
+\chapter{Detailed design use cases}\label{app:design-use-cases}
+\input{sections/appendixes/design-use-cases.tex}
+\chapter{Supporting design diagrams}\label{app:design-diagrams}
+\input{sections/appendixes/design-diagrams.tex}
+\chapter{Relational data model}\label{app:design-data-model}
+\input{sections/appendixes/design-data-model.tex}
+\chapter{Detailed test case design}\label{app:design-tests}
+\input{sections/appendixes/design-tests.tex}
+\input{sections/appendixes/requirements-catalog.tex}
+
+\end{document}

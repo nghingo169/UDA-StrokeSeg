@@ -1,0 +1,186 @@
+\section{Clinical and imaging background}
+\label{sec:clinical}
+
+\subsection{Acute ischemic stroke and MRI}
+
+Acute ischemic stroke follows an interruption of blood flow to brain tissue. Magnetic resonance imaging (MRI) helps characterize the location and extent of ischemic injury. For segmentation, the relevant question is which voxels belong to the ischemic lesion. The Ischemic Stroke Lesion Segmentation (ISLES) 2022 dataset provides a single expert-reviewed binary lesion mask for this task~\cite{hernandez2022isles}. Perfusion-defined tissue categories and treatment eligibility require additional clinical and imaging information~\cite{albers2018defuse3,nogueira2018dawn}.
+
+\subsection{Diffusion-weighted imaging, ADC, and FLAIR}
+
+The model receives three complementary images of the same study.
+
+\begin{itemize}
+    \item \textbf{Diffusion-weighted imaging (DWI).} Acute ischemic lesions often show elevated DWI signal associated with restricted water diffusion.
+    \item \textbf{Apparent diffusion coefficient (ADC).} The ADC map provides a quantitative measure of diffusion in \(\mathrm{mm}^2/\mathrm{s}\). Low ADC in a region of high DWI signal supports the interpretation of restricted diffusion and helps distinguish it from T2 shine-through.
+    \item \textbf{Fluid-attenuated inversion recovery (FLAIR).} This sequence suppresses cerebrospinal fluid signal and complements diffusion imaging by showing tissue changes that evolve over time. A DWI lesion with limited corresponding FLAIR hyperintensity can inform specialist review in cases of unknown onset~\cite{thomalla2011preflair,thomalla2018wakeup}.
+\end{itemize}
+
+The three channels contribute to delineating the binary lesion target used by the project~\cite{hernandez2022isles}. The combination of high DWI signal and low ADC also motivates the candidate selection rule used during adaptation (Section~\ref{sec:physics-gate}).
+
+\subsection{Image formats, alignment, and voxel geometry}
+
+Digital Imaging and Communications in Medicine (DICOM) stores and exchanges medical images together with study and acquisition metadata~\cite{dicom_ps31}. The model pipeline works with Neuroimaging Informatics Technology Initiative (NIfTI) volumes, which associate the voxel array with an affine transformation from array indices to physical coordinates~\cite{nifti1}. Two arrays with matching dimensions can still differ in origin, orientation, or spacing. Comparing channels or overlaying a mask therefore requires a shared physical grid.
+
+The pipeline uses the DWI volume as the spatial reference and resamples FLAIR to that grid. It then resamples the inputs to the model spacing and crops around the brain bounding box. Continuous images can be interpolated, while nearest-neighbor interpolation preserves discrete labels when moving a mask between grids. The inference worker restores the predicted mask to the native DWI grid so the viewer can overlay it on the original examination.
+
+Voxel geometry also determines the conversion from a count to a physical volume. For a binary mask \(M\), let \(A_{3\times3}\) be the spatial linear block of its voxel-to-world affine in millimeters. The lesion volume is
+\begin{equation}
+    V(M) = \frac{|M|\,|\det A_{3\times3}|}{1000}\ \mathrm{mL},
+    \label{eq:volume}
+\end{equation}
+where \(|M|\) is the foreground voxel count and \(1000\,\mathrm{mm}^3=1\,\mathrm{mL}\). On the orthogonal grid used for model evaluation, the voxel volume is the product of the three voxel spacings.
+
+\subsection{Arterial territory atlas and spatial registration}
+\label{sec:ch2-atlas}
+
+An arterial territory atlas labels brain regions by their typical vascular supply. The analysis notebook uses the digital three-dimensional arterial territory atlas of Liu et al.~\cite{liu2023arterial} with the Montreal Neurological Institute 152 (MNI152) template to summarize the anatomical distribution of a predicted lesion.
+
+Atlas registration provides approximate correspondence between a subject image and a population reference. Nearest-neighbor resampling preserves categorical territory labels. The intersection of the mapped territories with a lesion mask yields anatomical overlap. The Stage~7 implementation and fallback are described in Section~\ref{sec:stage7-design}.
+
+\section{Three-dimensional lesion segmentation}
+\label{sec:seg}
+
+\subsection{Voxel-wise prediction}
+\label{sec:problem}
+
+An input study is represented as a tensor \(\mathbf{X}\in\mathbb{R}^{3\times H\times W\times D}\), where \(H\), \(W\), and \(D\) are the spatial dimensions and the three channels are DWI, ADC, and FLAIR. The network outputs one logit \(f_\theta(\mathbf{X})_v\) at each voxel \(v\). A sigmoid \(\sigma\) converts the logit to a lesion score \(p_v\), which is thresholded to obtain the binary prediction \(\hat y_v\).
+\begin{equation}
+    p_v = \sigma\bigl(f_\theta(\mathbf{X})_v\bigr),
+    \qquad
+    \hat y_v = \mathbf{1}[p_v \geq \tau_{\mathrm{seg}}].
+    \label{eq:ch2-prediction}
+\end{equation}
+The threshold \(\tau_{\mathrm{seg}}\) is a model parameter used to produce a draft mask. The viewer presents the mask for specialist review.
+
+\subsection{Encoder--decoder architecture}
+
+A three-dimensional encoder--decoder applies convolutions across all spatial dimensions. The encoder successively reduces spatial resolution to extract contextual features. The decoder restores resolution and uses skip connections from the encoder to recover spatial detail, following the U-Net design~\cite{unet2015}. This combination supports the delineation of small and irregular lesions.
+
+The current model uses residual convolutional blocks with squeeze-and-excitation modules and spatial attention gates on the skip connections. Squeeze-and-excitation weights feature channels using information summarized over the volume, while a spatial attention gate modulates which encoder locations contribute to the decoder. The model also has a signed distance function (SDF) head for auxiliary boundary supervision and a projection head that prepares normalized features from multiple encoder resolutions for contrastive training. Inference uses the segmentation output.
+
+\subsection{Class imbalance and the segmentation loss}
+
+Lesion voxels occupy a small fraction of the image, so the many easy background voxels can dominate a voxel-wise loss. The model combines soft Dice loss, which encourages foreground overlap, with an asymmetric focal term, which reduces the contribution of voxels that the model already classifies confidently~\cite{lin2017focal}. Let \(y_v\) be the reference label and define \(p_{t,v}=y_vp_v+(1-y_v)(1-p_v)\). For a voxel set \(\mathcal{V}\), the focal loss is
+\begin{equation}
+    \mathcal{L}_{\mathrm{focal}} =
+    -\frac{1}{|\mathcal{V}|}\sum_{v\in\mathcal{V}}
+        w_{y_v}(1-p_{t,v})^\gamma\log(p_{t,v}),
+    \label{eq:focal}
+\end{equation}
+where \(w_{y_v}\) is a class-dependent weight and \(\gamma\) controls the reduction of the contribution from easy voxels. The source segmentation term adds the focal loss to the soft Dice loss.
+\begin{equation}
+    \mathcal{L}_{\mathrm{seg}} =
+    1-\frac{2\sum_{v\in\mathcal{V}} p_vy_v+\epsilon}
+            {\sum_{v\in\mathcal{V}}p_v+\sum_{v\in\mathcal{V}}y_v+\epsilon}
+    +\mathcal{L}_{\mathrm{focal}}.
+    \label{eq:seg}
+\end{equation}
+Here \(\epsilon\) stabilizes the overlap term when the foreground is sparse or empty.
+
+\subsection{Signed distance supervision}
+\label{sec:ch2-sdf}
+
+Overlap and voxel classification provide limited information about how far a prediction lies from the lesion boundary. A signed distance field encodes that spatial relationship~\cite{xue2020sdm,kervadec2021}. In the discrete implementation, \(d(v,M)\) and \(d(v,M^{c})\) are Euclidean distances from voxel \(v\) to the lesion set and its complement, respectively. The source distance target is computed in millimeters using the voxel spacing~\cite{maurer2003edt}.
+\begin{equation}
+    \Phi_M(v)=d(v,M)-d(v,M^{c}).
+    \label{eq:sdf}
+\end{equation}
+The field is negative inside the lesion and positive outside. An auxiliary head learns a scaled and clipped version of this field using a smooth \(\ell_1\) loss. This adds supervision about lesion geometry to the binary segmentation task. The same source distance field is used to select contrastive samples near lesion boundaries (Section~\ref{sec:physics-gate}).
+
+\section{Unsupervised domain adaptation}
+\label{sec:uda}
+
+\subsection{Cross-center domain shift}
+
+Scanner and acquisition differences affect the distributions of MRI intensity and resolution across centers~\cite{alis2021intervendor,guan2022survey}. Greater through-plane slice thickness can increase partial-volume effects, in which one voxel contains signals from multiple tissues. Small lesions and their boundaries are particularly sensitive to this effect.
+
+In unsupervised domain adaptation (UDA), labeled source studies \(\mathcal{D}_S=\{(\mathbf{X}_i^S,Y_i^S)\}\) provide direct supervision. Unlabeled target studies \(\mathcal{D}_T^{\mathrm{adapt}}=\{\mathbf{X}_j^T\}\) inform adaptation. The current experimental pipeline reserves a distinct target test subset for evaluation. The target test studies are held out from adaptation, and the model selects its checkpoint using source validation. A separate FLAIR acquisition subset is used to examine a further shift without adaptation on that subset.
+
+\subsection{Thick-slice augmentation and selective Fourier adaptation}
+
+Thick-slice augmentation models resolution loss along the acquisition axis. The pipeline reduces the number of through-plane samples by area interpolation and then upsamples to the working grid. The restored sampling grid retains the lower through-plane detail introduced by the first step. This provides a controlled way to expose the model to reduced resolution during training.
+
+Fourier domain adaptation (FDA) addresses appearance shift~\cite{yang2020fda}. It reconstructs a source image using its original phase and a mixture of source and target amplitudes. Given source amplitude \(A_S\), target amplitude \(A_T\), and a mask \(B\) covering a central low-frequency band, the mixed amplitude is
+\begin{equation}
+    A_{\mathrm{mix}}=(1-B)\odot A_S+B\odot A_T,
+    \label{eq:ch2-fda}
+\end{equation}
+where \(\odot\) denotes element-wise multiplication. The low-frequency exchange alters broad intensity and contrast characteristics. The current pipeline applies this operation to DWI and FLAIR. ADC is harmonized to a consistent quantitative scale during preprocessing and is excluded from the frequency exchange so it can support diffusion-based feature selection.
+
+\subsection{Mean Teacher consistency}
+
+Mean Teacher maintains a student trained by gradient updates and a teacher whose weights follow an exponential moving average (EMA) of the student's weights~\cite{tarvainen2017,perone2019selfensembling}. With a decay parameter \(\alpha\), the teacher update is
+\begin{equation}
+    \theta_{\mathrm{tea}}\leftarrow
+    \alpha\theta_{\mathrm{tea}}+(1-\alpha)\theta_{\mathrm{stu}}.
+    \label{eq:ch2-ema}
+\end{equation}
+The teacher receives the target input, and the student receives a perturbed version of the same input. A consistency loss measures the squared difference between their predicted probabilities within the brain mask. The teacher also supplies detached target features and probability scores for the contrastive objective.
+
+\subsection{Physics-gated contrastive alignment}
+\label{sec:physics-gate}
+
+Contrastive learning brings representations of selected positive examples closer together and separates them from designated negatives. For an anchor \(z\), one positive \(z^+\), and a set of negatives \(\mathcal{N}\), the information noise-contrastive estimation (InfoNCE) form illustrates the comparison~\cite{oord2018}.
+\begin{equation}
+    \ell(z,z^+,\mathcal{N}) =
+    -\log\frac{\exp(s(z,z^+)/T)}
+                 {\exp(s(z,z^+)/T)+\sum_{n\in\mathcal{N}}\exp(s(z,n)/T)}.
+    \label{eq:infonce}
+\end{equation}
+Here \(s\) measures similarity between normalized features and \(T\) controls how strongly differences in similarity affect the loss. In the current pipeline, the choice of positives and negatives draws on three signals.
+
+\begin{itemize}
+    \item \textbf{Labeled source lesion.} Source anchors preferentially come from the lesion interior, where the source distance field places them away from the boundary.
+    \item \textbf{Candidate target lesion.} The gate selects intracranial locations with elevated normalized DWI and ADC in a configured low-diffusion range. An ADC-based prior ranks eligible candidates, with teacher probabilities contributing when sufficiently confident candidates are available. The selected target features are also averaged into a prototype.
+    \item \textbf{Source and target negatives.} Source hard negatives are background voxels in a narrow band outside the source lesion. In the source-to-target term, negatives nearer the boundary receive greater weight. Target negatives are sampled within the brain mask using criteria for lower DWI signal and higher ADC.
+\end{itemize}
+
+The loss aligns source student anchors with target teacher positives and aligns the selected target student features with the source lesion prototype. The full objective combines source segmentation, source distance supervision, target prediction consistency, and contrastive alignment. The evaluation examines how well the diffusion gate and teacher scores distinguish lesion candidates from background.
+
+\section{Segmentation evaluation}
+
+Voxel overlap, boundary placement, lesion detection, and total volume measure different aspects of a segmentation. Table~\ref{tab:ch2cover} summarizes the four measures used in the current pipeline~\cite{hernandez2022isles,taha2015}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Segmentation measures used in UDA-StrokeSeg}
+    \label{tab:ch2cover}
+    \begin{tabularx}{\textwidth}{@{}P{4.0cm}Y@{}}
+        \toprule
+        \textbf{Measure} & \textbf{Interpretation} \\
+        \midrule
+        Dice similarity coefficient (DSC) &
+        Foreground overlap, computed as twice the intersection divided by the sum of the two foreground voxel counts. \\
+        Absolute volume difference (AVD) &
+        Absolute difference in foreground volume between the predicted and reference masks, in milliliters. \\
+        Lesion-wise F1 score &
+        Harmonic mean of lesion-wise precision and recall, with detected components identified by overlap. \\
+        95th-percentile Hausdorff distance (HD95) &
+        Boundary error in millimeters. The notebook takes the larger of the two directional 95th percentiles, using each mask's surface and the distance transform of the opposing foreground. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Two masks can have similar total volume and still overlap poorly. Likewise, a model can delineate one large lesion accurately and miss several smaller lesions. Reporting these measures together captures errors that a single aggregate measure can obscure. Empty masks require defined conventions because boundary distances and some ratios otherwise have no finite value. The benchmark applies a fixed policy across the compared conditions.
+
+The experimental design uses shared-backbone baselines and component ablations to examine the contributions of augmentation, frequency adaptation, consistency, and contrastive training. Paired comparisons use scores from the same target cases across conditions. The notebook uses a Wilcoxon signed-rank test for paired differences, Holm--Bonferroni correction for multiple comparisons, and bootstrap confidence intervals to summarize uncertainty. Optional grouping by precomputed territory annotations is described in Section~\ref{sec:evaluation-ai}.
+
+\section{Software technologies and human oversight}
+\label{sec:oversight}
+
+\subsection{Medical-image processing and review technologies}
+
+NiBabel reads and writes NIfTI arrays and affines. SimpleITK performs resampling in physical coordinates, with an explicit conversion between the coordinate conventions used by the two libraries. PyTorch implements the convolutional model, its training objectives, and checkpoint-based inference~\cite{nibabeldocs2026,simpleitkdocs2026,pytorchdocs2026}. Together these tools support geometry-aware processing from multimodal input to the native-grid draft mask.
+
+The review application uses React for interface components and Cornerstone3D for image and segmentation rendering. FastAPI provides the backend framework for typed requests and access to processing functions~\cite{reactdocs2026,cornerstonedocs2026,fastapidocs2026}. The image viewer can present the draft mask alongside the original series, allowing the radiologist to inspect it in the context of the examination.
+
+\subsection{Case review and service oversight}
+
+Human-in-the-loop (HITL) oversight applies to the individual study. The system generates a provisional mask and measurements. The radiologist can inspect the image series, revise or reject the mask, and sign off the reviewed result before it is released. The stroke physician interprets the signed findings alongside the clinical record.
+
+Human-on-the-loop (HOTL) oversight applies to service operation, including monitoring, intervention, and control of deployed model versions. Separation of duties assigns clinical sign-off and technical model administration to authorized roles. Mask revisions and model-version records support traceability from the automated draft to the reviewed result~\cite{euhleg2019,lekadir2025futureai,fdatransparency2024}.
+
+\section{Summary}
+\label{sec:ch2summary}
+
+The model uses geometry-aligned DWI, ADC, and FLAIR volumes to predict a binary ischemic-lesion mask. The training approach combines segmentation and distance supervision with selective frequency adaptation, thick-slice augmentation, Mean Teacher consistency, and diffusion-based contrastive sampling. The evaluation measures overlap, lesion detection, volume, and boundary accuracy. The surrounding software restores the draft to the native DWI grid and supports specialist review before sign-off. Chapter~\ref{chapter:related} examines related work, and Chapter~\ref{ch:analysis-design} presents the system and model design.

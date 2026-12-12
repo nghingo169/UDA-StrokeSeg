@@ -1,0 +1,171 @@
+\section{DBML and physical relational model}
+
+The supplied DBML diagram makes the ERD more concrete by declaring column types,
+primary/foreign keys, nullability, and bridge relations. Figure~\ref{fig:dbml-model}
+shows the complete visual model.
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=0.92\textwidth,height=0.70\textheight,keepaspectratio]{\detokenize{diagram/UDA - StrokeSeg_ DBML.png}}
+    \caption{DBML-derived relational model supplied for UDA-StrokeSeg.}
+    \label{fig:dbml-model}
+\end{figure}
+
+Table~\ref{tab:logical-schema} maps the supplied DBML entities, fields, and
+integer types into the ERD's relational structure. Base relation names follow
+the supplied CamelCase identifiers; application-level extension relations use
+the explicit uppercase names stated below. The table preserves the DBML fields
+and represents ERD relationships that are not explicit in the image as foreign
+keys for mask storage, audit actors, and quarantine ownership. The schema also lists proposed extension relations for account management, model governance, and service-control history. These relations are design proposals beyond the supplied DBML figure. The proposed workflow also permits reports for manual reads. The report-to-mask link shown as required in the supplied schema is therefore optional in the target design when no mask is available. The report always retains its review and storage references.
+
+\section{Relational schema}
+
+In Table~\ref{tab:logical-schema}, \textbf{PK} denotes a primary key and
+\textbf{FK} a foreign key; \textit{NN} marks columns required in DBML or by
+an identifying ERD relationship. Names, integer key types, and column types for
+the base relations follow the supplied diagrams. The additional governance
+relations are explicitly identified as application-level extensions and retain
+the DBML's integer-key convention.
+
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{P{4.5cm}P{7.3cm}P{3.1cm}}
+\caption{Relational schema based on the supplied ERD/DBML, extended for runtime governance.}\label{tab:logical-schema}\\
+\toprule
+\textbf{Relation} & \textbf{Attributes, types, and keys} & \textbf{Purpose / relationship represented} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Relation} & \textbf{Attributes, types, and keys} & \textbf{Purpose / relationship represented} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+\textit{MedicalCenter} & \textit{CenterID} int (PK); \textit{CenterCode} varchar(50) (NN); \textit{CenterName} varchar(255) (NN); \textit{LicenseNumber} varchar(100); \textit{WorkingHours} varchar(100); \textit{Type} varchar(50); \textit{Tier} varchar(50); \textit{Timezone} varchar(50); \textit{Address\_\allowbreak{}Street} varchar(255); \textit{Address\_\allowbreak{}Ward} varchar(100); \textit{Address\_\allowbreak{}City} varchar(100); \textit{Address\_\allowbreak{}Country} varchar(100); \textit{Contact\_\allowbreak{}Email} varchar(100); \textit{Contact\_\allowbreak{}Website} varchar(255). & Center attributes and decomposed address; phone numbers are in \textit{MedicalCenter\_\allowbreak{}PhoneNumber}. \\
+\textit{MedicalCenter\_\allowbreak{}PhoneNumber} & \textit{CenterID} int (PK, FK, NN); \textit{PhoneNumber} varchar(20) (PK, NN). & Repeating phone numbers for a center. \\
+\textit{Department} & \textit{DeptID} int (PK); \textit{CenterID} int (FK, NN); \textit{DeptName} varchar(150) (NN); \textit{DeptDescription} text; \textit{Location\_\allowbreak{}Block} varchar(50); \textit{Location\_\allowbreak{}Level} varchar(50); \textit{Extension\_\allowbreak{}number} varchar(50). & Department belongs to a medical center. \\
+\textit{DomainLineage} & \textit{LineageID} int (PK); \textit{Source\_\allowbreak{}VersionID} int (FK, NN); \textit{Target\_\allowbreak{}VersionID} int (FK, NN); \textit{Strategy} varchar(100); \textit{BaselineTargetDice} decimal(5,4); \textit{AdaptedTargetDice} decimal(5,4); \textit{AdaptedAt} datetime. & Source-to-target model adaptation and evaluation metrics. \\
+\textit{DomainLineage\_\allowbreak{}MedicalCenter} & \textit{LineageID} int (PK, FK, NN); \textit{CenterID} int (PK, FK, NN). & Bridge between model lineage and medical centers. \\
+\textit{Scanner} & \textit{ScannerID} int (PK); \textit{DeptID} int (FK, NN); \textit{Vendor} varchar(100); \textit{ModelName} varchar(150); \textit{Description} text; \textit{FieldStrength} varchar(50). & Scanner belongs to a department and records acquisition provenance. \\
+\textit{Patient} & \textit{PatientID} int (PK); \textit{PatientName} varchar(150) (NN); \textit{Gender} varchar(20); \textit{DOB} date; \textit{CitizenID} varchar(50); \textit{BloodGroup} varchar(10); \textit{MedRecord} text; \textit{Allergies} text; \textit{Status} varchar(50); \textit{Race} varchar(50); \textit{Address\_\allowbreak{}Street} varchar(255); \textit{Address\_\allowbreak{}Ward} varchar(100); \textit{Address\_\allowbreak{}City} varchar(100); \textit{Address\_\allowbreak{}Country} varchar(100); \textit{Contact\_\allowbreak{}Email} varchar(100). & Patient demographics, direct identifiers, medical details, and contact data as shown in the ERD/DBML; phone numbers are separate. \\
+\textit{Patient\_\allowbreak{}PhoneNumber} & \textit{PatientID} int (PK, FK, NN); \textit{PhoneNumber} varchar(20) (PK, NN). & Repeating phone numbers for a patient. \\
+\textit{Encounter} & \textit{EncounterID} int (PK); \textit{PatientID} int (FK, NN); \textit{CenterID} int (FK, NN); \textit{AdmissionTime} datetime; \textit{DischargeTime} datetime; \textit{StrokeType} varchar(100); \textit{BaselineNIHSS} int; \textit{SymptomOnsetTime} datetime; \textit{MRSScore} int; \textit{Status} varchar(50). & Patient encounter at a medical center with clinical and timing fields. \\
+\textit{Study} & \textit{StudyID} int (PK); \textit{EncounterID} int (FK, NN); \textit{ScannerID} int (FK, NN); \textit{AccessionNo} varchar(100); \textit{AcquiredAt} datetime; \textit{Status} varchar(50). & Imaging study belongs to an encounter and identifies its scanner. \\
+\textit{StorageObject} & \textit{StorageID} int (PK); \textit{FileURL} varchar(500) (NN); \textit{FileType} varchar(50); \textit{FileSize} bigint; \textit{VoxelSpacing} varchar(100); \textit{Location} varchar(255). & File reference and storage/image metadata. \\
+\textit{Series} & \textit{SeriesID} int (PK); \textit{StudyID} int (FK, NN); \textit{StorageID} int (FK, NN); \textit{SeriesNumber} int; \textit{SequenceType} varchar(100); \textit{PixelSpacing} varchar(100); \textit{AffineMatrix} text; \textit{SliceThickness} decimal(10,4). & Image series and its study, storage object, and geometry. \\
+\textit{Model} & \textit{ModelID} int (PK); \textit{ModelName} varchar(150) (NN); \textit{ModelDescription} text. & Model family. \\
+\textit{ModelVersion} & \textit{VersionID} int (PK); \textit{ModelID} int (FK, NN); \textit{VersionTag} varchar(50) (NN); \textit{Configuration} text; \textit{ValidFrom} datetime; \textit{ValidTo} datetime; \textit{StartedAt} datetime; \textit{EndAt} datetime. & Versioned model configuration and validity/activation times. \\
+\textit{SegmentationMask} & \textit{MaskID} int (PK); \textit{StudyID} int (FK, NN); \textit{VersionID} int (FK, NN); \textit{StorageID} int (FK, NN); \textit{ParentMaskID} int (self-FK); \textit{RevisionNumber} int; \textit{EditNote} text; \textit{CreatedAt} datetime; \textit{DiceDiff} decimal(5,4); \textit{Creator} varchar(100); \textit{BoundingBox} text; \textit{VoxelSpacing} varchar(100). & Model-generated or revised mask and its provenance. \\
+\textit{LesionMeasurement} & \textit{MaskID} int (PK, FK, NN); \textit{MeasurementNo} int (PK, NN); \textit{Diameter} decimal(10,2); \textit{LesionVolume} decimal(10,2); \textit{ClusterCount} int; \textit{Position} varchar(100); \textit{Laterality} varchar(50); \textit{VascularTerritory} varchar(100); \textit{SeverityGrade} varchar(50); \textit{SurfaceArea} decimal(10,2). & Weak entity identified by its mask and measurement number. \\
+\textit{Employee} & \textit{EmployeeID} int (PK); \textit{DeptID} int (FK, NN); \textit{StaffName} varchar(150) (NN); \textit{Gender} varchar(20); \textit{DOB} date; \textit{CitizenID} varchar(50); \textit{LicenseNumber} varchar(100); \textit{Certification} text; \textit{Status} varchar(50); \textit{StartWorkingDate} date; \textit{EndWorkingDate} date; \textit{Address\_\allowbreak{}Street} varchar(255); \textit{Address\_\allowbreak{}Ward} varchar(100); \textit{Address\_\allowbreak{}City} varchar(100); \textit{Address\_\allowbreak{}Country} varchar(100); \textit{Contact\_\allowbreak{}Email} varchar(100). & Employee identity, department, work dates, qualifications, and contact/address data as shown; phone numbers are separate. \\
+\textit{Employee\_\allowbreak{}PhoneNumber} & \textit{EmployeeID} int (PK, FK, NN); \textit{PhoneNumber} varchar(20) (PK, NN). & Repeating phone numbers for an employee. \\
+\textit{Role} & \textit{RoleID} int (PK); \textit{RoleName} varchar(100) (NN); \textit{AccessLevel} varchar(50); \textit{Permission} text. & Role catalog with the ERD's permission and access-level attributes. \\
+\textit{Employee\_\allowbreak{}Role} & \textit{EmployeeID} int (PK, FK, NN); \textit{RoleID} int (PK, FK, NN). & Bridge implementing the employee--role relationship. \\
+\textit{CaseAssignment} & \textit{AssignmentID} int (PK); \textit{EmployeeID} int (FK, NN); \textit{StudyID} int (FK, NN); \textit{Assigned\_\allowbreak{}at} datetime (NN); \textit{SLA} datetime; \textit{CompletedAt} datetime; \textit{Status} varchar(50). & Employee assignment to a study with status and timing. \\
+\textit{ClinicalReview} & \textit{ReviewID} int (PK); \textit{EmployeeID} int (FK, NN); \textit{StudyID} int (FK, NN); \textit{ApprovedMaskID} int (FK, NULL); \textit{Decision} varchar(100); \textit{DiscrepancyType} varchar(100); \textit{Note} text; \textit{DigitalSignature} varchar(255); \textit{InputMethod} varchar(50). & Review decision and signature linked to the employee, study, and optional approved mask. \\
+\textit{Report} & \textit{ReportID} int (PK); \textit{ReviewID} int (FK, NN); \textit{MaskID} int (FK, NN); \textit{StorageID} int (FK, NN); \textit{ReportVersion} varchar(50); \textit{GeneratedAt} datetime; \textit{FinalizedAt} datetime. & Versioned report linked to its review, mask, and stored file. \\
+\textit{AuditLog} & \textit{LogID} int (PK); \textit{EmployeeID} int (FK); \textit{StudyID} int (FK, NN); \textit{Action} varchar(100) (NN); \textit{Timestamp} datetime (NN); \textit{IP} varchar(50); \textit{Device} varchar(255); \textit{PayloadSnapshot} text. & Study audit history and event context. \\
+\textit{QuarantineLog} & \textit{LogID} int (PK, FK, NN); \textit{LogNumber} int (PK, NN); \textit{StudyID} int (FK, NN); \textit{QCDetails} text; \textit{QuarantinedAt} datetime (NN); \textit{ResolvedAt} datetime. & Quarantine record for a study and its QC finding. \\
+\textit{QuarantineReason} & \textit{ReasonID} int (PK); \textit{Type} varchar(100). & Catalog of quarantine reasons. \\
+\textit{QuarantineLog\_\allowbreak{}Reason} & \textit{LogID} int (PK, FK, NN); \textit{LogNumber} int (PK, FK, NN); \textit{ReasonID} int (PK, FK, NN). & Bridge between quarantine records and reason types. \\
+\textit{USER\_\allowbreak{}ACCOUNT} & \textit{AccountID} int (PK); \textit{EmployeeID} int (FK, NN, unique); \textit{Username} varchar(100) (NN, unique); \textit{PasswordHash} varchar(255) (NN); \textit{IsActive} boolean (NN); \textit{FailedLoginCount} int (NN); \textit{LockedUntil} datetime; \textit{LastLoginAt} datetime; \textit{CreatedAt} datetime (NN). & Login credentials and account state for one employee; stores a password hash, never a plaintext password. \\
+\textit{USER\_\allowbreak{}ROLE} & \textit{AccountID} int (PK, FK, NN); \textit{RoleID} int (PK, FK, NN). & Maps login accounts to authorization roles; role definitions remain in \textit{Role}, distinct from the employee-role association. \\
+\textit{MODEL\_\allowbreak{}APPROVAL} & \textit{ApprovalID} int (PK); \textit{VersionID} int (FK, NN); \textit{ApproverEmployeeID} int (FK, NN); \textit{ApprovalType} varchar(50) (NN); \textit{Decision} varchar(50) (NN); \textit{Checklist} text; \textit{Reason} text; \textit{ApprovedAt} datetime (NN). & Separate clinical or technical approval gate for a model version; activation policy requires both gates from independent authorized actors. \\
+\textit{MODEL\_\allowbreak{}ACTIVATION\_\allowbreak{}EVENT} & \textit{ActivationEventID} int (PK); \textit{VersionID} int (FK, NN); \textit{PreviousVersionID} int (FK); \textit{ActorEmployeeID} int (FK); \textit{Action} varchar(50) (NN); \textit{Reason} text; \textit{WorkerReloadStatus} varchar(50); \textit{OccurredAt} datetime (NN). & Append-only activation or rollback history, including target version and worker reload acknowledgement. \\
+\textit{SERVICE\_\allowbreak{}CONTROL\_\allowbreak{}EVENT} & \textit{ControlEventID} int (PK); \textit{ActorEmployeeID} int (FK, NN); \textit{Action} varchar(50) (NN); \textit{Reason} text (NN); \textit{PreviousState} varchar(50); \textit{NewState} varchar(50) (NN); \textit{OccurredAt} datetime (NN). & Auditable service suspension and resumption state transitions with initiating actor and reason. \\
+\end{longtable}
+\normalsize
+
+
+The base relations reproduce the entities and attributes shown in the supplied
+canonical diagrams; the five governance relations above extend that mapping to
+support the sequence scenarios. Composite keys identify repeating phone values
+and bridge relationships. Foreign keys and policy constraints for the extension
+relations must be carried into the version-controlled DBML and migrations.
+
+\section{Relationship and key constraints}
+
+The foreign keys follow the ERD and DBML relationships: departments and
+encounters reference medical centers; scanners reference departments; encounters
+reference patients; studies reference encounters and scanners; series reference
+studies and storage objects; model versions reference models; and masks reference
+studies, model versions, storage objects, and (optionally) a parent mask. The
+\textit{Employee\_\allowbreak{}Role}, \textit{MedicalCenter\_\allowbreak{}PhoneNumber},
+\textit{Patient\_\allowbreak{}PhoneNumber}, \textit{Employee\_\allowbreak{}PhoneNumber},
+\textit{DomainLineage\_\allowbreak{}MedicalCenter}, and \textit{QuarantineLog\_\allowbreak{}Reason}
+relations implement the corresponding bridge or repeating-value relationships.
+
+The DBML links reports to reviews, masks, and stored objects; clinical reviews
+to employees, studies, and an optional approved mask; and assignments to
+employees and studies. The ERD additionally links masks to storage objects, audit
+records to employees, and quarantine records to audit records; the corresponding
+foreign-key columns are included in the relational mapping above. The
+\textit{QuarantineLog} weak-entity key is represented by
+\textit{(LogID, LogNumber)}, so the DBML image should be regenerated with this
+composite key and the added ERD foreign keys. The \textit{DomainLineage} source
+and target version columns are separate references
+to model versions. The employee's department and work dates remain on
+\textit{Employee}, as drawn in DBML. These descriptions report the supplied
+mapping and do not add composite constraints absent from the diagram.
+
+The supplied diagrams show primary/foreign keys and selected not-null markers,
+but do not specify every uniqueness, check, or referential-action rule. Those
+rules must be made explicit in the canonical DBML and migrations before
+implementation; this section does not claim that unstated constraints already
+exist. The relational mapping also does not currently connect
+\textit{ClinicalReview} to a specific \textit{CaseAssignment} row. If the
+application requires that provenance link, it must be added to the ERD and DBML
+before the schema is treated as implementation-ready.
+
+Foreign-key deletion behavior is likewise not fully specified by the supplied
+model. Retention and deletion rules for patients, staff, studies, assignments,
+reviews, reports, masks, and audit records should preserve clinical provenance
+and satisfy the applicable governance policy; cascades must not remove clinical
+or audit history unintentionally.
+
+\section{Normalization, storage, and security}
+
+The diagrams decompose repeated phone numbers and several many-to-many
+relationships into separate relations. They also preserve the ERD's weak
+measurement entity using the composite key \textit{(MaskID, MeasurementNo)}.
+The employee department relationship is represented as it appears in the DBML,
+with \textit{DeptID}, \textit{StartWorkingDate}, and \textit{EndWorkingDate} on
+\textit{Employee}; the canonical table does not substitute a different
+employment bridge. A formal normal-form claim is deferred until functional
+dependencies and the treatment of historical department memberships are
+confirmed against the source diagrams.
+
+The canonical schema contains direct patient and staff identifiers and other
+sensitive attributes. \textit{PatientName}, \textit{CitizenID}, dates of birth,
+addresses, contact information, medical records, and allergies therefore require
+restricted access and appropriate protection at rest and in transit. Routine
+logs, dashboards, and exports should expose only the fields required for their
+authorized purpose. This is an access and handling control; it does not remove
+columns shown in the ERD/DBML. In particular, the audit payload must be
+sanitized so that it does not copy direct identifiers or unrestricted request
+data.
+
+\textit{StorageObject} stores the file URL, type, size, voxel spacing, and
+location fields shown in DBML. Image and report bytes remain outside the
+relational database; API responses must not reveal raw storage locations without
+authorized, time-limited access. Index definitions, encryption details, backup
+and retention controls, and database-vendor-specific migrations are not fully
+specified in the diagrams and must be finalized before deployment.
+
+Table~\ref{tab:logical-schema} is a logical design based on the supplied
+ERD/DBML plus the stated runtime-governance extensions; it is not a claim that
+the database has been implemented or validated. The extended mapping must be
+maintained in the canonical DBML/ERD and reflected in a versioned migration
+before implementation.
+
+
+\section{Implemented PostgreSQL mapping}
+
+The conceptual entities in Figure~\ref{fig:conceptual-erd} and the DBML in Figure~\ref{fig:dbml-model} describe the logical design. The local deployment initializes its physical schema from \nolinkurl{ops/docker/postgres/init/}. The implementation uses \texttt{app\_user} and \texttt{user\_role} for identities and role mappings, \texttt{study} and \texttt{study\_responsibility} for cases and their relationships, and \texttt{series} and \texttt{storage\_object} for imaging metadata and storage references. \texttt{model\_version} and \texttt{inference\_task} track draft provenance.
+
+The runtime stores mask versions in \texttt{segmentation\_mask}. It stores editable binary snapshots with geometry, edit reason and digest in \texttt{mask\_revision\_snapshot}, and statistics in \texttt{lesion\_measurement}. The runtime measurement table uses a \texttt{measurement\_id} primary key and references the mask. The logical design in Table~\ref{tab:logical-schema} models measurements with a mask-scoped composite key. The sign-off path writes the report and persists selected mask and evaluation information. The complete linkage from hospital intake through PDF release remains a verification item.

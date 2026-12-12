@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+    \centering
+    \caption{Representative supervised segmentation methods}
+    \label{tab:model-families}
+    \small\linespread{1.12}\selectfont
+    \begin{tabularx}{\textwidth}{@{}P{4.35cm}YY@{}}
+        \toprule
+        \textbf{Method} & \textbf{Principal design} & \textbf{Relevance to the review} \\
+        \midrule
+        nnU-Net \cite{isensee2021nnunet} & Self-configuring U-Net training and preprocessing pipeline & General supervised segmentation reference \\
+        Swin UNETR \cite{hatamizadeh2022swin} & Hierarchical Transformer encoder and convolutional decoder & Volumetric architecture evaluated on brain tumor segmentation \\
+        NVAUTO \cite{siddique2022nvauto} & SegResNet-based ensemble using DWI and ADC & Stroke-specific challenge submission \\
+        DeepISLES \cite{deepisles2025} & Ensemble of complementary ISLES 2022 submissions & Stroke-specific reference with external cohort evaluation \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

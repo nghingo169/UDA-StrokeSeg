@@ -1,0 +1,61 @@
+\section{Related scientific studies}\label{sec:related-studies}\label{sec:review-method}
+
+The literature on ischemic stroke lesion segmentation addresses two questions relevant to this project. The first concerns the accuracy of a model trained with expert annotations. The second concerns how that model transfers to a center with different acquisition conditions and limited access to annotations. The following review considers the imaging inputs and reference masks, access to target images and labels, the adaptation mechanism, and the evaluation cohort. The software comparison in Section~\ref{sec:comparative-analysis} also considers clinician interaction and the evidence available to reproduce a comparison.
+
+\subsection{Supervised segmentation and benchmark data}\label{sec:related-supervised}
+
+Supervised segmentation uses expert masks to train a model to identify lesion voxels. The Ischemic Stroke Lesion Segmentation (ISLES) 2022 benchmark contains 400 magnetic resonance imaging (MRI) examinations from three centers, of which 250 form the public annotated development release and 150 form the challenge test set. Each examination includes diffusion-weighted imaging (DWI), an apparent diffusion coefficient (ADC) map, and fluid-attenuated inversion recovery (FLAIR). The reference mask delineates one ischemic-lesion class. This combination of imaging inputs and annotations provides the basis for the present study's three-dimensional (3D) segmentation task~\cite{hernandez2022isles}.
+
+Table~\ref{tab:related-datasets} compares public benchmarks by imaging input and annotation target. These differences affect what a benchmark can establish. For example, annotations on non-contrast computed tomography (NCCT) reflect what is delineated on the CT examination, even when paired DWI informs the annotation. Similarly, a lesion mask on a post-treatment examination reflects the infarct at a different time from a mask annotated on the admission study.
+
+\input{sections/2.Related-works/datasets-and-models.tex}
+
+Supervised models also differ in how they use the available images. As shown in Table~\ref{tab:model-families}, nnU-Net standardizes network and preprocessing configuration, whereas the ISLES challenge submissions explored model ensembles and different combinations of MRI inputs. DeepISLES combined complementary challenge submissions and evaluated the resulting ensemble on an external cohort of 1,685 cases collected across 11 scanners. This evaluation provides evidence for the transfer of a fixed model to diverse acquisitions. Estimating the benefit of adapting at a new center requires a comparison of adapted and unadapted models on the same target cases~\cite{isensee2021nnunet,deepisles2025}.
+
+\input{sections/2.Related-works/supervised-models.tex}
+
+\subsection{Domain shift between stroke centers}\label{sec:related-shift}
+
+Differences in scanner vendor, acquisition protocol, spatial resolution, and patient populations can change the distribution of images and lesions seen at a new center. Alis et al.~\cite{alis2021intervendor} reported internal median Dice scores of 0.858 and 0.857 for DWI segmentation models trained on data from two scanner vendors. The corresponding scores fell to 0.734 and 0.756 in cross-vendor testing. Fine-tuning with annotated images from the other vendor recovered part of the loss. The study demonstrates the practical importance of external evaluation and the potential value of local annotations.
+
+Ryu et al.~\cite{ryu2025infarct} found that increasing the size and diversity of a multicenter DWI training set improved infarct segmentation. They also reported gains from fine-tuning with annotated external cases, especially when the initial training set was small. These findings support two experimental choices for the present study. A source-only model provides a measure of transfer under the selected acquisition shift, and a supervised target model provides a reference for the performance attainable with the available target annotations. The two references establish the context for evaluating adaptation using target images alone.
+
+In the project notebook, the source group comprises thin-slice examinations from Center~1 with 3D FLAIR, and the principal target group comprises thick-slice DWI examinations from Center~2. The comparison therefore reflects a combined center and acquisition shift. A controlled slice-thickness augmentation condition can test whether simulated through-plane degradation improves transfer, while the held-out target cohort measures performance under the observed combination of differences.
+
+\subsection{Unsupervised domain adaptation}\label{sec:related-uda}
+
+Unsupervised domain adaptation (UDA) uses images from the target domain without their annotations during adaptation. The reviewed studies address shift in image appearance, feature distributions, or model predictions~\cite{guan2022survey}. Table~\ref{tab:uda-families} summarizes representative mechanisms and the settings in which they were tested.
+
+Fourier domain adaptation (FDA) exchanges low-frequency amplitude information between source and target images. Yang and Soatto~\cite{yang2020fda} evaluated the method on natural-image semantic segmentation. Its application to stroke MRI raises a channel-specific concern because ADC values carry quantitative diffusion information. UDA-StrokeSeg applies the exchange to DWI and FLAIR and preserves the ADC scale for target candidate selection. A separate approach aligns features through a domain discriminator. Kamnitsas et al.~\cite{kamnitsas2017uda} applied adversarial alignment to volumetric brain injury segmentation and demonstrated transfer across MRI acquisition conditions.
+
+A second line of work uses the model's predictions to learn from unannotated target images. Mean Teacher updates a teacher network from a moving average of the student weights and uses teacher predictions as consistency targets~\cite{tarvainen2017,perone2019selfensembling}. In acute ischemic stroke (AIS), Roca et al.~\cite{roca2026isla} applied this strategy in ISLA-MT and evaluated it on an independent multicenter cohort of 590 cases. Wang et al.~\cite{wang2023mmsseu} examined a source-free setting, in which adaptation starts from a pretrained model and proceeds without access to source images. Their method refined target pseudo-labels using uncertainty estimates and increased the reported Dice score from 0.5816 to 0.6878 on the ISLES 2015 subacute lesion task. The source-accessible protocol in the present study also uses labeled source features during adaptation.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Representative domain adaptation studies and their evaluation settings}
+    \label{tab:uda-families}
+    \small\linespread{1.12}\selectfont
+    \begin{tabularx}{\textwidth}{@{}P{4.35cm}YY@{}}
+        \toprule
+        \textbf{Study} & \textbf{Adaptation mechanism} & \textbf{Evaluation setting} \\
+        \midrule
+        Yang and Soatto \cite{yang2020fda} & Low-frequency amplitude exchange & Synthetic-to-real semantic segmentation in natural images \\
+        Kamnitsas et al. \cite{kamnitsas2017uda} & Adversarial alignment at multiple feature levels & Volumetric brain injury segmentation across MRI acquisitions \\
+        Perone et al. \cite{perone2019selfensembling} & Teacher--student prediction consistency & Spinal cord gray matter segmentation across MRI centers \\
+        Roca et al. \cite{roca2026isla} & Mean Teacher adaptation of a stroke segmentation ensemble & External multicenter diffusion MRI cohort \\
+        Wang et al. \cite{wang2023mmsseu} & Uncertainty-guided target pseudo-label refinement & Source-free transfer from ISLES 2022 to the ISLES 2015 subacute task \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The studies establish that unannotated images can help adaptation in several settings. Cohort composition, input modalities, access to source data, and baseline strength all vary across the studies. A matched comparison of source-only training, augmentation, and Mean Teacher under one center split is therefore needed to assess the contribution of additional adaptation components in this project.
+
+\subsection{Contrastive learning and spatial priors}\label{sec:related-contrastive}
+
+Contrastive learning depends on how positive and negative feature examples are selected. Chaitanya et al.~\cite{chaitanya2020contrastive} used corresponding volume partitions to form global positive pairs and also examined local image regions. Zeng et al.~\cite{zeng2021pcl} used relative slice position to select positives in volumetric medical images. These studies establish positional pairing as a useful option when anatomy is broadly aligned. Lesion occurrence and shape can vary substantially within a shared anatomical region, so the same location in two patients provides limited evidence of matching lesion status.
+
+In cross-domain segmentation, En and Guo~\cite{en2024dpcl} used dynamically updated class prototypes for cardiac CT and MRI. Kuang et al.~\cite{mscda2023} compared features at voxel or pixel level and at the level of class centroids for cross-domain breast MRI. These approaches make pair selection explicit, but target labels must be inferred from predictions. A small ischemic lesion makes errors in this step consequential because an inaccurate target foreground candidate can move the source lesion representation toward normal tissue.
+
+Spatial information can also be introduced through an atlas. AdaAtlas uses agreement with a learned atlas during test-time adaptation in organ segmentation~\cite{guo2023adaatlas}. The arterial territory atlas of Liu et al.~\cite{liu2023arterial} instead serves the notebook as a post-inference anatomical reference in Stage~7 (Section~\ref{sec:stage7-design}). The training objective selects candidates using diffusion evidence and teacher features and uses the source signed distance field to identify difficult background samples.
+
+Thick slices can combine lesion and surrounding tissue within the same voxel, weakening the diffusion signal used to select a target candidate. Candidate quality and segmentation performance therefore answer different questions. An audit of the selected candidates can identify missed lesions or background contamination in the diffusion gate, while a matched ablation can estimate the contribution of the complete contrastive objective to the target segmentation.

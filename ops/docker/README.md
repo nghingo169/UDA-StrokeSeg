@@ -16,22 +16,18 @@ PostgreSQL is available at `postgresql://uda:uda_dev_password@localhost:5432/uda
 Kafka is available to local applications at `localhost:9092`; Kafka UI is at `http://localhost:8080`.
 The Compose file uses Apache's official `apache/kafka:4.1.2` image. Its environment variables use the official `KAFKA_*` names rather than Bitnami's `KAFKA_CFG_*` names.
 
-The PostgreSQL schema is initialized in order from `ops/docker/postgres/init/001_schema.sql` through `005_seed_demo_data.sql`. The final script creates the synthetic HRM directory, studies, DICOM metadata, AI tasks/masks/measurements, reports, consultations, audit events, and quarantine records used by the full-flow demo. All demo accounts use the password `Pass@123` through the API demo-auth adapter; passwords are not stored in PostgreSQL.
+Docker initializes PostgreSQL in filename order through `008_mask_revision_snapshots.sql`. `005_seed_demo_data.sql` creates the synthetic records for the workspace demo. Use that seed only on demo databases. The API demo-auth adapter handles the demo accounts.
 
-The init scripts only run when the database volume is first created. For a fresh demo database:
+For an existing local demo volume, apply `006_implicit_clinical_evaluation.sql`, `007_isles_reference_masks.sql`, then `008_mask_revision_snapshots.sql` before running the updated API. The scripts can be reapplied. The second script corrects earlier ISLES imports while retaining mask IDs and signed report data. A report can display a signed overlay when its release captured a mask snapshot. Do not apply demo seeds or demo-only model registration to a clinical database.
 
-```powershell
-docker compose -f ops/docker/docker-compose.dev.yml down -v
-docker compose -f ops/docker/docker-compose.dev.yml up -d
-```
-
-If the volume already contains the schema, run the seed manually from the PostgreSQL container:
+The init scripts run when the database volume is first created. To load sample records into an existing demo-only database with the schema already applied, pipe the seed to `psql` from PowerShell.
 
 ```powershell
-docker compose -f ops/docker/docker-compose.dev.yml exec -T postgres psql -U uda -d uda_strokeseg < ops/docker/postgres/init/005_seed_demo_data.sql
+Get-Content -Raw ops/docker/postgres/init/005_seed_demo_data.sql |
+  docker compose -f ops/docker/docker-compose.dev.yml exec -T postgres psql -v ON_ERROR_STOP=1 -U uda -d uda_strokeseg
 ```
 
-Then start the API with `UDA_DEMO_MODE=false` to exercise the PostgreSQL-backed HRM lookup. The supported demo logins are `lena.morgan` (radiologist), `priya.shah` (radiologist), `maya.harris` (physician), `thomas.nguyen` (HoD), `alex.nguyen` (IT), and `noah.williams` (radiologist), all with password `Pass@123`.
+Configure `UDA_DATABASE_URL` and `UDA_DEMO_PASSWORD` on the API, then sign in using a [seeded account](../../README.md#seeded-demo-accounts). The seed includes study metadata. MRI viewing requires series linked to accessible image files.
 
 Recommended Kafka event keys are the aggregate ID (`study_id`, `mask_id`, or `task_id`). Event payloads should contain `event_id`, `event_type`, `occurred_at`, `producer`, `schema_version`, and `data`; do not put DICOM pixels or credentials in Kafka.
 

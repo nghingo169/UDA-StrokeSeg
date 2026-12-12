@@ -1,5 +1,23 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { saveClinicalNote } from "../../services/demoApi";
+import { saveClinicalNote } from "../../services/workspaceApi";
+
+type DictationMode = "append" | "replace";
+type SpeechResultLike = ArrayLike<{ transcript: string }>;
+type SpeechEventLike = { results: ArrayLike<SpeechResultLike> };
+type SpeechRecognitionLike = {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: SpeechEventLike) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+type SpeechWindow = Window & {
+  SpeechRecognition?: new () => SpeechRecognitionLike;
+  webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+};
 
 export function clearClinicalDraft(draftKey: string) {
   try {
@@ -50,7 +68,6 @@ export function ClinicalComposer({
   label,
   value,
   onChange,
-  voiceText,
   placeholder,
   notify,
   metricText,
@@ -61,13 +78,13 @@ export function ClinicalComposer({
   helper,
   error,
   onBlur,
+  onDictationCommit,
   chrome = "full",
   hideLabel = false,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  voiceText: string;
   placeholder: string;
   notify: (message: string) => void;
   metricText?: string;
@@ -79,13 +96,19 @@ export function ClinicalComposer({
   helper?: string;
   error?: string;
   onBlur?: () => void;
+  onDictationCommit?: (mode: DictationMode) => void;
   /** Studio review uses a mic and save indicator only. */
   chrome?: "full" | "minimal";
   hideLabel?: boolean;
 }) {
   const helpId = useId();
   const [recording, setRecording] = useState(false);
+  const [dictationMode, setDictationMode] = useState<DictationMode>("append");
+  const [transcript, setTranscript] = useState("");
   const internalChange = useRef(false);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const discardTranscript = useRef(false);
+  const transcriptRef = useRef("");
   const [saveStatus, setSaveStatus] = useState<NoteSaveStatus>("idle");
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const latestValue = useRef(value);
@@ -115,7 +138,7 @@ export function ClinicalComposer({
     }
   }, [draftKey]);
 
-  const persistNote = (source: "auto" | "manual", nextValue = latestValue.current) => {
+  const persistNote = async (source: "auto" | "manual", nextValue = latestValue.current) => {
     setSaveStatus("saving");
     if (draftKey) {
       try {
@@ -128,16 +151,22 @@ export function ClinicalComposer({
         /* local draft persistence is best-effort */
       }
       const studyId = draftKey.split(":")[0];
-      if (syncStudyNote && studyId.startsWith("AIS-")) {
-        void saveClinicalNote(studyId, nextValue, source).catch(() => undefined);
+      if (syncStudyNote && draftKey.endsWith(":radiologist-note")) {
+        try {
+          await saveClinicalNote(studyId, nextValue, source);
+        } catch {
+          setSaveStatus("dirty");
+          if (source === "manual") notify("Could not save the note to the database.");
+          return;
+        }
       }
     }
-    window.setTimeout(() => {
+    if (latestValue.current === nextValue) {
       const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       setLastSavedAt(stamp);
       setSaveStatus("saved");
-      if (source === "manual") notify("Clinical note saved");
-    }, source === "manual" ? 280 : 420);
+      if (source === "manual") notify(syncStudyNote ? "Clinical note saved" : "Draft saved in this browser");
+    }
   };
 
   const queueAutoSave = (nextValue: string) => {
@@ -155,21 +184,72 @@ export function ClinicalComposer({
   useEffect(() => {
     return () => {
       if (saveTimer.current) window.clearTimeout(saveTimer.current);
+      recognitionRef.current?.stop();
     };
   }, []);
 
   const toggleRecording = () => {
     if (disabled) return;
     if (recording) {
-      const next = `${value}${value.trim() ? "\n" : ""}${voiceText}`;
-      internalChange.current = true;
-      onChange(next);
-      setRecording(false);
-      notify("Voice transcript added - review the text before saving");
-      queueAutoSave(next);
+      recognitionRef.current?.stop();
       return;
     }
-    setRecording(true);
+    const speechWindow = window as SpeechWindow;
+    const SpeechRecognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      notify("Voice dictation is unavailable in this browser. Continue by typing the note.");
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    discardTranscript.current = false;
+    transcriptRef.current = "";
+    setTranscript("");
+    recognition.onresult = (event) => {
+      const words: string[] = [];
+      for (let index = 0; index < event.results.length; index += 1) {
+        words.push(event.results[index][0]?.transcript ?? "");
+      }
+      transcriptRef.current = words.join(" ").trim();
+      setTranscript(transcriptRef.current);
+    };
+    recognition.onerror = (event) => {
+      discardTranscript.current = true;
+      setRecording(false);
+      notify(`Voice dictation failed (${event.error}). Check microphone access and try again.`);
+    };
+    recognition.onend = () => {
+      recognitionRef.current = null;
+      setRecording(false);
+      if (discardTranscript.current) return;
+      const spokenText = transcriptRef.current.trim();
+      if (!spokenText) return;
+      const next =
+        dictationMode === "replace"
+          ? spokenText
+          : `${latestValue.current}${latestValue.current.trim() ? "\n" : ""}${spokenText}`;
+      internalChange.current = true;
+      onChange(next);
+      onDictationCommit?.(dictationMode);
+      queueAutoSave(next);
+      notify("Dictation added. Review the note before signing.");
+    };
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+      setRecording(true);
+    } catch (cause) {
+      recognitionRef.current = null;
+      setRecording(false);
+      notify(
+        `Voice dictation could not start: ${
+          cause instanceof Error ? cause.message : "check microphone access and try again."
+        }`,
+      );
+    }
   };
 
   const saveLabel =
@@ -227,7 +307,7 @@ export function ClinicalComposer({
               <i key={index} style={{ height: `${height}px` }} />
             ))}
           </div>
-          <small>Tap stop when finished</small>
+          <small>{transcript || "Listening for dictation…"}</small>
         </div>
       )}
       <div className={`composer-toolbar ${chrome === "minimal" ? "composer-toolbar-minimal" : ""}`}>
@@ -241,6 +321,21 @@ export function ClinicalComposer({
           </span>
         )}
         <div className="composer-toolbar-actions">
+          {chrome === "minimal" && (
+            <div className="dictation-modes" role="group" aria-label="Dictation mode">
+              {(["append", "replace"] as const).map((mode) => (
+                <button
+                  type="button"
+                  key={mode}
+                  aria-pressed={dictationMode === mode}
+                  disabled={disabled || recording}
+                  onClick={() => setDictationMode(mode)}
+                >
+                  {mode === "append" ? "Append" : "Replace"}
+                </button>
+              ))}
+            </div>
+          )}
           {chrome === "full" && (
             <>
           {onInsertDraft && (

@@ -1,4 +1,4 @@
-"""PostgreSQL-backed compatibility aggregate for domains not yet fully normalized."""
+"""Persist workspace events and consultation details in PostgreSQL."""
 from __future__ import annotations
 
 import json
@@ -7,48 +7,57 @@ from typing import Any, Callable
 
 from sqlalchemy import text
 
-from app.db.domain import sync_consultations, write_audit
+from app.db.domain import load_consultations, sync_consultations, write_audit
 from app.db.session import SessionLocal
-from app.demo_store import _seed
-from app.core.config import settings
+
+
+# Retain the existing row key so deployed workspaces keep their saved activity.
+_STATE_KEY = "demo"
+
+
+def _workspace(db, saved: dict[str, Any] | None) -> dict[str, Any]:
+    saved = saved or {}
+    consultations = {item["id"]: item for item in load_consultations(db)}
+    for item in saved.get("Consultation", []):
+        if item["id"] in consultations:
+            consultations[item["id"]] = item
+    return {
+        "Consultation": list(consultations.values()),
+        "notifications": [
+            item for item in saved.get("notifications", []) if item.get("consultation_id")
+        ],
+        "chart_addenda": saved.get("chart_addenda", {}),
+        "hrm_last_sync": saved.get("hrm_last_sync"),
+    }
 
 
 def snapshot() -> dict[str, Any]:
-    if settings.demo_mode:
-        from app.demo_store import store as demo_store
-
-        return demo_store.snapshot()
-    with SessionLocal.begin() as db:
-        row = db.execute(text("SELECT state FROM app_state WHERE state_key = 'demo' FOR UPDATE")).scalar_one_or_none()
-        if row is None:
-            state = _seed()
-            db.execute(text("INSERT INTO app_state(state_key, state) VALUES ('demo', CAST(:state AS jsonb))"), {"state": json.dumps(state)})
-            return deepcopy(state)
-        return deepcopy(row)
+    with SessionLocal() as db:
+        saved = db.execute(
+            text("SELECT state FROM app_state WHERE state_key = :key"), {"key": _STATE_KEY}
+        ).scalar_one_or_none()
+        return _workspace(db, saved)
 
 
 def mutate(fn: Callable[[dict[str, Any]], Any]) -> Any:
-    if settings.demo_mode:
-        from app.demo_store import store as demo_store
-
-        return demo_store.mutate(fn)
     with SessionLocal.begin() as db:
-        row = db.execute(text("SELECT state FROM app_state WHERE state_key = 'demo' FOR UPDATE")).scalar_one_or_none()
-        state = row or _seed()
+        db.execute(
+            text("INSERT INTO app_state (state_key, state) VALUES (:key, '{}') ON CONFLICT DO NOTHING"),
+            {"key": _STATE_KEY},
+        )
+        saved = db.execute(
+            text("SELECT state FROM app_state WHERE state_key = :key FOR UPDATE"), {"key": _STATE_KEY}
+        ).scalar_one()
+        state = _workspace(db, saved)
+        before = {item["id"]: deepcopy(item) for item in state["Consultation"]}
         result = fn(state)
-        sync_consultations(db, state.get("Consultation", []))
-        db.execute(text("""
-            INSERT INTO app_state(state_key, state, updated_at)
-            VALUES ('demo', CAST(:state AS jsonb), now())
-            ON CONFLICT (state_key) DO UPDATE SET state = EXCLUDED.state, updated_at = now()
-        """), {"state": json.dumps(state)})
+        sync_consultations(db, [item for item in state["Consultation"] if before.get(item["id"]) != item])
+        db.execute(
+            text("UPDATE app_state SET state = CAST(:state AS jsonb), updated_at = now() WHERE state_key = :key"),
+            {"key": _STATE_KEY, "state": json.dumps(state)},
+        )
         return result
 
 
 def audit(event: str, actor: str, resource: str, result: str = "OK") -> None:
-    if settings.demo_mode:
-        from app.demo_store import store as demo_store
-
-        demo_store.audit(event, actor, resource, result)
-        return
     write_audit(event, actor, resource, result)

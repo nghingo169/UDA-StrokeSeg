@@ -1,5 +1,4 @@
-﻿/* Cross-role layout guardrails: keep dense clinical screens readable without overlap. */
-.sketch-app { overflow-x: hidden; }
+/* Cross-role layout guardrails: keep dense clinical screens readable without overlap. */
 .sketch-app .page, .sketch-app .panel, .sketch-app .metric-card, .sketch-app .page-intro,
 .sketch-app .workspace, .sketch-app section, .sketch-app article { min-width: 0; box-sizing: border-box; }
 .sketch-app .page-intro { align-items: flex-start; flex-wrap: wrap; }
@@ -14,9 +13,7 @@
 .sketch-app .sketch-tools { flex-wrap: wrap; }
 .sketch-app .sketch-filters { flex-wrap: wrap; min-width: 0; }
 @media (max-width: 900px) {
-  .sketch-app .page { padding: 18px 16px 28px; }
-  .sketch-app .page-intro h1 { font-size: 22px; }
-  .sketch-app .app-main { margin-left: 0; }
+  .sketch-app .page-intro h1 { font-size: 24px; font-weight: var(--fw-bold); letter-spacing: -0.035em; line-height: 1.15; }
   .sketch-app .sidebar { transform: translateX(-100%); }
   .sketch-app .sidebar.open { transform: translateX(0); }
   .sketch-app .topbar { display: flex; }
@@ -32,17 +29,14 @@
   .sketch-app .sketch-search { flex: 1 1 180px; width: auto; }
 }
 
-/* Final system-wide UI normalization. Keep this layer last so legacy page rules
-   cannot reintroduce font, spacing, border and overflow mismatches. */
-.app-shell *, .auth-page * { box-sizing: border-box; }
-.app-shell { overflow-x: hidden; }
+/* Shared panel layout, typography and keyboard focus. */
+.app-shell * { box-sizing: border-box; }
 .app-shell h1, .app-shell h2, .app-shell h3, .app-shell h4,
 .app-shell p, .app-shell ul, .app-shell ol, .app-shell dl { overflow-wrap: anywhere; }
 .app-shell h1, .app-shell h2, .app-shell h3, .app-shell h4 { line-height: 1.2; }
 .app-shell p { line-height: 1.5; }
 .app-shell button, .app-shell input, .app-shell select, .app-shell textarea { line-height: 1.35; }
-.app-shell button:focus-visible, .app-shell a:focus-visible, .app-shell input:focus-visible,
-.app-shell select:focus-visible, .app-shell textarea:focus-visible { outline: 3px solid #5f8cf2; outline-offset: 2px; }
+.app-shell button:focus-visible, .app-shell a:focus-visible, .app-shell input:focus-visible, .app-shell select:focus-visible, .app-shell textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .page > *, .workspace > *, .workspace-top > *, .workspace-actions > *, .intro-actions > * { min-width: 0; }
 .panel, .metric-card, .clinical-panel, .workspace, .empty-state { overflow: hidden; }
 .panel-body, .table-scroll, .worklist-scroll { max-width: 100%; overflow-x: auto; }
@@ -62,14 +56,12 @@ th, td { overflow-wrap: anywhere; }
 .viewer-layout { min-width: 0; }
 .clinical-panel { min-width: 0; }
 @media (max-width: 1100px) {
-  .page { padding-inline: clamp(16px, 3vw, 28px); }
   .viewer-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(420px, 1fr) auto; }
   .clinical-panel { max-height: none; width: auto; }
   .workspace-top { align-items: flex-start; flex-wrap: wrap; }
   .workspace-actions { margin-left: 0; flex-wrap: wrap; }
 }
 @media (max-width: 700px) {
-  .page { padding: 16px 14px 28px; }
   .topbar { padding-inline: 14px; gap: 10px; }
   .topbar-title { min-width: 0; flex: 1; }
   .topbar-title span { display: none; }
@@ -86,24 +78,21 @@ th, td { overflow-wrap: anywhere; }
 .password-toggle {
   position: absolute;
   right: 4px;
-  top: 12px;
-  width: 32px;
-  height: 32px;
   display: grid;
   place-items: center;
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #526475;
+  color: var(--ink);
   cursor: pointer;
 }
-.field-help { display: block; margin-top: 6px; color: #526475; font-size: 12px; font-weight: 400; }
-.field-error { display: block; margin-top: 4px; color: #b53f3f; font-size: 12px; font-weight: 700; }
+.field-help { display: block; margin-top: 6px; color: var(--ink); font-size: 12px; font-weight: 400; }
+.field-error { display: block; margin-top: 4px; color: var(--status-critical); font-size: 12px; font-weight: 700; }
 .sign-actions { display: flex; gap: 8px; }
 .sign-actions .secondary-button,
 .sign-actions .primary-button { flex: 1; min-height: 44px; }
 .sketch-studio .studio-sign,
-.sketch-studio .studio-decision { display: grid; gap: 12px; }
+.sketch-studio .studio-decision { display: grid; gap: 8px; }
 .sketch-studio .studio-sign .section-title,
 .sketch-studio .studio-decision .section-title { margin-bottom: 0; }
 .sketch-studio .volume-result strong {
@@ -116,14 +105,14 @@ th, td { overflow-wrap: anywhere; }
   font-weight: 700;
   margin-left: 4px;
   line-height: 1;
-  color: #1d2f40;
+  color: var(--ink);
 }
 .sketch-studio .quality-flat {
   display: grid;
   gap: 12px;
   margin-top: 4px;
   padding-top: 12px;
-  border-top: 1px solid #edf2f4;
+  border-top: 1px solid var(--line);
 }
 .sketch-studio .quality-row {
   display: flex;
@@ -133,7 +122,7 @@ th, td { overflow-wrap: anywhere; }
 }
 .sketch-studio .quality-row > span {
   flex: 1 0 100%;
-  color: #526475;
+  color: var(--ink);
   font-size: 12px;
   font-weight: 700;
 }
@@ -141,10 +130,10 @@ th, td { overflow-wrap: anywhere; }
 .sketch-studio .utility-scale-options button {
   min-height: 48px;
   padding: 4px 8px;
-  border: 1px solid #d8e0e7;
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
-  background: #fff;
-  color: #33485c;
+  background: var(--surface);
+  color: var(--ink);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
@@ -152,9 +141,9 @@ th, td { overflow-wrap: anywhere; }
 }
 .sketch-studio .quality-row > button.active,
 .sketch-studio .utility-scale-options button.active {
-  color: #175f78;
-  border-color: #8ebbc7;
-  background: #eaf5f6;
+  color: var(--ink);
+  border-color: var(--accent);
+  background: var(--active-bg);
 }
 .sketch-studio .quality-row.utility-scale { display: grid; gap: 8px; }
 .sketch-studio .utility-scale-options {
@@ -167,23 +156,27 @@ th, td { overflow-wrap: anywhere; }
   width: 100%;
   flex-direction: row;
   font-size: 12px;
-  padding: 4px;
+  font-weight: 700;
+  padding: 4px 8px;
+  white-space: normal;
+  min-height: 36px;
+  height: auto;
 }
-.sketch-studio .disposition-options { display: grid; gap: 6px; }
 .sketch-studio .clinical-composer > textarea { min-height: 72px; }
 
 .sketch-studio .clinical-panel .section-title > span {
   color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 18px;
+  font-family: var(--font-display);
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0;
-  line-height: 1.3;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 .sketch-studio .clinical-panel .section-title b {
   padding: 2px 8px;
   color: var(--ink);
-  background: #e8eef4;
+  background: var(--line-strong);
   font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
@@ -208,9 +201,11 @@ th, td { overflow-wrap: anywhere; }
 .sketch-studio .clinical-panel .sign-requirements,
 .sketch-studio .clinical-panel .composer-heading label {
   color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.5;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.3;
 }
 .sketch-studio .clinical-panel .patient-summary dd,
 .sketch-studio .clinical-panel .measurement-grid strong,
@@ -228,14 +223,21 @@ th, td { overflow-wrap: anywhere; }
 .sketch-studio .clinical-panel .volume-result strong,
 .sketch-studio .clinical-panel .volume-result small {
   color: var(--ink);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
 }
-.sketch-studio .clinical-panel .ai-suggestion li,
+.sketch-studio .clinical-panel .volume-result strong {
+  font-size: 24px;
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.035em;
+}
+.sketch-studio .clinical-panel .volume-result small {
+  font-size: 14px;
+  font-weight: 700;
+}
 .sketch-studio .clinical-panel .collapse-panel,
-.sketch-studio .clinical-panel .collapse-trigger,
-.sketch-studio .clinical-panel .disposition-options button {
+.sketch-studio .clinical-panel .collapse-trigger {
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
@@ -251,25 +253,57 @@ th, td { overflow-wrap: anywhere; }
   line-height: 1.5;
 }
 .sketch-studio .note-title {
-  align-items: flex-start;
+  align-items: center;
   gap: 8px 12px;
 }
-.sketch-studio .note-header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px 12px;
-}
-.sketch-studio .note-text-button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #176b87;
-  font-size: 14px;
+.clinical-note-status {
+  flex: none;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--surface-raised);
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
+}
+.clinical-note-status:is(.editing, .verified) {
+  background: var(--active-bg);
+  border-color: var(--accent);
+}
+.clinical-composer .dictation-modes {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.clinical-composer .dictation-modes button {
+  min-height: var(--control-h-sm);
+  padding: 4px 8px;
+  color: var(--ink);
+  border: 0;
+  background: var(--surface);
+  font: inherit;
+  font-size: 12px;
   cursor: pointer;
+}
+.clinical-composer .dictation-modes button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--active-bg);
+}
+.clinical-composer .dictation-modes button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.clinical-composer .dictation-modes button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.clinical-composer .composer-listening small {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .sketch-studio .composer-toolbar-minimal {
   justify-content: space-between;
@@ -281,21 +315,18 @@ th, td { overflow-wrap: anywhere; }
   font-weight: 500;
   color: var(--muted);
 }
-.sketch-studio .composer-toolbar-minimal .composer-save-status.saved {
-  color: #176b87;
-}
 .sketch-studio .signoff-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 400px;
   gap: 16px;
   padding: 20px 24px;
-  background: #f4f6f8;
+  background: var(--surface);
 }
 .sketch-studio .clinical-section,
 .sketch-studio .signoff-side {
-  background: #fff;
-  border: 1px solid #dbe4e9;
-  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
   padding: 16px;
 }
 
@@ -304,19 +335,25 @@ th, td { overflow-wrap: anywhere; }
 .sketch-rooms .panel,
 .sketch-app .hod-kpis .metric-card,
 .sketch-app .hod-split .panel {
-  border: 1px solid #dbe4e9;
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
   box-shadow: none;
-  background: #fff;
+  background: var(--surface);
 }
 .sketch-physician .search-field,
 .sketch-physician .signed-check,
 .sketch-physician .panel-head .icon-button { display: none; }
-.sketch-physician .signed-list button { grid-template-columns: 1fr auto; }
+.sketch-physician .signed-list button {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+}
 .sketch-app .hod-kpis .metric-icon,
 .sketch-app .hod-kpis small { display: none; }
-.sketch-app .hod-kpis .metric-card strong { font-size: 24px; font-weight: 800; line-height: 1.1; }
-.sketch-rooms .consultation-lobby-grid { grid-template-columns: minmax(0, 1fr) 360px; }
+.sketch-app .hod-kpis .metric-card strong { font-size: 24px; font-weight: var(--fw-bold); line-height: 1.1; }
+.sketch-rooms .consultation-lobby-grid {
+  grid-template-columns: minmax(0, 1.6fr) minmax(340px, 1fr);
+  align-items: stretch;
+}
 .sketch-rooms .consultation-lobby-grid > .panel:first-child { order: 2; }
 .sketch-rooms .consultation-lobby-grid > .panel:nth-child(2) { order: 1; }
 
@@ -326,30 +363,24 @@ th, td { overflow-wrap: anywhere; }
   height: 100vh;
   min-height: 0;
   overflow: hidden;
-  background: #0b1520;
-  color: #d9e2ed;
-}
-html.sketch-immersive:has(.sketch-live),
-html.sketch-immersive:has(.sketch-live) body {
-  height: 100% !important;
-  overflow: hidden !important;
-  position: static !important;
+  background: var(--surface);
+  color: var(--ink);
 }
 .sketch-live .room-status-bar {
   flex: none;
   margin: 0;
   border-radius: 0;
-  background: #101c29;
-  color: #d9e2ed;
+  background: var(--surface);
+  color: var(--ink);
 }
 .sketch-live .room-status-bar span,
 .sketch-live .room-status-bar button {
-  color: #d9e2ed;
+  color: var(--ink);
 }
 .sketch-live .room-status-bar .secondary-button {
   background: transparent;
-  border-color: #3d5166;
-  color: #d9e2ed;
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 .sketch-live .consultation-layout {
   flex: 1;
@@ -374,8 +405,8 @@ html.sketch-immersive:has(.sketch-live) body {
   min-height: 0;
   max-height: 100%;
   overflow-y: auto;
-  background: #0b1520;
-  border-left-color: #243343;
+  background: var(--surface);
+  border-left-color: var(--line);
 }
 .sketch-live .clinical-panel .zoom-video-strip {
   position: sticky;
@@ -383,6 +414,629 @@ html.sketch-immersive:has(.sketch-live) body {
   z-index: 3;
   margin: 0;
   padding: 10px;
-  background: #0b1520;
+  background: var(--surface);
 }
-.sketch-live .clinical-section { background: #fff; color: #1d2f40; border-radius: 10px; margin: 10px; }
+.sketch-live .clinical-section { background: var(--surface); color: var(--ink); border-radius: var(--radius-panel); margin: 10px; }
+
+.sketch-worklist tbody tr[tabindex] { cursor: pointer; }
+.sketch-worklist tbody tr[tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+.sketch-studio .viewer-toolbar { height: auto; min-height: 48px; padding-block: 8px; }
+.sketch-studio .tool-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.sketch-studio .tool-hint strong { color: var(--muted); font-weight: 700; }
+.scan-empty-mask {
+  position: absolute;
+  z-index: 4;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--scan-bg);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
+}
+
+.sign-checklist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.sign-checklist li { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 12px; font-weight: 700; line-height: 1.3; }
+.sign-checklist li.done { color: var(--ink); font-weight: 700; }
+.sign-mark { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--surface); }
+.sign-final { margin: 8px 0 0; max-width: 65ch; color: var(--ink); font-size: 14px; font-weight: 400; line-height: 1.5; text-wrap: pretty; }
+
+.locked-report { display: grid; gap: 12px; padding: 20px; max-width: 720px; }
+.locked-report h2 { margin: 0; font-size: 24px; }
+.locked-report h3 { margin: 8px 0 0; font-size: 16px; }
+.locked-report p { margin: 0; }
+.locked-report-status { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 700; }
+.locked-report-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.locked-report-facts div { display: grid; gap: 2px; }
+.locked-report-facts dt { color: var(--ink); font-size: 12px; font-weight: 700; }
+.locked-report-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* Reading-station type and layout. Five roles, 4px rhythm, the image stays reachable. */
+.section-kicker { display: none; }
+
+.app-shell h1, .app-shell h2, .app-shell h3 { text-wrap: balance; }
+.app-shell p { text-wrap: pretty; }
+
+.app-shell .brand,
+.app-shell .brand strong,
+.app-shell .brand span { font-family: var(--font-display); }
+
+.worklist-table th,
+.sketch-worklist .worklist-table th {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.3;
+  text-transform: none;
+}
+.worklist-table td,
+.sketch-worklist .worklist-table td { font-variant-numeric: tabular-nums; }
+
+.form-label input,
+.form-label textarea,
+.form-label select,
+.sketch-studio .clinical-panel .form-label input,
+.sketch-studio .clinical-panel .form-label textarea {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+.password-toggle {
+  width: 36px;
+  height: 36px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.sketch-studio .clinical-panel { gap: 0; padding: 0; overflow: hidden; }
+.sketch-studio .studio-sign .sign-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0;
+  padding-top: 8px;
+  background: var(--surface);
+}
+.sketch-studio .viewer-toolbar { flex-wrap: wrap; overflow: visible; }
+.sketch-studio .tool-hint {
+  flex: 1 1 280px;
+  min-width: 12em;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+}
+
+.rail-more { position: relative; }
+.rail-more summary {
+  list-style: none;
+  width: 60px;
+  min-height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rail-more summary::-webkit-details-marker { display: none; }
+.rail-more[open] > summary { background: var(--surface); border-color: var(--line); color: var(--muted); }
+.rail-more-list {
+  position: absolute;
+  z-index: 6;
+  top: auto;
+  bottom: calc(100% + 8px);
+  left: 0;
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.success-screen > p { max-width: 42ch; color: var(--ink); font-size: 14px; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) {
+  .success-icon { animation: none; }
+}
+.cds-badge { display: none; }
+
+.app-shell input::placeholder,
+.app-shell textarea::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+.edit-tools input::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+.scan { position: relative; }
+.scan-side {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.scan-side.left { left: 8px; }
+.scan-side.right { right: 8px; }
+.sketch-studio-bar { min-width: 0; }
+.sketch-studio-bar b,
+.studio-meta { min-width: 0; }
+.studio-meta span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 28ch;
+}
+@media (max-width: 700px) {
+  .app-shell input,
+  .app-shell textarea,
+  .app-shell select {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .sketch-studio .viewer-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    overflow: auto;
+  }
+  .sketch-studio .sketch-tools-rail {
+    width: auto;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .sketch-studio .sketch-tools-rail .rail-history {
+    margin-top: 0;
+    margin-left: auto;
+    flex-direction: row;
+  }
+  .sketch-studio .viewer {
+    min-height: 460px;
+    height: auto;
+    overflow: hidden;
+  }
+  .sketch-studio .scan-grid,
+  .sketch-studio .scan-grid .scan {
+    min-height: 240px;
+    flex: 1 0 240px;
+  }
+  .sketch-studio .tool-hint { flex: 1 0 100%; min-width: 100%; }
+  .sketch-studio .clinical-panel {
+    width: auto;
+    max-width: none;
+    flex: 1 1 auto;
+    height: auto;
+    max-height: none;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 900px) {
+  .sketch-app .sidebar:not(.open) { visibility: hidden; }
+}
+
+@media (max-width: 700px) {
+  .sketch-top { flex-wrap: wrap; align-items: flex-start; }
+  .sketch-top > div:first-child { flex: 1 1 100%; }
+  .sketch-worklist .worklist-scroll { overflow-x: auto; }
+  .sketch-worklist .worklist-table { min-width: 640px; }
+}
+
+/* Physician signed result. Headline, title, section, body, label, figure. */
+.sketch-app:has(.sketch-physician) .sketch-top h1 {
+  font: var(--fw-bold) 24px/1.15 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.sketch-physician .result-header h2,
+.sketch-physician .result-list h2 {
+  font: 700 16px/1.2 var(--font-display);
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+}
+.sketch-physician .physician-viewer h3,
+.sketch-physician .result-body h3,
+.sketch-physician .treatment-section h3 {
+  font: 700 14px/1.3 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.sketch-physician .clinical-banner small {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+.sketch-physician .clinical-banner strong {
+  margin-top: 4px;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.sketch-physician .clinical-banner p {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.sketch-physician .big-measurements.physician-kpis span {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.sketch-physician .big-measurements.physician-kpis small {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.sketch-physician .signer-row small {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.sketch-physician .signer-row strong {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sketch-physician .signed-list button strong { font-variant-numeric: tabular-nums; }
+.sketch-physician .treatment-checks label,
+.sketch-physician .treatment-options button,
+.sketch-physician .ai-usefulness > span {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.sketch-physician .treatment-checks label { white-space: normal; }
+.sketch-physician .signed-list button.active {
+  background: var(--active-bg);
+  box-shadow: none;
+}
+.sketch-physician .signed-list button > span:nth-child(3) strong { color: var(--ink); }
+.sketch-physician .treatment-options button { border-radius: 6px; }
+.sketch-physician .treatment-options button.active {
+  color: var(--ink);
+  border-color: var(--accent);
+  background: var(--active-bg);
+}
+.sketch-physician .ai-usefulness > span { font-size: 14px; }
+
+@media (max-width: 700px) {
+  .physician-layout.sketch-physician { grid-template-columns: minmax(0, 1fr); }
+  .physician-layout.sketch-physician .panel { overflow: visible; min-width: 0; }
+  .physician-layout.sketch-physician .treatment-checks label { white-space: normal; }
+  .physician-layout.sketch-physician .treatment-options { flex-wrap: wrap; }
+}
+
+.unsaved-banner {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.unsaved-banner span { flex: 1; }
+.unsaved-banner button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.sla-clock,
+.progress-pill.overdue { color: var(--ink); }
+.sketch-studio .cta-hint,
+.edit-tools .cta-hint { color: var(--muted); }
+.ai-caution strong,
+.ai-disclaimer strong { color: var(--ink); }
+
+.sketch-worklist tbody tr.is-preview td { background: var(--active-bg); }
+.sketch-worklist tbody tr.is-preview td:first-child { box-shadow: none; }
+
+@media (max-width: 1150px) {
+  .sketch-studio .viewport-layout-toggle { display: none; }
+  .sketch-studio .sequence-tabs { display: flex; position: relative; z-index: 1; }
+  .sketch-studio .sequence-tabs button { min-height: 44px; }
+  .sketch-studio .viewer-toolbar { position: relative; z-index: 2; }
+}
+
+/* Station bar shared by the stroke physician, Head of Department, and IT administrator. */
+.station-bar { margin-bottom: 16px; }
+.station-bar .primary-button,
+.station-bar .secondary-button,
+.station-bar .danger-button {
+  min-height: 36px;
+  padding-inline: 13px;
+  border-radius: 6px;
+}
+.station-bar .hod-time-select { background: var(--surface); }
+.hod-time-select button.active {
+  color: var(--ink);
+  background: var(--active-bg);
+  box-shadow: none;
+}
+.hod-doctor-filter {
+  color: var(--ink);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.health-strip small,
+.live-label { color: var(--ink); }
+.health-strip > div > span i,
+.live-label i { width: 8px; height: 8px; box-shadow: none; }
+.resource-row .progress i.steady { background: var(--line-strong); }
+.resource-row .progress i.high { background: var(--line-strong); }
+.donut span,
+.donut-legend > div { color: var(--ink); }
+.workload-list .bar i { background: var(--line-strong); }
+.sketch-app .side-nav button i { background: var(--line-strong); box-shadow: none; }
+
+.sketch-studio .review-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sketch-studio .review-nav {
+  flex: none;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line-soft);
+}
+.sketch-studio .review-nav button {
+  min-height: 52px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.sketch-studio .review-nav button span {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.sketch-studio .review-nav button small {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.sketch-studio .review-nav button[aria-selected="true"] {
+  color: var(--ink);
+  border-color: var(--accent);
+  background: var(--active-bg);
+}
+.sketch-studio .review-nav button[aria-selected="true"] small {
+  color: var(--ink);
+}
+.sketch-studio .review-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.sketch-studio .review-dock {
+  flex: none;
+  display: grid;
+  gap: 8px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.sketch-studio .review-dock-status {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.sketch-studio .review-dock-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sketch-studio .review-dock-actions .secondary-button,
+.sketch-studio .review-dock-actions .primary-button {
+  width: 100%;
+  min-height: 44px;
+}
+.sketch-studio .review-dock-actions .primary-button { grid-column: 1 / -1; }
+.sketch-studio .insert-choice {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.sketch-studio .draft-result {
+  margin: 0 0 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+}
+.sketch-studio .draft-result span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.sketch-studio .draft-result p {
+  margin: 0;
+  max-height: 160px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.sketch-studio .review-scroll {
+  overflow: hidden;
+}
+.sketch-studio .review-scroll > .patient-summary {
+  flex: none;
+  max-height: 168px;
+  overflow: auto;
+}
+.sketch-studio .review-scroll > [role="tabpanel"] {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.sketch-studio #review-panel-reading {
+  overflow: hidden;
+}
+.sketch-studio #review-panel-reading > .clinical-section:not(.studio-note) {
+  flex: none;
+  max-height: 148px;
+  overflow: auto;
+}
+.sketch-studio .studio-note {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sketch-studio .studio-note .composer-field,
+.sketch-studio .studio-note .clinical-composer {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sketch-studio .studio-note textarea {
+  flex: 1 1 auto;
+  min-height: 140px;
+  resize: none;
+}
+
+.sketch-live .consult-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sketch-live .consult-heading b {
+  font-size: 16px;
+  line-height: 1.2;
+}
+.sketch-live .consult-heading span {
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+.sketch-live .consult-rail {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sketch-live .consult-rail-nav {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.sketch-live .consult-rail-nav button {
+  min-height: 52px;
+  padding: 8px;
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.sketch-live .consult-rail-nav button span {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.sketch-live .consult-rail-nav button small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.sketch-live .consult-rail-nav button[aria-selected="true"] {
+  color: var(--ink);
+  border-color: var(--accent);
+  background: var(--active-bg);
+}
+.sketch-live .consult-rail-nav button[aria-selected="true"] small {
+  color: var(--ink);
+}
+.sketch-live .consult-rail-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+.sketch-live .consult-rail .clinical-section {
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+}
+.poll-group {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+.poll-group legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+}

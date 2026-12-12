@@ -1,0 +1,109 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontSize: '15px'
+    actorFontSize: '15px'
+    messageFontSize: '14px'
+    noteFontSize: '14px'
+    background: '#FFFFFF'
+    primaryColor: '#FFFFFF'
+    primaryTextColor: '#111827'
+    primaryBorderColor: '#111827'
+    lineColor: '#111827'
+    actorBkg: '#FFFFFF'
+    actorBorder: '#111827'
+    actorTextColor: '#111827'
+    actorLineColor: '#111827'
+    signalColor: '#111827'
+    signalTextColor: '#111827'
+    labelBoxBkgColor: '#FFFFFF'
+    labelBoxBorderColor: '#111827'
+    labelTextColor: '#111827'
+    loopTextColor: '#111827'
+    noteBkgColor: '#F9FAFB'
+    noteBorderColor: '#111827'
+    noteTextColor: '#111827'
+    activationBkgColor: '#E5E7EB'
+    activationBorderColor: '#111827'
+---
+sequenceDiagram
+    actor Physician as Stroke Physician
+    participant WebUI as Web UI
+    participant GatewayAuth as API Gateway / Auth and RBAC
+    participant Review as Worklist & Review
+    participant ReportSvc as Report & Export
+    participant DB as PostgreSQL
+    participant Storage as Object Storage
+    participant EventBus as Event Bus
+
+    Note over Physician,EventBus: 08 - View and export signed-off results
+
+    Physician->>+WebUI: 1: Open patient worklist(filters)
+    WebUI->>+GatewayAuth: 2: List patient studies(sessionId, filters, page)
+    GatewayAuth->>+Review: 3: Authorize physician role and department scope(userId)
+    Review->>+DB: 4: Query Study, Patient, InferenceTask and Report status(userId, filters)
+    DB-->>-Review: 5: Studies, clinical context and report readiness state
+    Review-->>-GatewayAuth: 6: Authorized patient worklist
+    GatewayAuth-->>-WebUI: 7: Return patient worklist page
+    WebUI-->>-Physician: 8: Display patient worklist
+
+    Physician->>WebUI: 9: Select study and open signed result(studyId)
+    WebUI->>GatewayAuth: 10: Get signed result(sessionId, studyId)
+    GatewayAuth->>ReportSvc: 11: Authorize signed result access(userId, studyId)
+    ReportSvc->>+DB: 12: Load Study, signed Report, approved SegmentationMask and LesionMeasurement(studyId)
+    DB-->>-ReportSvc: 13: Signed report metadata, approved mask and measurements
+
+    alt No signed report is available
+        ReportSvc-->>GatewayAuth: 14a: 403 / Pending status (no draft or unapproved AI mask exposed)
+        GatewayAuth-->>WebUI: 15a: Pending status payload (no draft or unapproved AI mask)
+        WebUI-->>Physician: 16a: Show QC, processing or fallback state
+    else Signed report is available
+        ReportSvc->>+Storage: 14b: Load authorized MRI series, approved mask and report artifacts(studyId, maskId, reportId)
+        Storage-->>-ReportSvc: 15b: Authorized MRI volumes, mask and report artifacts
+        ReportSvc->>+DB: 16b: Record SignedResultViewed in AuditLog(userId, studyId, reportId)
+        DB-->>-ReportSvc: 17b: AuditLog entry saved
+        ReportSvc->>EventBus: 18b: Publish SignedResultViewed(studyId, reportId, userId)
+        ReportSvc-->>GatewayAuth: 19b: Study context, LesionMeasurement, approved mask, signed Report, signer, signedAt and reportVersion
+        GatewayAuth-->>WebUI: 20b: Signed result payload
+        WebUI-->>Physician: 21b: Display signed report (signer, signedAt, reportVersion, disclaimer) with approved/revised mask and LesionMeasurement (or raw MRI and signed report if manual fallback)
+
+        opt Export signed report (PDF or DICOM SR)
+            Physician->>WebUI: 22: Select export format(studyId, reportId, reportVersion, format)
+            WebUI->>GatewayAuth: 23: Request report export(sessionId, studyId, reportId, reportVersion, format)
+            GatewayAuth->>ReportSvc: 24: Authorize export and department/case scope(userId, studyId, reportId)
+            ReportSvc->>+DB: 25: Verify signed Report, approved SegmentationMask and LesionMeasurement(reportId, reportVersion)
+            DB-->>-ReportSvc: 26: Validated report, signer and measurement record
+
+            alt Report unsigned or export unauthorized
+                ReportSvc-->>GatewayAuth: 27a: 403/409 Reject export - report unsigned or unauthorized
+                GatewayAuth-->>WebUI: 28a: Export denied
+                WebUI-->>Physician: 29a: Show export not allowed notice
+            else Signed report is valid for export
+                alt Requested artifact already exists in StorageObject
+                    ReportSvc->>+Storage: 27b.1: Load existing export StorageObject(reportId, reportVersion, format)
+                    Storage-->>-ReportSvc: 27b.2: Existing StorageObject reference
+                else Requested format must be rendered
+                    ReportSvc->>ReportSvc: 27b.1: Render PDF or DICOM SR preserving version and study references(format)
+                    ReportSvc->>+Storage: 27b.2: Store generated StorageObject(reportId, reportVersion, format)
+                    Storage-->>-ReportSvc: 27b.3: New StorageObject URI and checksum
+                end
+
+                alt Rendering or storage fails
+                    ReportSvc-->>GatewayAuth: 27b.4a: 502/503 Export failed - signed report unchanged
+                    GatewayAuth-->>WebUI: 27b.5a: Export error
+                    WebUI-->>Physician: 27b.6a: Show export failure and allow retry
+                else Export artifact is ready
+                    ReportSvc->>+DB: 27b.4b: Record ReportExported in AuditLog(userId, studyId, reportId, format)
+                    DB-->>-ReportSvc: 27b.5b: AuditLog entry saved
+                    ReportSvc->>EventBus: 27b.6b: Publish ReportExported(studyId, reportId, reportVersion, format, userId)
+                    ReportSvc-->>GatewayAuth: 27b.7b: Presigned download URL (15-min TTL)
+                    GatewayAuth-->>WebUI: 27b.8b: Presigned download URL (15-min TTL)
+                    WebUI->>+Storage: 27b.9b: Download artifact(presignedDownloadUrl)
+                    Storage-->>-WebUI: 27b.10b: PDF or DICOM SR file stream
+                    WebUI-->>Physician: 27b.11b: Download completed
+                end
+            end
+        end
+    end

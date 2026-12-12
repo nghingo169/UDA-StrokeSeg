@@ -1,0 +1,116 @@
+\section{Frontend evaluation}\label{sec:evaluation-frontend}
+
+\subsection{Evaluation setup}
+
+The frontend evaluation concerns whether radiologists can inspect an artificial intelligence (AI) draft, correct it, and approve the resulting report, and whether stroke physicians can retrieve the signed result. Figures~\ref{fig:sequence-review-edit} and~\ref{fig:sequence-signoff} define the workflow checkpoints for the evaluation. The representative tasks are to open an assigned study, review the diffusion-weighted imaging (DWI), apparent diffusion coefficient (ADC), and fluid-attenuated inversion recovery (FLAIR) series, revise the draft mask, and retrieve the report after sign-off.
+
+Table~\ref{tab:evaluation-frontend-criteria} gives the acceptance criteria corresponding to the non-functional requirements in Section~\ref{sec:Requirements-nfr}. The timing endpoints are defined by what appears in the browser. For example, the mask-save interval ends when the revised measurements and suggested impression are displayed. For comparisons across runs, the browser, workstation, network conditions, and cache state are recorded together with the measurements.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Acceptance criteria for representative frontend tasks.}
+    \label{tab:evaluation-frontend-criteria}
+    \small
+    \begin{tabularx}{\linewidth}{@{}lYY@{}}
+        \toprule
+        \textbf{Requirement} & \textbf{Measurement} & \textbf{Acceptance criterion} \\
+        \midrule
+        NFR-06 & Study opening to display of all three image series & 95th percentile at most 3 s \\
+        NFR-07 & Time to visible response to scrolling, series switching, window and level adjustment, or an overlay toggle & 95th percentile at most 200 ms \\
+        NFR-08 & Mask revision save to display of recalculated measurements and suggested impression & 95th percentile at most 5 s \\
+        NFR-10 & Interactions to open the next study and to sign off an unchanged draft & One interaction to open and at most five to sign off, excluding password entry \\
+        NFR-11 & Interactions from the patient worklist to the signed result and visibility of key findings & At most two interactions. The impression, volume, and laterality are visible without scrolling where available at \(1920\times1080\) \\
+        NFR-12 & Unaided completion of study review, mask editing, sign-off, and result retrieval & At least 90\% of attempts by at least five representative clinical users after at most 15 minutes of orientation \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Results and interpretation}
+
+The frontend checks in Chapter~\ref{ch:implementation} established that the prototype compiled. During interface inspection, the radiologist could synchronize slices, toggle the draft overlay, and enter the required reason for a mask revision. An empty draft displayed a warning and retained the review step. The signed state locked the editing controls, and the stroke-physician workspace displayed released studies in a read-only view.
+
+The visual audit identified a layout issue in which the clinical panel stretched the imaging canvas on desktop. Independent scrolling addressed the issue. On narrow screens, a labeled role selector replaced crowded tabs and the review progress indicator was reflowed. The available records contain no browser timing traces, measured interaction counts, or unaided task-completion results from representative users for the criteria in Table~\ref{tab:evaluation-frontend-criteria}.
+
+The mask revision and report release scenarios require integrated browser evidence. The revision check saves a controlled edit, reopens the study, and compares the restored snapshot and measurements. The release check uses authorized and unauthorized roles before and after sign-off. Tables~\ref{tab:tc-mask} and~\ref{tab:tc-report} specify the intended outcomes. The PDF endpoint is a scaffold, and the current test run did not exercise the database-dependent paths (Table~\ref{tab:implementation-test-results}).
+
+\section{Backend evaluation}\label{sec:evaluation-backend}
+
+\subsection{Processing latency and reliability}
+
+As shown in Figure~\ref{fig:sequence-intake}, automated processing spans study validation, job dispatch, inference, and publication of the draft findings. The processing interval for NFR-05 begins when the complete study has been received and ends when the overlay and measurements are available. Queue wait and model execution are recorded separately so that delays can be attributed to dispatch or computation. The target is a 95th-percentile processing time of at most 180 seconds on the documented workstation under the NFR-09 workload of at least 10 concurrent users and 50 received studies per day.
+
+The timeout and manual review path also form part of the reliability evaluation. A controlled processing failure would show whether the original study and processing status remain accessible and whether the case can proceed to manual review. Traceability requires a continuous record linking the input study, model version, draft mask, reviewed revision, and signed report to the corresponding audit events.
+
+\subsection{Results and interpretation}
+
+The current Python run exercised selected review computations and snapshot validation. Database-dependent checks for case access, sign-off persistence, and signed-mask retrieval were skipped in this run (Table~\ref{tab:implementation-test-results}). The signed PDF endpoint returns HTTP 501 in the current code, and the separate report metadata routes lack the role dependency used by the clinical study routes. Full release authorization and study-to-report provenance therefore remain open under Research Question~4.
+
+In the standalone inference run, the checkpoint produced a binary draft mask for a public Ischemic Stroke Lesion Segmentation (ISLES) 2022 study. The output matched the native DWI image dimensions and affine transformation (Table~\ref{tab:implementation-inference-result}). These checks establish that the output geometry supports overlay display in the native viewer. The run occurred outside the application queue, so the study-to-overlay latency and response to concurrent load remain unevaluated.
+
+\section{AI evaluation}\label{sec:evaluation-ai}
+
+\subsection{Evaluation cohorts and comparison conditions}
+
+The notebook uses a fixed seed to reserve approximately one third of \(D_3\) for held-out testing. Table~\ref{tab:evaluation-ai-cohorts} identifies the domains. Appendix~\ref{app:research-protocol} records the split logic and explains why the documentation counts require confirmation from a run manifest.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Imaging domains defined in the notebook evaluation protocol.}
+    \label{tab:evaluation-ai-cohorts}
+    \small
+    \begin{tabularx}{\linewidth}{@{}lYY@{}}
+        \toprule
+        \textbf{Domain} & \textbf{Imaging cohort} & \textbf{Role in evaluation} \\
+        \midrule
+        \(D_1\) & Center 1 with thin-slice DWI and three-dimensional FLAIR & Labeled source training and validation \\
+        \(D_2\) & Center 1 with thin-slice DWI and two-dimensional FLAIR & Zero-shot evaluation under a FLAIR acquisition shift \\
+        \(D_3\) & Target cohort with thick-slice DWI & Unlabeled adaptation subset and a disjoint held-out evaluation subset \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The notebook defines seven conditions (Table~\ref{tab:evaluation-ai-conditions}). The supervised target reference uses labeled cases from the adaptation partition for training and validation. All conditions share the same held-out case partitions. The no-Fourier and no-contrastive conditions address RQ2 and RQ3, respectively.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparison conditions for the segmentation benchmark.}
+    \label{tab:evaluation-ai-conditions}
+    \small
+    \begin{tabularx}{\linewidth}{@{}YY@{}}
+        \toprule
+        \textbf{Condition} & \textbf{Comparison objective} \\
+        \midrule
+        Source-only baseline & Establish the performance of source supervision under acquisition shift \\
+        Source-only with thick-slice augmentation & Assess simulated thick-slice augmentation \\
+        Mean Teacher with thick-slice augmentation & Assess consistency-based adaptation using unlabeled target images \\
+        Proposed method without contrastive loss & Estimate the contribution of the physics-gated contrastive term \\
+        Proposed method without Fourier domain adaptation & Estimate the contribution of selective Fourier domain adaptation (FDA) \\
+        Full proposed method & Evaluate the combination of FDA, physics-gated contrastive learning, signed distance field supervision, and Mean Teacher adaptation \\
+        Supervised target-domain reference & Provide a comparison trained with target annotations \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Outcome measures and statistical analysis}
+
+The notebook compares predictions and reference masks on a 2-mm isotropic grid. It thresholds probabilities at 0.40 and removes predicted components smaller than \(0.05\,\mathrm{mL}\). The Dice similarity coefficient (DSC) measures voxel overlap, lesion-wise F1 measures detection using overlap between connected components, and absolute volume difference (AVD) measures volume error in milliliters. The notebook's 95th-percentile Hausdorff distance (HD95) draws distances from each mask boundary to the opposite foreground and takes the larger of the two directional 95th percentiles. If one mask is empty, the notebook assigns zero Dice overlap and a 50 mm HD95 penalty. If both masks are empty, it assigns perfect Dice overlap and zero distance. These conventions affect comparisons with studies using other surface-distance or empty-mask definitions.
+
+For the held-out \(D_3\) cases, the notebook pairs the full method and each available baseline by case identifier. It computes paired Wilcoxon signed-rank tests for DSC, HD95, and AVD with Holm--Bonferroni correction and constructs 95\% bootstrap confidence intervals for the mean paired differences. The intended lesion-volume analysis reports the case count and scores within each volume group because an aggregate DSC alone can conceal missed small lesions. The planned ablation removes the complete contrastive term. Isolating boundary hard-negative sampling would require a comparison that changes only that sampling rule.
+
+\subsection{Available results}
+
+The saved checkpoint for the full proposed method records a validation DSC of 0.8015 at epoch 57 and a probability threshold of 0.40. Under the notebook's checkpoint-selection procedure, this score describes validation on the source-domain split with deterministic thick-slice simulation. The validation loop pools voxel counts within each batch and averages the batch scores. The held-out benchmark calculates a DSC for each case before aggregation.
+
+Figure~\ref{fig:implementation-isles-mask} shows the slice with the largest predicted foreground area in the local demonstration. The overlay illustrates where the exported prediction appears in native image space. The figure provides a qualitative example of the model output without a reference annotation for scoring.
+
+\subsection{Interpretation and limitations}
+
+The supplied artifacts contain no held-out case-level score exports or paired statistical results for \(D_3\) or \(D_2\). This leaves RQ1--RQ3 open. The no-contrastive condition removes the full objective, including source boundary hard negatives. A boundary-only comparison would require an additional condition.
+
+\subsection{Stage 7 anatomical analysis}
+
+Stage~7 produces qualitative overlays and anatomical summaries for up to the first three held-out \(D_3\) cases when the full checkpoint is available (Section~\ref{sec:stage7-design}). Stage~6 optionally stratifies held-out metrics using precomputed territory metadata. The checked-in report materials contain neither the registration inputs or fallback metadata nor a saved Stage~7 overlay with its registration provenance. Territory accuracy and coverage remain unverified. The notebook prints an exploratory volume-only eligibility string in its overlay. This string is excluded from the report's findings and the prototype's segmentation claims. The project evaluates lesion segmentation and review support; it does not establish treatment eligibility.
+
+\section{Summary}\label{sec:evaluation-summary}
+
+The available evidence supports local prototype feasibility and native-space checkpoint output. The remaining evaluation requires an integrated study-to-release run, measured browser and processing performance, clinician usability evidence, and held-out model results with cohort provenance.

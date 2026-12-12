@@ -1,375 +1,513 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fetchCurrentUser, listConsultation } from "../../services/workspaceApi";
+import { ConsultationStatusLabel, type Consultationession } from "../../types/consultation.types";
 
-type ShiftKind = "am" | "pm" | "off";
+type EventCategory = "consultation" | "critical";
 
-type ReviewItem = { study: string; tat: string; note: string };
-type ConsultItem = { id: string; study: string; time: string; label: string };
-
-/** Clinical demo clock. The live worklist is the morning shift on this day. */
-const SHIFT_TODAY = new Date(2026, 8, 13);
-
-const SHIFT_OVERRIDES: Record<string, ShiftKind> = {
-  "2026-09-13": "am",
+type CalendarEvent = {
+  id: string;
+  category: EventCategory;
+  badge: string;
+  title: string;
+  dateIso: string; // YYYY-MM-DD
+  startTime: string; // HH:MM
+  endTime: string; // HH:MM
+  caseId: string;
+  people: { id: string; initials: string; name: string; role: string }[];
+  meetingNote: string;
 };
 
-const SHIFT_REVIEWS: Record<string, ReviewItem[]> = {
-  "2026-09-08": [{ study: "AIS-240908-019", tat: "19 min", note: "suggestion accepted" }],
-  "2026-09-10": [{ study: "AIS-240910-027", tat: "22 min", note: "suggestion adjusted" }],
-  "2026-09-11": [{ study: "AIS-240911-044", tat: "15 min", note: "suggestion accepted" }],
-  "2026-09-13": [
-    { study: "AIS-240913-052", tat: "18 min", note: "suggestion adjusted" },
-    { study: "AIS-240913-063", tat: "13 min", note: "suggestion accepted" },
-  ],
-};
+const START_HOUR = 7;
+const END_HOUR = 21;
+const ROW_HEIGHT = 56;
 
-const SHIFT_CONSULTS: Record<string, ConsultItem[]> = {
-  "2026-09-09": [
-    { id: "CON-0909-006", study: "AIS-240909-033", time: "16:40", label: "multidisciplinary review" },
-  ],
-  "2026-09-13": [
-    { id: "CON-0913-012", study: "AIS-240913-058", time: "09:30", label: "multidisciplinary review" },
-  ],
-  "2026-09-15": [
-    { id: "CON-0915-004", study: "AIS-240915-011", time: "10:00", label: "multidisciplinary review" },
-  ],
-};
-
-const AM_SHIFT = {
-  label: "Morning Shift",
-  window: "07:00–15:00",
-  station: "ER MRI - Siemens 3.0T",
-  coverage: [
-    { name: "Dr. Lena Morgan", detail: "RAD-011, Morning Shift" },
-    { name: "Dr. Priya Shah", detail: "RAD-014, Morning Shift" },
-  ],
-  handoffTime: "15:00",
-  handoffWho: "Dr. Noah Williams, PM Shift",
-};
-
-const PM_SHIFT = {
-  label: "PM Shift",
-  window: "15:00–23:00",
-  station: "ER MRI - Siemens 3.0T",
-  coverage: [
-    { name: "Dr. Lena Morgan", detail: "RAD-011, PM Shift" },
-    { name: "Dr. Noah Williams", detail: "RAD-018, PM Shift" },
-  ],
-  handoffTime: "23:00",
-  handoffWho: "Dr. Elena Cho, Night Shift",
-};
-
-function cloneDate(date: Date) {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+function cloneDate(d: Date) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
-function addDays(date: Date, days: number) {
-  const next = cloneDate(date);
-  next.setDate(next.getDate() + days);
+function addDays(d: Date, n: number) {
+  const next = cloneDate(d);
+  next.setDate(next.getDate() + n);
   return next;
 }
 
-function startOfWeek(date: Date) {
-  const next = cloneDate(date);
+function startOfWeek(d: Date) {
+  const next = cloneDate(d);
   const day = next.getDay();
   const delta = day === 0 ? -6 : 1 - day;
   next.setDate(next.getDate() + delta);
   return next;
 }
 
-function dayKey(date: Date) {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
+function toIso(d: Date) {
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
 }
 
-function dayStamp(date: Date) {
-  return date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+function parseIso(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
 }
 
 function sameDay(a: Date, b: Date) {
-  return dayStamp(a) === dayStamp(b);
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
-function shiftKind(date: Date): ShiftKind {
-  return SHIFT_OVERRIDES[dayKey(date)] ?? weekdayShift(date.getDay());
-}
-
-function weekdayShift(dow: number): ShiftKind {
-  if (dow === 0 || dow === 6) return "off";
-  if (dow === 3) return "pm";
-  return "am";
-}
-
-function shiftStatus(date: Date, kind: ShiftKind) {
-  if (kind === "off") return "Off duty";
-  const delta = dayStamp(date) - dayStamp(SHIFT_TODAY);
-  if (delta === 0) return "Active shift";
-  if (delta < 0) return "Completed";
-  return "Upcoming";
-}
-
-function shiftMeta(kind: ShiftKind) {
-  return kind === "pm" ? PM_SHIFT : AM_SHIFT;
-}
-
-function rangeLabel(mode: "week" | "month", cursor: Date) {
-  if (mode === "month") {
-    return cursor.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+function formatWeekRange(cursor: Date) {
+  const s = startOfWeek(cursor);
+  const e = addDays(s, 6);
+  if (s.getMonth() === e.getMonth()) {
+    return `${s.getDate()}–${e.getDate()} ${s.toLocaleDateString("en-GB", { month: "short", year: "numeric" })}`;
   }
-  const start = startOfWeek(cursor);
-  const end = addDays(start, 6);
-  if (start.getMonth() === end.getMonth()) {
-    const month = start.toLocaleDateString("en-GB", { month: "short", year: "numeric" });
-    return `${start.getDate()}–${end.getDate()} ${month}`;
-  }
-  const startLabel = start.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  const endLabel = end.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  return `${startLabel} – ${endLabel}`;
+  const left = s.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const right = e.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return `${left} – ${right}`;
 }
 
-function ArrowLeftIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M19 12H5M10 7 5 12l5 5" />
-    </svg>
-  );
+function minutesSinceStart(hhmm: string) {
+  const [h, m] = hhmm.split(":").map(Number);
+  return Math.max(0, ((h || START_HOUR) - START_HOUR) * 60 + (m || 0));
 }
 
-function ChevronIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m9 18 6-6-6-6" />
-    </svg>
-  );
-}
-
-function ShiftDayButton({
-  date,
-  selected,
-  outside,
-  onSelect,
+export function RadiologistScheduleView({
+  onBack,
+  onOpenConsultation,
 }: {
-  date: Date;
-  selected: boolean;
-  outside?: boolean;
-  onSelect: (date: Date) => void;
+  onBack: () => void;
+  onOpenConsultation: (id: string) => void;
 }) {
-  const kind = shiftKind(date);
-  const today = sameDay(date, SHIFT_TODAY);
-  const kindLabel = kind === "am" ? "AM Shift" : kind === "pm" ? "PM Shift" : "Off duty";
-  const weekday = date.toLocaleDateString("en-GB", { weekday: "short" });
-  return (
-    <button
-      type="button"
-      className={`shift-day ${kind}${selected ? " is-selected" : ""}${today ? " is-today" : ""}${outside ? " is-outside" : ""}`}
-      aria-pressed={selected}
-      onClick={() => onSelect(date)}
-    >
-      <span className={`shift-day-name${outside !== undefined ? " sr-only" : ""}`}>{weekday}</span>
-      <strong>{date.getDate()}</strong>
-      <em>{today ? "Today" : ""}</em>
-      <span className="shift-day-kind">{kindLabel}</span>
-    </button>
-  );
-}
+  const today = new Date();
+  const [viewMode, setViewMode] = useState<"week" | "month">("week");
+  const [cursor, setCursor] = useState(() => new Date());
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [account, setAccount] = useState("");
+  const [scheduleError, setScheduleError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [activeEvent, setActiveEvent] = useState<CalendarEvent | null>(null);
 
-export function RadiologistScheduleView({ onBack }: { onBack: () => void }) {
-  const [mode, setMode] = useState<"week" | "month">("week");
-  const [selected, setSelected] = useState(() => cloneDate(SHIFT_TODAY));
-  const [cursor, setCursor] = useState(() => cloneDate(SHIFT_TODAY));
 
-  const kind = shiftKind(selected);
-  const status = shiftStatus(selected, kind);
-  const meta = shiftMeta(kind);
-  const onDuty = kind !== "off";
-  const reviews = onDuty && dayStamp(selected) <= dayStamp(SHIFT_TODAY) ? SHIFT_REVIEWS[dayKey(selected)] ?? [] : [];
-  const consults = SHIFT_CONSULTS[dayKey(selected)] ?? [];
-  const showWorklist = status === "Active shift";
-  const weekDays = Array.from({ length: 7 }, (_, index) => addDays(startOfWeek(cursor), index));
-  const monthStart = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
-  const monthCells = Array.from({ length: 42 }, (_, index) => addDays(startOfWeek(monthStart), index));
-  const visibleMonthCells = monthCells.slice(0, monthCells[35] && monthCells[35].getMonth() === cursor.getMonth() ? 42 : 35);
-  const label = rangeLabel(mode, cursor);
-  const longDate = selected.toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
+  const [layers, setLayers] = useState<Record<EventCategory, boolean>>({
+    consultation: true,
+    critical: true,
   });
 
-  const selectDay = (day: Date) => {
-    setSelected(cloneDate(day));
-    setCursor(cloneDate(day));
-  };
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(startOfWeek(cursor), i));
+  const monthStart = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
+  const fullMonthCells = Array.from({ length: 42 }, (_, i) => addDays(startOfWeek(monthStart), i));
+  // Tự động hiển thị 5 hoặc 6 hàng tùy tháng để không cắt mất ngày cuối tháng
+  const monthGrid =
+    fullMonthCells[35].getMonth() === cursor.getMonth() ? fullMonthCells : fullMonthCells.slice(0, 35);
+  const hours = Array.from({ length: END_HOUR - START_HOUR }, (_, i) => START_HOUR + i);
 
-  const goPrev = () => {
-    setCursor((current) =>
-      mode === "week" ? addDays(current, -7) : new Date(current.getFullYear(), current.getMonth() - 1, 1),
-    );
-  };
+  const personalEvents = events.filter((event) => layers[event.category]);
+  useEffect(() => {
+    let active = true;
+    void Promise.all([
+      fetchCurrentUser<{ id: string; display_name: string; employee_id: string }>(),
+      listConsultation<Consultationession>(),
+    ]).then(([user, sessions]) => {
+      if (!active) return;
+      setAccount([user.display_name, user.employee_id].filter(Boolean).join(" / "));
+      const time = (value: Date) => value.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      setEvents(sessions.flatMap((session): CalendarEvent[] => {
+        if (!session.members.some((member) => member.user_id === user.id ||
+            (user.employee_id && member.employee_id === user.employee_id))) return [];
+        const start = session.started_at ?? session.scheduled_at;
+        const end = session.ended_at ?? session.scheduled_end_at;
+        if (!start || !end) return [];
+        const from = new Date(start);
+        const until = new Date(end);
+        if (Number.isNaN(from.getTime()) || Number.isNaN(until.getTime()) || until <= from) return [];
+        return [{
+          id: session.id,
+          category: session.study_priority === "Critical" ? "critical" : "consultation",
+          badge: ConsultationStatusLabel(session.status),
+          title: "Consultation " + session.study_id,
+          dateIso: toIso(from),
+          startTime: time(from),
+          endTime: time(until),
+          caseId: session.study_id,
+          people: session.members.map((member) => ({
+            id: member.user_id, initials: member.initials, name: member.display_name, role: member.role_in_session,
+          })),
+          meetingNote: session.trigger_reason,
+        }];
+      }));
+    }).catch(() => {
+      if (active) setScheduleError("Could not load the consultation calendar.");
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
 
-  const goNext = () => {
-    setCursor((current) =>
-      mode === "week" ? addDays(current, 7) : new Date(current.getFullYear(), current.getMonth() + 1, 1),
-    );
+  const toggleLayer = (key: EventCategory) => {
+    setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
   };
-
-  const goToday = () => {
-    setSelected(cloneDate(SHIFT_TODAY));
-    setCursor(cloneDate(SHIFT_TODAY));
-  };
-
-  const reviewNote =
-    !onDuty
-      ? "No reading activity on an off-duty day."
-      : dayStamp(selected) > dayStamp(SHIFT_TODAY)
-        ? "No signed studies yet for this shift."
-        : "No signed studies recorded for this shift.";
 
   return (
-    <div className="radiologist-schedule">
-      <h1 className="sr-only">My schedule</h1>
-      <header className="schedule-screen-head">
-        <button type="button" className="secondary-button" onClick={onBack}>
-          <ArrowLeftIcon />
-          Back to worklist
-        </button>
-        <div className="schedule-mode" role="tablist" aria-label="Calendar range">
-          <button type="button" role="tab" aria-selected={mode === "week"} className={mode === "week" ? "on" : ""} onClick={() => setMode("week")}>
-            Weekly
+    <div className={`gcal-schedule-shell${activeEvent ? " has-drawer" : ""}`}>
+      {/* Header Bar */}
+      <header className="gcal-topbar">
+        <div className="gcal-topbar-left">
+          <h1>My schedule</h1>
+          <button
+            type="button"
+            className="gcal-pill-btn"
+            onClick={() => {
+              setCursor(new Date());
+              setSelectedDate(new Date());
+            }}
+          >
+            Today
           </button>
-          <button type="button" role="tab" aria-selected={mode === "month"} className={mode === "month" ? "on" : ""} onClick={() => setMode("month")}>
-            Monthly
-          </button>
+          <div className="gcal-nav-arrows">
+            <button
+              type="button"
+              className="gcal-circle-btn"
+              onClick={() =>
+                setCursor((c) =>
+                  viewMode === "week" ? addDays(c, -7) : new Date(c.getFullYear(), c.getMonth() - 1, 1),
+                )
+              }
+              aria-label={`Previous ${viewMode}`}
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="gcal-circle-btn"
+              onClick={() =>
+                setCursor((c) =>
+                  viewMode === "week" ? addDays(c, 7) : new Date(c.getFullYear(), c.getMonth() + 1, 1),
+                )
+              }
+              aria-label={`Next ${viewMode}`}
+            >
+              ›
+            </button>
+          </div>
+          <span className="gcal-range-title data-figure">
+            {viewMode === "week"
+              ? formatWeekRange(cursor)
+              : cursor.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
+          </span>
+        </div>
+
+        <div className="gcal-topbar-right">
+          {account && <span className="gcal-user-badge">{account}</span>}
+
+          <div className="gcal-segmented" role="group" aria-label="Calendar view">
+            <button
+              type="button"
+              aria-pressed={viewMode === "week"}
+              className={viewMode === "week" ? "active" : ""}
+              onClick={() => setViewMode("week")}
+            >
+              Week
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === "month"}
+              className={viewMode === "month" ? "active" : ""}
+              onClick={() => setViewMode("month")}
+            >
+              Month
+            </button>
+          </div>
         </div>
       </header>
 
-      <section className="panel shift-calendar" aria-label="Shift calendar">
-        <div className="shift-calendar-bar">
-          <button type="button" className="secondary-button shift-nav-button prev" onClick={goPrev} aria-label={mode === "week" ? "Previous week" : "Previous month"}>
-            <ChevronIcon />
-          </button>
-          <h2>{label}</h2>
-          <button type="button" className="secondary-button shift-nav-button" onClick={goNext} aria-label={mode === "week" ? "Next week" : "Next month"}>
-            <ChevronIcon />
-          </button>
-          <button type="button" className="secondary-button" onClick={goToday}>
-            Today
-          </button>
-        </div>
-        {mode === "week" ? (
-          <div className="shift-week" role="group" aria-label={`Days in ${label}`}>
-            {weekDays.map((day) => (
-              <ShiftDayButton key={dayKey(day)} date={day} selected={sameDay(day, selected)} onSelect={selectDay} />
-            ))}
-          </div>
-        ) : (
-          <div className="shift-month">
-            <div className="shift-month-names" aria-hidden="true">
-              {weekDays.map((day) => (
-                <span key={day.toDateString()}>{day.toLocaleDateString("en-GB", { weekday: "short" })}</span>
-              ))}
-            </div>
-            <div className="shift-month-grid" role="group" aria-label={label}>
-              {visibleMonthCells.map((day) => (
-                <ShiftDayButton
-                  key={dayKey(day)}
-                  date={day}
-                  selected={sameDay(day, selected)}
-                  outside={day.getMonth() !== cursor.getMonth()}
-                  onSelect={selectDay}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
+      {loading && <p role="status">Loading consultations…</p>}
+      {scheduleError && <p role="alert">{scheduleError}</p>}
 
-      <section className="shift-detail" aria-live="polite">
-        <header className="panel shift-summary">
-          <div>
-            <span className="section-kicker">{longDate}</span>
-            <h2>{onDuty ? meta.label : "Off duty"}</h2>
-            {onDuty ? (
-              <>
-                <p>{meta.window}</p>
-                <p>{meta.station}</p>
-              </>
-            ) : (
-              <p>No station assigned</p>
-            )}
-          </div>
-          <div className="shift-summary-actions">
-            <span className={`shift-status ${status === "Active shift" ? "active" : status === "Upcoming" ? "upcoming" : status === "Completed" ? "completed" : "off"}`}>
-              {status}
-            </span>
-            {showWorklist && (
-              <button type="button" className="primary-button" onClick={onBack}>
-                Open active worklist
+      <div className="gcal-workspace">
+        {/* Left Sidebar */}
+        <aside className="gcal-left-col">
+          <section className="gcal-panel mini-cal-box">
+            <div className="mini-cal-header">
+              <button
+                type="button"
+                onClick={() => setCursor((c) => new Date(c.getFullYear(), c.getMonth() - 1, 1))}
+                aria-label="Previous month"
+              >
+                ‹
               </button>
-            )}
-          </div>
-        </header>
-
-        <div className="shift-detail-grid">
-          <section className="panel shift-card">
-            <h3>Shift coverage</h3>
-            {onDuty ? (
-              <ul className="shift-people">
-                {meta.coverage.map((person) => (
-                  <li key={person.name}>
-                    <strong>{person.name}</strong>
-                    <span>{person.detail}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="shift-note">You are off duty. Morning coverage is Dr. Priya Shah, RAD-014.</p>
-            )}
-            <h3>Handoff</h3>
-            {onDuty ? (
-              <p className="shift-handoff">
-                {meta.handoffTime} - {meta.handoffWho}
-              </p>
-            ) : (
-              <p className="shift-note">No handoff on an off-duty day.</p>
-            )}
+              <strong>{cursor.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</strong>
+              <button
+                type="button"
+                onClick={() => setCursor((c) => new Date(c.getFullYear(), c.getMonth() + 1, 1))}
+                aria-label="Next month"
+              >
+                ›
+              </button>
+            </div>
+            <div className="mini-cal-matrix">
+              {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
+                <span key={i} className="mini-dow">
+                  {d}
+                </span>
+              ))}
+              {monthGrid.map((d) => {
+                const isToday = sameDay(d, today);
+                const isSel = sameDay(d, selectedDate);
+                const isOut = d.getMonth() !== cursor.getMonth();
+                return (
+                  <button
+                    key={toIso(d)}
+                    type="button"
+                    aria-pressed={isSel}
+                    aria-label={d.toLocaleDateString("en-GB", { dateStyle: "full" })}
+                    className={`mini-day data-figure${isToday ? " is-today" : ""}${isSel ? " is-selected" : ""}${isOut ? " is-out" : ""}`}
+                    onClick={() => {
+                      setSelectedDate(cloneDate(d));
+                      setCursor(cloneDate(d));
+                    }}
+                  >
+                    {d.getDate()}
+                  </button>
+                );
+              })}
+            </div>
           </section>
 
-          <section className="panel shift-card">
-            <h3>Completed reviews</h3>
-            {onDuty && reviews.length > 0 ? (
-              <ul className="shift-people">
-                {reviews.map((item) => (
-                  <li key={item.study}>
-                    <strong>{item.study}</strong>
-                    <span>TAT {item.tat}, {item.note}</span>
-                  </li>
+          <section className="gcal-panel calendars-box">
+            <h2>Calendar filters</h2>
+            <ul className="cal-filter-list">
+              <li>
+                <button
+                  type="button"
+                  aria-pressed={layers.consultation}
+                  className={layers.consultation ? "on" : ""}
+                  onClick={() => toggleLayer("consultation")}
+                >
+                  <i className="swatch consultation" />
+                  <span>My consultations</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  aria-pressed={layers.critical}
+                  className={layers.critical ? "on" : ""}
+                  onClick={() => toggleLayer("critical")}
+                >
+                  <i className="swatch critical" />
+                  <span>Critical consultations</span>
+                </button>
+              </li>
+            </ul>
+          </section>
+        </aside>
+
+        {/* Center Calendar Grid */}
+        <section className="gcal-panel gcal-main-grid" aria-label={`${viewMode === "week" ? "Weekly" : "Monthly"} consultation calendar`}>
+          {viewMode === "week" ? (
+            <>
+              <div className="gcal-week-head">
+                <div className="gcal-gutter">Local time</div>
+                {weekDays.map((d) => {
+                  const isToday = sameDay(d, today);
+                  return (
+                    <button
+                      key={toIso(d)}
+                      type="button"
+                      aria-pressed={sameDay(d, selectedDate)}
+                      aria-label={d.toLocaleDateString("en-GB", { dateStyle: "full" })}
+                      className={`gcal-day-head${isToday ? " is-today" : ""}`}
+                      onClick={() => setSelectedDate(cloneDate(d))}
+                    >
+                      <span>{d.toLocaleDateString("en-GB", { weekday: "short" })}</span>
+                      <strong className="data-figure">{d.getDate()}</strong>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Scrollable Hourly Grid */}
+              <div className="gcal-hours-viewport">
+                <div className="gcal-hours-canvas" style={{ height: `${hours.length * ROW_HEIGHT}px` }}>
+                  {hours.map((h) => (
+                    <div key={h} className="gcal-hour-line" style={{ height: `${ROW_HEIGHT}px` }}>
+                      <span className="gcal-hour-label data-figure">{String(h).padStart(2, "0")}:00</span>
+                      {weekDays.map((d) => (
+                        <div key={`${toIso(d)}-${h}`} className="gcal-hour-slot" />
+                      ))}
+                    </div>
+                  ))}
+
+                  <div className="gcal-events-overlay">
+                    {weekDays.map((d, idx) => {
+                      const iso = toIso(d);
+                      const dayEvents = personalEvents.filter((ev) => ev.dateIso === iso);
+                      return (
+                        <div key={iso} className="gcal-day-col-events" style={{ gridColumn: idx + 2 }}>
+                          {dayEvents.map((ev) => {
+                            const startMin = minutesSinceStart(ev.startTime);
+                            const endMin = minutesSinceStart(ev.endTime);
+                            const topPx = (startMin / 60) * ROW_HEIGHT + 2;
+                            const heightPx = Math.max(42, ((endMin - startMin) / 60) * ROW_HEIGHT - 4);
+                            const isSelected = activeEvent?.id === ev.id;
+
+                            return (
+                              <button
+                                key={ev.id}
+                                type="button"
+                                aria-pressed={isSelected}
+                                aria-label={`${ev.title}, ${ev.startTime}–${ev.endTime}`}
+                                className={`gcal-event-pill cat-${ev.category}${isSelected ? " is-selected" : ""}`}
+                                style={{ top: `${topPx}px`, height: `${heightPx}px` }}
+                                onClick={() => setActiveEvent(isSelected ? null : ev)}
+                              >
+                                <span className="data-figure">{ev.startTime}</span>
+                                <strong className="data-figure">{ev.caseId}</strong>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            /* Monthly Grid View (Syncs with Week & Detail Drawer) */
+            <div className="gcal-month-view">
+              <div className="gcal-month-head">
+                {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
+                  <div key={d}>{d}</div>
                 ))}
-              </ul>
-            ) : (
-              <p className="shift-note">{reviewNote}</p>
-            )}
-            <h3>Scheduled Consultation</h3>
-            {consults.length > 0 ? (
-              <ul className="shift-people">
-                {consults.map((item) => (
-                  <li key={item.id}>
-                    <strong>
-                      {item.time} - {item.id}
-                    </strong>
-                    <span>
-                      {item.study}, {item.label}
+              </div>
+              <div className="gcal-month-body">
+                {monthGrid.map((d) => {
+                  const iso = toIso(d);
+                  const dayEvents = personalEvents.filter((ev) => ev.dateIso === iso);
+                  const isToday = sameDay(d, today);
+                  const isSel = sameDay(d, selectedDate);
+                  const isOut = d.getMonth() !== cursor.getMonth();
+
+                  return (
+                    <div
+                      key={iso}
+                      className={`gcal-month-cell${isOut ? " is-out" : ""}${isSel ? " is-selected" : ""}`}
+                    >
+                      <button type="button" onClick={() => setSelectedDate(cloneDate(d))}
+                        aria-pressed={isSel}
+                        aria-label={d.toLocaleDateString("en-GB", { dateStyle: "full" })}
+                        className={`month-date-num data-figure${isToday ? " is-today" : ""}`}>
+                        {d.getDate()}
+                      </button>
+                      <div className="month-cell-events">
+                        {dayEvents.map((ev) => {
+                          const isSelected = activeEvent?.id === ev.id;
+                          return (
+                            <button
+                              key={ev.id}
+                              type="button"
+                              aria-pressed={isSelected}
+                              aria-label={`${ev.title}, ${ev.startTime}–${ev.endTime}`}
+                              className={`month-event-chip cat-${ev.category}${isSelected ? " is-selected" : ""}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedDate(cloneDate(d));
+                                setActiveEvent(isSelected ? null : ev);
+                              }}
+                            >
+                              <span className="data-figure">{ev.startTime} {ev.caseId}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Right Slide-in Detail Drawer (Opens only on click) */}
+        {activeEvent && (
+          <aside className="gcal-panel gcal-detail-drawer" aria-label="Event details">
+            <div className="drawer-top-row">
+              <span className={`drawer-category-pill cat-${activeEvent.category}`}>
+                {activeEvent.badge}
+              </span>
+              <button
+                type="button"
+                className="drawer-close-btn"
+                onClick={() => setActiveEvent(null)}
+                aria-label="Close event details"
+              >
+                ✕
+              </button>
+            </div>
+
+            <h2 className="drawer-event-title">{activeEvent.title}</h2>
+
+            <dl className="drawer-meta-table">
+              <div className="drawer-meta-row">
+                <dt>DATE</dt>
+                <dd>
+                  {parseIso(activeEvent.dateIso).toLocaleDateString("en-GB", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </dd>
+              </div>
+
+              <div className="drawer-meta-row">
+                <dt>TIME</dt>
+                <dd className="data-figure">
+                  {activeEvent.startTime} – {activeEvent.endTime}
+                </dd>
+              </div>
+
+              <div className="drawer-meta-row">
+                <dt>CASE</dt>
+                <dd>
+                  <span className="data-figure">{activeEvent.caseId}</span> · anonymized ID
+                </dd>
+              </div>
+
+              <div className="drawer-meta-row">
+                <dt>PEOPLE</dt>
+                <dd className="drawer-people-avatars">
+                  {activeEvent.people.map((p) => (
+                    <span key={p.id} className="person-avatar-chip" title={`${p.name} (${p.role})`}>
+                      {p.initials}
                     </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="shift-note">No Consultation scheduled for this day.</p>
-            )}
-          </section>
-        </div>
-      </section>
+                  ))}
+                </dd>
+              </div>
+
+              <div className="drawer-meta-row">
+                <dt>MEETING</dt>
+                <dd>{activeEvent.meetingNote}</dd>
+              </div>
+            </dl>
+
+            <div className="drawer-bottom-area">
+              <button
+                type="button"
+                className="drawer-btn-primary"
+                onClick={() => onOpenConsultation(activeEvent.id)}
+              >
+                Open consultation
+              </button>
+
+              <button type="button" className="drawer-btn-secondary" onClick={onBack}>
+                Back to worklist
+              </button>
+            </div>
+          </aside>
+        )}
+      </div>
     </div>
   );
 }

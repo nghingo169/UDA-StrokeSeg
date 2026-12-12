@@ -1,0 +1,9 @@
+\subsection{Frontend}
+The proposed frontend uses React for the worklist, role-specific navigation, and forms, and Cornerstone3D for the clinical image workspace~\cite{reactdocs2026,cornerstonedocs2026}. The viewer requires synchronized slice navigation and an editable label overlay while the surrounding application maintains the case, assignment, and revision context. Streamlit is suitable for an exploratory model interface. The review workspace requires independent control of the viewing tools and the clinical workflow.
+
+\subsection{Backend}
+FastAPI provides the application programming interface (API) for authenticated worklist, review, and administration requests~\cite{fastapidocs2026}. Python also supports the imaging and inference stack, so the worker can use the same medical-image libraries as the research pipeline. PostgreSQL stores transactional metadata. A separate worker processes queued jobs and writes artifacts through protected storage, leaving the API available for interactive requests.
+
+\subsection{AI algorithms, technologies, and models}
+The model uses a three-dimensional (3D) residual U-Net in PyTorch, with SimpleITK and NiBabel for processing image geometry~\cite{unet2015,pytorchdocs2026,simpleitkdocs2026,nibabeldocs2026}. Source-only training provides the reference for transfer. A Mean Teacher comparator and two ablations allow comparisons with consistency-based adaptation and with removal of either Fourier domain adaptation (FDA) or the full contrastive term. The selected unsupervised domain adaptation (UDA) design combines selective FDA, diffusion-based feature pairing, and auxiliary signed distance supervision. Section~\ref{sec:model-design} gives the configuration used by the notebook.
+

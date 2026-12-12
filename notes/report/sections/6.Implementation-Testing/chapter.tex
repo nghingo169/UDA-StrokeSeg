@@ -1,0 +1,88 @@
+\chapter{Implementation and testing}\label{ch:implementation}
+
+\section{Implementation}
+
+\subsection{Frontend implementation}
+
+UDA-StrokeSeg provides a React single-page application for case review and operational oversight. After sign-in, the application opens the workspace associated with the user's role. The radiologist reviews magnetic resonance imaging (MRI) sequences, checks the draft lesion mask, and records the final findings. The stroke physician retrieves released findings and records clinical feedback. The Head of Department manages reviewer allocation and consultation assignment, while the information technology (IT) administrator uses the operational and model-management views.
+
+The review workspace follows the interaction in Figure~\ref{fig:sequence-review-edit}. The viewer presents diffusion-weighted imaging (DWI), apparent diffusion coefficient (ADC), and fluid-attenuated inversion recovery (FLAIR) alongside the available segmentation. The radiologist can adjust the mask using the brush, eraser, or threshold controls. On submission, the client sends the edited mask with its base revision and the reason for the change. The workspace reloads the stored revision when the case is reopened, so a reviewer can continue from the persisted state.
+
+\subsection{Backend implementation}
+
+The frontend communicates with a FastAPI application programming interface (API). PostgreSQL stores accounts, studies, mask revisions, sign-off records, and consultation state. The sign-in endpoint resolves the account and role from the stored user record and returns a bearer token for authenticated requests. The browser uses the role to select the workspace, and the server checks permissions and case state for the relevant write operations.
+
+Mask revisions and clinical release follow the sequence in Figure~\ref{fig:sequence-signoff}. A saved edit creates a revision linked to the preceding mask. For a binary snapshot, the service checks that the submitted byte count agrees with the declared dimensions and that each voxel has an allowed value. The service stores the snapshot, its geometry, and derived measurements with the revision. At sign-off, the service records the reviewed findings and associates the report with the selected mask. The physician-facing response can then retrieve the mask associated with the signed report, even if other revisions exist.
+
+The consultation workflow includes database-backed participant assignment, meeting start and closure, and conclusion sign-off. A no-video path appears in the integration tests. The current checks skipped that path because a test database was not configured (Section~\ref{sec:implementation-db-testing}).
+
+\subsection{Segmentation pipeline implementation}\label{sec:implementation-model}
+
+The PyTorch implementation uses the model described in Section~\ref{sec:model-design}. The research notebook implements offline training, while the inference runner loads a saved checkpoint for prediction. The loader checks the checkpoint against an expected SHA-256 digest when one is supplied and restores the model configuration and probability threshold. The runner takes the three MRI sequences in Neuroimaging Informatics Technology Initiative (NIfTI) format, validates input geometry, and applies the preprocessing used by the research pipeline. It thresholds the output probabilities and removes small connected components before mapping the binary mask back to the native DWI grid. Lesion volume is calculated using the number of foreground voxels and the physical voxel volume derived from the DWI affine.
+
+For local integration, a demonstration helper registers the checkpoint directly as deployed in a demo database and queues a study. The worker code claims the task, verifies the version and digest, and writes an \texttt{AI\_DRAFT} artifact with its measurement record. The current worker writes placeholder values for laterality and arterial territory. Stage~7 is an offline notebook workflow (Section~\ref{sec:stage7-design}). The diagram in Figure~\ref{fig:seq-supp-17} specifies lifecycle controls beyond what the helper exercises.
+
+\section{Testing}
+
+\subsection{Test environment and scope}
+
+The audit ran the Python tests under \nolinkurl{tests/backend}, \nolinkurl{tests/clinical_golden}, and \nolinkurl{tests/integration}. The database fixture requires a dedicated PostgreSQL test URL and creates an isolated schema for each case. That URL was unavailable during this run. The standalone inference example uses the public ISLES-2022 study \texttt{sub-strokecase0001}~\cite{hernandez2022isles}.
+
+\subsection{Frontend and API test results}\label{sec:implementation-db-testing}
+
+In the current verification run, the frontend passed TypeScript type checking and the Vite production build. These checks verify compilation and bundling. The recorded frontend review also inspected the mask-edit controls, sign-off dialog, and released-study view. Those observations concern interface behavior during the prototype review.
+
+Table~\ref{tab:implementation-test-results} summarizes the Python run. Pytest reported eight passes, six skips, and four failures. Seven passes exercised application code. One pass and all four failures came from placeholder test bodies.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Results of the Python functional and integration test run.}\label{tab:implementation-test-results}
+    \small\linespread{1.1}\selectfont
+    \begin{tabularx}{\textwidth}{P{3.3cm}P{2.7cm}Y}
+        \toprule
+        \textbf{Test area} & \textbf{Outcome} & \textbf{Observed coverage} \\
+        \midrule
+        Mask snapshots & 3 passed & Valid geometry and volume calculation, rejection of an incorrect byte count, and rejection of nonbinary data. \\
+        Review calculations & 4 passed & Impression edit classification, Dice overlap, signed volume change, and rejection of mismatched mask geometry. \\
+        Accounts and consultations & 4 skipped & Database fixture required for seeded-account sign-in, role and case restrictions, persistent assignment, and consultation closure without video. \\
+        Sign-off and retrieval & 2 skipped & Database fixture required for sign-off persistence, signed-mask retrieval, and handling older reports without a mask reference. \\
+        Native volumetry fixture & 1 placeholder pass & The test body asserted a fixed expected value without calling the volumetry implementation. \\
+        Pending tests & 4 placeholder failures & Empty-mask handling, concurrent revision conflict, picture archiving and communication system (PACS) intake, and service-level agreement (SLA) timeout. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The mask snapshot checks exercise validation and measurement within the revision scenario (Table~\ref{tab:tc-mask}). The database tests describe additional cases for sign-off persistence and signed-mask selection. Export remains a design requirement (Table~\ref{tab:tc-report}); the current PDF endpoint returns HTTP 501 and its metadata routes lack the role dependencies used in protected study routes. Intake and fallback still require integrated evidence (Figures~\ref{fig:seq-supp-03} and~\ref{fig:sequence-intake}).
+
+\subsection{Checkpoint inference test}
+
+The audit reproduced the supplied mask voxel for voxel with the standalone CPU runner. The runner processed the DWI, ADC, and FLAIR volumes using the trained checkpoint at its stored threshold of \(0.40\). It produced a binary NIfTI mask with the same dimensions and spatial affine as the native DWI. Figure~\ref{fig:implementation-isles-mask} shows the axial slice containing the largest number of predicted foreground voxels. Table~\ref{tab:implementation-inference-result} gives the corresponding whole-volume checks.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.83\linewidth]{images/ch6-isles-draft-mask.png}
+    \caption[Axial DWI and the predicted lesion contour]{Axial DWI and the predicted lesion contour for ISLES-2022 case \texttt{sub-strokecase0001}. The project prediction is overlaid on the public ISLES-2022 image~\cite{hernandez2022isles}.}\label{fig:implementation-isles-mask}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Native-space checks for the ISLES-2022 checkpoint inference test.}\label{tab:implementation-inference-result}
+    \small\linespread{1.1}\selectfont
+    \begin{tabularx}{\textwidth}{P{4.6cm}Y}
+        \toprule
+        \textbf{Check} & \textbf{Observed result} \\
+        \midrule
+        Output dimensions & \(112 \times 112 \times 73\), matching the input DWI. \\
+        Spatial geometry & DWI affine preserved, with \(2 \times 2 \times 2\) mm voxel spacing. \\
+        Mask data & Unsigned 8-bit integers with values of 0 and 1. \\
+        Foreground & 590 voxels, corresponding to \(4.72\) mL. \\
+        Connected components & 15 under 26-neighbor connectivity. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+This run verified the checkpoint-to-file path and the geometry required for overlay display. The test scope ended at the saved mask artifact. The database-backed persistence checks were skipped in this run. The worker-to-viewer path still requires integrated verification. Segmentation accuracy and cross-center performance are addressed in Chapter~\ref{ch:evaluation}.
+
+\section{Summary}
+
+The prototype combines role-specific workspaces, a PostgreSQL-backed review workflow, and a checkpoint runner. Executed application tests cover snapshot validation and review calculations. The public-case artifact supports the native-grid output check. Database-backed release, full PACS intake, timeout, concurrent revision handling, and the complete worker-to-viewer flow remain open verification items.

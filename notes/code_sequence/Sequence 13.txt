@@ -1,0 +1,151 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontSize: '15px'
+    actorFontSize: '15px'
+    messageFontSize: '14px'
+    noteFontSize: '14px'
+    background: '#FFFFFF'
+    primaryColor: '#FFFFFF'
+    primaryTextColor: '#111827'
+    primaryBorderColor: '#111827'
+    lineColor: '#111827'
+    actorBkg: '#FFFFFF'
+    actorBorder: '#111827'
+    actorTextColor: '#111827'
+    actorLineColor: '#111827'
+    signalColor: '#111827'
+    signalTextColor: '#111827'
+    labelBoxBkgColor: '#FFFFFF'
+    labelBoxBorderColor: '#111827'
+    labelTextColor: '#111827'
+    loopTextColor: '#111827'
+    noteBkgColor: '#F9FAFB'
+    noteBorderColor: '#111827'
+    noteTextColor: '#111827'
+    activationBkgColor: '#E5E7EB'
+    activationBorderColor: '#111827'
+---
+sequenceDiagram
+    actor HoD as Head of Department
+    participant WebUI as Web UI
+    participant APIGateway as API Gateway
+    participant AuthRBAC as Auth & RBAC
+    participant WorklistReview as Worklist & Review
+    participant DB as PostgreSQL
+    participant CaseStateAudit as Case State / Audit
+
+    Note over HoD,CaseStateAudit: 20 - Reassign case & doctor directory
+
+    HoD->>+WebUI: 1: Select reassign case(studyId)
+    WebUI->>+APIGateway: 2: GET /department/cases/{studyId}/eligible-doctors(accessToken, studyId)
+    APIGateway->>+AuthRBAC: 3: Verify JWT, check Head of Department role and resolve departmentId from verified identity(accessToken)
+    AuthRBAC-->>-APIGateway: 4: Role check result and verified departmentId
+
+    alt Caller does not hold Head of Department role
+        APIGateway-->>WebUI: 5a: 403 Forbidden - Head of Department role required
+        WebUI-->>HoD: 6a: Show 403 access denied notice
+    else Caller holds Head of Department role
+        APIGateway->>+WorklistReview: 5b.1: List eligible department doctors and current assignee(departmentId, studyId)
+        WorklistReview->>+DB: 5b.2: Query User joined with Role via Belongs_to where User.Department matches departmentId and User.IsActive is true, plus current Responsible_for(studyId, departmentId)
+        DB-->>-WorklistReview: 5b.3: Eligible doctors, active status, study counts and current Responsible_for links
+        WorklistReview-->>-APIGateway: 5b.4: Authorized assignment options
+        APIGateway-->>-WebUI: 5b.5: Return eligible doctors and current assignment
+        WebUI-->>HoD: 6b: Display eligible doctors and current assignment
+    end
+    WebUI-->>-HoD: 7: Complete reassignment dialog load
+
+    HoD->>+WebUI: 8: Select target doctor and confirm reassignment(studyId, targetUserId, expectedAssigneeId)
+    WebUI->>+APIGateway: 9: POST /department/cases/{studyId}/reassign(accessToken, targetUserId, expectedAssigneeId)
+    APIGateway->>+AuthRBAC: 10: Verify JWT, check Head of Department role and resolve departmentId from verified identity(accessToken)
+    AuthRBAC-->>-APIGateway: 11: Role check result and verified departmentId
+
+    alt Caller does not hold Head of Department role
+        APIGateway-->>WebUI: 12a: 403 Forbidden - Head of Department role required
+        WebUI-->>HoD: 13a: Show 403 access denied notice
+    else Caller holds Head of Department role
+        APIGateway->>+WorklistReview: 12b.1: Reassign case within department scope(departmentId, studyId, targetUserId, expectedAssigneeId)
+
+        critical Recheck current Responsible_for and reassignment business rules before commit
+            WorklistReview->>+DB: 12b.2: Reload Study, Report, target User active status and User.Department match, and current Responsible_for(studyId, targetUserId, departmentId)
+            DB-->>-WorklistReview: 12b.3: Study and Report state, target doctor validity and current Responsible_for links
+            WorklistReview->>WorklistReview: 12b.4: Evaluate reassignment business rule on Study and Report state(studyId, targetUserId, expectedAssigneeId)
+
+            alt Target doctor invalid, reassignment rule disallows, or current assignee changed
+                WorklistReview-->>APIGateway: 12b.5a: 409/422 Reject reassignment - conflict, rule restriction or invalid target
+                APIGateway-->>WebUI: 12b.6a: Forward conflict or validation error
+                WebUI-->>HoD: 13b.a: Show conflict or validation notice and prompt reload
+            else Reassignment rule allows and target is valid
+                WorklistReview->>+DB: 12b.5b.1: Replace User–Study Responsible_for association for study(studyId, targetUserId)
+                DB-->>-WorklistReview: 12b.5b.2: Responsible_for association updated
+                WorklistReview->>+CaseStateAudit: 12b.5b.3: Record reassignment audit event linked via Study Logs(studyId, previousAssigneeId, targetUserId)
+                CaseStateAudit->>+DB: 12b.5b.4: Insert AuditLog linked to Study via Logs with Action, Timestamp and PayloadSnapshot(studyId, previousAssigneeId, targetUserId)
+                DB-->>-CaseStateAudit: 12b.5b.5: AuditLog entry persisted
+                CaseStateAudit-->>-WorklistReview: 12b.5b.6: Audit event recorded
+                WorklistReview-->>-APIGateway: 12b.5b.7: Updated Responsible_for and worklist state for affected doctors
+                APIGateway-->>-WebUI: 12b.5b.8: 200 OK reassignment committed
+                WebUI-->>HoD: 13b.b: Refresh case details, department list and doctor worklists
+            end
+        end
+    end
+    WebUI-->>-HoD: 14: Complete case reassignment flow
+
+    HoD->>+WebUI: 15: Open department doctor directory(roleFilter, statusFilter, page)
+    WebUI->>+APIGateway: 16: GET /department/doctors(accessToken, roleFilter, statusFilter, page)
+    APIGateway->>+AuthRBAC: 17: Verify JWT, check Head of Department role and resolve departmentId from verified identity(accessToken)
+    AuthRBAC-->>-APIGateway: 18: Role check result and verified departmentId
+
+    alt Caller does not hold Head of Department role
+        APIGateway-->>WebUI: 19a: 403 Forbidden - Head of Department role required
+        WebUI-->>HoD: 20a: Show 403 access denied notice
+    else Caller holds Head of Department role
+        APIGateway->>+WorklistReview: 19b.1: List department doctors(departmentId, roleFilter, statusFilter, page)
+        WorklistReview->>+DB: 19b.2: Query User joined with Role via Belongs_to where User.Department matches departmentId, defaulting to User.IsActive true unless status filtering is permitted(departmentId, roleFilter, statusFilter, page)
+        DB-->>-WorklistReview: 19b.3: Matching User and Role records
+        WorklistReview-->>-APIGateway: 19b.4: Authorized paginated doctor list
+        APIGateway-->>-WebUI: 19b.5: Return paginated doctor list
+        WebUI-->>HoD: 20b: Display department doctor directory
+    end
+    WebUI-->>-HoD: 21: Complete doctor directory render
+
+    HoD->>+WebUI: 22: Select doctor to view details(targetUserId)
+    WebUI->>+APIGateway: 23: GET /department/doctors/{targetUserId}(accessToken, targetUserId)
+    APIGateway->>+AuthRBAC: 24: Verify JWT, check Head of Department role and resolve departmentId from verified identity(accessToken)
+    AuthRBAC-->>-APIGateway: 25: Role check result and verified departmentId
+
+    alt Caller does not hold Head of Department role
+        APIGateway-->>WebUI: 26a: 403 Forbidden - Head of Department role required before profile lookup
+        WebUI-->>HoD: 27a: Show 403 access denied notice
+    else Caller holds Head of Department role
+        APIGateway->>+WorklistReview: 26b.1: Authorize and load doctor profile within department scope(userId, departmentId, targetUserId)
+        WorklistReview->>+DB: 26b.2: Check target User exists and User.Department matches departmentId(targetUserId, departmentId)
+        DB-->>-WorklistReview: 26b.3: User existence and department match result
+
+        alt Doctor not found or outside department scope
+            WorklistReview-->>APIGateway: 26b.4a: 404 Not Found - doctor not found or outside department scope
+            APIGateway-->>WebUI: 26b.5a: Forward 404 Not Found error
+            WebUI-->>HoD: 27b.a: Show 404 not found notice and withhold profile
+        else Doctor belongs to department scope
+            WorklistReview->>+DB: 26b.4b.1: Load User and Role via Belongs_to and count assigned Study records via Responsible_for(targetUserId)
+            DB-->>-WorklistReview: 26b.4b.2: Doctor profile, role and assigned study count
+            WorklistReview->>+CaseStateAudit: 26b.4b.3: Record doctor profile view audit event(userId, targetUserId, departmentId)
+            CaseStateAudit->>+DB: 26b.4b.4: Insert AuditLog entry with Action, Timestamp and PayloadSnapshot containing userId, targetUserId and departmentId(userId, targetUserId, departmentId)
+            DB-->>-CaseStateAudit: 26b.4b.5: AuditLog entry persisted
+            CaseStateAudit-->>-WorklistReview: 26b.4b.6: Audit entry confirmed
+            WorklistReview-->>-APIGateway: 26b.4b.7: Read-only doctor profile and assigned study count
+            APIGateway-->>-WebUI: 26b.4b.8: Return doctor details and assignment policy link
+            WebUI-->>HoD: 27b.b: Display read-only doctor details and assignment policy link
+        end
+    end
+    WebUI-->>-HoD: 28: Complete doctor details view render
+
+    opt Head of Department attempts to change account role
+        HoD->>+WebUI: 29: Request account role change(targetUserId, newRole)
+        WebUI->>+APIGateway: 30: PATCH /users/{targetUserId}/role(accessToken, newRole)
+        APIGateway->>+AuthRBAC: 31: Verify JWT and evaluate endpoint role-change permission from verified identity(accessToken)
+        AuthRBAC-->>-APIGateway: 32: Denied - department heads cannot manage account roles
+        APIGateway-->>WebUI: 33: 403 Forbidden - department heads cannot manage account roles
+        WebUI-->>-HoD: 34: Show notice that department heads cannot manage account roles
+    end

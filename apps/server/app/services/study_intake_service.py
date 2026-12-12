@@ -1,31 +1,27 @@
-from app.demo_store import store
-from app.core.config import settings
+from app.db import state as store
 from app.db import domain
+from app.db.session import SessionLocal
 from app.services.event_publisher import publish
+from sqlalchemy import text
 
 
 def intake_study(accession: str, series: list[str], actor: str) -> dict:
     required = {"DWI", "ADC", "FLAIR"}
     missing = sorted(required - set(series))
     if missing:
-        item = {
-            "id": f"INC-DEMO-{len(store.snapshot()['quarantine']) + 1:03d}",
-            "reason": f"Missing mandatory sequence: {', '.join(missing)}",
-            "ae_title": "DEMO_PACS",
-            "received": "now",
-            "dicom_status": "0xC000",
-        }
-
-        def write(state):
-            state["quarantine"].insert(0, item)
-            return item
-
-        quarantined = store.mutate(write)
+        reason = f"Missing mandatory sequence: {', '.join(missing)}"
+        with SessionLocal.begin() as db:
+            row = db.execute(text("""
+                INSERT INTO quarantine_log (study_id, reason_code, details)
+                VALUES ((SELECT study_id FROM study WHERE external_id = :accession), 'MISSING_SEQUENCE',
+                    jsonb_build_object('accession', CAST(:accession AS text), 'reason', CAST(:reason AS text)))
+                RETURNING quarantine_id::text AS id, created_at AS received
+            """), {"accession": accession, "reason": reason}).mappings().one()
+        quarantined = {"id": row["id"], "reason": reason, "received": row["received"].isoformat(), "dicom_status": "0xC000"}
         store.audit("QUARANTINE", actor, accession, "FAILED")
         return {"status": "quarantined", "item": quarantined}
 
+    domain.create_study(accession, series, actor)
     publish("StudyValidated", {"accession": accession, "series": series})
-    if not settings.demo_mode:
-        domain.create_study(accession, series, actor)
     store.audit("INTAKE_OK", actor, accession)
     return {"status": "validated", "accession": accession, "series": series}

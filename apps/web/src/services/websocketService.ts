@@ -1,9 +1,9 @@
-import { getDemoToken } from "./demoApi";
+import { getAccessToken } from "./workspaceApi";
 
 export type ConsultationWsHandler = (event: string, payload: Record<string, unknown>) => void;
 
 export function consultationWsUrl(consultationId: string): string {
-  const token = getDemoToken() || "";
+  const token = getAccessToken() || "";
   const configuredApi = String(import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
   const apiUrl = configuredApi ? new URL(configuredApi) : new URL(window.location.origin);
   const protocol = apiUrl.protocol === "https:" ? "wss:" : "ws:";

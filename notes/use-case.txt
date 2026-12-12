@@ -1,0 +1,102 @@
+Main flow
+1. The administrator opens the account list.
+2. The system lists the accounts with their role, status, and
+last synchronization.
+3. The administrator opens an account (UC-35) or
+synchronizes (UC-34).
+Alternative /
+exception flows
+2a. Accounts without a role are highlighted.
+Code / Name UC-34 — Synchronize accounts from HRM
+Actor(s) IT administrator.
+Description The system updates accounts and roles from HRM. It also
+runs automatically on a schedule.
+Precondition(s) The HRM connection is configured.
+Postcondition(s) Accounts and roles match HRM.
+Main flow
+1. The administrator selects Synchronize in the account list
+(UC-33).
+2. The system creates, updates, or deactivates accounts.
+3. The system sets each role from the job title.
+4. The system shows a summary of the changes.
+Alternative /
+exception flows
+2a. HRM is unavailable: nothing changes.
+2b. An employee has left: the account is deactivated.
+3a. Unknown job title: the account gets no role.
+Code / Name UC-35 — View account details
+Actor(s) IT administrator.
+Description The administrator views one account.
+Precondition(s) The account list is open (UC-33).
+Postcondition(s) None.
+Main flow
+1. The administrator selects an account.
+2. The system shows the HRM data, role, status, and
+recent activity.
+Alternative /
+exception flows
+None.
+Code / Name UC-36 — View model versions
+81
+Actor(s) IT administrator.
+Description The administrator sees all registered model versions.
+Precondition(s) The user has the IT administrator role.
+Postcondition(s) None.
+Main flow
+1. The administrator opens the model version list.
+2. The system lists the versions with their status (active or
+inactive) and import date.
+3. The administrator opens a version (UC-37) or imports
+one (UC-38).
+Alternative /
+exception flows
+2a. No versions: the list is empty and the AI service is off.
+Code / Name UC-37 — View model version details
+Actor(s) IT administrator.
+Description The administrator views one model version.
+Precondition(s) The version list is open (UC-36).
+Postcondition(s) None.
+Main flow
+1. The administrator selects a version.
+2. The system shows its metadata, validation metrics, and
+enable/disable history.
+Alternative /
+exception flows
+None.
+Code / Name UC-38 — Import a model version
+Actor(s) IT administrator.
+Description The administrator adds a model trained offline.
+Precondition(s) The version list is open (UC-36).
+Postcondition(s) The version is registered as inactive.
+Main flow
+1. The administrator uploads the model package.
+2. The system checks the package and registers the
+version.
+Alternative /
+exception flows
+2a. Invalid package: it is rejected.
+Code / Name UC-39 — Enable a model version
+82
+Actor(s) IT administrator.
+Description The administrator puts a version into service. Enabling an
+older version is a rollback.
+Precondition(s) The version is registered and selected in the list (UC-36).
+Postcondition(s) The version is active and the AI service is on.
+Main flow
+1. The administrator selects Enable.
+2. The system runs a readiness check.
+3. The system activates the version.
+Alternative /
+exception flows
+2a. The check fails: the version is not enabled.
+Code / Name UC-40 — Disable a model version
+Actor(s) IT administrator.
+Description The administrator turns the AI service off.
+Precondition(s) The active version is selected in the list (UC-36).
+Postcondition(s) The AI service is off; studies are read without AI.
+Main flow
+1. The administrator selects Disable and enters a reason.
+2. The system stops AI processing.
+Alternative /
+exception flows
+1a. No reason: it is rejected

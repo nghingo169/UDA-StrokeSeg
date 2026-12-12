@@ -9,7 +9,7 @@ Blueprint: [`notes/repo_structure.md`](notes/repo_structure.md)
 | Path | Role |
 | :--- | :--- |
 | `apps/web` | React 19 + Vite 8 + Tailwind v4 SPA (role workspaces) |
-| `apps/server` | FastAPI demo API Gateway (in-memory) |
+| `apps/server` | FastAPI API Gateway backed by PostgreSQL |
 | `apps/event_bus` | Pub/Sub workers, SLA circuit breaker (scaffold) |
 | `apps/ai_pipeline` | Preprocess → inference → volumetry (scaffold) |
 | `packages/common-types` | Shared FE↔BE enums/DTOs (codegen target) |
@@ -27,9 +27,24 @@ Blueprint: [`notes/repo_structure.md`](notes/repo_structure.md)
 
 ---
 
-## Quick start (2 terminals)
+## Quick start
 
-### 1) Demo API - `http://127.0.0.1:8000`
+Start a PostgreSQL demo database from the repo root. The Compose init scripts load the synthetic records on first startup.
+
+```powershell
+docker compose -f ops/docker/docker-compose.dev.yml up -d postgres
+```
+
+Set the API environment in `apps/server/.env`.
+
+```env
+UDA_DATABASE_URL=postgresql+psycopg://uda:uda_dev_password@localhost:5432/uda_strokeseg
+UDA_DEMO_PASSWORD=choose-a-password-for-the-demo-accounts
+```
+
+Use a separate demo database when working with the [synthetic seed](ops/docker/postgres/init/005_seed_demo_data.sql).
+
+### 1) API - `http://127.0.0.1:8000`
 
 ```bash
 cd apps/server
@@ -46,7 +61,7 @@ python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-From repo root (if `dev:api` uses system Python with deps installed):
+On Windows, you can also run the API from the repo root after creating the server virtual environment.
 
 ```bash
 npm run dev:api
@@ -56,7 +71,6 @@ npm run dev:api
 | :--- | :--- |
 | http://127.0.0.1:8000/docs | Swagger |
 | http://127.0.0.1:8000/api/v1/operations/health | Health |
-| `POST /api/v1/demo/reset` | Reset in-memory seed |
 
 ### 2) Web SPA - `http://localhost:8443`
 
@@ -66,14 +80,7 @@ npm install
 npm run dev
 ```
 
-Vite proxies `/api` (+ WebSocket) → `http://127.0.0.1:8000`.
-
-| URL | Role demo |
-| :--- | :--- |
-| http://localhost:8443/?role=radiologist | Radiologist worklist |
-| http://localhost:8443/?role=physician | Stroke physician |
-| http://localhost:8443/?role=hod | Head of Department |
-| http://localhost:8443/?role=it | IT Admin |
+Vite proxies `/api` and WebSocket requests to the FastAPI server on port 8000. Open `http://localhost:8443` and sign in using a seeded account. The server resolves its workspace role from PostgreSQL.
 
 ---
 
@@ -86,24 +93,20 @@ The existing Vercel project is already connected to this repository and deploys 
 For the real PostgreSQL-backed backend, configure these Vercel environment variables for **Production**:
 
 ```env
-UDA_DEMO_MODE=false
 UDA_DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require
 UDA_CORS_ORIGINS=["https://uda-strokeseg.vercel.app"]
-UDA_DEMO_PASSWORD=Pass@123
-VITE_DEMO_MODE=false
+UDA_DEMO_PASSWORD=your-demo-account-password
 ```
 
 Leave `VITE_API_BASE_URL` empty so the browser calls the same Vercel origin at `/api/v1`. If the API is later moved to another host, set:
 
 ```env
-VITE_DEMO_MODE=true
-VITE_DEMO_PASSWORD=Pass@123
 VITE_API_BASE_URL=https://your-api.example.com
 ```
 
 `VITE_API_BASE_URL` is the backend origin only; do not append `/api/v1`. Configure the backend CORS allow-list to include the Vercel domain.
 
-Before the first real deployment, create the PostgreSQL schema and run the synthetic seed from [005_seed_demo_data.sql](./ops/docker/postgres/init/005_seed_demo_data.sql) against the managed database. The Vercel Function is stateless and cannot run the local Docker Compose PostgreSQL volume.
+Before deploying against an existing PostgreSQL database, apply [006_implicit_clinical_evaluation.sql](./ops/docker/postgres/init/006_implicit_clinical_evaluation.sql), [007_isles_reference_masks.sql](./ops/docker/postgres/init/007_isles_reference_masks.sql), and [008_mask_revision_snapshots.sql](./ops/docker/postgres/init/008_mask_revision_snapshots.sql) in order. For a fresh database, follow the [PostgreSQL initialization order](./ops/docker/README.md). The Vercel Function uses the managed PostgreSQL database.
 
 Production is deployed automatically by the existing Vercel Git Integration when `main` is updated. The GitHub Actions [cd-production.yml](./.github/workflows/cd-production.yml) workflow is manual-only, for cases where you explicitly want a Vercel CLI deploy; it requires `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. Preview deployment is manual through [cd-staging.yml](./.github/workflows/cd-staging.yml).
 
@@ -134,16 +137,7 @@ Production is deployed automatically by the existing Vercel Git Integration when
 | `npm run build -w @uda-strokeseg/web` | Build |
 | `npm install @zoom/meetingsdk -w @uda-strokeseg/web` | Zoom Meeting SDK Client View |
 
-Env (Vite):
-
-```bash
-# apps/web/.env.development
-VITE_DEMO_MODE=true
-VITE_DEMO_PASSWORD=Pass@123
-
-# apps/web/.env.production
-VITE_DEMO_MODE=false
-```
+Set `VITE_API_BASE_URL` when the API is hosted on a separate origin. Local development uses the Vite proxy.
 
 ### Server (`apps/server`)
 
@@ -152,7 +146,7 @@ VITE_DEMO_MODE=false
 | `python -m venv .venv` | Create venv |
 | `python -m pip install -r requirements.txt` | Install API deps |
 | `python -m uvicorn app.main:app --reload --port 8000` | Run API (note: **one** colon) |
-| `python -m pytest ../../tests/backend/api-gatewayConsultation -q` | Consultation lifecycle test (needs `pytest` + `httpx` in venv) |
+| `python -m pytest ../../tests/backend -q` | Consultation lifecycle test (needs `pytest` + `httpx` in venv) |
 
 Optional Zoom (prefix `UDA_`):
 
@@ -166,18 +160,16 @@ UDA_ZOOM_REDIRECT_URI=http://127.0.0.1:8000/api/v1/zoom/callback
 UDA_ZOOM_HOST_USER_ID=me
 ```
 
-Real values belong in `apps/server/.env` only. A General app reuses its Client ID and Client Secret as the SDK key pair, so the SDK lines can stay empty. Without a completed Zoom grant the API still returns `zoom_mock: true`.
+Real values belong in `apps/server/.env` only. A General app reuses its Client ID and Client Secret as the SDK key pair, so the SDK lines can stay empty. When Zoom is unavailable, the room supports the consultation workflow without video.
 
 ### Tests
 
-```bash
-# Backend consultation lifecycle (from apps/server, venv active)
-python -m pip install httpx pytest
-set PYTHONPATH=.
-python -m pytest ../../tests/backend/api-gatewayConsultation/test_consultation_lifecycle.py -q
+From the repo root on Windows, set `UDA_TEST_DATABASE_URL` to a dedicated PostgreSQL test database. The tests seed isolated schemas and remove them after each test.
 
-# Playwright e2e (when configured)
-# npx playwright test tests/e2eConsultation_session.spec.ts
+```powershell
+$env:PYTHONPATH = 'apps/server'
+$env:UDA_TEST_DATABASE_URL = 'postgresql://USER:PASSWORD@localhost:5432/uda_tests'
+& ./apps/server/.venv/Scripts/python.exe -m pytest tests/backend -q
 ```
 
 ### Make / misc
@@ -189,9 +181,9 @@ make fetch-weights  # AI weights from Model Registry (not committed)
 
 ---
 
-## Demo credentials
+## Seeded demo accounts
 
-Password for all demo users: **`Pass@123`** (only when `VITE_DEMO_MODE=true`).
+Sign in with a username from the seed and the password configured as `UDA_DEMO_PASSWORD` on the API.
 
 | Role | Username |
 | :--- | :--- |
@@ -209,7 +201,7 @@ Content-Type: application/json
 
 {
   "username": "lena.morgan",
-  "password": "Pass@123",
+  "password": "<UDA_DEMO_PASSWORD>",
   "role": "radiologist"
 }
 ```
@@ -220,11 +212,61 @@ Content-Type: application/json
 
 1. Start API + web (commands above).
 2. Sign in as **Stroke Physician** → sidebar **Consultation** → **Create consultation room**. The room waits for assignment. Zoom is created with a password, waiting room, and camera/mic off. The host token stays on the server.
-3. Switch to **HoD** → **Waiting for chairman assignment** → choose a Chairman and participants. Each person gets an in-app notice.
-4. Open the room as the Chairman → **Start**. Other doctors **Join**. The Chairman receives the host token; everyone else is labeled with their staff id.
+3. Sign in as **HoD** → **Waiting for chairman assignment** → choose a Chairman and participants. Each person gets an in-app notice.
+4. Open the room as the Chairman → **Start**. Other doctors **Join**. The room opens a video meeting when the Zoom integration is configured.
 5. **End meeting** (or a Zoom `meeting.ended` webhook) → **Sign conclusion**.
 
 Details: [`apps/server/README.md`](apps/server/README.md)
+
+---
+
+## Local checkpoint-to-mask demo
+
+This local-only flow runs the registered checkpoint through the inference worker, opens the resulting AI draft in the web viewer, and saves radiologist edits as immutable database revisions. It uses the public ISLES-2022 case `sub-strokecase0001`; it is a software demonstration, not a clinical validation. The helper registers a `DEPLOYED` model version directly in the **local demo database** so the worker can run; this does not implement or replace UC-10 technical/clinical approvals.
+
+1. Start the demo database and apply init scripts. For an existing local volume, apply migration `008_mask_revision_snapshots.sql`:
+
+   ```powershell
+   Get-Content -Raw ops\docker\postgres\init\008_mask_revision_snapshots.sql |
+     docker compose -f ops\docker\docker-compose.dev.yml exec -T postgres psql -v ON_ERROR_STOP=1 -U uda -d uda_strokeseg
+   ```
+
+2. In `apps/server/.env`, set:
+
+   ```env
+   UDA_DEMO_MODE=true
+   UDA_ISLES_DATA_ROOT=..\ai_pipeline\.demo-data
+   UDA_INFERENCE_ARTIFACT_DIR=.demo-artifacts
+   ```
+
+   Start the API from `apps/server` and the web app from the repository root using the Quick Start commands above. Keep the API on port `8000` and Vite on `8443`.
+
+3. From the repository root, prepare a fresh demo study and queued inference task. The helper refuses non-local PostgreSQL URLs and requires `UDA_DEMO_MODE=true`.
+
+   ```powershell
+   $env:UDA_DEMO_MODE = 'true'
+   $env:UDA_DATABASE_URL = 'postgresql://uda:uda_dev_password@localhost:5432/uda_strokeseg'
+   & .\apps\server\.venv\Scripts\python.exe -m apps.event_bus.workers.prepare_isles_demo `
+     --checkpoint notes\model\scientific_proposed_uda_strokeseg_best.pt
+   ```
+
+   Copy the `task_id` and `model_version_id` printed by the command. Install the AI dependencies from `apps/ai_pipeline/requirements.txt` if needed.
+
+4. Run one worker task from the repository root:
+
+   ```powershell
+   python -m apps.event_bus.workers.inference_dispatch_worker `
+     --checkpoint notes\model\scientific_proposed_uda_strokeseg_best.pt `
+     --model-version-id <model_version_id> `
+     --input-root apps\ai_pipeline\.demo-data `
+     --artifact-dir apps\server\.demo-artifacts `
+     --artifact-base-url http://localhost:8443/api/v1/series/inference-artifacts `
+     --device cpu
+   ```
+
+5. Refresh `http://localhost:8443`, sign in as `lena.morgan`, and open the `study_id` printed by the helper. Edit with Brush/Eraser/Threshold, provide a reason, and save. The revision is stored in PostgreSQL with its mask bytes, parent mask, geometry, measurements, and audit event; refresh the study to verify it reloads.
+
+Generated input copies and inference artifacts are ignored by Git under `apps/ai_pipeline/.demo-data/` and `apps/server/.demo-artifacts/`.
 
 ---
 

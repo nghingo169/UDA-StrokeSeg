@@ -173,6 +173,12 @@ VALUES
  ('50000000-0000-0000-0000-000000000009', 'CON-0913-009', '20000000-0000-0000-0000-000000000041', '00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000003', 'FINALIZED', 'Wide lesion - panel consensus requested', 'Panel agrees with adjusted findings.', 'sig-v1:seed', now() - interval '2 hours', now() - interval '90 minutes')
 ON CONFLICT (consultation_id) DO UPDATE SET status = EXCLUDED.status, lead_chair_id = EXCLUDED.lead_chair_id, consensus_notes = EXCLUDED.consensus_notes;
 
+UPDATE consultation_session
+SET provider_metadata = provider_metadata || jsonb_build_object(
+    'scheduled_at', date_trunc('day', now()) + interval '10 hours',
+    'scheduled_end_at', date_trunc('day', now()) + interval '10 hours 45 minutes')
+WHERE external_id = 'CON-0913-012' AND NOT (provider_metadata ? 'scheduled_at');
+
 INSERT INTO consultation_member (consultation_id, user_id, external_user_id, member_metadata, role_in_session)
 VALUES
  ('50000000-0000-0000-0000-000000000018', '00000000-0000-0000-0000-000000000011', 'u-rad-011', '{"username": "lena.morgan", "role_in_session": "Requester", "presence": "INVITED"}'::jsonb, 'REQUESTER'),
@@ -201,5 +207,9 @@ VALUES
  ('60000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000063', '00000000-0000-0000-0000-000000000011', 'SIGN_OFF', now() - interval '45 minutes', 'demo-browser', '127.0.0.1', '{"result": "OK", "synthetic": true}'::jsonb),
  ('60000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000079', '00000000-0000-0000-0000-000000000008', 'SLA_TIMEOUT', now() - interval '25 minutes', 'worker_ai_02', '127.0.0.1', '{"result": "FAILED", "synthetic": true}'::jsonb)
 ON CONFLICT (log_id) DO UPDATE SET payload_snapshot = EXCLUDED.payload_snapshot;
+
+INSERT INTO app_state (state_key, state)
+VALUES ('pacs_directory', '{"nodes":[{"ae_title":"DEMO_MRI_01","host":"pacs-demo.invalid","port":11112,"status":"unverified","latency_ms":null}]}')
+ON CONFLICT (state_key) DO NOTHING;
 
 COMMIT;

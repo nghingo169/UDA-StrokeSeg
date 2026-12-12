@@ -1,0 +1,109 @@
+The figures describe proposed interactions and logical responsibilities. Chapter~\ref{ch:implementation} identifies implemented paths. Integration assumptions in the figures include hospital intake, scheduled account synchronization, model lifecycle, recovery, and signed PDF delivery.
+
+The figures in this appendix detail the interactions, class groups, and role-specific navigation introduced in Chapter~\ref{ch:analysis-design}.
+
+\section{Sequence diagrams}
+The diagrams follow the order of the operational workflow from authentication and intake to clinical review, administration, and recovery. Figures~\ref{fig:sequence-intake}, \ref{fig:sequence-review-edit}, and \ref{fig:sequence-signoff} in the chapter show processing, mask adjustment, and sign-off.
+
+Figures~\ref{fig:seq-supp-01} and~\ref{fig:seq-supp-02} show session entry and exit. Figures~\ref{fig:seq-supp-03} and~\ref{fig:seq-supp-05} show intake validation and opening an assigned case. Figures~\ref{fig:seq-supp-08} and~\ref{fig:seq-supp-09} describe signed results and clinical follow-up. Consultation creation and consensus appear in Figures~\ref{fig:seq-supp-10} and~\ref{fig:seq-supp-11}. Department review, reassignment, and queue monitoring appear in Figures~\ref{fig:seq-supp-12}--\ref{fig:seq-supp-14}. Figures~\ref{fig:seq-supp-15}--\ref{fig:seq-supp-18} cover system operations, account synchronization, model lifecycle, quarantine, and backup.
+
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth,height=.86\textheight,keepaspectratio]{diagram/Sequence Diagram/01 - Sign-in and access control.png}
+    \caption{Sign-in and access control.}\label{fig:seq-supp-01}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth,height=.86\textheight,keepaspectratio]{diagram/Sequence Diagram/02 - Sign-out and session expiry.png}
+    \caption{Sign-out and session expiry.}\label{fig:seq-supp-02}
+\end{figure}
+
+\DesignLandscapeFigure{diagram/Sequence Diagram/03 - Study intake and quality validation.png}{Study intake and quality validation.}{fig:seq-supp-03}
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth,height=.86\textheight,keepaspectratio]{diagram/Sequence Diagram/05 - Open assigned case and review AI output.png}
+    \caption{Open assigned case and review AI output.}\label{fig:seq-supp-05}
+\end{figure}
+
+\DesignLandscapeFigure{diagram/Sequence Diagram/08 - View and export signed-off results.png}{View and export signed-off results.}{fig:seq-supp-08}
+
+\DesignLandscapeFigure{diagram/Sequence Diagram/09 - Clinical feedback and treatment planning.png}{Clinical feedback and treatment planning.}{fig:seq-supp-09}
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth,height=.86\textheight,keepaspectratio]{diagram/Sequence Diagram/10 - Create consultation & invite doctors.png}
+    \caption{Create consultation and invite doctors.}\label{fig:seq-supp-10}
+\end{figure}
+
+\DesignLandscapeFigure{diagram/Sequence Diagram/11 - Contribute opinions & finalize consensus.png}{Contribute opinions and finalize consensus.}{fig:seq-supp-11}
+
+\DesignLandscapeFigure{diagram/Sequence Diagram/12 - Department dashboard and case details.png}{Department dashboard and case details.}{fig:seq-supp-12}
+
+\DesignLandscapeFigure{diagram/Sequence Diagram/13 - Reassign case & doctor directory.png}{Reassign case and doctor directory.}{fig:seq-supp-13}
+
+\DesignLandscapeFigure{diagram/Sequence Diagram/14 - Configure reviewers, assignment and queue monitoring.png}{Configure reviewers, assignment and queue monitoring.}{fig:seq-supp-14}
+
+\DesignLandscapeFigure{diagram/Sequence Diagram/15 - Monitor operations, AI processing and audit events.png}{Monitor operations, AI processing and audit events.}{fig:seq-supp-15}
+
+\DesignLandscapeFigure{diagram/Sequence Diagram/16 - User accounts and HRM synchronization.png}{User accounts and HRM synchronization.}{fig:seq-supp-16}
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth,height=.86\textheight,keepaspectratio]{diagram/Sequence Diagram/17 - Model lifecycle versions, import and deployment.png}
+    \caption{Model lifecycle versions, import and deployment.}\label{fig:seq-supp-17}
+\end{figure}
+
+\DesignLandscapeFigure{diagram/Sequence Diagram/18 - Infrastructure, quarantine and backup.png}{Infrastructure, quarantine and backup.}{fig:seq-supp-18}
+
+\clearpage
+
+\section{Class diagrams}
+
+Figures~\ref{fig:class-supp-01}--\ref{fig:class-supp-03} cover identity, study intake, and inference. Figures~\ref{fig:class-supp-05}--\ref{fig:class-supp-08} cover reporting, consultation, assignment, and operations. Figure~\ref{fig:class-model} shows segmentation and review in the main chapter.
+
+\DesignLandscapeFigure{diagram/Class Diagram/01 - Identity & access.png}{Identity and access.}{fig:class-supp-01}
+
+\DesignLandscapeFigure{diagram/Class Diagram/02 - Study intake & imaging.png}{Study intake and imaging.}{fig:class-supp-02}
+
+\DesignLandscapeFigure{diagram/Class Diagram/03 - AI models & inference.png}{AI models and inference.}{fig:class-supp-03}
+
+\DesignLandscapeFigure{diagram/Class Diagram/05 - Reporting & clinical care.png}{Reporting and clinical care.}{fig:class-supp-05}
+
+\DesignLandscapeFigure{diagram/Class Diagram/06 - Consultation & consensus.png}{Consultation and consensus.}{fig:class-supp-06}
+
+\DesignLandscapeFigure{diagram/Class Diagram/07 - Assignment & worklists.png}{Assignment and worklists.}{fig:class-supp-07}
+
+\DesignLandscapeFigure{diagram/Class Diagram/08 - Operations & integration.png}{Operations and integration.}{fig:class-supp-08}
+
+\clearpage
+
+\section{Role-specific sitemaps}
+
+Figures~\ref{fig:design-sitemap-1}, \ref{fig:design-sitemap-2}, \ref{fig:design-sitemap-3}, and~\ref{fig:design-sitemap-5} detail the role navigation introduced in Figure~\ref{fig:sitemap-design}.
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth,height=.86\textheight,keepaspectratio]{diagram/sitemap/UDA-StrokeSeg - HoD sitemap.png}
+    \caption{Head of Department sitemap.}\label{fig:design-sitemap-1}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth,height=.86\textheight,keepaspectratio]{diagram/sitemap/UDA-StrokeSeg - IT administrator sitemap.png}
+    \caption{IT administrator sitemap.}\label{fig:design-sitemap-2}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth,height=.86\textheight,keepaspectratio]{diagram/sitemap/UDA-StrokeSeg - Radiologist sitemap.png}
+    \caption{Radiologist sitemap.}\label{fig:design-sitemap-3}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth,height=.86\textheight,keepaspectratio]{diagram/sitemap/UDA-StrokeSeg - Stroke physician sitemap.png}
+    \caption{Stroke physician sitemap.}\label{fig:design-sitemap-5}
+\end{figure}

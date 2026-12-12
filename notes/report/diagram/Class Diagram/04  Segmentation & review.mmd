@@ -1,0 +1,190 @@
+---
+title: "04 - Segmentation & review"
+config:
+  theme: base
+  fontFamily: "'IBM Plex Sans', sans-serif"
+  themeCSS: |
+    text, .nodeLabel, .edgeLabel { font-family: "IBM Plex Sans", sans-serif; }
+    g.node.service g.label-container path:first-child { fill: #F3F4F6; }
+    g.node.external g.label-container path:not(:first-child) { stroke-dasharray: 5 5; }
+    /* Fixed grid from the matching PNG. The class definitions below remain the source of truth. */
+    g.nodes g[id^="classId-ReviewWorkspace-"] { transform: translate(962.285px, 242.5px); }
+    g.nodes g[id^="classId-MeasurementsReady-"] { transform: translate(1767.305px, 169px); }
+    g.nodes g[id="note0"] { transform: translate(291.961px, 587px); }
+    g.nodes g[id^="classId-MaskReviewService-"] { transform: translate(1073.672px, 651.5px); }
+    g.nodes g[id^="classId-MeasurementService-"] { transform: translate(1902.887px, 662px); }
+    g.nodes g[id^="classId-DiagnosticSuggestionService-"] { transform: translate(2652.879px, 620px); }
+    g.nodes g[id^="classId-StorageObject-"] { transform: translate(138.039px, 961px); }
+    g.nodes g[id^="classId-SegmentationMask-"] { transform: translate(928.5px, 1072px); }
+    g.nodes g[id^="classId-MeasurementSet-"] { transform: translate(1758.543px, 988px); }
+    g.nodes g[id^="classId-DiagnosticSuggestion-"] { transform: translate(2506.387px, 1009px); }
+    g.nodes g[id^="classId-LesionMeasurement-"] { transform: translate(1770.016px, 1548px); }
+    g.nodes g[id="note1"] { transform: translate(2581.328px, 1423.5px); }
+    path[data-id="edgeNote1"] { d: path("M 513.922 588 L 728 588"); }
+    path[data-id="edgeNote2"] { d: path("M 2562 1386 L 2562 1108"); }
+    path[data-id="id_SegmentationMask_StorageObject_1"] { d: path("M 728 994 L 206.078 994"); }
+    path[data-id="id_SegmentationMask_MeasurementSet_2"] { d: path("M 1129 1036 L 1638 1036"); }
+    path[data-id="id_MeasurementSet_LesionMeasurement_3"] { d: path("M 1764 1066 L 1764 1386"); }
+    path[data-id="id_MeasurementSet_DiagnosticSuggestion_4"] { d: path("M 1879.086 994 L 2380 994"); }
+    path[data-id="id_ReviewWorkspace_MaskReviewService_5"] { d: path("M 966 415 L 966 560"); }
+    path[data-id="id_MaskReviewService_SegmentationMask_6"] { d: path("M 1078 743 L 1078 910"); }
+    path[data-id="id_MaskReviewService_MeasurementService_7"] { d: path("M 1419.344 658 L 1638 658"); }
+    path[data-id="id_MeasurementService_MeasurementSet_8"] { d: path("M 1820 764 L 1820 910"); }
+    path[data-id="id_MeasurementService_DiagnosticSuggestionService_9"] { d: path("M 2167.773 644 L 2380 644"); }
+    path[data-id="id_MeasurementService_MeasurementsReady_10"] { d: path("M 1862 560 L 1862 268"); }
+    path[data-id="id_DiagnosticSuggestionService_DiagnosticSuggestion_11"] { d: path("M 2618 680 L 2618 910"); }
+    g.edgeLabel:has(g[data-id="id_MaskReviewService_MeasurementService_7"]) { transform: translate(1533px, 639.5px); }
+    g.edgeLabel:has(g[data-id="id_MeasurementService_DiagnosticSuggestionService_9"]) { transform: translate(2275px, 625.5px); }
+    g.edgeLabel:has(g[data-id="id_SegmentationMask_MeasurementSet_2"]) { transform: translate(1386px, 1017.5px); }
+    g.edgeLabel:has(g[data-id="id_SegmentationMask_StorageObject_1"]) { transform: translate(469px, 1012.5px); }
+    g.edgeLabels g.edgeTerminals:nth-child(14) { transform: translate(283.2px, 1002px); }
+    g.edgeLabels g.edgeTerminals:nth-child(15) { transform: translate(1205.1px, 1016px); }
+    g.edgeLabels g.edgeTerminals:nth-child(18) { transform: translate(1544.4px, 1016px); }
+    g.edgeLabel:has(g[data-id="id_MeasurementSet_LesionMeasurement_3"]) { transform: translate(1818.695px, 1232px); }
+    g.edgeLabels g.edgeTerminals:nth-child(16) { transform: translate(1772px, 1118.2px); }
+    g.edgeLabels g.edgeTerminals:nth-child(19) { transform: translate(1772px, 1333.8px); }
+    g.edgeLabel:has(g[data-id="id_MeasurementSet_DiagnosticSuggestion_4"]) { transform: translate(2135px, 975.5px); }
+    g.edgeLabels g.edgeTerminals:nth-child(17) { transform: translate(1959px, 974px); }
+    g.edgeLabels g.edgeTerminals:nth-child(20) { transform: translate(2288.5px, 974px); }
+    g.edgeLabel:has(g[data-id="id_ReviewWorkspace_MaskReviewService_5"]) { transform: translate(1028.086px, 490px); }
+    g.edgeLabel:has(g[data-id="id_MaskReviewService_SegmentationMask_6"]) { transform: translate(1145.141px, 833px); }
+    g.edgeLabel:has(g[data-id="id_MeasurementService_MeasurementSet_8"]) { transform: translate(1898.039px, 840px); }
+    g.edgeLabel:has(g[data-id="id_MeasurementService_MeasurementsReady_10"]) { transform: translate(1762.164px, 420px); }
+    g.edgeLabel:has(g[data-id="id_DiagnosticSuggestionService_DiagnosticSuggestion_11"]) { transform: translate(2688.648px, 798px); }
+  flowchart:
+    curve: linear
+    nodeSpacing: 60
+    rankSpacing: 70
+  themeVariables:
+    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontSize: "14px"
+    background: "#FFFFFF"
+    primaryColor: "#FFFFFF"
+    primaryTextColor: "#111827"
+    primaryBorderColor: "#111827"
+    lineColor: "#111827"
+    secondaryColor: "#FFFFFF"
+    tertiaryColor: "#FFFFFF"
+    classText: "#111827"
+    classBorder: "#111827"
+    classBkg: "#FFFFFF"
+    classTitleColor: "#111827"
+    edgeLabelBackground: "#FFFFFF"
+    noteBkgColor: "#FFFFFF"
+    noteTextColor: "#111827"
+    noteBorderColor: "#111827"
+---
+classDiagram
+    direction LR
+
+    class SegmentationMask {
+        -UUID maskId
+        -SegmentationMask previousRevision [0..1]
+        -MaskType maskType
+        -ApprovalStatus approvalStatus
+        -MeasurementStatus measurementStatus
+        -Instant createdAt
+        -Decimal diceScore
+        +revise(StorageObject asset) SegmentationMask
+        +approve(User actor) void
+        +reject(User actor) void
+        +revisionHistory() List~SegmentationMask~
+    }
+
+    class LesionMeasurement {
+        -Integer measurementNo
+        -Decimal lesionVolumeMl
+        -Integer clusterCount
+        -String position
+        -Laterality laterality
+        -String vascularTerritory
+        -String severityGrade
+        -Decimal diameterMm
+        -Decimal surfaceAreaMm2
+        +validate() Boolean
+        +toStructuredData() JSON
+    }
+
+    class MeasurementSet {
+        <<snapshot>>
+        -UUID measurementSetId
+        -Instant measuredAt
+    }
+
+    class DiagnosticSuggestion {
+        <<immutable>>
+        -UUID suggestionId
+        -String suggestedText
+        -Instant generatedAt
+        -String generatedVersion
+    }
+
+    class MaskReviewService {
+        +loadMask(Study study, UUID maskId, User actor) SegmentationMask
+        +saveRevision(Study study, UUID baseMaskId, NiftiMask mask, User actor) SegmentationMask
+        +approveMask(SegmentationMask mask, User actor) void
+        -publishMaskRevised(UUID studyId, UUID baseMaskId, UUID newMaskId) void
+    }
+
+    class MeasurementService {
+        +measure(SegmentationMask mask) MeasurementsReady
+        +onMaskRevised(MaskRevised event) void
+        -computeMeasurements(SegmentationMask mask) MeasurementSet
+        -publishMeasurementsReady(MeasurementsReady event) void
+        -publishMeasurementFailed(UUID studyId, UUID maskId) void
+    }
+
+    class DiagnosticSuggestionService {
+        +generate(MeasurementSet measurements) DiagnosticSuggestion
+    }
+
+    class MeasurementsReady {
+        <<event>>
+        +UUID studyId
+        +UUID maskId
+        +UUID measurementSetId
+        +UUID suggestionId
+    }
+
+    class ReviewWorkspace {
+        <<boundary>>
+        -Modality modality
+        -Decimal windowWidth
+        -Decimal windowLevel
+        -Decimal opacity
+        +openStudy(Study study) void
+        +setWindow(Decimal width, Decimal level) void
+        +switchModality(Modality modality) void
+        +showOverlay(SegmentationMask mask) void
+        +openMaskEditor(UUID baseMaskId) void
+        +showMeasurements(MeasurementSet measurements) void
+        +loadSuggestion(DiagnosticSuggestion suggestion) void
+    }
+
+    class StorageObject {
+        <<see diagram 02>>
+    }
+
+    SegmentationMask --> "1" StorageObject : mask asset
+    SegmentationMask "1" -- "0..*" MeasurementSet : measured in native space
+    MeasurementSet "1" *-- "0..*" LesionMeasurement : groups records
+    MeasurementSet "1" -- "0..*" DiagnosticSuggestion : basis for suggestion
+    ReviewWorkspace ..> MaskReviewService : reviews and edits
+    MaskReviewService ..> SegmentationMask : saves new revision
+    MaskReviewService ..> MeasurementService : requests via MaskRevised
+    MeasurementService ..> MeasurementSet : computes and persists
+    MeasurementService ..> DiagnosticSuggestionService : generates after measurement
+    MeasurementService ..> MeasurementsReady : publishes after recomputation
+    DiagnosticSuggestionService ..> DiagnosticSuggestion : creates and persists
+
+    note for MaskReviewService "Require assigned radiologist, unsigned report and current base mask.<br/>A new revision starts with measurements pending."
+    note for DiagnosticSuggestion "Each successful measurement pass creates a new suggestion.<br/>The measurement set identifies its mask revision.<br/>Prior suggestions keep their original text and source."
+
+    classDef entity fill:#FFFFFF,stroke:#111827,color:#111827
+    classDef service fill:#F3F4F6,stroke:#111827,color:#111827
+    classDef external fill:#FFFFFF,stroke:#111827,stroke-dasharray:5 5,color:#111827
+    classDef data fill:#FFFFFF,stroke:#111827,color:#111827
+
+    cssClass "SegmentationMask,LesionMeasurement,MeasurementSet,DiagnosticSuggestion,StorageObject" entity
+    cssClass "MaskReviewService,MeasurementService,DiagnosticSuggestionService,ReviewWorkspace" service
+    cssClass "MeasurementsReady" data

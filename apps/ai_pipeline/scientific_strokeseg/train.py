@@ -189,7 +189,20 @@ def train_scientific_condition(
     opt_th = 0.40
     
     ckpt_path = cfg.work_dir / f"scientific_{condition}_best.pt"
-    torch.save({"condition": condition, "best_epoch": best_epoch, "val_dsc": best_val_dsc, "opt_threshold": opt_th, "state_dict": best_weights}, ckpt_path)
+    ckpt_path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save({
+        "condition": condition,
+        "best_epoch": best_epoch,
+        "val_dsc": best_val_dsc,
+        "opt_threshold": opt_th,
+        "state_dict": best_weights,
+        "preprocessing": {
+            "target_spacing": cfg.target_spacing,
+            "patch_size": cfg.patch_size,
+            "clip_percentiles": cfg.clip_percentiles,
+            "min_lesion_volume_ml": cfg.min_lesion_volume_ml,
+        },
+    }, ckpt_path)
     return model, opt_th
 
 

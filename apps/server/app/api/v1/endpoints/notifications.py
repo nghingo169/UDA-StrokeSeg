@@ -19,8 +19,9 @@ def list_notifications(user: CurrentUser = Depends(get_current_user)):
 @router.post("/read-all")
 def read_all(user: CurrentUser = Depends(get_current_user)):
     def write(state):
-        for item in state["notifications"]:
+        items = [item for item in state["notifications"] if item.get("recipient") == user.username]
+        for item in items:
             item["read"] = True
-        return state["notifications"]
+        return items
 
     return store.mutate(write)

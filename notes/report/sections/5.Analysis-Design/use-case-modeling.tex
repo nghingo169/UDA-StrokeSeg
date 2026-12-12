@@ -1,0 +1,67 @@
+The use-case model organizes the functions by the responsibilities introduced in Table~\ref{tab:key-users}. Figure~\ref{fig:use-case-diagram} shows the principal interactions of the radiologist, stroke physician, Head of Department, and IT administrator. Sign-in and sign-out apply to all four roles. PACS intake and HRM synchronization cross the system boundary through the interfaces described in Section~\ref{sec:business-rules}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=.75\textheight,keepaspectratio]{diagram/[UDA-StrokeSeg]use-case-diagram.png}
+    \caption{Use-case diagram of UDA-StrokeSeg.}\label{fig:use-case-diagram}
+\end{figure}
+
+\subsubsection*{Representative use-case specifications}
+Tables~\ref{tab:uc-mask-design} and~\ref{tab:uc-signoff-design} specify mask revision and report sign-off. These operations establish which revision supplies the clinical measurements and when those findings become available for release. Appendix~\ref{app:design-use-cases} provides the remaining use cases.
+
+
+\newcommand{\UseCaseTable}[8][]{%
+\begingroup
+\small\linespread{1.08}\selectfont
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|P{3.5cm}|P{10.7cm}|}
+    \caption{#2}#1\\
+    \hline
+    \endfirsthead
+    \multicolumn{2}{l}{\textit{#2 (continued)}}\\
+    \hline
+    \endhead
+    \textbf{Use case ID and name} & \textbf{#2} \\* \hline
+    \textbf{Actor(s)} & #3 \\ \hline
+    \textbf{Description} & #4 \\ \hline
+    \textbf{Precondition(s)} & #5 \\ \hline
+    \textbf{Postcondition(s)} & #6 \\ \hline
+    \textbf{Main flow} & #7 \\ \hline
+    \textbf{Alternative flows or exceptions} & #8 \\ \hline
+\end{longtable}
+\endgroup
+}
+
+\UseCaseTable[\label{tab:uc-mask-design}]
+{UC-07 --- Edit the lesion mask}
+{Radiologist.}
+{The radiologist corrects the AI mask.}
+{The AI result is shown (UC-06).}
+{A new mask revision is saved, and the measurements and the suggested impression are updated.}
+{\begin{enumerate}
+    \item The radiologist edits the mask with the editing tools.
+    \item The radiologist enters a reason and saves the edited mask.
+    \item The system saves a new revision, recalculates the measurements, and regenerates the suggested impression.
+\end{enumerate}}
+{\textbf{2a.} The revision reason is empty: the system rejects the save.\par
+\textbf{3a.} Recalculation fails: sign-off is blocked.\par
+\textbf{3b.} The radiologist has edited the impression: the text is kept and the new suggestion is shown beside it.}
+
+\UseCaseTable[\label{tab:uc-signoff-design}]
+{UC-10 --- Sign off the report}
+{Radiologist.}
+{The radiologist confirms the findings and releases the result.}
+{The study is open (UC-04).}
+{The study is \emph{signed off} and locked; any failure reason is retained; the result is available to the stroke physician.}
+{\begin{enumerate}
+    \item The radiologist selects \emph{Sign off}.
+    \item The radiologist confirms the impression.
+    \item The radiologist re-enters the password.
+    \item The system locks the mask and the report.
+    \item The system derives the disposition and the edit level and creates a feedback record with the original AI mask, the final mask, the disposition, the adjustments with their reasons where given, the Dice similarity coefficient between the two masks (defined as 1 when both are empty), the suggested text, the final text, and the edit level.
+\end{enumerate}}
+{\textbf{1a.} No impression, a failed recalculation (UC-07), or a superseded mask revision: sign-off is rejected.\par
+\textbf{1b.} The study failed validation or processing: the radiologist can still sign it off, and sign-off follows 2b.\par
+\textbf{2a.} The radiologist marks the AI result as \emph{not used} (a reason is optional) or has never turned it on: the disposition is \emph{not used} and the edit level is \emph{not applicable}.\par
+\textbf{2b.} No AI result exists: the disposition is recorded as \emph{no AI result}, the edit level is \emph{not applicable}, and the mask and Dice-coefficient fields of the feedback record are left empty.\par
+\textbf{3a.} Wrong password: sign-off is rejected.}

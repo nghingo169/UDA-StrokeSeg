@@ -25,6 +25,3 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck -w @uda-strokeseg/web
       - run: npm run build
-        env:
-          VITE_DEMO_MODE: 'true'
-          VITE_DEMO_PASSWORD: Pass@123

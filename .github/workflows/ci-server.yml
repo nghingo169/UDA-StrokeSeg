@@ -8,15 +8,30 @@ on:
       - 'apps/server/**'
       - 'tests/backend/**'
       - 'tests/integration/**'
+      - 'ops/docker/postgres/init/**'
+      - 'ops/scripts/ingest_isles_2022.py'
       - '.github/workflows/ci-server.yml'
   workflow_dispatch:
 
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: uda_tests
+          POSTGRES_USER: uda
+          POSTGRES_PASSWORD: test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U uda -d uda_tests"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      UDA_DEMO_MODE: 'true'
-      UDA_DEMO_PASSWORD: 'Pass@123'
+      UDA_TEST_DATABASE_URL: postgresql://uda:test-password@127.0.0.1:5432/uda_tests
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

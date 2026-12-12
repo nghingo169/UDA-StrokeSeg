@@ -1,0 +1,42 @@
+\section{User requirements}\label{sec:Requirements}
+
+\subsection{Stakeholder needs and verification}\label{sec:Requirements-stakeholders}\label{sec:Requirements-scales}
+
+Radiologists need a worklist that shows assignment, waiting time, image quality, and AI availability. The ordering stroke physician needs access to the reviewed result and a means of recording follow-up. Department managers need visibility into review backlogs and the ability to reassign cases. IT administrators need operational evidence for account synchronization, failed jobs, audit events, and model version changes. The detailed user stories and their use-case mappings appear in Table~\ref{tab:catalog-user-stories}.
+
+Appendix~\ref{app:requirements-catalog} records the priority and verification method for each applicable specification. Requirements use \emph{shall} for mandatory behavior, \emph{should} for a recommended target, and \emph{may} for a permission~\cite{isoiecdirectives2}. Verification uses inspection of records or configuration, demonstration of behavior, and tests with defined inputs and expected outcomes~\cite{iso29148,nasa2016seh}.
+
+\subsection{Functional requirements}\label{sec:Requirements-fr}
+
+Table~\ref{tab:fr-analysis} relates the functional groups to their required outcomes. The referenced tables retain the detailed identifiers and role assignments used for verification.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Summary of functional requirements}\label{tab:fr-analysis}
+    \small\linespread{1.1}\selectfont
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{P{3.8cm}YP{2.0cm}}
+        \toprule
+        \textbf{Group} & \textbf{Required outcome} & \textbf{Details} \\
+        \midrule
+        Access control and audit & Authenticate individual accounts, enforce role and case permissions at the service boundary, and preserve an audit history. & Table~\ref{tab:catalog-fr-auth} \\
+        Intake and AI processing & Validate each examination before inference and distinguish processing failure from a technically valid empty prediction. & Table~\ref{tab:catalog-fr-intake} \\
+        Review and sign-off & Allow the assigned radiologist to review the images, revise the mask, confirm the impression, and sign the current version. & Table~\ref{tab:catalog-fr-review} \\
+        Reporting and follow-up & Release reviewed findings to the ordering physician, restrict report export, and record clinical follow-up. & Table~\ref{tab:catalog-fr-followup} \\
+        Consultation & Restrict session access to participants and reserve finalization for the chair. & Table~\ref{tab:catalog-fr-consultation} \\
+        Department and system administration & Support assignment policy, operational monitoring, version management, and recovery under designated roles. & Table~\ref{tab:catalog-fr-admin} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Non-functional requirements}\label{sec:Requirements-nfr}
+
+The system must preserve source images and status records through a processing failure, protect communications and credentials, and keep direct identifiers out of routine application logs. The proposed recovery objectives are a recovery point of at most 24 hours and a recovery time of at most 4 hours.
+
+Table~\ref{tab:catalog-nfr} specifies the performance and usability targets. The automated processing target (NFR-05) is a 95th-percentile latency of at most 180 seconds on the documented workstation, measured from receipt of the complete study to availability of the overlay and measurements. Queue time is recorded separately from model execution time. The corresponding viewer targets cover initial series display, interactive controls, and recalculation after a mask change. These values are acceptance targets for controlled testing.
+
+\subsection{Data requirements}\label{sec:Requirements-dr}
+
+The proposed intake accepts DWI, ADC, and FLAIR as Digital Imaging and Communications in Medicine (DICOM) series from PACS or as Neuroimaging Informatics Technology Initiative (NIfTI) volumes supplied by the simulator. The input must identify each modality unambiguously and preserve the geometry needed to relate a prediction to the source images. An ambiguous modality assignment fails validation.
+
+Table~\ref{tab:catalog-dr} specifies how the system preserves original series, mask revisions, and associated case records. Each stored mask revision is represented on the native image grid with a checksum. The case record preserves the version references needed to trace the reviewed report to the received study and the selected model.

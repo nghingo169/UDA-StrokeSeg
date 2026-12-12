@@ -1,0 +1,141 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontSize: '15px'
+    actorFontSize: '15px'
+    messageFontSize: '14px'
+    noteFontSize: '14px'
+    background: '#FFFFFF'
+    primaryColor: '#FFFFFF'
+    primaryTextColor: '#111827'
+    primaryBorderColor: '#111827'
+    lineColor: '#111827'
+    actorBkg: '#FFFFFF'
+    actorBorder: '#111827'
+    actorTextColor: '#111827'
+    actorLineColor: '#111827'
+    signalColor: '#111827'
+    signalTextColor: '#111827'
+    labelBoxBkgColor: '#FFFFFF'
+    labelBoxBorderColor: '#111827'
+    labelTextColor: '#111827'
+    loopTextColor: '#111827'
+    noteBkgColor: '#F9FAFB'
+    noteBorderColor: '#111827'
+    noteTextColor: '#111827'
+    activationBkgColor: '#E5E7EB'
+    activationBorderColor: '#111827'
+---
+sequenceDiagram
+    actor Radiologist
+    participant WebUI as Web UI
+    participant GatewayAuth as API Gateway / Auth and RBAC
+    participant Review as Worklist & Review
+    participant STT as Speech-to-Text
+    participant ReportSvc as Report & Export
+    participant DB as PostgreSQL
+    participant Storage as Object Storage
+    participant EventBus as Event Bus
+
+    Note over Radiologist,EventBus: 07 - Confirm clinical findings and sign-off report
+
+    Radiologist->>+WebUI: 1: Open findings editor(studyId, maskId)
+    WebUI->>+GatewayAuth: 2: Request findings draft and suggestion(sessionId, studyId, maskId)
+    GatewayAuth->>+Review: 3: Authorize unsigned report access and load draft(userId, studyId, maskId)
+    Review->>+DB: 4: Load draft findings, latest suggestedText and report version(studyId, maskId)
+    DB-->>-Review: 5: Draft findings, suggestedText(suggestionId) and draftVersion
+    Review-->>-GatewayAuth: 6: Authorized findings context
+    GatewayAuth-->>-WebUI: 7: Return editable findings and draft suggestion
+    WebUI-->>-Radiologist: 8: Display editable diagnostic suggestion and findings
+
+    alt Typed or direct text edit on suggestion
+        Radiologist->>+WebUI: 9a: Edit findings text directly (keep, wording edit, or major/semantic edit)
+        WebUI->>WebUI: 10a: Update local text and preserve baseline reference
+        WebUI-->>-Radiologist: 11a: Updated findings text
+    else Voice dictation is used
+        Radiologist->>+WebUI: 9b: Start voice dictation()
+        WebUI->>+STT: 10b: Open transcription session(sessionId, studyId)
+        loop While audio recording is active
+            WebUI->>STT: 11b: Stream AudioChunk(chunk)
+            STT-->>WebUI: 12b: LiveTranscript(partialText)
+            WebUI-->>Radiologist: 13b: Show live transcript
+        end
+        alt Microphone or transcription fails
+            STT-->>WebUI: 14b.1: Transcription error
+            deactivate STT
+            WebUI-->>-Radiologist: 14b.2: Retain current text and allow direct typing
+        else Transcription completes
+            Radiologist->>+WebUI: 14b.3: Stop dictation and apply transcript(replaceDictationUsed)
+            STT-->>WebUI: 14b.4: Final transcript
+            deactivate STT
+            WebUI-->>-Radiologist: 14b.5: Editable text updated from transcript
+        end
+    end
+
+    opt Save draft findings before sign-off
+        Radiologist->>+WebUI: 15: Save draft findings(finalText, draftVersion)
+        WebUI->>+GatewayAuth: 16: Submit draft update(sessionId, studyId, finalText, draftVersion)
+        GatewayAuth->>+Review: 17: Authorize draft save and check version(userId, studyId, draftVersion)
+        Review->>+DB: 18: Check report status and draftVersion(studyId, draftVersion)
+        DB-->>-Review: 19: Version check and sign-off state
+
+        alt Draft conflict or report already signed
+            Review-->>-GatewayAuth: 20a: 409 Conflict - stale draft or already signed
+            GatewayAuth-->>-WebUI: 21a: Draft conflict notice
+            WebUI-->>-Radiologist: 22a: Reload latest draft or view signed report
+        else Draft saved
+            Review->>+DB: 20b: Save draft text and increment draftVersion(studyId, finalText)
+            DB-->>-Review: 21b: Draft persisted(newDraftVersion)
+            Review-->>-GatewayAuth: 22b: Draft saved(newDraftVersion)
+            GatewayAuth-->>-WebUI: 23b: Draft confirmation
+            WebUI-->>-Radiologist: 24b: Show saved draft state
+        end
+    end
+
+    Radiologist->>+WebUI: 25: Preview report and select mask for sign-off(maskId, finalText)
+    WebUI->>+GatewayAuth: 26: Request report preview(sessionId, studyId, maskId)
+    GatewayAuth->>+ReportSvc: 27: Authorize preview and load findings and measurements(userId, studyId, maskId)
+    ReportSvc->>+DB: 28: Fetch findings, measurements and mask lineage(studyId, maskId)
+    DB-->>-ReportSvc: 29: Findings, measurements and mask metadata
+    ReportSvc-->>-GatewayAuth: 30: Report preview payload
+    GatewayAuth-->>-WebUI: 31: Return report preview
+    WebUI-->>-Radiologist: 32: Show report preview for confirmation
+
+    Radiologist->>+WebUI: 33: Confirm and sign-off report(attested)
+    WebUI->>+GatewayAuth: 34: Request step-up re-authentication(sessionId, credentials)
+    GatewayAuth-->>-WebUI: 35: Step-up token (5-min TTL) or auth failure
+
+    alt Step-up authentication fails
+        WebUI-->>-Radiologist: 36a: Reject sign-off - step-up auth failed
+    else Step-up authentication succeeds
+        WebUI->>+GatewayAuth: 36b: Commit sign-off(stepUpToken, studyId, maskId, suggestionId, finalText, replaceDictationUsed, attested, draftVersion)
+        GatewayAuth->>+ReportSvc: 37b: Authorize sign-off and validate state(userId, studyId, maskId, finalText, attested)
+        ReportSvc->>+DB: 38b: Verify assignment, non-empty attested finalText, no pending measurement error, mask/report state and load baseline suggestedText(suggestionId, maskId)
+        DB-->>-ReportSvc: 39b: Validation result and baseline suggestedText
+
+        alt Validation failed, empty/unattested finalText, stale revision, or already signed
+            ReportSvc-->>-GatewayAuth: 40a: 400/409/422 Reject sign-off - invalid/empty text, stale revision or already signed
+            GatewayAuth-->>-WebUI: 41a: Sign-off rejected
+            WebUI-->>-Radiologist: 42a: Show rejection reason
+        else Sign-off requirements are met
+            ReportSvc->>ReportSvc: 40b.1: Derive implicitEval (ACCEPTED, REFINED, OVERRIDDEN, or none without AI suggestion, OVERRIDDEN if replaceDictationUsed)
+            ReportSvc->>ReportSvc: 40b.2: Build signed report version and clinical PDF/SR document
+            ReportSvc->>+Storage: 40b.3: Store signed report artifact(reportId, reportVersion)
+            Storage-->>-ReportSvc: 40b.4: Signed artifact URI and checksum
+
+            alt Artifact storage fails
+                ReportSvc-->>-GatewayAuth: 40b.5a: 502/503 Storage error - sign-off not committed
+                GatewayAuth-->>-WebUI: 40b.6a: Storage failure
+                WebUI-->>-Radiologist: 40b.7a: Retry sign-off safely
+            else Signed artifact is durably stored
+                ReportSvc->>+DB: 40b.5b: Commit signed Report, lock mask/measurements, save DB suggestedText/finalText/implicitEval/maskDiceDelta and AuditLog (Study = SignedOff)
+                DB-->>-ReportSvc: 40b.6b: Signed commit succeeded
+                ReportSvc->>EventBus: 40b.7b: Publish StudySignedOff(studyId, reportId, implicitEval)
+                ReportSvc-->>-GatewayAuth: 40b.8b: 200 Signed off(reportId, reportVersion)
+                GatewayAuth-->>-WebUI: 40b.9b: Sign-off complete
+                WebUI-->>-Radiologist: 40b.10b: Lock report as immutable and enable export
+            end
+        end
+    end

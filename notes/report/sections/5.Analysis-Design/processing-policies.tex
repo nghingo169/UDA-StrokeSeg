@@ -1,0 +1,8 @@
+\subsubsection*{Study data and access}
+The operational path processes image series and case metadata for study review. The policy requires restricting image and report access by case relationship and lifecycle state, limiting staff records to authorized administration, and omitting direct patient identifiers from routine logs. The audit design records the actor, time, action, outcome, and relevant version references. The institution determines retention, backup, recovery, and incident procedures under the governance described in Section~\ref{sec:model-governance}.
+
+\subsubsection*{External systems and secondary use}
+PACS supplies imaging series through the dedicated intake identity. The HRM system supplies employee records and job titles for account and role synchronization. Each connection receives only the permissions required for its function. Any additional provider requires institutional authorization and a documented purpose, data scope, access arrangement, retention period, and incident procedure before connection to the clinical environment.
+
+Research datasets and checkpoints are handled in the offline research environment. Reuse of patient images or clinician corrections requires authorization and de-identification. The model registry records the checksum and version for each package, and the readiness check precedes activation. Disabling or rolling back a version preserves the provenance of results that have already been generated.
+

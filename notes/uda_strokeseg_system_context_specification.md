@@ -35,7 +35,8 @@ The system enforces strict **Separation of Duties**:
 
 | Role / Actor | System Responsibility | Prohibited Actions (Strict Guardrails) |
 | :--- | :--- | :--- |
-| **PACS (External System)** | Sends DICOM series automatically via C-STORE using a dedicated service identity. | Cannot view cases, query results, or access clinical workspaces. |
+| **Shared Platform (External System)** | Receives study uploads from each center's PACS/MRI gateway (C-STORE, STOW-RS, or an agreed normalized exchange); makes selected studies/series available to UDA-StrokeSeg via fetch or synchronization events. | Cannot view UDA-StrokeSeg clinical workspaces or signed results. |
+| **Center PACS / MRI Gateway** | Pushes studies to the Shared Platform using the center's agreed secure exchange. | Does not directly create UDA-StrokeSeg review cases. |
 | **Radiologist / Neuroradiologist** | Reads assigned awaiting-review cases; inspects synchronized DWI/ADC/FLAIR; edits mask slice-by-slice; enters preliminary diagnostic impression; executes step-up sign-off; exports draft/signed PDF. | Cannot activate new models or perform IT administration. |
 | **Stroke Physician / Neurologist** | Views **only signed-off cases**; reads radiologist's clinical impression, lesion volume/count/laterality; exports final clinical PDF report for clinical workflow. | **Cannot** edit masks, sign off cases, or access draft/awaiting-review cases. |
 | **Head of Department (HoD)** | Governs clinical reviewer roster, assignment policies, turnaround/SLA rules; monitors aggregate acceptance rates; suspends AI service for clinical-safety concerns; gives **Clinical Release Approval** for models. | **Cannot** edit masks, sign off individual cases, manage user accounts, or deploy models unilaterally. |
@@ -47,10 +48,12 @@ The system enforces strict **Separation of Duties**:
 
 ```
 [1. PACS / Intake]
-     │ C-STORE (DWI, ADC, FLAIR)
+     │ Center PACS/MRI gateway → Shared Platform
      ▼
-[2. Intake QC & Validation Service]
-     ├── Pass: Convert to NIfTI -> Store in Object Storage -> State: "Processing"
+[2. Study Intake & Validation pulls/receives selected studies from Shared Platform]
+     ├── Fetch via QIDO-RS/WADO-RS or receive synchronization event
+     ├── De-identify/sanitize -> validate DWI/ADC/FLAIR and geometry -> convert to NIfTI
+     ├── Store in Object Storage -> verify checksum -> QC -> State: "Processing"
      └── Fail: Quarantine Log -> State: "Failed" (Reason: "validation failed") -> HALT
      │
      ▼ (Asynchronous Queue - Celery/EventBus)
@@ -64,13 +67,16 @@ The system enforces strict **Separation of Duties**:
      ▼
 [4. Radiologist Clinical Workspace (HITL Gate)]
      ├── View Synchronized DWI/ADC/FLAIR + Heatmap + Mask Overlay
+     ├── Generate editable draft diagnostic suggestion from LesionMeasurement (volume, cluster count, laterality, arterial territory)
      ├── Action A: Accept AI Mask unchanged (Disposition: "accepted_unchanged")
-     ├── Action B: Edit mask slice-by-slice (Appends immutable revision -> Auto-recalculates measurements -> Disposition: "accepted_with_adjustment")
+     ├── Action B: Edit mask slice-by-slice (Appends immutable revision -> recomputes measurements and refreshes suggestion)
      ├── Action C: Reject AI output (Disposition: "not_used" + Mandatory reason -> Excludes AI volumetry)
      │
      ▼ Step-up Re-authentication (5-minute TTL Token)
 [5. Sign-off & Report Finalization]
-     ├── Enters Preliminary Diagnostic Impression -> Lock Mask -> State: "SignedOff"
+     ├── Radiologist keeps suggestion, edits wording (same meaning), or makes major/semantic edit
+     ├── Save suggestedText + finalText + implicit edit level/quality signal at sign-off; no manual rating prompt
+     ├── Lock Mask -> State: "SignedOff"
      └── Generate Signed PDF Report (Stamped official, bound to ModelVersion + MaskVersion)
      │
      ▼
@@ -190,6 +196,7 @@ The system enforces strict **Separation of Duties**:
 - `SegmentationMask`: `MaskID` (PK), `StudyID` (FK), `TaskID` (FK), `VersionID` (FK), `ParentMaskID` (Self-FK for versioning), `StorageID` (FK), `MaskType` (AI_Prediction, Expert_GroundTruth, Consensus_Mask), `DiceScore`, `ApprovalStatus` (Pending, Accepted, Modified, Disputed).
 - `LesionMeasurement`: `(MaskID, MeasurementNo)` (Composite PK), `TotalLesionVolume_mL`, `IschemicCore_mL`, `Penumbra_mL`, `Laterality`, `VascularTerritory`, `CoreAspectsScore`.
 - `ClinicalFeedback`: `FeedbackID` (PK), `StudyID` (FK), `MaskID` (FK), `DoctorID` (FK -> Neurologist), `ClinicalUtilityRating`, `TreatmentDecision` (Thrombolysis, Thrombectomy, Conservative), `Comments`.
+- `SuggestionEvaluation`: `EvaluationID` (PK), `StudyID` (FK), `MaskID` (FK), `ReportID` (FK), `SuggestedText`, `FinalText`, `EditLevel` (none, wording, major, not_applicable), `ImplicitAssessment` (accepted, needs_attention, not_applicable), `TemplateVersion`, `ModelVersion`, `CreatedAt`. Created automatically on sign-off; aggregate statistics must exclude clinical text and patient identifiers. No physician rating is requested.
 - `Consultationession`: `ConsultationID` (PK), `StudyID` (FK), `ConsensusMaskID` (FK -> Mask), `LeadChairID` (FK -> User), `TriggerReason`, `Status`, `ConsensusNotes`.
 - `ConsultationMember`: `(ConsultationID, UserID)` (Composite PK), `IndividualMaskID` (FK -> Mask), `RoleInSession`, `AgreementWithAI`, `Comments`.
 - `Report`: `ReportID` (PK), `StudyID` (FK), `ApprovedMaskID` (FK), `StorageID` (FK -> PDF), `SignedBy` (FK -> Radiologist), `ReportVersion`.
@@ -206,6 +213,7 @@ The system enforces strict **Separation of Duties**:
 - **Imaging & AI Runtime:** PyTorch 2.x, SimpleITK, NiBabel, NumPy, SciPy (native-space volumetry, connected components).
 - **Message Broker & Queue:** Celery / Redis / RabbitMQ (asynchronous DICOM validation & model inference).
 - **Persistence:** PostgreSQL 16+ (relational metadata) + MinIO / AWS S3 (protected binary artifact storage).
+- **Backup:** Scheduled backup/snapshot and checksum verification only. UDA-StrokeSeg provides no restore/recovery workflow or restore UI.
 
 ### 7.2 Core API Endpoints
 | HTTP Verb | Path | Auth Scope | Purpose |

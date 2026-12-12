@@ -1,0 +1,292 @@
+/* The document scrolls for worklists, dashboards and narrow workspaces. */
+html:has(.sketch-app),
+html:has(.sketch-app) body {
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.sketch-app,
+.sketch-app .app-main {
+  min-height: 100vh;
+}
+
+.sketch-app .app-main,
+.sketch-app .page {
+  display: flex;
+  flex-direction: column;
+}
+
+.sketch-app .app-main {
+  margin-left: var(--sidebar-w);
+}
+
+.sketch-app .page {
+  max-width: var(--page-max-w);
+  margin: 0 auto;
+  padding: var(--ds-space-24) var(--ds-gutter-workspace) var(--ds-space-32);
+  gap: var(--space-6);
+}
+
+@media (max-width: 900px) {
+  .sketch-app .app-main {
+    margin-left: 0;
+  }
+}
+
+.sketch-immersive .sketch-app {
+  display: flex;
+  flex-direction: column;
+}
+
+.sketch-immersive .sketch-app :is(.sidebar, .sidebar-scrim, .topbar) {
+  display: none;
+}
+
+.sketch-immersive .sketch-app .app-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-left: 0;
+}
+
+.sketch-immersive .sketch-app .page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+
+.sketch-immersive .sketch-app .workspace {
+  margin: 0;
+}
+
+/* On wide screens the viewer stays fixed while the review rail scrolls. */
+@media (width > 1100px) {
+  html.sketch-immersive,
+  html.sketch-immersive body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .sketch-immersive .sketch-app {
+    height: 100vh;
+    min-height: 0;
+  }
+
+  .sketch-immersive .sketch-app,
+  .sketch-immersive .sketch-app .app-main,
+  .sketch-immersive .sketch-app .page {
+    overflow: hidden;
+  }
+
+  .sketch-immersive .sketch-app .page {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
+.role-dashboard {
+  display: grid;
+  gap: var(--ds-space-24);
+  min-width: 0;
+}
+
+.role-dashboard > * {
+  min-width: 0;
+}
+
+.role-dashboard .station-bar {
+  margin: 0;
+}
+
+.role-dashboard .dashboard-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-12);
+  margin: 0;
+  padding: var(--ds-space-16);
+  border: var(--ds-border-width) solid var(--ds-divider);
+  border-radius: var(--ds-radius-panel);
+  background: var(--ds-surface);
+  color: var(--ds-text);
+}
+
+.role-dashboard .dashboard-notice[role="alert"] {
+  border-color: var(--ds-status-critical);
+  background: var(--ds-status-critical-bg);
+}
+
+.dashboard-notice p {
+  margin: var(--ds-space-4) 0 0;
+  overflow-wrap: anywhere;
+  color: var(--ds-text-secondary);
+}
+
+.role-dashboard .dashboard-priority {
+  margin: 0;
+}
+
+.role-dashboard .fallback-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role-dashboard .fallback-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: var(--ds-space-12);
+  padding: var(--ds-space-12) var(--ds-space-16);
+  border-top: var(--ds-border-width) solid var(--ds-divider);
+  overflow-wrap: anywhere;
+}
+
+.role-dashboard .fallback-list .chip {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.role-dashboard .fallback-assign select {
+  width: 100%;
+  min-width: 0;
+}
+
+.dashboard-attention,
+.dark-glass .dashboard-attention .ops-count {
+  color: var(--ds-status-warning);
+}
+
+.dashboard-attention {
+  margin: 0;
+  font-weight: 600;
+}
+
+.role-dashboard .health-strip .error i {
+  background: var(--ds-status-critical);
+}
+
+.role-dashboard .health-strip .healthy i {
+  background: var(--ds-status-success);
+}
+
+.dashboard-metrics {
+  padding-block: var(--ds-space-12);
+  border-block: var(--ds-border-width) solid var(--ds-divider);
+}
+
+.dashboard-metrics h2 {
+  margin: 0 0 var(--ds-space-12);
+  font: var(--ds-type-section);
+}
+
+.dashboard-metrics dl,
+.clinical-facts {
+  display: grid;
+  gap: var(--ds-space-16);
+  margin: 0;
+}
+
+.dashboard-metrics dl {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr));
+}
+
+.dashboard-metrics dt,
+.dark-glass.sketch-app .clinical-facts dt {
+  color: var(--ds-text-secondary);
+  font: var(--ds-type-label);
+}
+
+.dark-glass.sketch-app .dashboard-metrics dd {
+  margin: 0;
+  color: var(--ds-text);
+  font-family: var(--ds-font-mono);
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.dark-glass.sketch-app .clinical-facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-8) var(--ds-space-16);
+  margin-top: var(--ds-space-12);
+  padding-top: var(--ds-space-12);
+  border-top: var(--ds-border-width) solid var(--ds-divider);
+}
+
+.dark-glass.sketch-app .clinical-facts > div {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 2px;
+}
+
+.dark-glass.sketch-app .clinical-facts dd {
+  margin: 0;
+  text-align: start;
+  color: var(--ds-text);
+  overflow-wrap: anywhere;
+}
+
+.dark-glass.sketch-app .clinical-facts .clinical-volume {
+  white-space: nowrap;
+}
+
+.dark-glass.sketch-app .result-detail > .clinical-facts {
+  padding-inline: var(--ds-space-16);
+}
+
+.dark-glass.sketch-app .result-header h2.data-figure {
+  font-family: var(--ds-font-mono);
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.dark-glass .report-list-identity {
+  display: grid;
+  gap: var(--ds-space-4);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dark-glass .patient-name {
+  font-family: var(--ds-font-sans);
+}
+
+.sketch-app .viewer-toggles input {
+  accent-color: var(--ds-mask-contour);
+}
+
+@media (max-width: 768px) {
+  .role-dashboard {
+    gap: var(--ds-space-16);
+  }
+
+  .role-dashboard :is(.secondary-button, .hod-time-select button) {
+    min-height: var(--ds-control-touch);
+  }
+
+  .role-dashboard :is(.panel-head, .station-bar) {
+    flex-wrap: wrap;
+    gap: var(--ds-space-8);
+  }
+
+  .role-dashboard .fallback-list li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .role-dashboard .fallback-assign {
+    grid-column: 1 / -1;
+  }
+
+  .role-dashboard .fallback-assign select {
+    min-height: var(--ds-control-touch);
+  }
+
+  .role-dashboard .ops-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

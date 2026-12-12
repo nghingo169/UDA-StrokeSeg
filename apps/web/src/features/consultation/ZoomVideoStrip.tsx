@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ConsultationMember, ZoomJoinPayload } from "../../types/consultation.types";
-import { ON_DUTY_SHIFT, formatMeetingNumber } from "../../types/consultation.types";
+import { formatMeetingNumber } from "../../types/consultation.types";
 
 type Props = {
   zoom: ZoomJoinPayload | null;
@@ -8,7 +8,6 @@ type Props = {
   members?: ConsultationMember[];
   meetingNumber?: string | null;
   canInvite?: boolean;
-  onInvite?: (userId: string) => void;
 };
 
 type ZoomClient = {
@@ -66,14 +65,12 @@ export function ZoomVideoStrip({
   members = [],
   meetingNumber,
   canInvite = false,
-  onInvite,
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const clientRef = useRef<ZoomClient | null>(null);
   const joinedRef = useRef(false);
   const [status, setStatus] = useState<"idle" | "connecting" | "live" | "error">("idle");
   const [error, setError] = useState("");
-  const [inviteId, setInviteId] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -173,12 +170,6 @@ export function ZoomVideoStrip({
   const waitingToJoin = !zoom && Boolean(rawNumber) && rawNumber !== "0";
   const unavailableRoom = !zoom || !rawNumber || rawNumber === "0";
   const number = formatMeetingNumber(zoom?.meeting_number || meetingNumber);
-  const invitees = ON_DUTY_SHIFT.filter(
-    (doctor) =>
-      !members.some(
-        (member) => member.user_id === doctor.id || member.employee_id === doctor.employee_id,
-      ),
-  );
   const statusLabel = status === "live" ? "In meeting" : status === "connecting" ? "Connecting" : "Zoom";
 
   return (
@@ -198,31 +189,10 @@ export function ZoomVideoStrip({
       )}
       {!unavailableRoom && error && <p className="zoom-fallback-note">{error}</p>}
       <div ref={hostRef} id="zoom-consultation-root" className="zoom-sdk-root" hidden={unavailableRoom || status === "error"} />
-      {canInvite && onInvite && !unavailableRoom && invitees.length > 0 && (
-        <form
-          className="zoom-invite-row"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!inviteId) return;
-            onInvite(inviteId);
-            setInviteId("");
-          }}
-        >
-          <label>
-            Invite on-duty doctor
-            <select value={inviteId} onChange={(event) => setInviteId(event.target.value)}>
-              <option value="">Select 07:00–15:00</option>
-              {invitees.map((doctor) => (
-                <option key={doctor.id} value={doctor.id}>
-                  {doctor.display_name}, {doctor.shift}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="submit" className="secondary-button" disabled={!inviteId}>
-            Invite
-          </button>
-        </form>
+      {canInvite && !unavailableRoom && members.length > 0 && (
+        <p className="zoom-fallback-note">
+          Invitations from the video panel are unavailable because no on-duty roster is connected.
+        </p>
       )}
     </div>
   );

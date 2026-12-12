@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+    \centering
+    \caption{Public stroke imaging benchmarks relevant to lesion segmentation}
+    \label{tab:related-datasets}
+    \small\linespread{1.12}\selectfont
+    \begin{tabularx}{\textwidth}{@{}P{4.35cm}YY@{}}
+        \toprule
+        \textbf{Benchmark} & \textbf{Imaging input and annotation target} & \textbf{Relevance to this study} \\
+        \midrule
+        ISLES 2022 \cite{hernandez2022isles} & DWI, ADC, and FLAIR, with acute-to-subacute ischemic-lesion masks & Source of the labeled development data used for the center-based experiment \\
+        ISLES 2015 SISS \cite{maier2017isles2015} & Multispectral MRI, with subacute infarct masks & Historical benchmark used as a target for source-free adaptation \\
+        ATLAS v2.0 \cite{liew2022atlas} & T1-weighted MRI, with post-stroke lesion masks & Benchmark for structural MRI lesion delineation \\
+        AISD \cite{liang2021aisd} & NCCT infarct masks informed by paired DWI & Comparator for CT-based infarct segmentation \\
+        ISLES 2024 \cite{riedel2026isles24} & Admission CT and post-treatment MRI, with follow-up infarct annotations & Benchmark for longitudinal infarct assessment \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

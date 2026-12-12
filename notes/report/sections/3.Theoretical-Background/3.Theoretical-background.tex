@@ -1,0 +1,138 @@
+% Retained for reference. The report entry point deliberately does not include this file.
+% For the current report, see sections/3.Theoretical-Background/chapter2.tex.
+\endinput
+
+\section{Clinical and imaging background}
+
+Acute ischemic stroke (AIS) follows an arterial occlusion that initiates an evolving ischemic cascade. Imaging supports the assessment of irreversibly injured tissue, potentially salvageable tissue, vessel status, and treatment risk. Perfusion-defined separation of infarct core and penumbra requires an appropriate hemodynamic acquisition, such as PWI or CTP, and a validated processing model~\cite{albers2018defuse3,nogueira2018dawn}. The present project instead learns the single expert-reviewed ischemic-lesion target supplied by ISLES 2022. In a clinically confirmed hyperacute case, the reviewed DWI-positive/ADC-low lesion volume may be presented as a \emph{diffusion-defined core proxy}; it is not asserted to be equivalent to a perfusion-defined core.
+
+The selected input comprises three complementary MRI sequences. DWI detects cytotoxic edema and commonly displays acute diffusion restriction as hyperintense signal. ADC provides quantitative confirmation through reduced diffusion values and helps distinguish genuine restriction from T2 shine-through. FLAIR suppresses cerebrospinal-fluid signal and reveals tissue changes that generally become more conspicuous over time. Joint interpretation supports the annotation protocol used by ISLES 2022 and the clinician's review of lesion age~\cite{hernandez2022isles}.
+
+A DWI--FLAIR mismatch occurs when diffusion restriction is visible while corresponding marked FLAIR hyperintensity is absent. It is a clinically validated tissue-clock indicator for selected patients with unknown onset, as studied in WAKE-UP, rather than a spatial penumbra mask~\cite{thomalla2011preflair,thomalla2018wakeup}. UDA-StrokeSeg therefore uses the co-registered triplet to generate a lesion mask, diffusion-lesion volumetry, and synchronized DWI/FLAIR views for clinician assessment of mismatch. The clinician may interpret an approved hyperacute lesion volume as a core proxy and record the mismatch status as contextual evidence; the software does not calculate a penumbra volume or independently determine thrombolysis or thrombectomy eligibility.
+
+\section{Background technologies}
+
+\subsection{Problem definition}
+
+Let an input study be a co-registered, skull-stripped three-channel volume
+\begin{equation}
+    I \in \mathbb{R}^{3 \times H \times W \times D},
+\end{equation}
+where the channels correspond to DWI, ADC, and FLAIR scans. The segmentation network $f_{\theta}$ predicts a voxel-wise lesion-probability map
+\begin{equation}
+    f_{\theta}: \mathbb{R}^{3 \times H \times W \times D}
+    \longrightarrow {\left[0,1\right]}^{H \times W \times D}.
+\end{equation}
+A binary prediction is obtained as $\widehat{Y}=\mathbb{I}_{[f_{\theta}(I)>\tau]}$. Lesion volume is a post-processing statistic rather than the learning target:
+\begin{equation}
+    V_{\mathrm{lesion}} = \frac{\left|\{v:\widehat{Y}_{v}=1\}\right|V_{\mathrm{voxel}}}{1000}\quad\mathrm{mL},
+\end{equation}
+where $V_{\mathrm{voxel}}$ is the physical voxel volume in cubic millimeters, computed from the absolute determinant of the voxel-to-world spatial affine after validating its units. The factor $1/1000$ converts cubic millimeters to milliliters. Predictions are mapped to the native image grid before volumetry so that atlas deformation does not distort the reported volume. The ground truth contains one lesion class; all remaining voxels are background. The reported quantity is therefore lesion volume. A clinician-facing \emph{core-proxy} label is permitted only for an approved DWI-positive/ADC-low mask in an appropriate hyperacute context and does not alter the training target or evaluation semantics.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        node distance=0.45cm and 0.8cm,
+        input/.style={draw, rounded corners, minimum width=1.45cm, minimum height=0.7cm, fill=blue!8, align=center},
+        process/.style={draw, rounded corners, minimum width=2.1cm, minimum height=1cm, fill=orange!12, align=center},
+        output/.style={draw, rounded corners, minimum width=1.8cm, minimum height=0.8cm, fill=green!10, align=center},
+        arrow/.style={-{Latex[length=2mm]}, thick}
+    ]
+        \node[input] (dwi) {DWI};
+        \node[input, below=of dwi] (adc) {ADC};
+        \node[input, below=of adc] (flair) {FLAIR};
+        \node[process, right=1.1cm of adc] (model) {Segmentation\\$f_{\theta}$};
+        \node[output, right=1.1cm of model] (mask) {Binary lesion\\mask};
+        \node[output, right=0.8cm of mask] (report) {Volume, count,\\laterality};
+        \draw[arrow] (dwi.east) -- (model.west);
+        \draw[arrow] (adc.east) -- (model.west);
+        \draw[arrow] (flair.east) -- (model.west);
+        \draw[arrow] (model) -- (mask);
+        \draw[arrow] (mask) -- (report);
+    \end{tikzpicture}
+    \caption{Input-to-output formulation. Quantitative measurements are computed after segmentation and are not independent prediction targets.}\label{fig:problem-formulation}
+\end{figure}
+
+\subsection{Multi-center domain shift}
+
+Let $\mathcal{D}_{S}=\{(x_i^S,y_i^S):i=1,\ldots,N_S\}$ denote a labeled source-center dataset and $\mathcal{D}_{T}=\{x_j^T:j=1,\ldots,N_T\}$ an unlabeled target-center dataset. The anatomical task and label semantics are shared, while the image distributions differ:
+\begin{equation}
+    P_S(X) \neq P_T(X), \qquad P_S(Y\mid X) \approx P_T(Y\mid X).
+    \label{eq:domain-shift}
+\end{equation}
+
+Equation~\eqref{eq:domain-shift} formalizes the covariate-shift assumption used by the study and is the fourth numbered equation in this chapter. In multicenter MRI, this shift is compound rather than attributable to one isolated variable. Scanner vendor and field strength influence signal-to-noise ratio and contrast. Acquisition parameters change resolution, slice thickness, echo time, and geometric distortion. Reconstruction, skull stripping, interpolation, and intensity normalization introduce additional processing differences. Patient demographics, stroke subtype, lesion size, and clinical referral patterns may change the case distribution. Finally, annotation protocols and algorithm-assisted labeling may create an annotation-process shift. The center-held-out experiment therefore evaluates robustness to the combined center effect and does not claim to disentangle its individual causes~\cite{guan2022survey,hernandez2022isles}.
+
+Transfer learning is the broad reuse of knowledge across tasks or domains. Domain adaptation is the narrower setting in which the prediction task is unchanged but source and target distributions differ. In unsupervised domain adaptation (UDA), source images are labeled and target images are available without labels during training. This distinction is central to experimental validity: target masks must not influence contrastive pairing, hyperparameter selection, early stopping, model selection, or preprocessing decisions.
+
+\subsection{Segmentation under class imbalance}
+
+Stroke lesions commonly occupy only a small fraction of a three-dimensional brain volume and may be punctate, multifocal, or disconnected. In small-lesion cases, the foreground may account for less than one percent of intracranial voxels; however, the report does not assume a universal value. For case $n$, the data audit records
+\begin{equation}
+    r_n = \frac{|Y_n|}{|B_n|},
+\end{equation}
+where $Y_n$ is the lesion mask and $B_n$ is the validated intracranial mask, and reports the median, interquartile range, and proportion of cases with $r_n<0.01$. A loss averaged uniformly over all voxels can otherwise be minimized largely by classifying abundant normal tissue correctly while missing clinically relevant small lesions. This imbalance occurs at three levels: lesion versus background voxels, lesion-containing versus lesion-free patches, and easy background versus confusing peri-lesional tissue.
+
+The proposed training strategy addresses all three levels. First, source-domain patch sampling uses two lesion-centered patches for every one randomly sampled brain-background patch. Lesion centers and boundaries are obtained only from source masks; target masks never influence sampling. Second, the segmentation objective combines soft Dice with focal binary cross-entropy. For voxel $v$, let $p_{t,v}=p_v$ when $y_v=1$ and $p_{t,v}=1-p_v$ otherwise. The focal term is
+\begin{equation}
+    \mathcal{L}_{\mathrm{focal}}
+    = -\frac{1}{|V|}\sum_{v\in V}
+    \alpha_{y_v}{\bigl(1-p_{t,v}\bigr)}^{\gamma}\log(p_{t,v}),
+    \label{eq:focal-loss}
+\end{equation}
+where $\gamma=2$ suppresses well-classified easy voxels and $\alpha_{y_v}$ weights the foreground and background classes. Equation~\eqref{eq:focal-loss} follows the focal-loss formulation of Lin et al.~\cite{lin2017focal}. The class weights are estimated from source training patches and fixed before target evaluation. The complete source-supervised loss is
+\begin{equation}
+    \mathcal{L}_{\mathrm{seg}}
+    = \mathcal{L}_{\mathrm{Dice}}
+    + \lambda_{\mathrm{focal}}\mathcal{L}_{\mathrm{focal}}.
+\end{equation}
+Dice directly optimizes foreground overlap, while focal weighting prevents easy background from dominating the voxel-wise term. A class-weighted cross-entropy alternative is defined as
+\begin{equation}
+    \mathcal{L}_{\mathrm{WCE}}
+    = -\frac{1}{|V|}\sum_{v\in V}
+    \left[w_1y_v\log p_v+w_0(1-y_v)\log(1-p_v)\right],
+\end{equation}
+where $w_c\propto(f_c+\epsilon)^{-1}$ is estimated from source-training foreground and background frequencies and then fixed before target evaluation. Ordinary cross-entropy, WCE, focal loss, Generalized Dice, and Tversky loss are compared using source validation; the primary protocol uses Dice--Focal unless this prespecified comparison selects WCE without inspecting target labels~\cite{sudre2017gdl,salehi2017tversky}.
+
+Third, the contrastive module replaces unrestricted negative sampling with a source-side peri-lesional pool
+\begin{equation}
+    \mathcal{H}^{-}_{\delta_{-}}
+    = \left\{v\in \mathcal{B}^S : Y_v^S=0,\;0<d\!\left(v,\partial Y^S\right)\leq\delta_{-}\right\},
+    \label{eq:hard-negative-pool}
+\end{equation}
+Here, $\mathcal{B}^S$ is the source-domain background and $\partial Y^S$ is the boundary of the binary source-lesion mask. The distance $d(v,\partial Y^S)$ in Equation~\eqref{eq:hard-negative-pool} is computed in physical millimeters using an exact Euclidean distance transform with the validated anisotropic voxel spacing~\cite{maurer2003edt}. The margin $\delta_{-}$ is selected using source validation. These voxels receive no artificial lesion label; they are negatives because partial-volume and peri-lesional signal make them more confusable than random normal-brain background. This mechanism is evaluated separately from the segmentation loss so that its contribution is not conflated with focal or class weighting. The project adopts a 3D nnU-Net-style encoder--decoder as a reproducible backbone~\cite{isensee2021nnunet}.
+
+\subsection{Unsupervised domain adaptation methods}
+
+Existing medical-image UDA methods can be grouped into four broad families. Image-level translation or harmonization modifies target appearance to resemble the source, for example with CycleGAN-like mappings~\cite{palladino2020cyclegan,roca2025iguane}. Feature-level adversarial methods train a discriminator to distinguish domains while an encoder learns domain-invariant representations~\cite{kamnitsas2017uda}. Self-training and teacher-student approaches generate pseudo-labels or consistency targets on unlabeled target data~\cite{perone2019selfensembling,xie2024dlast}. Contrastive approaches align representations by defining positive and negative feature pairs~\cite{chaitanya2020contrastive,mscda2023}.
+
+Adversarial alignment is not selected as the primary mechanism because alternating min-max optimization can be unstable with small 3D batches. Image translation can alter pathology-relevant appearance if anatomical consistency is not rigorously constrained. Teacher-student learning is retained as a principal baseline because it has been applied directly to multicenter AIS segmentation in ISLA~\cite{roca2026isla}. Contrastive learning is selected for the proposed method because it permits explicit control over which spatial samples should align.
+
+\subsection{Contrastive representation alignment}
+
+For an anchor representation $z_i$, positive representation $z_i^{+}$, negative set $\{z_{ik}^{-}\}$, similarity function $s(\cdot,\cdot)$, and temperature $\tau$, the InfoNCE objective is
+\begin{equation}
+    \mathcal{L}_{\mathrm{con}}
+    = -\log
+    \frac{\exp(s(z_i,z_i^{+})/\tau)}
+    {\exp(s(z_i,z_i^{+})/\tau)+\sum_k\exp(s(z_i,z_{ik}^{-})/\tau)}.
+\end{equation}
+The usefulness of this loss depends on sampling. Random crops can incorrectly align different anatomical structures, whereas unrestricted global alignment may collapse lesion and background representations. Semantic contrastive studies motivate the use of class-aware and difficult negative samples in imbalanced segmentation~\cite{mscda2023}. UDA-StrokeSeg therefore separates the base contrastive mechanism from the proposed anatomical pairing and hard-negative policies through explicit ablations.
+
+\subsection{Brain atlases and registration}
+
+A brain atlas provides a common coordinate system, such as MNI space, to which individual volumes can be registered~\cite{fslatlases}. Registration estimates a transformation $T$ that maps subject coordinates to atlas coordinates. In principle, source and target features within corresponding atlas neighborhoods are more anatomically related than features drawn from independent random crops.
+
+Atlas coordinates, however, provide spatial rather than guaranteed semantic correspondence. First, ischemic injury, edema, and mass effect violate the healthy-anatomy assumptions of conventional registration. Second, inter-subject anatomical variability is not removed completely by affine or deformable normalization. Third, geometrically corresponding voxels may encode different features during early representation learning. Registration error is expected to be most consequential near lesion boundaries. Consequently, the atlas is used as a noisy prior: positive candidates are drawn from neighborhoods, source-lesion proximity is recorded, and pair correctness is measured after model training rather than assumed.
+
+\subsection{Evaluation metrics}
+
+The Dice similarity coefficient (DSC) evaluates spatial overlap but may under-represent localized errors in small ischemic foci. Absolute volume difference (AVD) quantifies total lesion-burden estimation error. Lesion-wise F1-score and lesion-count difference assess the detection of multifocal lesion clusters. The 95th-percentile Hausdorff distance (HD95) measures boundary localization while reducing sensitivity to isolated outlier voxels. These metrics follow the ISLES 2022 protocol and connect algorithmic evaluation to the prototype's quantitative lesion reporting~\cite{hernandez2022isles}.
+
+Because all methods are evaluated on the same target studies, paired non-parametric comparisons use the two-sided Wilcoxon signed-rank test. Results are accompanied by the median paired effect and bootstrap confidence intervals to distinguish statistical significance from practical effect magnitude.
+
+\input{sections/3.Theoretical-Background/human-oversight.tex}
+
+\section{Summary}
+
+This chapter establishes the imaging and technical foundations required by UDA-StrokeSeg. DWI, ADC, and FLAIR define the input and its clinical interpretation; three-dimensional segmentation, imbalance-aware losses, domain adaptation, contrastive learning, and atlas registration define the proposed methodological basis~\cite{hernandez2022isles,isensee2021nnunet,guan2022survey,chaitanya2020contrastive}. The evaluation metrics and governance principles connect these foundations to reproducible lesion measurements and clinician-supervised use~\cite{euhleg2019,lekadir2025futureai}. Together, these topics cover the background required for the current research specification, while experimental effectiveness and clinical utility remain to be established.

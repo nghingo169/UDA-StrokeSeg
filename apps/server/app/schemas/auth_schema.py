@@ -2,8 +2,8 @@ from pydantic import BaseModel, Field
 
 
 class LoginRequest(BaseModel):
-    username: str = Field(examples=["lena.morgan"])
-    password: str = Field(examples=["Pass@123"])
+    username: str
+    password: str
     role: str | None = Field(default=None, examples=["radiologist"])
 
 

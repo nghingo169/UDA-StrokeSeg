@@ -1,0 +1,13 @@
+\section{Scope}
+
+\subsection{Data and segmentation task}
+
+The project addresses binary segmentation of ischemic lesions in three-dimensional DWI, ADC, and FLAIR volumes. The reference mask in ISLES 2022 defines a single ischemic lesion class~\cite{hernandez2022isles}. The model produces a draft lesion mask from which lesion burden can be measured. In clinician-confirmed hyperacute cases, a radiologist may interpret the approved region of high DWI signal and low ADC as a diffusion-defined proxy for the infarct core. Synchronized DWI and FLAIR review supports the assessment of DWI--FLAIR mismatch in cases of unknown onset~\cite{thomalla2018wakeup}. Perfusion-defined penumbra estimation and treatment eligibility are outside the study scope.
+
+\subsection{Experimental scope}
+
+The notebook defines a labeled Center~1 source domain, a Center~1 FLAIR-shift evaluation domain, and a thick-slice Center~2 target domain. The primary adaptation uses unlabeled target adaptation images. A separate supervised comparator can use adaptation labels. The held-out target subset is shared for evaluation and excluded from training and checkpoint selection. Appendix~\ref{app:research-protocol} details partitioning, label access, and reuse of cached outputs.
+
+\subsection{Prototype scope}
+
+The prototype covers validation of incoming studies, draft segmentation, synchronized image review, mask correction, measurement, and report sign-off. As shown in Figure~\ref{fig:review-workflow}, the proposed workflow begins with intake from the picture archiving and communication system (PACS) and continues through radiologist sign-off and follow-up by the stroke physician. Local testing uses controlled Digital Imaging and Communications in Medicine (DICOM) studies or Neuroimaging Informatics Technology Initiative (NIfTI) volumes, including simulated PACS intake. The evaluation covers functional behavior and the enforcement of review and access rules. Live hospital integration, prospective clinical validation, and medical-device authorization are outside the prototype scope.

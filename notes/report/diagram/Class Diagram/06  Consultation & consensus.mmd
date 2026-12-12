@@ -1,0 +1,203 @@
+---
+title: "06 - Consultation & consensus"
+config:
+  theme: base
+  fontFamily: "'IBM Plex Sans', sans-serif"
+  themeCSS: |
+    text, .nodeLabel, .edgeLabel { font-family: "IBM Plex Sans", sans-serif; }
+    g.node.service g.label-container path:first-child { fill: #F3F4F6; }
+    g.node.external g.label-container path:not(:first-child) { stroke-dasharray: 5 5; }
+    /* Fixed grid from the matching PNG. The class definitions below remain the source of truth. */
+    g.nodes g[id="note0"] { transform: translate(273.484px, 107.5px); }
+    g.nodes g[id^="classId-ConsensusPolicy-"] { transform: translate(908.34px, 140.5px); }
+    g.nodes g[id^="classId-Study-"] { transform: translate(1552.039px, 121px); }
+    g.nodes g[id^="classId-ConsultationMinutes-"] { transform: translate(2279.102px, 200.5px); }
+    g.nodes g[id^="classId-ConsultationService-"] { transform: translate(981.508px, 550.5px); }
+    g.nodes g[id^="classId-ConsultationSession-"] { transform: translate(1727.504px, 592.5px); }
+    g.nodes g[id^="classId-ConsultationProposal-"] { transform: translate(2214.699px, 498px); }
+    g.nodes g[id^="classId-ProposalVote-"] { transform: translate(2695.121px, 498px); }
+    g.nodes g[id^="classId-CollaborationGateway-"] { transform: translate(852.703px, 1005.5px); }
+    g.nodes g[id^="classId-DiscussionMessage-"] { transform: translate(1585.094px, 932px); }
+    g.nodes g[id^="classId-ConsultationMember-"] { transform: translate(2211.785px, 932px); }
+    g.nodes g[id^="classId-User-"] { transform: translate(2658.039px, 905px); }
+    path[data-id="edgeNote1"] { d: path("M 476.969 112 L 616 112"); }
+    path[data-id="id_Study_ConsultationSession_1"] { d: path("M 1596 172 L 1596 420"); }
+    path[data-id="id_ConsultationSession_ConsultationMember_2"] { d: path("M 1971.008 742 L 2128 742 L 2128 854"); }
+    path[data-id="id_ConsultationSession_ConsultationMinutes_3"] { d: path("M 1946 420 L 1946 308 L 2100 308"); }
+    path[data-id="id_ConsultationSession_DiscussionMessage_4"] { d: path("M 1624 765 L 1624 854"); }
+    path[data-id="id_ConsultationSession_ConsultationProposal_5"] { d: path("M 1971.008 560 L 2100 560"); }
+    path[data-id="id_ConsultationProposal_ProposalVote_6"] { d: path("M 2329.398 504 L 2590 504"); }
+    path[data-id="id_DiscussionMessage_ConsultationMember_7"] { d: path("M 1686.188 938 L 2100 938"); }
+    path[data-id="id_ProposalVote_ConsultationMember_8"] { d: path("M 2590 560 L 2366 560 L 2366 882 L 2323.57 882"); }
+    path[data-id="id_ConsultationMember_User_9"] { d: path("M 2323.57 938 L 2590 938"); }
+    path[data-id="id_ConsultationService_ConsultationSession_10"] { d: path("M 1347.016 560 L 1484 560"); }
+    path[data-id="id_ConsultationService_ConsensusPolicy_11"] { d: path("M 980 420 L 980 211"); }
+    path[data-id="id_ConsultationService_CollaborationGateway_12"] { d: path("M 966 681 L 966 854"); }
+    path[data-id="id_CollaborationGateway_ConsultationSession_13"] { d: path("M 1064 854 L 1064 742 L 1484 742"); }
+    g.edgeLabel:has(g[data-id="id_ConsultationSession_ConsultationProposal_5"]) { transform: translate(2052.12px, 618.5px); }
+    g.edgeLabel:has(g[data-id="id_ConsultationService_ConsultationSession_10"]) { transform: translate(1421px, 541.5px); }
+    g.edgeLabel:has(g[data-id="id_ConsultationProposal_ProposalVote_6"]) { transform: translate(2464px, 485.5px); }
+    g.edgeLabel:has(g[data-id="id_ConsultationService_CollaborationGateway_12"]) { transform: translate(901.562px, 770px); }
+    g.edgeLabel:has(g[data-id="id_ConsultationMember_User_9"]) { transform: translate(2457px, 919.5px); }
+    g.edgeLabel:has(g[data-id="id_ConsultationSession_DiscussionMessage_4"]) { transform: translate(1664.688px, 812px); }
+    g.edgeLabels g.edgeTerminals:nth-child(18) { transform: translate(1607px, 786.68px); }
+    g.edgeLabels g.edgeTerminals:nth-child(27) { transform: translate(1580px, 825.32px); }
+    g.edgeLabels g.edgeTerminals:nth-child(28) { transform: translate(2047.98px, 540px); }
+    g.edgeLabels g.edgeTerminals:nth-child(20) { transform: translate(2371.3px, 484px); }
+    g.edgeLabels g.edgeTerminals:nth-child(29) { transform: translate(2534.2px, 484px); }
+    g.edgeLabels g.edgeTerminals:nth-child(23) { transform: translate(2345.9px, 918px); }
+    g.edgeLabels g.edgeTerminals:nth-child(32) { transform: translate(2545.6px, 918px); }
+    g.edgeLabel:has(g[data-id="id_Study_ConsultationSession_1"]) { transform: translate(1655.359px, 301px); }
+    g.edgeLabels g.edgeTerminals:nth-child(15) { transform: translate(1604px, 211.7px); }
+    g.edgeLabels g.edgeTerminals:nth-child(24) { transform: translate(1604px, 378.3px); }
+    g.edgeLabels g.edgeTerminals:nth-child(19) { transform: translate(1988.4px, 540px); }
+    g.edgeLabel:has(g[data-id="id_DiscussionMessage_ConsultationMember_7"]) { transform: translate(1897px, 919.5px); }
+    g.edgeLabels g.edgeTerminals:nth-child(21) { transform: translate(1736.9px, 918px); }
+    g.edgeLabels g.edgeTerminals:nth-child(30) { transform: translate(2034.6px, 918px); }
+    g.edgeLabel:has(g[data-id="id_ConsultationService_ConsensusPolicy_11"]) { transform: translate(908.961px, 322px); }
+    g.edgeLabel:has(g[data-id="id_CollaborationGateway_ConsultationSession_13"]) { transform: translate(1223.6px, 723.5px); }
+    g.edgeLabels g.edgeTerminals:nth-child(31) { transform: translate(2355.2px, 890px); }
+    g.edgeLabel:has(g[data-id="id_ConsultationSession_ConsultationMember_2"]) { transform: translate(2104.9px, 723.5px); }
+    g.edgeLabel:has(g[data-id="id_ConsultationSession_ConsultationMinutes_3"]) { transform: translate(1969.1px, 289.5px); }
+    g.edgeLabel:has(g[data-id="id_ProposalVote_ConsultationMember_8"]) { transform: translate(2396.18px, 646.94px); }
+    g.edgeLabels g.edgeTerminals:nth-child(25) { transform: translate(2136px, 817.76px); }
+    g.edgeLabels g.edgeTerminals:nth-child(26) { transform: translate(2040.42px, 288px); }
+    g.edgeLabels g.edgeTerminals:nth-child(22) { transform: translate(2511.52px, 568px); }
+    g.edgeLabels g.edgeTerminals:nth-child(16) { transform: translate(1992.6px, 722px); }
+    g.edgeLabels g.edgeTerminals:nth-child(17) { transform: translate(1929px, 383.76px); }
+  flowchart:
+    curve: linear
+    nodeSpacing: 60
+    rankSpacing: 70
+  themeVariables:
+    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontSize: "14px"
+    background: "#FFFFFF"
+    primaryColor: "#FFFFFF"
+    primaryTextColor: "#111827"
+    primaryBorderColor: "#111827"
+    lineColor: "#111827"
+    secondaryColor: "#FFFFFF"
+    tertiaryColor: "#FFFFFF"
+    classText: "#111827"
+    classBorder: "#111827"
+    classBkg: "#FFFFFF"
+    classTitleColor: "#111827"
+    edgeLabelBackground: "#FFFFFF"
+    noteBkgColor: "#FFFFFF"
+    noteTextColor: "#111827"
+    noteBorderColor: "#111827"
+---
+classDiagram
+    direction LR
+
+    class ConsultationSession {
+        -UUID consultationId
+        -String triggerReason
+        -String consultationScope
+        -ConsultationStatus status
+        -String conclusionNotes
+        -String chartAddendum
+        -String chairmanSignature
+        -Instant finalizedAt
+        +invite(User user, String role) ConsultationMember
+        +addMinutes(ConsultationMinutes minutes) void
+        +endMeeting() void
+        +finalize(String notes, String addendum, String signature) void
+    }
+
+    class ConsultationMember {
+        -UUID memberId
+        -String roleInSession
+        -Boolean isActive
+    }
+
+    class DiscussionMessage {
+        -UUID messageId
+        -String message
+        -Instant postedAt
+    }
+
+    class ConsultationProposal {
+        -UUID proposalId
+        -String summary
+        +getTally() VoteTally
+    }
+
+    class ProposalVote {
+        -VoteDecision decision
+        -String note
+        -Instant votedAt
+    }
+
+    class ConsultationMinutes {
+        -UUID minutesId
+        -String scope
+        -String mode
+        -Instant scheduledAt
+        -String location
+        -String notes
+        +updateNotes(String text) void
+        +schedule(Instant at, String location) void
+    }
+
+    class ConsultationService {
+        -Set~RoleName~ eligibleRoles
+        +create(Study study, String reason) ConsultationSession
+        +listSessions(User user) List~ConsultationSession~
+        +invite(ConsultationSession session, User doctor) void
+        +appendDiscussion(ConsultationMember member, String text) DiscussionMessage
+        +recordVote(ConsultationProposal proposal, ConsultationMember voter, VoteInput vote) ProposalVote
+        +endMeeting(ConsultationSession session, User chairman) void
+        +finalize(ConsultationSession session, User chairman, ConclusionInput input) void
+    }
+
+    class CollaborationGateway {
+        <<boundary>>
+        -String channelId
+        -Set~UUID~ connectedUsers
+        +join(ConsultationSession session, User user) void
+        +leave(User user) void
+        +broadcastCanvas(CanvasEvent event) void
+        +broadcastDiscussion(DiscussionMessage message) void
+        +broadcastPollUpdate(ConsultationProposal proposal) void
+        +pushStateChange(ConsultationSession session) void
+        +pushStudyUpdate(Study study) void
+    }
+
+    class ConsensusPolicy {
+        +canVote(ConsultationSession session, ConsultationMember member) Boolean
+        +canFinalize(ConsultationSession session, User actor) Boolean
+    }
+
+    class User {
+        <<see diagram 01>>
+    }
+
+    class Study {
+        <<see diagram 02>>
+    }
+
+    Study "1" -- "0..*" ConsultationSession : cases discussed
+    ConsultationSession "1" *-- "1..*" ConsultationMember : members
+    ConsultationSession "1" *-- "0..*" ConsultationMinutes : minutes
+    ConsultationSession "1" *-- "0..*" DiscussionMessage : discussion
+    ConsultationSession "1" *-- "0..*" ConsultationProposal : proposed options
+    ConsultationProposal "1" *-- "0..*" ProposalVote : advisory votes
+    DiscussionMessage "0..*" --> "1" ConsultationMember : posted by
+    ProposalVote "0..*" --> "1" ConsultationMember : cast by
+    ConsultationMember "0..*" --> "1" User : participant
+    ConsultationService ..> ConsultationSession : coordinates
+    ConsultationService ..> ConsensusPolicy : validates consensus
+    ConsultationService ..> CollaborationGateway : publishes updates
+    CollaborationGateway ..> ConsultationSession : synchronizes room
+
+    note for ConsensusPolicy "Active members vote on proposals while the session is LIVE.<br/>The chairman finalizes from LIVE or AWAITING_CONCLUSION<br/>after step-up authentication. The tally is advisory."
+
+    classDef entity fill:#FFFFFF,stroke:#111827,color:#111827
+    classDef service fill:#F3F4F6,stroke:#111827,color:#111827
+    classDef external fill:#FFFFFF,stroke:#111827,stroke-dasharray:5 5,color:#111827
+    classDef data fill:#FFFFFF,stroke:#111827,color:#111827
+
+    cssClass "ConsultationSession,ConsultationMember,ConsultationMinutes,DiscussionMessage,ConsultationProposal,ProposalVote,User,Study" entity
+    cssClass "ConsultationService,CollaborationGateway,ConsensusPolicy" service

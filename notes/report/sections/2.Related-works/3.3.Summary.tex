@@ -1,0 +1,22 @@
+\section{Summary}\label{sec:research-gap}
+
+Supervised studies establish that diffusion MRI can support automated ischemic-lesion segmentation. External evaluations and inter-vendor tests show that performance depends on the population and acquisition conditions. The UDA studies show that unannotated target images can support adaptation, but their differing input sequences, cohorts, and use of source data leave open how much individual adaptation mechanisms contribute under the thin-to-thick-slice transfer studied here. Table~\ref{tab:gap-summary} links these findings to the scope of the current model and prototype.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Gaps in related work and corresponding project evaluations}
+    \label{tab:gap-summary}
+    \small\linespread{1.12}\selectfont
+    \begin{tabularx}{\textwidth}{@{}P{3.15cm}YY@{}}
+        \toprule
+        \textbf{Issue} & \textbf{Evidence from related work} & \textbf{Project evaluation} \\
+        \midrule
+        Cross-center transfer & Vendor and center differences affect performance, and supervised fine-tuning requires local masks (Section~\ref{sec:related-shift}). & Evaluate source-only, adapted, and target-supervised conditions on the held-out thick-slice cohort. \\
+        Contribution of adaptation components & Results come from different cohorts and training protocols (Section~\ref{sec:related-uda}). & Compare slice simulation, Mean Teacher, and the full method, including conditions that omit Fourier adaptation or contrastive alignment. \\
+        Reliability of feature selection & Position and class predictions give indirect evidence of lesion correspondence (Section~\ref{sec:related-contrastive}). & Audit diffusion-gated candidates and estimate the contribution of the complete contrastive objective under the matched protocol. \\
+        Review of automated findings & Existing systems document different tools for segmentation, image review, or communication (Section~\ref{sec:comparative-analysis}). & Verify mask revision, measurement updates, authorized sign-off, and traceability in the local prototype. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The current study combines retrospective segmentation evaluation with functional tests of the review workflow. The notebook includes separate conditions that remove selective Fourier transfer or the entire contrastive objective. The latter comparison covers both the physics-guided pairs and boundary hard negatives as a combined intervention. Chapter~\ref{ch:proposed-solution} describes how draft segmentation enters specialist review.

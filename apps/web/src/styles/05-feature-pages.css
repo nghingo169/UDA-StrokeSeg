@@ -1,4 +1,4 @@
-﻿/* Radiologist shift calendar, opened from the worklist. */
+/* Radiologist shift calendar, opened from the worklist. */
 .radiologist-schedule {
   display: grid;
   gap: var(--space-4);
@@ -19,7 +19,7 @@
   padding: var(--space-1);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--surface);
 }
 
 .schedule-mode button {
@@ -28,14 +28,14 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: #526475;
+  color: var(--ink);
   font: 600 14px/1 var(--font-sans);
   cursor: pointer;
 }
 
 .schedule-mode button.on {
   background: var(--blue);
-  color: #fff;
+  color: var(--ink);
 }
 
 .shift-calendar {
@@ -83,7 +83,7 @@
 
 .shift-month-names span {
   text-align: center;
-  color: #526475;
+  color: var(--ink);
   font-size: 12px;
   font-weight: 600;
 }
@@ -99,20 +99,20 @@
   gap: var(--space-1);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   cursor: pointer;
 }
 
 .shift-day-name {
-  color: #526475;
+  color: var(--ink);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
 }
 
 .shift-day strong {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -134,17 +134,17 @@
 }
 
 .shift-day.am .shift-day-kind { color: var(--blue); }
-.shift-day.pm .shift-day-kind { color: #7a4f12; }
+.shift-day.pm .shift-day-kind { color: var(--ink); }
 .shift-day.off .shift-day-kind { color: var(--muted); }
 
 .shift-day.is-today {
-  border-color: #c5dde3;
-  background: #f7fbfb;
+  border-color: var(--line);
+  background: var(--surface);
 }
 
 .shift-day.is-selected {
   border-color: var(--blue);
-  background: #f3f8fa;
+  background: var(--active-bg);
   box-shadow: inset 0 0 0 1px var(--blue);
 }
 
@@ -206,16 +206,16 @@
   align-items: center;
   min-height: 28px;
   padding: var(--space-1) var(--space-3);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
 
-.shift-status.active { background: #eef8f1; color: #1f8a4c; }
-.shift-status.upcoming { background: #eef4f8; color: var(--blue); }
+.shift-status.active { background: var(--active-bg); color: var(--ink); }
+.shift-status.upcoming { background: var(--surface); color: var(--blue); }
 .shift-status.completed,
-.shift-status.off { background: #f4f7f8; color: #526475; }
+.shift-status.off { background: var(--surface); color: var(--ink); }
 
 .shift-detail-grid {
   display: grid;
@@ -340,14 +340,11 @@
    UI/UX spec v0.3 alignment (appended last so it wins over earlier passes)
    ========================================================================== */
 
-/* Contrast: spec section 8 needs 4.5:1 for text, including 12 px labels.
-   #68798a is 4.48:1 on white and 4.2:1 on the page background. */
 :root {
-  --muted: #586b7d;
-  --status-warning-ink: #7a4f12;
-  --status-critical-ink: #a63434;
-  --status-info-ink: #11566e;
-  --status-neutral-ink: #4a5868;
+  --status-warning-ink: var(--status-warning);
+  --status-critical-ink: var(--status-critical);
+  --status-info-ink: var(--status-info);
+  --status-neutral-ink: var(--status-neutral);
 }
 
 .section-kicker {
@@ -355,7 +352,6 @@
 }
 
 /* Spec 2.2: sentence case, no tracked uppercase labels. */
-.demo-actors-toggle,
 .role-control > span,
 .composer-heading span,
 .composer-save-status,
@@ -441,171 +437,6 @@
   cursor: help;
 }
 
-/* ---------- S01 SSO login: split layout ---------- */
-.auth-split {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: var(--bg);
-}
-
-.auth-brand-panel {
-  padding: 56px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 32px;
-  color: #d9e2ed;
-  background: var(--navy);
-}
-
-.auth-brand-panel .brand,
-.auth-brand-panel .auth-brand {
-  margin: 0;
-  height: auto;
-  color: #fff;
-}
-
-.auth-brand-panel h1 {
-  max-width: 520px;
-  margin: 0 0 12px;
-  color: #fff;
-  font-family: var(--font-display);
-  font-size: 36px;
-  font-weight: var(--fw-bold);
-  line-height: 1.15;
-}
-
-.auth-brand-panel p {
-  max-width: 420px;
-  margin: 0;
-  font-size: 16px;
-}
-
-.auth-legal {
-  display: flex;
-  gap: 16px;
-  font-size: 14px;
-}
-
-.auth-legal a {
-  color: #b4c2d1;
-  text-decoration: underline;
-}
-
-.auth-legal a:hover {
-  color: #fff;
-}
-
-.auth-form-panel {
-  padding: 40px;
-  display: grid;
-  place-items: center;
-}
-
-.auth-form {
-  width: min(380px, 100%);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.auth-form h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: var(--fw-bold);
-}
-
-.auth-form .auth-error {
-  margin: 0;
-}
-
-.auth-notice {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: #fff;
-}
-
-.auth-notice p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.auth-notice.warning {
-  border-color: var(--status-warning-line);
-}
-
-.auth-notice.critical {
-  border-color: var(--status-critical-line);
-}
-
-@media (max-width: 860px) {
-  .auth-split {
-    grid-template-columns: 1fr;
-  }
-
-  .auth-brand-panel {
-    padding: 28px 24px;
-  }
-
-  .auth-brand-panel h1 {
-    font-size: 24px;
-  }
-}
-
-/* ---------- S03 Mask Studio: Review / Edit mask / Sign-off ---------- */
-
-/* ---------- Login landing page ---------- */
-.auth-page { min-height: 100vh; color: var(--ink); background: var(--white); }
-.auth-topbar { height: 42px; padding: 0 20px; display: flex; align-items: center; gap: 22px; color: #d9e2ed; background: var(--navy); border-bottom: 2px solid #5f8cf2; }
-.auth-topbar .auth-brand { height: auto; gap: 8px; }
-.auth-topbar .brand-mark { width: 26px; height: 26px; border-radius: 7px; background: transparent; box-shadow: none; }
-.auth-topbar .brand strong { font-size: 14px; }
-.auth-topbar .auth-nav { display: flex; gap: 16px; }
-.auth-topbar a, .auth-topbar small { color: #c5d1db; font-size: 10px; text-decoration: none; }
-.auth-topbar a:hover { color: #fff; }
-.auth-topbar small { margin-left: auto; }
-.auth-hero { padding: 34px max(20px, calc((100% - 1400px) / 2)); display: grid; grid-template-columns: minmax(0, 1.2fr) 380px; gap: 58px; align-items: center; background: var(--bg); border-bottom: 1px solid var(--line); }
-.auth-hero-copy { max-width: 720px; }
-.auth-kicker { display: inline-block; padding: 4px 9px; color: var(--blue-dark); background: #e5f0ed; border-radius: 999px; font-size: 10px; font-weight: 700; }
-.auth-hero h1 { max-width: 700px; margin: 15px 0 12px; font-size: clamp(30px, 4vw, 40px); line-height: 1.08; }
-.auth-hero-copy > p { max-width: 640px; margin: 0; color: #526575; font-size: 14px; }
-.auth-form-panel { padding: 0; display: block; }
-.auth-form { padding: 20px; width: auto; gap: 10px; border: 1px solid #e3e8e7; border-radius: 14px; background: #fff; box-shadow: 0 10px 24px #19365012; }
-.signin-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
-.signin-icon { width: 38px; height: 38px; display: grid; place-items: center; color: #d9e2ed; background: var(--navy); border-radius: 9px; }
-.auth-form h2 { font-size: 18px; }
-.signin-heading p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.1; }
-.auth-form .form-label { gap: 3px; font-size: 10px; font-weight: 700; }
-.auth-form input { min-height: 32px; padding: 0 10px; border-radius: 7px; font-size: 12px; }
-.auth-submit { min-height: 34px !important; margin-top: 2px; font-size: 12px !important; background: #467665 !important; }
-.auth-sso { min-height: 32px !important; font-size: 11px !important; }
-.auth-form > .muted-line { font-size: 10px; line-height: 1.35; }
-.auth-identity-note { display: flex; align-items: flex-start; gap: 5px; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.3; }
-.scan-preview { margin-top: 18px; padding: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 300px; border-radius: 9px; background: #18202c; }
-.scan-tile { position: relative; height: 88px; display: flex; align-items: flex-end; padding: 7px; overflow: hidden; border-radius: 6px; background: radial-gradient(circle at 50% 48%, #b9c0cd 0, #6e7788 28%, #303848 65%, #1e2734 100%); }
-.scan-tile i { position: absolute; top: 44%; left: 50%; width: 10px; height: 10px; border-radius: 50%; background: #ef675a; transform: translate(-50%, -50%); }
-.scan-1 i { background: #5b3030; } .scan-2 i { background: #eed8d4; }
-.scan-tile b { position: relative; color: #fff; font-size: 9px; }
-.hero-metrics { display: flex; gap: 8px; margin-top: 10px; max-width: 300px; }
-.hero-metrics div { flex: 1; padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
-.hero-metrics strong, .hero-metrics span { display: block; } .hero-metrics strong { font-size: 14px; } .hero-metrics span { color: var(--muted); font-size: 9px; line-height: 1.15; }
-.auth-section { padding: 30px max(20px, calc((100% - 1400px) / 2)); } .auth-section h2 { margin: 0 0 14px; font-size: 20px; }
-.auth-steps, .role-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.auth-steps article, .role-grid article { padding: 14px; border: 1px solid var(--line-soft); border-radius: 9px; background: var(--bg); }
-.auth-steps article > span { display: grid; place-items: center; width: 20px; height: 20px; margin-bottom: 8px; color: #fff; border-radius: 50%; background: var(--navy); font-size: 10px; font-weight: 700; }
-.auth-section h3 { margin: 0 0 4px; font-size: 12px; } .auth-section p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.35; }
-.auth-roles { background: #f1f5f4; } .role-grid { grid-template-columns: repeat(3, 1fr); } .role-grid article:last-child { grid-column: 1 / -1; }
-.auth-page > .auth-legal { padding: 16px 20px; justify-content: center; background: var(--navy); font-size: 11px; }
-@media (max-width: 800px) { .auth-hero { grid-template-columns: 1fr; gap: 24px; } .auth-steps, .role-grid { grid-template-columns: repeat(2, 1fr); } .auth-topbar small { display: none; } }
-@media (max-width: 480px) { .auth-nav { display: none !important; } .auth-steps, .role-grid { grid-template-columns: 1fr; } .role-grid article:last-child { grid-column: auto; } }
-
 /* ---------- S03 Mask Studio: Review / Edit mask / Sign-off ---------- */
 .studio-tabs {
   display: inline-flex;
@@ -630,11 +461,11 @@
 }
 
 .studio-tabs button:hover {
-  background: #fff;
+  background: var(--surface-raised);
 }
 
 .studio-tabs button.active {
-  color: #fff;
+  color: var(--ink);
   background: var(--blue);
 }
 
@@ -694,7 +525,6 @@
 
 .chip-group {
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -705,8 +535,8 @@
   align-items: center;
   gap: 6px;
   border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #fff;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   color: var(--ink);
   font: 600 14px/1 var(--font-sans);
 }
@@ -962,8 +792,8 @@
 }
 .big-measurements.physician-kpis .featured { grid-column: auto; }
 .big-measurements.physician-kpis span { color: var(--muted); font-size: 12px; }
-.big-measurements.physician-kpis strong { margin-top: 4px; color: var(--ink); font: 800 24px/1.1 var(--font-display); }
-.big-measurements.physician-kpis .featured strong { color: var(--blue-dark); font: 800 24px/1.1 var(--font-display); }
+.big-measurements.physician-kpis strong { margin-top: 4px; color: var(--ink); font: var(--fw-bold) 24px/1.15 var(--font-display); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.big-measurements.physician-kpis .featured strong { color: var(--blue-dark); font: var(--fw-bold) 24px/1.15 var(--font-display); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
 .big-measurements.physician-kpis small { font-size: 14px; font-weight: 600; }
 @media (max-width: 900px) {
   .big-measurements.physician-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1006,8 +836,8 @@
 .workload-row span { color: var(--muted); }
 .workload-row em { font-style: normal; }
 .workload-row em.on { color: var(--status-info-ink); font-weight: 600; }
-.workload-list .bar { height: 8px; border-radius: 4px; background: #d3e2ea; overflow: hidden; }
-.workload-list .bar i { display: block; height: 100%; border-radius: 4px; background: var(--blue); }
+.workload-list .bar { height: 8px; border-radius: var(--radius-xs); background: var(--surface); overflow: hidden; }
+.workload-list .bar i { display: block; height: 100%; border-radius: var(--radius-xs); }
 
 /* ---- Assignment & escalation page ---- */
 .policy-layout { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: var(--space-4); align-items: start; }

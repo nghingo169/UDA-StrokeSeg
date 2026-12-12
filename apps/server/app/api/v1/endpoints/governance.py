@@ -1,11 +1,131 @@
-from fastapi import APIRouter, Depends, Query
+import re
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.api.deps import CurrentUser, require_roles
+from app.db import domain
 from app.db import state as store
+from app.db.session import SessionLocal
 from app.schemas.model_schema import ClinicalGateRequest
 from app.schemas.telemetry_schema import ReassignRequest
+from sqlalchemy import text
 
 router = APIRouter(prefix="/governance", tags=["governance"])
+
+_CLOCK_ONLY = re.compile(r"^\d{1,2}:\d{2}$")
+
+
+def _received_with_day(received: object, created: datetime | None) -> str:
+    """Keep the recorded clock and put the calendar day beside it."""
+    clock = received.strip() if isinstance(received, str) else ""
+    if clock in {"", "now"}:
+        clock = created.strftime("%H:%M") if created else ""
+    if created is not None and _CLOCK_ONLY.fullmatch(clock):
+        return f"{created.day} {created.strftime('%b')}, {clock}"
+    return clock or "—"
+
+
+def _database_overview(time_range: str) -> dict:
+    studies = domain.list_studies()
+    users = domain.list_users()
+    now = datetime.now(timezone.utc)
+    window = {"shift": timedelta(hours=12), "24h": timedelta(hours=24), "7d": timedelta(days=7)}[time_range]
+    cutoff = now - window
+    active_cases = []
+
+    for study in studies:
+        created_at = study.get("created_at")
+        created = None
+        if created_at:
+            try:
+                created = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+                if created.tzinfo is None:
+                    created = created.replace(tzinfo=timezone.utc)
+                if created < cutoff:
+                    continue
+            except ValueError:
+                pass
+
+        status = str(study.get("status", ""))
+        case_state = str(study.get("case_state", ""))
+        if status.lower() in {"signedoff", "signed off"} or case_state.lower() in {"signedoff", "signed off"}:
+            continue
+
+        progress = study.get("progress")
+        if progress not in {"waiting", "in_progress", "overdue"}:
+            progress = "waiting" if case_state.lower() in {"received", "awaitingreview", "draftsaved"} else "in_progress"
+        assignee = study.get("assignee") or "Unassigned"
+        sla = study.get("sla")
+        try:
+            sla_min = int(sla) if sla is not None else None
+        except (TypeError, ValueError):
+            sla_min = None
+        if progress == "overdue" and sla_min is not None:
+            sla_min = -abs(sla_min)
+        received = _received_with_day(study.get("received"), created)
+        priority = status if status in {"Critical", "Priority", "Routine"} else study.get("priority")
+
+        active_cases.append(
+            {
+                "id": study["id"],
+                "patient": study.get("patient", ""),
+                "progress": progress,
+                "assignee": assignee,
+                "sla_min": sla_min,
+                "received": received,
+                "priority": priority,
+                "window": time_range,
+            }
+        )
+
+    radiologists = [
+        user for user in users
+        if "radiolog" in str(user.get("role", "")).lower()
+    ]
+    with SessionLocal() as db:
+        feedback = db.execute(text("""
+            SELECT COUNT(*) AS feedback_count, AVG(clinical_utility_rating) AS mean_utility
+            FROM clinical_feedback
+        """)).mappings().one()
+    roster = [
+        {
+            "staffId": user["id"],
+            "name": user["display_name"],
+            "openCases": sum(case["assignee"] == user["display_name"] for case in active_cases),
+            "status": "Active",
+        }
+        for user in radiologists
+    ]
+    counts = {
+        progress: sum(case["progress"] == progress for case in active_cases)
+        for progress in ("waiting", "in_progress", "overdue")
+    }
+    return {
+        "time_range": time_range,
+        "metrics": {
+            **counts,
+            "active_cases": len(active_cases),
+            "active_readers": len(radiologists),
+            "feedback_count": int(feedback["feedback_count"]),
+            "mean_clinical_utility": (
+                float(feedback["mean_utility"]) if feedback["mean_utility"] is not None else None
+            ),
+        },
+        "cases": active_cases,
+        "fallback_queue": [
+            {
+                "study_id": case["id"],
+                "assignee": case["assignee"],
+                "reason": "SLA overdue",
+            }
+            for case in active_cases
+            if case["progress"] == "overdue" and case["assignee"] == "Unassigned"
+        ],
+        "roster": roster,
+        "policies": [],
+        "models": [],
+    }
 
 
 @router.get("/overview")
@@ -15,112 +135,51 @@ def overview(
     doctor: str = Query(default="All"),
     _user: CurrentUser = Depends(require_roles("hod")),
 ):
-    snap = store.snapshot()
-    cases = []
-    for study in snap["studies"]:
-        cases.append(
-            {
-                "id": study["id"],
-                "patient": study["patient"],
-                "progress": study.get("progress", "waiting"),
-                "assignee": study.get("assignee", "Unassigned"),
-                "sla_min": study["sla"] if study.get("progress") != "overdue" else -abs(4),
-                "received": study["received"],
-                "priority": study["status"],
-                "window": "shift",
-            }
-        )
-    for item in snap["ops"]["fallback_queue"]:
-        cases.append(
-            {
-                "id": item["study_id"],
-                "patient": "BN-6E11",
-                "progress": "overdue",
-                "assignee": item.get("assignee") or "Unassigned",
-                "sla_min": -2,
-                "received": "08:48",
-                "priority": "Critical",
-                "window": "shift",
-            }
-        )
-
+    data = _database_overview(time_range)
+    cases = data["cases"]
     if progress != "All":
-        cases = [c for c in cases if c["progress"] == progress]
+        cases = [case for case in cases if case["progress"] == progress]
     if doctor != "All":
-        cases = [c for c in cases if c["assignee"] == doctor]
-
-    counts = {"waiting": 0, "in_progress": 0, "overdue": 0}
-    for c in cases:
-        counts[c["progress"]] = counts.get(c["progress"], 0) + 1
-
-    return {
-        "time_range": time_range,
-        "metrics": {
-            **counts,
-            "median_wait_min": 14,
-            "suggestion_accepted_pct": 87,
-            "staff_on_duty": sum(1 for r in snap["roster"] if r["status"]),
-            "staff_total": len(snap["roster"]),
-            "ai_active": snap["ops"]["ai_active"],
-        },
-        "cases": cases,
-        "roster": snap["roster"],
-        "policies": snap["assignment_policies"],
-        "models": snap["models"],
+        cases = [case for case in cases if case["assignee"] == doctor]
+    counts = {
+        key: sum(case["progress"] == key for case in cases)
+        for key in ("waiting", "in_progress", "overdue")
     }
+    data["cases"] = cases
+    data["metrics"].update(counts)
+    return data
 
 
 @router.get("/roster")
 def roster(_user: CurrentUser = Depends(require_roles("hod"))):
-    return store.snapshot()["roster"]
+    return _database_overview("7d")["roster"]
 
 
 @router.post("/roster/{name}/toggle")
 def toggle_roster(name: str, _user: CurrentUser = Depends(require_roles("hod"))):
-    def write(state):
-        for person in state["roster"]:
-            if person["name"] == name:
-                person["status"] = not person["status"]
-                return person
-        return None
-
-    person = store.mutate(write)
-    return person or {"message": "not found"}
+    raise HTTPException(
+        status_code=501,
+        detail="Shift status is managed by the hospital directory and is not writable through this API",
+    )
 
 
 @router.get("/policies")
 def policies(_user: CurrentUser = Depends(require_roles("hod"))):
-    return store.snapshot()["assignment_policies"]
+    raise HTTPException(status_code=501, detail="Assignment policies are not exposed by the database API")
 
 
 @router.post("/reassign")
 def reassign(body: ReassignRequest, user: CurrentUser = Depends(require_roles("hod"))):
-    def write(state):
-        for item in state["ops"]["fallback_queue"]:
-            if item["study_id"] == body.study_id:
-                item["assignee"] = body.assignee
-        for study in state["studies"]:
-            if study["id"] == body.study_id:
-                study["assignee"] = body.assignee
-                study["progress"] = "waiting"
-        return {"study_id": body.study_id, "assignee": body.assignee}
-
-    result = store.mutate(write)
+    try:
+        study = domain.reassign_study(body.study_id, body.assignee)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    if not study:
+        raise HTTPException(status_code=404, detail="Study not found")
     store.audit("REASSIGN", user.username, body.study_id)
-    return result
+    return {"study_id": body.study_id, "assignee": study.get("assignee", "Unassigned")}
 
 
 @router.post("/clinical-gate")
 def clinical_gate(body: ClinicalGateRequest, user: CurrentUser = Depends(require_roles("hod"))):
-    def write(state):
-        for model in state["models"]:
-            if model["version"] == body.version:
-                model["clinical_gate"] = "Approved" if body.approve else "Rejected"
-                if body.approve and model["technical_gate"] == "Approved":
-                    model["status"] = "Active"
-                return model
-        return None
-
-    result = store.mutate(write)
-    store.audit("CLINICAL_GATE", user.username, body.version)
-    return result or {"message": "model not found"}
+    raise HTTPException(status_code=501, detail="Clinical model approval is not exposed by the database API")

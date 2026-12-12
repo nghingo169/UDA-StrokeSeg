@@ -1,0 +1,118 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontSize: '15px'
+    actorFontSize: '15px'
+    messageFontSize: '14px'
+    noteFontSize: '14px'
+    background: '#FFFFFF'
+    primaryColor: '#FFFFFF'
+    primaryTextColor: '#111827'
+    primaryBorderColor: '#111827'
+    lineColor: '#111827'
+    actorBkg: '#FFFFFF'
+    actorBorder: '#111827'
+    actorTextColor: '#111827'
+    actorLineColor: '#111827'
+    signalColor: '#111827'
+    signalTextColor: '#111827'
+    labelBoxBkgColor: '#FFFFFF'
+    labelBoxBorderColor: '#111827'
+    labelTextColor: '#111827'
+    loopTextColor: '#111827'
+    noteBkgColor: '#F9FAFB'
+    noteBorderColor: '#111827'
+    noteTextColor: '#111827'
+    activationBkgColor: '#E5E7EB'
+    activationBorderColor: '#111827'
+---
+sequenceDiagram
+    actor Admin as IT Administrator
+    participant WebUI as Web UI
+    participant APIGateway as API Gateway
+    participant AuthRBAC as Auth & RBAC
+    participant AccountSvc as Internal Account Service
+    participant HRM as External HRM Feed (Out of Full HRM Scope)
+    participant DB as PostgreSQL
+    participant CaseStateAudit as Case State & Event Logger
+    participant AuditStore as Audit Log Store
+
+    Note over Admin,AuditStore: 24 - User accounts and HRM synchronization (internal Account Service, full HRM build out of scope)
+
+    Admin->>+WebUI: 1: Open account list(search, isActiveFilter, page)
+    WebUI->>+APIGateway: 2: GET /api/v1/admin/users(accessToken, search, isActiveFilter, page)
+    APIGateway->>+AuthRBAC: 3: Verify JWT and authorize account administration permission(accessToken)
+    AuthRBAC-->>-APIGateway: 4: Account administration authorization result and actor UserID
+
+    alt Caller lacks account administration permission
+        APIGateway-->>WebUI: 5a: 403 Forbidden - account administration permission required
+        WebUI-->>Admin: 6a: Show 403 access denied notice
+    else Caller holds account administration permission
+        APIGateway->>+AccountSvc: 5b.1: List user accounts(search, isActiveFilter, page)
+        AccountSvc->>+DB: 5b.2: Query User joined with Role via Belongs_to including User.IsActive(search, isActiveFilter, page)
+        DB-->>-AccountSvc: 5b.3: Authorized User records, Role mappings and active states
+        AccountSvc-->>-APIGateway: 5b.4: Paginated account list
+        APIGateway-->>-WebUI: 5b.5: Return account list
+        WebUI-->>Admin: 6b: Display user accounts list
+
+        opt Inspect specific user account details
+            Admin->>WebUI: 6b.1: Select account(targetUserId)
+            WebUI->>APIGateway: 6b.2: GET /api/v1/admin/users/{targetUserId}(accessToken, targetUserId)
+            APIGateway->>+AuthRBAC: 6b.3: Verify JWT and authorize account read permission(accessToken, targetUserId)
+            AuthRBAC-->>-APIGateway: 6b.4: Account read authorization result
+            APIGateway->>+AccountSvc: 6b.5: Load account details(targetUserId)
+            AccountSvc->>+DB: 6b.6: Read User (Username, Email, Organization, Department, IsActive) and Role via Belongs_to(targetUserId)
+            DB-->>-AccountSvc: 6b.7: Account attributes and mapped Role
+            AccountSvc-->>-APIGateway: 6b.8: Account profile details
+            APIGateway-->>WebUI: 6b.9: Return account details
+            WebUI-->>Admin: 6b.10: Display account attributes and assigned Role
+        end
+
+        opt Request HRM account synchronization
+            Admin->>WebUI: 6b.11: Select start synchronization
+            WebUI->>APIGateway: 6b.12: POST /api/v1/admin/users/hrm-sync(accessToken)
+            APIGateway->>+AuthRBAC: 6b.13: Verify JWT and authorize HRM sync permission and approval scope(accessToken)
+            AuthRBAC-->>-APIGateway: 6b.14: HRM sync authorization result and actor UserID
+            APIGateway->>+AccountSvc: 6b.15: Trigger HRM account synchronization(actorUserId)
+            AccountSvc->>+HRM: 6b.16: Fetch HRM accounts or incremental changes
+
+            alt HRM is unavailable or returns invalid source data
+                HRM-->>AccountSvc: 6b.17a.1: Connection or source data error
+                AccountSvc->>+CaseStateAudit: 6b.17a.2: Emit HRMSynchronizationFailed audit event(actorUserId, error)
+                CaseStateAudit->>+AuditStore: 6b.17a.3: Append AuditLog with Action, Timestamp, IP, PayloadSnapshot and actor UserID (note ERD StudyID FK constraint)
+                AuditStore-->>-CaseStateAudit: 6b.17a.4: Audit log stored
+                CaseStateAudit-->>-AccountSvc: 6b.17a.5: Audit event recorded
+                AccountSvc-->>APIGateway: 6b.17a.6: 502 or 422 Sync failed, previous User records unchanged
+                APIGateway-->>WebUI: 6b.17a.7: Forward HRM synchronization failure
+                WebUI-->>Admin: 6b.17a.8: Show sync failed notice, previous records remain unchanged
+            else HRM account data is available
+                HRM-->>-AccountSvc: 6b.17b.1: Source HRM account records
+
+                loop For each source account
+                    AccountSvc->>AccountSvc: 6b.17b.2: Validate identity fields, approval status and block unapproved or self-assigned clinical roles (UC-08)
+                    AccountSvc->>+DB: 6b.17b.3: Upsert User, update Belongs_to Role mapping and apply source User.IsActive
+                    DB-->>-AccountSvc: 6b.17b.4: Account state persisted
+                end
+
+                AccountSvc->>+CaseStateAudit: 6b.17b.5: Emit HRMSyncSummary audit event(actorUserId, created, updated, skipped, failed)
+                CaseStateAudit->>+AuditStore: 6b.17b.6: Append AuditLog with Action, Timestamp, IP, PayloadSnapshot and actor UserID (note ERD StudyID FK constraint)
+                AuditStore-->>-CaseStateAudit: 6b.17b.7: Audit log stored
+                CaseStateAudit-->>-AccountSvc: 6b.17b.8: Audit event recorded
+                AccountSvc-->>-APIGateway: 6b.17b.9: Return synchronizationResult and perAccountErrors
+                APIGateway-->>WebUI: 6b.17b.10: 200 OK synchronization summary
+
+                WebUI->>APIGateway: 6b.17b.11: GET /api/v1/admin/users(accessToken, search, isActiveFilter, page)
+                APIGateway->>+AuthRBAC: 6b.17b.12: Verify JWT and authorize account list read permission(accessToken)
+                AuthRBAC-->>-APIGateway: 6b.17b.13: Account list read authorization result
+                APIGateway->>+AccountSvc: 6b.17b.14: Refresh account list after synchronization
+                AccountSvc->>+DB: 6b.17b.15: Query updated User records, Role via Belongs_to and User.IsActive
+                DB-->>-AccountSvc: 6b.17b.16: Updated account records and active states
+                AccountSvc-->>-APIGateway: 6b.17b.17: Authorized updated account list
+                APIGateway-->>WebUI: 6b.17b.18: Return updated account list
+                WebUI-->>Admin: 6b.17b.19: Display sync summary and refreshed user accounts list
+            end
+        end
+    end
+    WebUI-->>-Admin: 7: Complete user accounts and HRM sync session

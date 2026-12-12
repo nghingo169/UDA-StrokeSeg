@@ -11,8 +11,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@cornerstonejs/core": "^5.22.1",
+    "@cornerstonejs/metadata": "^5.22.1",
+    "@cornerstonejs/tools": "^5.22.1",
     "@uda-strokeseg/common-types": "*",
     "@zoom/meetingsdk": "^6.10.0",
+    "events": "^3.3.0",
+    "gsap": "^3.15.1",
+    "nifti-reader-js": "^0.8.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

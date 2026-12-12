@@ -1,17 +1,24 @@
-"""Application settings."""
+from pathlib import Path
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="UDA_", env_file=(".env", "apps/server/.env"), extra="ignore")
 
-    app_name: str = "UDA-StrokeSeg Demo API"
+    app_name: str = "UDA-StrokeSeg API"
     api_prefix: str = "/api/v1"
-    demo_mode: bool = True
     database_url: str = "postgresql+psycopg://uda:uda_dev_password@localhost:5432/uda_strokeseg"
+    isles_base_url: str = Field(
+        default="",
+        validation_alias=AliasChoices("UDA_ISLES_BASE_URL", "ISLES_BASE_URL", "VITE_ISLES_BASE_URL"),
+    )
+    isles_data_root: Path | None = None
     kafka_bootstrap_servers: str = "localhost:9092"
-    demo_password: str = "Pass@123"
+    inference_artifact_dir: Path | None = None
+    demo_mode: bool = False
+    demo_password: str = ""
     cors_origins: list[str] = [
         "http://localhost:8443",
         "http://127.0.0.1:8443",
@@ -19,8 +26,6 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173",
     ]
 
-    # Zoom Meeting REST + Meeting SDK. Values come from apps/server/.env only.
-    # General app: client id/secret are also the SDK key/secret. S2S adds account id.
     zoom_account_id: str = ""
     zoom_client_id: str = ""
     zoom_client_secret: str = ""

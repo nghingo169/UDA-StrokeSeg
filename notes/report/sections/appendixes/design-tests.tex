@@ -1,0 +1,144 @@
+Table~\ref{tab:design-test-fixtures} lists the shared fixtures. The cases below specify expected design behavior. Chapter~\ref{ch:implementation} gives observed results and identifies workflows that still require execution.
+
+This appendix presents 24 test cases for five workflows of UDA-StrokeSeg: login and access control, image-file checks (QC), mask editing, report sign-off and export, and impression suggestion. These workflows are selected for detailed testing because an error in them could expose patient data, send unsuitable images to the AI model, produce wrong measurements, or release a result that no Radiologist has reviewed.
+
+\medskip
+\noindent\textbf{Shared test data}\par
+
+\begingroup\small
+\begin{longtable}{|P{2.5cm}|P{12.5cm}|}
+\caption{Shared fixtures for workflow testing.}\label{tab:design-test-fixtures}\\
+\hline
+\textbf{Name} & \textbf{Description} \\ \hline
+Sample image A & Synthetic 128$\times$128$\times$64 image with isotropic 1 mm voxels. The AI mask contains two 10$\times$10$\times$10-voxel cubes in the left hemisphere (blocks A and B), separated by 10 voxels. Reference result: 2,000 voxels, 2.000 mL, two components, left-sided. \\ \hline
+Case states & Received, processing, failed, awaiting review, and signed off. A failed case always carries a reason: validation failed (image check not passed) or processing failed (AI processing error). A failed case stays in the assigned Radiologist's worklist, is read without AI, keeps the failed status until sign-off, and retains its reason afterwards. \\ \hline
+\end{longtable}
+\endgroup
+
+\section{Login authentication and authorization}
+
+\begin{landscape}
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{|P{2cm}|P{3.5cm}|P{3.3cm}|P{3.8cm}|P{3cm}|P{4.6cm}|P{2.8cm}|}
+\caption{Test cases for login authentication and authorization.}\label{tab:tc-auth}\\
+\hline
+\textbf{Test case ID} & \textbf{Test case description} & \textbf{Pre-conditions} & \textbf{Test steps} & \textbf{Test data} & \textbf{Expected result} & \textbf{Post conditions} \\ \hline
+\endfirsthead
+\hline
+\textbf{Test case ID} & \textbf{Test case description} & \textbf{Pre-conditions} & \textbf{Test steps} & \textbf{Test data} & \textbf{Expected result} & \textbf{Post conditions} \\ \hline
+\endhead
+\hline
+\endfoot
+TC-AUT-01 & Positive: successful login [FR-01 to FR-04] & Radiologist A has an active account. & 1. Log in.\newline 2. Open the case list. & Radiologist A's correct username and password. & Login succeeds, creates a session with the Radiologist role, and opens the Radiologist home page. The list contains only cases assigned to Radiologist A. & One login event is recorded in the audit log. \\ \hline
+TC-AUT-02 & Negative: failed login does not reveal account information [FR-02 to FR-04, FR-06, UC-01] & A Radiologist A account, an inactive account, an account without a role, and a nonexistent username are available. & 1. Log in with a valid username and an incorrect password.\newline 2. Log in with a nonexistent username.\newline 3. Log in to the inactive account with its correct password.\newline 4. Log in to the account without a role with its correct password.\newline 5. Compare the four responses. & An arbitrary incorrect password; username ``nonexistent''; valid credentials for the inactive account and the account without a role. & All four attempts are rejected with the same generic message, which does not reveal whether an account exists, is inactive, or has no role. No home page is opened, no session is issued, and no case data are returned. & Four failed-login events are recorded in the audit log; no new session exists. \\ \hline
+TC-AUT-03 & Negative: invalid or ended session [FR-01 to FR-04, FR-12] & Radiologist A has a valid session. & 1. Open the case list using each of the four cases (a)--(d). & (a) No credentials.\newline (b) Malformed session token.\newline (c) Session token modified to assign the IT Administrator role.\newline (d) Token of a session ended by logout. & All four requests are rejected and return no case data. A modified role is never accepted. & No new session is created; case (d) requires the user to log in again. \\ \hline
+TC-AUT-04 & Negative: inactivity timeout [FR-11] & The user is logged in. The default timeout is 15 minutes. For step 3, the IT Administrator has configured a 5-minute timeout; only IT Administrators may change this setting, within the 5-to-30-minute range. & 1. Remain inactive for 14 minutes 59 seconds, then send a request.\newline 2. Remain inactive for 15 minutes 01 second, then send a request.\newline 3. With the 5-minute setting, repeat at 4 minutes 59 seconds and 5 minutes 01 second. & Timeout values: 14:59, 15:01, 4:59, and 5:01. & Requests sent before the timeout are processed normally; requests sent after it are rejected and require a new login. The server measures inactivity from the most recent request. & The expired session is terminated; the user must log in again to continue. \\ \hline
+TC-AUT-05 & Negative: enforce role and case-assignment permissions [FR-08, FR-14, FR-27] & A case awaiting review is assigned to Radiologist A. & 1. (a) A Stroke Physician attempts to save a mask edit.\newline 2. (b) Radiologist B, who is not assigned, opens the case.\newline 3. (c) The Head of Department, the Stroke Physician, the IT Administrator, and the PACS service account each attempt to sign off the case.\newline 4. (d) Radiologist A and the Stroke Physician each attempt to submit a valid image set to the intake interface.\newline 5. (e) The PACS service account attempts to open the case list and the case. & Authenticated sessions for each role; an edited mask and any valid image set. Only the PACS service account may submit studies, and it may not view results. & Every prohibited action is denied. No case data are exposed, and no mask, sign-off, or new case record is created. & The case remains awaiting review; every denied attempt is audited with the user, role, action, and case ID. \\ \hline
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\section{Image-file integrity checks (QC validation)}
+These test cases check that the system accepts a valid image set and stops a faulty one. To make the cause of each failure clear, a defect is added to an otherwise valid image set, one defect at a time. A study that fails validation is marked \emph{failed} with the reason \emph{validation failed} and the check it did not pass. It is not sent to the AI model, but it stays in the assigned Radiologist's worklist to be read without AI. The last test case distinguishes a failure during AI processing from a valid empty result.
+
+\begin{landscape}
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{|P{2cm}|P{3.5cm}|P{3.3cm}|P{3.8cm}|P{3cm}|P{4.6cm}|P{2.8cm}|}
+\caption{Test cases for image-file integrity checks (QC validation).}\label{tab:tc-qc}\\
+\hline
+\textbf{Test case ID} & \textbf{Test case description} & \textbf{Pre-conditions} & \textbf{Test steps} & \textbf{Test data} & \textbf{Expected result} & \textbf{Post conditions} \\ \hline
+\endfirsthead
+\hline
+\textbf{Test case ID} & \textbf{Test case description} & \textbf{Pre-conditions} & \textbf{Test steps} & \textbf{Test data} & \textbf{Expected result} & \textbf{Post conditions} \\ \hline
+\endhead
+\hline
+\endfoot
+TC-QC-01 & Positive: valid image set is accepted and processed automatically [FR-15, FR-17, FR-25] & A PACS simulator is configured with the PACS service account. & 1. The PACS simulator sends the DWI, ADC, and FLAIR image set to the intake interface.\newline 2. Monitor the case until processing finishes. & Valid sample image A. & The case moves from received to processing and then to awaiting review without manual intervention, and appears in the assigned Radiologist's worklist. & Every state transition is recorded in the audit log; the stored checksum matches the submitted file. \\ \hline
+TC-QC-02 & Negative: missing or unreadable files [FR-15, FR-16, FR-88, DR-01] & A PACS simulator is configured with the PACS service account; a waiting period is configured. & 1. The PACS simulator sends each case (a)--(e) to the intake interface.\newline 2. For (a), advance the test clock past the waiting period. & (a) Image set missing ADC.\newline (b) FLAIR file truncated to half its size.\newline (c) Zero-byte FLAIR file.\newline (d) Random content named as a .nii.gz file.\newline (e) File exceeding the size limit. & (a) The case fails validation when the waiting period ends, with the missing series stated. (b)--(d) become failed cases (reason: validation failed) with the finding ``unreadable image'' identifying the failed series. (a)--(d) appear in the assigned Radiologist's worklist and the IT Administrator's failed jobs. (e) is rejected immediately. & (a)--(d): the cases are in the failed state and are not queued for AI processing. (e): no new data. \\ \hline
+TC-QC-03 & Negative: inconsistent image geometry or metadata (equivalence classes) [FR-15, FR-16] & A PACS simulator is configured with the PACS service account. & 1. The PACS simulator sends image sets with each defect (a)--(e) to the intake interface. & (a) ADC dimensions or voxel spacing differ from DWI.\newline (b) ADC has a different orientation (LPS instead of RAS).\newline (c) Spatial units are missing.\newline (d) The affine geometry matrix is singular.\newline (e) FLAIR is from another examination (different scan date and examination ID). & Each set in (a)--(e) becomes a failed case (reason: validation failed) with the matching defect stated. Each failed case appears in the assigned Radiologist's worklist with the failed check. & No AI task is created for these cases. \\ \hline
+TC-QC-04 & Positive: a case that fails validation is read and signed off without AI [FR-16, FR-36, FR-44 to FR-51, FR-88] & The failed case from TC-QC-03 (c), with readable images, is assigned to Radiologist A. & 1. Radiologist A opens the case from the worklist.\newline 2. The IT Administrator views the failed jobs.\newline 3. Inspect the AI queue, mask-version table, and storage.\newline 4. Radiologist A enters an impression, re-enters the password, and signs off.\newline 5. The ordering Stroke Physician opens the result and exports the report. & Authenticated sessions for Radiologist A, the IT Administrator, and the ordering Stroke Physician; a synthesized impression. & Step 1 shows the failed status, the failed check, and that no AI result is available. Step 2 shows the failure reason without patient images. No AI task, mask, or suggested impression exists. Step 4 changes the case to signed off. Step 5 shows no AI data; the report contains no mask or model version, volume, lesion count, or laterality. & The disposition is \emph{no AI result} and the edit level is \emph{not applicable}; the mask and Dice-coefficient fields of the feedback record are empty; the failure reason is retained. \\ \hline
+TC-QC-05 & Negative: AI processing failure is distinct from a valid empty result [FR-19, FR-25 to FR-26, FR-88] & A valid sample image A is available. & 1. (a) Simulate a failure during AI processing.\newline 2. (b) Replace the model with a stub model that returns an all-zero result. & Valid sample image A. & (a) The case enters the failed state with the reason processing failed (distinct from validation failed); no empty mask, measurements, or suggested impression are saved. The case remains in the assigned Radiologist's worklist, and the case view states that no AI result is available. The IT Administrator can see the failed processing stage.\newline (b) The case enters awaiting review with 0.000 mL and zero components and appears in the worklist. The suggested impression states that the model detected no lesion and that this does not exclude stroke. & (a) The case is read without AI; resubmitting the study through PACS creates a new case.\newline (b) The case still requires Radiologist review. \\ \hline
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\section{Save edited masks and recalculate volume}
+These test cases check that each saved edit creates a new mask version with correct measurements, and that changes to signed-off cases are rejected. The expected values can be calculated by hand on sample image A: each voxel is 1 mm$^3$, so $N$ voxels equal $N \times 10^{-3}$ mL.
+
+\begin{landscape}
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{|P{2cm}|P{3.5cm}|P{3.3cm}|P{3.8cm}|P{3cm}|P{4.6cm}|P{2.8cm}|}
+\caption{Test cases for saving edited masks and recalculating volume.}\label{tab:tc-mask}\\
+\hline
+\textbf{Test case ID} & \textbf{Test case description} & \textbf{Pre-conditions} & \textbf{Test steps} & \textbf{Test data} & \textbf{Expected result} & \textbf{Post conditions} \\ \hline
+\endfirsthead
+\hline
+\textbf{Test case ID} & \textbf{Test case description} & \textbf{Pre-conditions} & \textbf{Test steps} & \textbf{Test data} & \textbf{Expected result} & \textbf{Post conditions} \\ \hline
+\endhead
+\hline
+\endfoot
+TC-MSK-01 & Positive: save an edited mask and recompute measurements [FR-20, FR-28, FR-29, FR-89, UC-07] & The awaiting-review case (sample image A) is assigned to Radiologist A; the original mask measures 2.000 mL, has two components, and is left-sided. & 1. Radiologist A deletes block B.\newline 2. Enter an edit reason and save.\newline 3. Reopen the case. & Mask containing only block A (1,000 voxels); reason: ``remove noisy region''. & A new mask version is created with \textbf{1.000 mL, one component, left-sided}. The suggested impression is regenerated from these values. Reopening the case shows the same measurements; the case remains awaiting review. & The original version remains unchanged (2.000 mL, two components). The new version identifies Radiologist A as its editor. The audit log records the reason and both versions. The revision records the difference from the previous revision (1,000 voxels removed, $-1.000$ mL). No feedback record is created before sign-off. \\ \hline
+TC-MSK-02 & Positive: measurements update after mask edits, including an empty mask [FR-28 to FR-30, FR-89] & A case with the original version of sample image A is awaiting review and assigned to Radiologist A. & 1. (a) Draw and save a 1-voxel-wide, 10-voxel-long bridge between blocks A and B.\newline 2. (b) Delete the bridge and save.\newline 3. (c) Starting from the version saved in (b), add and save a 5 $\times$ 5 $\times$ 5 block (125 voxels) in the right hemisphere.\newline 4. (d) Delete all mask voxels and save without an edit reason. & A 10-voxel bridge; a 125-voxel block; an all-zero mask. & (a) 2.010 mL, one component.\newline (b) 2.000 mL, two components.\newline (c) 2.125 mL, three components; laterality changes to the value that the reference script assigns to a lesion in both hemispheres.\newline (d) The save succeeds with 0.000 mL and zero components.\newline After each save, the suggested impression matches the new measurements. & Each save creates a new version; earlier versions remain unchanged. The case remains awaiting review, and no sign-off record is created. \\ \hline
+TC-MSK-03 & Negative: prevent changes to signed-off cases [FR-37] & A case is already signed off. & 1. Radiologist A attempts to edit the signed-off case and to return it to an unsigned state. & Any valid mask edit; the signed-off case ID. & Both attempts are rejected and audited. & The signed-off case and report remain unchanged. To correct the signed-off result, the study must be re-sent from PACS as a new case (). \\ \hline
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\section{Prevent official report export before sign-off}
+These test cases cover sign-off and report export. A case is signed off only when every condition is met; otherwise, its status does not change. No report can be exported before sign-off. After the assigned Radiologist signs off a case, only that Radiologist and the Stroke Physician who ordered the study can export the report.
+
+\begin{landscape}
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{|P{2cm}|P{3.5cm}|P{3.3cm}|P{3.8cm}|P{3cm}|P{4.6cm}|P{2.8cm}|}
+\caption{Test cases for preventing official report export before sign-off.}\label{tab:tc-report}\\
+\hline
+\textbf{Test case ID} & \textbf{Test case description} & \textbf{Pre-conditions} & \textbf{Test steps} & \textbf{Test data} & \textbf{Expected result} & \textbf{Post conditions} \\ \hline
+\endfirsthead
+\hline
+\textbf{Test case ID} & \textbf{Test case description} & \textbf{Pre-conditions} & \textbf{Test steps} & \textbf{Test data} & \textbf{Expected result} & \textbf{Post conditions} \\ \hline
+\endhead
+\hline
+\endfoot
+TC-RPT-01 & Negative: reject sign-off when prerequisites are not met [FR-30 to FR-32, FR-38, UC-10] & A case awaiting review with an AI result is assigned to Radiologist A. & 1. Radiologist A attempts sign-off with each condition (a)--(d); all other prerequisites are met.\newline For (b), another session saves version 3 while Radiologist A signs off version 2. & (a) Empty or whitespace-only impression.\newline (b) Stale version.\newline (c) Incorrect password.\newline (d) Impression not confirmed. & All four attempts are rejected with a clear reason, and no sign-off is recorded. & The case remains awaiting review; no sign-off or feedback record is created. \\ \hline
+TC-RPT-02 & Negative: block report export by role and authentication status [FR-08, FR-52] & A case signed off by Radiologist A exists. & 1. Radiologist B, who did not sign the case, exports it.\newline 2. A Stroke Physician who did not order the study exports it.\newline 3. The Head of Department exports the case.\newline 4. The IT Administrator exports the case.\newline 5. An unauthenticated user exports the case. & A signed-off case; PDF format; authenticated sessions for each role. & All five attempts are denied (step 5 requires login first). No report is created, and case content is not exposed. & No new report is created. Each of steps 1--4 is recorded as a denied attempt in the audit log. \\ \hline
+TC-RPT-03 & Negative: no report export before sign-off; the Stroke Physician sees only the original series [FR-44 to FR-46, FR-52, UC-11, UC-16] & Cases ordered by the Stroke Physician and assigned to Radiologist A exist in the awaiting-review, failed (validation failed), failed (processing failed), and processing states, each with readable DWI, ADC, and FLAIR series. & 1. The Stroke Physician opens the patient worklist.\newline 2. The Stroke Physician opens the awaiting-review case, then attempts to export it.\newline 3. The Stroke Physician does the same for the failed (both reasons) and processing cases.\newline 4. Radiologist A opens each of the four cases, looks for the export action, and submits a direct export request.\newline 5. Radiologist A submits an export request that claims the awaiting-review case is ``approved'' or ``signed off''. & Authenticated sessions for the Stroke Physician and Radiologist A; PDF format; an official-status claim in step 5. & Step 1 lists these studies as \emph{awaiting reading}. Steps 2 and 3 show only the original DWI, ADC, and FLAIR series, without mask, heatmap, measurements, findings, or impression; every export attempt is denied. Step 4 offers no export action, and every request is denied because no case is signed off. In step 5, the claim is ignored and the request is denied. No PDF is generated. & No new report is created; every denied attempt is recorded in the audit log. \\ \hline
+TC-RPT-04 & Positive: successful sign-off [FR-31 to FR-38, FR-44 to FR-46, UC-10] & Radiologist A is assigned to an awaiting-review case with the original AI mask. & 1. Turn on the AI result and select \emph{Sign off}.\newline 2. Confirm the suggested impression.\newline 3. Re-enter the password to sign off the current version.\newline 4. Attempt to sign off the same case again. & Correct password; the suggested impression, unchanged. & Step 3 changes the case to signed off; the signed version is the current version, the mask is locked, and the feedback record states ``accepted unchanged'' with the original mask, final mask, a Dice similarity coefficient of 1, and the edit level \emph{none}. Step 4 is rejected. & The audit log records the awaiting-review to signed-off transition, impression, and image, mask, and model versions. The ordering Stroke Physician sees \emph{result available}. The signed-off version and impression remain unchanged. \\ \hline
+TC-RPT-05 & Positive: export a report after sign-off [FR-44 to FR-52, UC-16] & A case with a used AI result has been signed off by Radiologist A. & 1. The ordering Stroke Physician exports a PDF report.\newline 2. The Stroke Physician and Radiologist A each export another PDF. & PDF format. & Step 1 produces a report with processing metadata, the decision-support statement, report-version ID, findings (when written), signed impression, signing Radiologist, sign-off time, AI result disposition, bound image, mask, and model versions, lesion volume, lesion count, and laterality. It contains neither the suggested text nor the edit level. & Every export is recorded in the audit log with its version references; the first report remains unchanged. \\ \hline
+TC-RPT-06 & Positive: sign-off without using the AI result; the report excludes AI measurements [FR-32 to FR-36, FR-44 to FR-51, FR-92, UC-10, UC-16] & An awaiting-review case with an AI result is assigned to Radiologist A. & 1. Radiologist A turns on the AI result and marks it \emph{not used}, leaving the reason empty.\newline 2. Enter and confirm an impression, re-enter the password, and sign off.\newline 3. The ordering Stroke Physician opens the result and exports a PDF report. & A synthesized impression, e.g., ``acute infarction, left hemisphere''. & Step 1 removes the unedited suggested text. Step 2 changes the case to signed off, with the disposition ``not used'' and the edit level \emph{not applicable}. Step 3 shows no AI data; the report states the disposition and contains no AI-derived volume, lesion count, or laterality. & The audit log records the transition, the impression, and the not-used choice. The case remains distinguishable from cases that failed validation or processing. \\ \hline
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\section{Impression suggestion and edit level}
+These test cases check that the suggested impression never replaces text written by the Radiologist, that the edit level is recorded at sign-off, and that the statistics expose no clinical text. Each sign-off case starts from an awaiting-review case of sample image A.
+
+\begin{landscape}
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{|P{2cm}|P{3.5cm}|P{3.3cm}|P{3.8cm}|P{3cm}|P{4.6cm}|P{2.8cm}|}
+\caption{Test cases for impression suggestion and edit level.}\label{tab:tc-suggestion}\\
+\hline
+\textbf{Test case ID} & \textbf{Test case description} & \textbf{Pre-conditions} & \textbf{Test steps} & \textbf{Test data} & \textbf{Expected result} & \textbf{Post conditions} \\ \hline
+\endfirsthead
+\hline
+\textbf{Test case ID} & \textbf{Test case description} & \textbf{Pre-conditions} & \textbf{Test steps} & \textbf{Test data} & \textbf{Expected result} & \textbf{Post conditions} \\ \hline
+\endhead
+\hline
+\endfoot
+TC-SUG-01 & Positive: sign off an unedited suggestion [FR-89, FR-90, FR-93] & Radiologist A is assigned to the case. & 1. Open the case with the AI result off.\newline 2. Turn on the AI result.\newline 3. Confirm the suggestion and sign off. & The suggested impression, unchanged; correct password. & Step 1 shows no suggestion. Step 2 shows an editable draft that matches the measurements. Step 3 records the edit level \emph{none}. & The suggested and final texts are stored and identical. \\ \hline
+TC-SUG-02 & Positive: wording edit [FR-93] & The AI result is turned on. & 1. Reword the suggestion without changing its meaning.\newline 2. Confirm and sign off. & A rephrased sentence with the same side, territory, volume, count, and conclusion. & The edit level is \emph{wording}. & The suggested and final texts are both stored. \\ \hline
+TC-SUG-03 & Positive: change of the main conclusion [FR-93] & Two such cases have the AI result turned on. & 1. Edit the suggestion as in (a) or (b).\newline 2. Confirm and sign off. & (a) ``left'' changed to ``right''.\newline (b) The conclusion changed to state that there is no acute lesion. & The edit level is \emph{major} in both cases. & The suggested and final texts are both stored. \\ \hline
+TC-SUG-04 & Positive: a mask revision keeps edited text [FR-29, FR-91] & The AI result is turned on. & 1. Edit the suggested impression.\newline 2. Delete block B and save the mask. & Any edited sentence. & The edited text is unchanged. A new suggestion stating 1.000 mL and one focus is shown beside it. & No sign-off is recorded. \\ \hline
+TC-SUG-05 & Negative: statistics are restricted and contain no clinical text [FR-08, FR-94] & Cases with each edit level are signed off. & 1. The IT Administrator opens the suggestion statistics.\newline 2. A Radiologist, a Stroke Physician, and the Head of Department each request them. & Authenticated sessions for each role. & Step 1 shows counts by edit level, template version, and model version, without clinical text or patient identifiers. Every request in step 2 is denied. & Each denied attempt is recorded in the audit log. \\ \hline
+\end{longtable}
+\endgroup
+\end{landscape}

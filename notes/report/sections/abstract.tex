@@ -1,0 +1,8 @@
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Acute ischemic stroke lesion segmentation from magnetic resonance imaging (MRI) supports quantitative case review. Differences in acquisition between centers can reduce the transferability of segmentation models. UDA-StrokeSeg investigates unsupervised domain adaptation (UDA) with diffusion-weighted imaging (DWI), apparent diffusion coefficient (ADC), and fluid-attenuated inversion recovery (FLAIR).
+
+The scientific notebook combines thick-slice augmentation, selective Fourier domain adaptation, Mean Teacher consistency, signed distance field supervision, and physics-gated contrastive learning. The contrastive term uses diffusion evidence and teacher features to select target candidates and emphasizes hard negatives near labeled source-lesion boundaries. Stage~7 uses the arterial territory atlas after segmentation to summarize predicted lesion location. The evaluation protocol defines a disjoint target adaptation and test split for the Ischemic Stroke Lesion Segmentation (ISLES) 2022 dataset, a separate FLAIR-shift evaluation, and seven comparison conditions.
+
+The research prototype provides a role-specific review workflow with draft masks, revision history, and radiologist sign-off. The supplied checkpoint produced a binary prediction on the native DWI grid in a standalone public-case demonstration. The available artifacts establish the output geometry for that case. Cohort-level segmentation results, a verified atlas-overlay run, and clinical and operational evaluation remain outstanding.

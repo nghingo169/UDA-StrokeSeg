@@ -1,0 +1,27 @@
+\subsubsection*{Asynchronous processing and fallback}
+As shown in Figure~\ref{fig:sequence-intake}, a validated study enters the processing queue when the AI service is available. The worker uses the model version recorded for the job and publishes the draft only after writing its artifacts. The timeout branch specifies failure recording and manual review with the original study. Integrated verification of that branch remains open (Section~\ref{sec:evaluation-backend}). The intake checks that precede queuing are shown in Figure~\ref{fig:seq-supp-03}.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{\detokenize{diagram/Sequence Diagram/04 - Asynchronous AI processing, SLA timeout and manual fallback.png}}
+    \caption{Asynchronous processing, timeout, and manual review fallback.}\label{fig:sequence-intake}
+\end{figure}
+
+\subsubsection*{Mask revision and measurement}
+Figure~\ref{fig:sequence-review-edit} shows UC-07. The assigned radiologist submits an edit against a specific revision. The server verifies that the case is editable and the revision is current before saving the new mask. Measurements and the regenerated suggestion are associated with the new revision. The reviewer can proceed to sign-off after successful recalculation. If the radiologist has already edited the impression, the text is preserved and the regenerated suggestion is displayed separately.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{\detokenize{diagram/Sequence Diagram/06 - Adjust mask and recompute lesion measurements.png}}
+    \caption{Mask revision and measurement recalculation (UC-07).}\label{fig:sequence-review-edit}
+\end{figure}
+
+\subsubsection*{Report sign-off and retrieval}
+Figure~\ref{fig:sequence-signoff} shows UC-10. The assigned radiologist confirms a non-empty impression and re-enters the password. The design requires the server to recheck the assignment, case state, and revision before locking the result and recording the sign-off and feedback. The proposed study viewing and report export rules use the resulting state to restrict access for the signing radiologist and the ordering stroke physician (Figure~\ref{fig:seq-supp-08}). The remaining interactions are documented in Appendix~\ref{app:design-diagrams}.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=.78\textheight,keepaspectratio]{diagram/Sequence Diagram/07 - Confirm clinical findings and sign-off report.png}
+    \caption{Clinical impression confirmation and report sign-off (UC-10).}\label{fig:sequence-signoff}
+\end{figure}
+

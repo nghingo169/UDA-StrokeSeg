@@ -1,0 +1,103 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontSize: '15px'
+    actorFontSize: '15px'
+    messageFontSize: '14px'
+    noteFontSize: '14px'
+    background: '#FFFFFF'
+    primaryColor: '#FFFFFF'
+    primaryTextColor: '#111827'
+    primaryBorderColor: '#111827'
+    lineColor: '#111827'
+    actorBkg: '#FFFFFF'
+    actorBorder: '#111827'
+    actorTextColor: '#111827'
+    actorLineColor: '#111827'
+    signalColor: '#111827'
+    signalTextColor: '#111827'
+    labelBoxBkgColor: '#FFFFFF'
+    labelBoxBorderColor: '#111827'
+    labelTextColor: '#111827'
+    loopTextColor: '#111827'
+    noteBkgColor: '#F9FAFB'
+    noteBorderColor: '#111827'
+    noteTextColor: '#111827'
+    activationBkgColor: '#E5E7EB'
+    activationBorderColor: '#111827'
+---
+sequenceDiagram
+    actor User
+    participant WebUI as Web UI
+    participant Gateway as API Gateway
+    participant Auth as Auth & RBAC
+    participant DB as PostgreSQL
+
+    Note over User,DB: 01 - Sign-in and access control
+
+    alt Hospital SSO sign-in (HRM synced)
+        User->>+WebUI: 1a: Select Hospital SSO sign-in
+        WebUI->>+Gateway: 2a: Initiate SSO sign-in over TLS
+        Gateway->>+Auth: 3a: Authenticate via Hospital SSO(ssoToken)
+        Auth->>+DB: 4a: Find or sync staff profile and roles(staffId)
+        DB-->>-Auth: 5a: User profile, roles, permissions, IsActive
+    else Local username and password sign-in
+        User->>+WebUI: 1b: Enter credentials(username, password)
+        WebUI->>+Gateway: 2b: Sign in(credentials) over TLS
+        Gateway->>+Auth: 3b: Authenticate local(credentials)
+        Auth->>+DB: 4b: Find user credentials and roles(username)
+        DB-->>-Auth: 5b: User record, password hash, roles, permissions, IsActive
+    end
+
+    alt Invalid credentials or account inactive (IsActive = false)
+        Auth->>+DB: 6a: Record failed sign-in in AuditLog(user, IP)
+        DB-->>-Auth: 7a: Audit entry saved
+        Auth-->>-Gateway: 8a: Authentication rejected(reason)
+        Gateway-->>-WebUI: 9a: 401 Unauthorized or inactive account
+        WebUI-->>-User: 10a: Show sign-in error
+    else Credentials valid and account active
+        Auth->>+DB: 6b: Check existing active UserSession(userId)
+        DB-->>-Auth: 7b: Active session or none
+
+        alt Active UserSession exists
+            Auth->>+DB: 8b.1: Refresh LastState and ExpiresAt(sessionId)
+            DB-->>-Auth: 9b.1: Session updated
+        else No active UserSession
+            Auth->>+DB: 8b.2: Create new UserSession(userId, tokenHash, expiresAt, status)
+            DB-->>-Auth: 9b.2: New sessionId created
+        end
+
+        Auth->>+DB: 10b: Record sign-in in AuditLog(user, timestamp, IP, device)
+        DB-->>-Auth: 11b: Audit entry saved
+        Auth-->>-Gateway: 12b: Session ready(sessionId, permissions, accessScope)
+        Gateway-->>-WebUI: 13b: Sign-in succeeded(session)
+        WebUI-->>-User: 14b: Show role-based home(role)
+    end
+
+    opt A protected resource is requested
+        User->>+WebUI: 15: Open clinical view or resource
+        WebUI->>+Gateway: 16: Request protected resource(sessionId)
+        Gateway->>+Auth: 17: Authorize(sessionId, permission, department)
+        Auth->>+DB: 18: Validate active UserSession and RBAC scope(sessionId)
+        DB-->>-Auth: 19: Session valid, role permissions
+
+        alt Required permission is missing
+            Auth->>+DB: 20a: Record access denied in AuditLog(user, resource)
+            DB-->>-Auth: 21a: Audit entry saved
+            Auth-->>Gateway: 22a: 403 Forbidden - stop request processing
+            Gateway-->>WebUI: 23a: Show access denied
+            WebUI-->>User: 24a: Display restricted notice
+        else Break-glass emergency access (audited)
+            Auth->>+DB: 20b: Record break-glass override in AuditLog(user, studyId, reason)
+            DB-->>-Auth: 21b: Audit entry saved
+            Auth-->>Gateway: 22b: Temporary emergency access granted(accessScope)
+            Gateway-->>WebUI: 23b: Return emergency case view
+            WebUI-->>User: 24b: Render emergency study
+        else Access is allowed
+            Auth-->>-Gateway: 20c: Authorization granted(accessScope)
+            Gateway-->>-WebUI: 21c: Return protected resource
+            WebUI-->>-User: 22c: Render authorized view
+        end
+    end

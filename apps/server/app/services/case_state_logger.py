@@ -1,4 +1,4 @@
-from app.demo_store import store
+from app.db import state as store
 
 
 def log_state(study_id: str, state: str, actor: str) -> None:

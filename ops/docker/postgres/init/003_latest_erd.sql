@@ -10,37 +10,62 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_role_code ON role(role_code);
 ALTER TABLE app_user ADD COLUMN IF NOT EXISTS organization varchar(200);
 ALTER TABLE site_source ADD COLUMN IF NOT EXISTS description text;
 ALTER TABLE scanner ADD COLUMN IF NOT EXISTS field_strength numeric(5,2);
+
 ALTER TABLE study ADD COLUMN IF NOT EXISTS baseline_nihss integer;
 ALTER TABLE study ADD COLUMN IF NOT EXISTS accession_no varchar(160);
 ALTER TABLE study ADD COLUMN IF NOT EXISTS qc_status varchar(40);
 ALTER TABLE study ADD COLUMN IF NOT EXISTS qc_details jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE study ADD COLUMN IF NOT EXISTS clinical_diagnosis text;
+ALTER TABLE study ADD COLUMN IF NOT EXISTS time_from_onset_hours numeric(8,2);
+ALTER TABLE study ADD COLUMN IF NOT EXISTS pre_stroke_mrs smallint;
+
 ALTER TABLE series ADD COLUMN IF NOT EXISTS affine_matrix jsonb;
 ALTER TABLE series ADD COLUMN IF NOT EXISTS repetition_time_tr numeric(12,4);
+ALTER TABLE series ADD COLUMN IF NOT EXISTS echo_time_te numeric(12,4);
 ALTER TABLE series ADD COLUMN IF NOT EXISTS pixel_spacing jsonb;
 ALTER TABLE series ADD COLUMN IF NOT EXISTS voxel_spacing jsonb;
+
 ALTER TABLE storage_object ADD COLUMN IF NOT EXISTS file_url text;
 ALTER TABLE storage_object ADD COLUMN IF NOT EXISTS file_type varchar(120);
+
 ALTER TABLE model ADD COLUMN IF NOT EXISTS model_description text;
 ALTER TABLE model_version ADD COLUMN IF NOT EXISTS input_modalities jsonb NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE model_version ADD COLUMN IF NOT EXISTS deployment_status varchar(40) NOT NULL DEFAULT 'IMPORTED';
+
 ALTER TABLE inference_task ADD COLUMN IF NOT EXISTS execution_status varchar(40);
 UPDATE inference_task SET execution_status = status WHERE execution_status IS NULL;
+ALTER TABLE inference_task ADD COLUMN IF NOT EXISTS triggered_by uuid REFERENCES app_user(user_id);
+ALTER TABLE inference_task ADD COLUMN IF NOT EXISTS execution_time numeric(10,3);
+
+ALTER TABLE segmentation_mask ADD COLUMN IF NOT EXISTS version_id uuid REFERENCES model_version(version_id);
 ALTER TABLE segmentation_mask ADD COLUMN IF NOT EXISTS mask_type varchar(40);
 ALTER TABLE segmentation_mask ADD COLUMN IF NOT EXISTS approval_status varchar(40) NOT NULL DEFAULT 'DRAFT';
 ALTER TABLE segmentation_mask ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now();
+
+ALTER TABLE lesion_measurement ADD COLUMN IF NOT EXISTS measurement_no integer NOT NULL DEFAULT 1;
 ALTER TABLE lesion_measurement ADD COLUMN IF NOT EXISTS severity_score numeric(8,4);
+ALTER TABLE lesion_measurement ADD COLUMN IF NOT EXISTS severity_grade varchar(64);
 ALTER TABLE lesion_measurement ADD COLUMN IF NOT EXISTS vascular_territory varchar(120);
+
 ALTER TABLE report ADD COLUMN IF NOT EXISTS qc_details jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE report ADD COLUMN IF NOT EXISTS generated_at timestamptz;
+ALTER TABLE report ADD COLUMN IF NOT EXISTS approved_consultation_id uuid REFERENCES consultation_session(consultation_id) ON DELETE SET NULL;
+
 ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS ip_address inet;
 ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS study_id uuid REFERENCES study(study_id);
 ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS payload_snapshot jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS device varchar(200);
+
+ALTER TABLE consultation_session ADD COLUMN IF NOT EXISTS consensus_mask_id uuid REFERENCES segmentation_mask(mask_id) ON DELETE SET NULL;
+ALTER TABLE consultation_session ADD COLUMN IF NOT EXISTS consultation_scope varchar(160);
 ALTER TABLE consultation_session ADD COLUMN IF NOT EXISTS consensus_score numeric(8,4);
 ALTER TABLE consultation_session ADD COLUMN IF NOT EXISTS trigger_reason text;
 ALTER TABLE consultation_session ADD COLUMN IF NOT EXISTS finalized_at timestamptz;
+
 ALTER TABLE consultation_member ADD COLUMN IF NOT EXISTS submitted_at timestamptz;
 ALTER TABLE consultation_member ADD COLUMN IF NOT EXISTS agreement_with_ai varchar(80);
+
+ALTER TABLE clinical_feedback ADD COLUMN IF NOT EXISTS mask_id uuid REFERENCES segmentation_mask(mask_id) ON DELETE CASCADE;
 
 -- ERD: DomainAdaptationRun.
 CREATE TABLE IF NOT EXISTS domain_adaptation_run (
@@ -86,6 +111,20 @@ CREATE TABLE IF NOT EXISTS consultation_artifact (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- ERD: ConsultationMinutes (1:1 artifact with ConsultationSession).
+CREATE TABLE IF NOT EXISTS consultation_minutes (
+    minutes_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    consultation_id uuid NOT NULL UNIQUE REFERENCES consultation_session(consultation_id) ON DELETE CASCADE,
+    scope varchar(80),
+    mode varchar(80),
+    scheduled_at timestamptz,
+    location text,
+    consultation_scope varchar(160),
+    consultation_request text,
+    recipient_unit varchar(160),
+    hospital_rep_opinion text
+);
+
 -- ERD: explicit relationship tables that are useful for auditability.
 CREATE TABLE IF NOT EXISTS study_responsibility (
     study_id uuid NOT NULL REFERENCES study(study_id) ON DELETE CASCADE,
@@ -112,6 +151,8 @@ CREATE INDEX IF NOT EXISTS ix_domain_adaptation_source ON domain_adaptation_run(
 CREATE INDEX IF NOT EXISTS ix_consultation_artifact_session ON consultation_artifact(consultation_id);
 CREATE INDEX IF NOT EXISTS ix_quarantine_reason ON quarantine_log(reason_id);
 CREATE INDEX IF NOT EXISTS ix_audit_log_timestamp ON audit_log(created_at DESC);
+CREATE INDEX IF NOT EXISTS ix_mask_version ON segmentation_mask(version_id);
+CREATE INDEX IF NOT EXISTS ix_feedback_mask ON clinical_feedback(mask_id);
 
 -- Seed the ERD's canonical role codes for existing installations.
 INSERT INTO role (role_name, role_code, access_level, permissions) VALUES

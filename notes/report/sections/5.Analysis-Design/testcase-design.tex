@@ -1,0 +1,20 @@
+\label{sec:workflow-evaluation}
+The test design derives its expected outcomes from the authorization rules, state transitions, and version constraints. Valid and invalid inputs are considered for authentication and quality control. State-transition tests exercise edit, sign-off, and export. A synthetic volume with known geometry provides a reference for checking computed volume and lesion count.
+
+Table~\ref{tab:design-test-sample} illustrates the revision and release checks. Each case uses an independent fixture so that a successful sign-off in one test does not change the initial state of another. The detailed matrix in Appendix~\ref{app:design-tests} covers authentication (Table~\ref{tab:tc-auth}), intake validation (Table~\ref{tab:tc-qc}), mask revision (Table~\ref{tab:tc-mask}), report release (Table~\ref{tab:tc-report}), and impression suggestion (Table~\ref{tab:tc-suggestion}).
+
+\begin{table}[htbp]
+    \caption{Representative workflow test cases.}\label{tab:design-test-sample}
+    \centering\small
+    \begin{tabularx}{\linewidth}{P{2.5cm}YY}
+        \toprule
+        \textbf{Coverage} & \textbf{Precondition and action} & \textbf{Expected result} \\
+        \midrule
+        Mask revision (FR-28, FR-29) & An unsigned case has two separate 1,000-voxel components on a 1\,mm isotropic grid. The assigned radiologist removes one component and saves. & The original mask is retained. The new revision has one component and a lesion volume of \(1.000\) mL. Updated measurements and suggestion reference that revision. \\
+        Stale sign-off (FR-30) & One review view still references an earlier mask version after a newer revision has been saved. Submit sign-off from the earlier view. & The system rejects the transition and the study remains unsigned. The current revision is unchanged. \\
+        Report release (BR-08) & The ordering physician requests the official report before sign-off. Repeat after the assigned radiologist signs off. & The system denies the first request. The second returns the report tied to the signed record. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The processing and interaction targets are evaluated separately with the workload and timing definitions in NFR-05 to NFR-12. Recorded timings distinguish queue delay from execution, and usability tasks document completion and assistance. Chapter~\ref{ch:implementation} reports the results of functional and integration tests.

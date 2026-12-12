@@ -1,0 +1,9 @@
+\section{Motivation}
+
+Acute ischemic stroke is a time-critical condition. Magnetic resonance imaging (MRI) contributes to the assessment of lesion location and extent, both of which inform clinical review. Diffusion-weighted imaging (DWI) shows acute diffusion restriction, apparent diffusion coefficient (ADC) maps help confirm reduced diffusion, and fluid-attenuated inversion recovery (FLAIR) provides complementary information about tissue changes over time. Reviewing these images together supports three-dimensional lesion delineation and measurement of lesion burden~\cite{hernandez2022isles}. Manual delineation requires specialist time and is subject to variation between readers~\cite{hernandez2022isles,deepisles2025}.
+
+A segmentation model developed at one center may perform differently at another. Scanner vendor, field strength, acquisition protocol, image resolution, and patient population can change the distribution of input images even when the delineation task is the same~\cite{guan2022survey,alis2021intervendor}. Collecting expert voxel-level annotations at each new center requires substantial effort. Unsupervised domain adaptation (UDA) addresses this problem by using labeled images from a source center and unlabeled images from a target center during training.
+
+Prior work has investigated adversarial alignment, teacher--student consistency, and contrastive learning for domain adaptation~\cite{kamnitsas2017uda,perone2019selfensembling,xie2024dlast}. UDA-StrokeSeg uses quantitative diffusion evidence to select potential target lesion features. Sampling near labeled source-lesion boundaries gives difficult background examples greater influence during training.
+
+UDA-StrokeSeg combines this training method with a clinician-supervised prototype for reviewing draft lesion masks and measurements. The notebook also implements a post-inference atlas analysis to describe the predicted lesion location (Section~\ref{sec:stage7-design}).

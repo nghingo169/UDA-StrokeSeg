@@ -1,0 +1,101 @@
+\section{Business context}
+
+\subsection{Application domain}
+
+UDA-StrokeSeg supports magnetic resonance imaging (MRI) review in an acute ischemic stroke service. A radiologist examines diffusion-weighted imaging (DWI), the apparent diffusion coefficient (ADC) map, and fluid-attenuated inversion recovery (FLAIR) images. The system presents a draft lesion mask and measurements alongside the source images. The radiologist interprets the study, signs off the findings, and makes the result available to the ordering stroke physician for clinical follow-up.
+
+The prototype addresses the segmentation and quantification of ischemic lesions. Its scope ends at reviewed imaging findings and documentation of follow-up. Scanner control, hemorrhage exclusion, perfusion assessment, and determination of treatment eligibility remain part of the hospital's clinical pathway. The Ischemic Stroke Lesion Segmentation (ISLES) 2022 dataset provides research inputs for technical evaluation~\cite{hernandez2022isles,deepisles2025}.
+
+\subsection{Business processes}\label{sec:clinical-workflow}
+
+As shown in Figure~\ref{fig:review-workflow}, the proposed workflow begins when the picture archiving and communication system (PACS) sends the required MRI series. The dashed arrows show the manual path when validation or inference fails or the AI service is disabled. Every eligible path to a signed report passes through review by the assigned radiologist.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        node distance=0.55cm and 0.8cm,
+        stage/.style={draw,rounded corners,text width=6.2cm,align=center,font=\small\linespread{1.05}\selectfont,minimum height=0.85cm},
+        arrow/.style={-{Latex[length=2mm]},thick}
+    ]
+        \node[stage,fill=blue!8] (intake) {Receive study from PACS};
+        \node[stage,fill=blue!8,below=of intake] (validate) {Validate the study};
+        \node[stage,fill=orange!12,below=of validate] (infer) {Generate draft mask and measurements};
+        \node[stage,right=of infer] (manual) {Read without an AI result};
+        \node[stage,fill=green!10,below=of infer] (review) {Review images and confirm impression};
+        \node[stage,fill=green!10,below=of review] (sign) {Sign off and release the result};
+        \node[stage,fill=gray!12,below=of sign] (follow) {Review the signed result and record follow-up};
+        \draw[arrow] (intake) -- (validate);
+        \draw[arrow] (validate) -- (infer);
+        \draw[arrow] (infer) -- (review);
+        \draw[arrow,dashed] (validate.east) -| (manual.north);
+        \draw[arrow,dashed] (infer.east) -- (manual.west);
+        \draw[arrow,dashed] (manual.south) |- (review.east);
+        \draw[arrow] (review) -- (sign);
+        \draw[arrow] (sign) -- (follow);
+    \end{tikzpicture}
+    \caption{Proposed workflow for study review and clinical follow-up}\label{fig:review-workflow}
+\end{figure}
+
+\textbf{Study intake and automated analysis.}
+For an in-hospital examination, the MRI console sends the study to PACS. For a transferred examination, hospital staff verify the patient--study linkage and import the external images into PACS before submission. The system verifies modality completeness, examination consistency, spatial units, orientation, geometry, and image dimensions. Local testing uses a PACS simulator to supply research volumes. Once a study passes validation, the system aligns the input series for inference and binds the job to the enabled model version. The proposed outputs include a lesion-probability map, a binary mask, total lesion volume, connected-component count, laterality, and arterial territory. Lesion volume is derived from the mask on the native DWI grid.
+
+\textbf{Radiologist review and sign-off.}
+The assigned radiologist reviews the source images, clinical context, and quality-control (QC) findings. When the AI result is available, the radiologist can inspect its overlay and measurements, revise the mask, or record that the result was not used. A saved mask revision triggers recalculation of dependent measurements. The corresponding rule-based impression is presented as editable draft text. To sign off, the radiologist confirms the impression and re-enters the account password. The system records the signed report and the versions to which it applies.
+
+\textbf{Clinical follow-up.}
+After sign-off, the ordering stroke physician can open the reviewed result, record an assessment and treatment plan, and send feedback to the radiologist. Recording the treatment plan marks the study as \emph{handled}. A doctor with case access may initiate a consultation under the participation rules. The consultation chair manages invitations and records the conclusion.
+
+Cases ordinarily progress from \emph{received} to \emph{processing}, \emph{awaiting review}, and \emph{signed-off}. A validation or processing failure is recorded as \emph{failed} with its cause. Table~\ref{tab:process-exceptions} summarizes the handling of failures and other exceptions.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Workflow exceptions and their handling}\label{tab:process-exceptions}
+    \small\linespread{1.1}\selectfont
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{P{4.0cm}Y}
+        \toprule
+        \textbf{Situation} & \textbf{Handling} \\
+        \midrule
+        Study fails validation & Record the failed check. The radiologist may proceed without AI when the available images are suitable for reading. \\
+        Inference fails or times out & Record the processing failure and make the case available for manual reading. \\
+        AI service is disabled & Route a valid study to \emph{awaiting review} for manual reading. \\
+        Model returns an empty mask & Keep the case in the usual review pathway and record the prediction as a valid inference result. \\
+        Suggestion is unavailable or changes & Allow manual authoring. When the radiologist has already edited the impression, show the updated suggestion alongside the saved text. \\
+        Mask revision is superseded & Reject the sign-off attempt and require review of the current revision. \\
+        Review is overdue & Highlight the case to the Head of Department, who can reassign it before sign-off. \\
+        Signed report requires correction & Create a new case from the study re-sent by PACS and retain the earlier report. \\
+        Service is unavailable & Continue through the existing hospital pathway. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Business rules}\label{sec:business-rules}\label{sec:feature-oversight}
+
+The assigned radiologist provides human-in-the-loop (HITL) oversight by reviewing each case before release. The review and release rules preserve clinical responsibility and the provenance of each result.
+
+\begin{description}
+    \item[BR-01] PACS submits studies through a dedicated service account restricted to intake.
+    \item[BR-02] A study must pass validation before the system runs inference.
+    \item[BR-03] Manual reading remains available when validation or processing fails or the AI service is disabled, subject to the availability of readable images.
+    \item[BR-04] Only the assigned radiologist can edit and sign off the case.
+    \item[BR-05] Sign-off requires a confirmed diagnostic impression and password re-entry. The system records whether the AI result was used and whether its mask was adjusted.
+    \item[BR-06] A signed-off case is read-only. A correction requires a new case from a study re-sent by PACS.
+    \item[BR-07] The ordering stroke physician can view the original series before sign-off and the reviewed result after sign-off.
+    \item[BR-08] Only the signing radiologist or the ordering stroke physician may export the signed report.
+    \item[BR-09] The Head of Department configures assignment and may reassign cases before sign-off. The role accesses department management information.
+    \item[BR-10] The IT administrator manages system operation and model versions. Sign-off authority belongs to the assigned radiologist.
+    \item[BR-11] Account and role provisioning follow the human resource management (HRM) system's employment records.
+    \item[BR-12] The system denies access by default and audits denied attempts and case-state transitions.
+    \item[BR-13] Each AI result displays its model and mask versions and is identified as decision-support information.
+    \item[BR-14] The generated impression remains a draft until the radiologist confirms the final impression. The system records the suggested text, final text, and extent of editing, where applicable.
+\end{description}
+
+\subsection{Organization and policies}\label{sec:model-governance}
+
+The proposed deployment assumes a hospital stroke service. The Head of Department supervises review backlog, assignment, and turnaround. The IT administrator monitors service health, investigates failed jobs, and manages version changes. These roles provide human-on-the-loop (HOTL) oversight of the service. The data custodian controls research identifiers and authorized reuse.
+
+The deployment policy addresses personal data protection, medical record confidentiality, and human oversight of AI under the Vietnamese framework identified for the project~\cite{vn2025pdpl,vn2025decree356,vn2023medical,vn2025ai}. Institutional authorization governs access to patient images, retention, and research use. De-identification procedures cover metadata, filenames, and identifying image content~\cite{dicomprofile}.
+
+Candidate models are developed offline. The proposed registry records each package's data partitions, preprocessing configuration, weight checksum, evaluation results, and known failure modes. An imported version remains inactive until it passes a readiness check and is enabled by the IT administrator. Suspension routes new cases to manual reading. Rollback preserves the version references of previously signed reports. Clinician corrections collected during demonstrations are held separately from primary model selection.
+
+The department and technical dashboards serve different purposes. The department dashboard covers workload and case turnaround. The technical dashboard covers queue status, failure reasons, service health, and aggregate editing statistics. Within the prototype scope, AI monitoring focuses on failed jobs, radiologist feedback, and aggregate impression-edit statistics. The full operational requirements are specified in Table~\ref{tab:catalog-fr-admin}.

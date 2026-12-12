@@ -27,8 +27,3 @@ class StudyOut(BaseModel):
 class NoteDraftRequest(BaseModel):
     note: str
     source: str = Field(default="manual", examples=["auto", "manual", "voice"])
-
-
-class DispositionRequest(BaseModel):
-    disposition: str
-    note: str = ""

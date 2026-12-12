@@ -1,0 +1,29 @@
+% Retained for reference. The report entry point deliberately does not include this file.
+% For the current report, see sections/4.Proposed-system/4.2.System-description.tex.
+\endinput
+
+\subsubsection{Key user groups and responsibilities}\label{sec:key-users}
+
+\begin{landscape}
+\begin{table}[p]
+\centering
+\small\linespread{1.05}\selectfont
+\begin{tabularx}{\linewidth}{P{3.5cm}Y}
+    \toprule
+    \textbf{User group} & \textbf{Primary needs and responsibilities} \\
+    \midrule
+    Radiologist & View the assigned worklist; read DWI, ADC, and FLAIR with clinical context and QC results; view and correct the AI mask; send AI feedback; write findings and the impression; sign off; export signed reports; join consultations (FR-16, 17, 21--30, 32, 33, 37--40). \\
+    \addlinespace
+    Stroke physician & Follow patients whose MRI they ordered; read signed-off results, or only the original series before sign-off; add private comments; send feedback; record assessment and treatment plan; export reports; join consultations (FR-31--40). \\
+    \addlinespace
+    Head of Department & Set the assignment method and escalation threshold; view the dashboard, department cases, and doctors; open a case read-only and reassign it before sign-off (FR-41, 42, 50, 51, 54). \\
+    \addlinespace
+    IT administrator & Synchronize and view accounts; set the session timeout; view the audit log and case history; monitor the system and AI service; manage model versions; back up and restore records; maintain infrastructure (FR-02, 05, 06, 08, 43--49, 52, 53, 55). \\
+    \addlinespace
+    PACS (external) & Send the DWI, ADC, and FLAIR series automatically (FR-09, DR-01). \\
+    \addlinespace
+    HRM (external) & Provide employee records and job titles for account synchronization (FR-02). \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+\end{landscape}

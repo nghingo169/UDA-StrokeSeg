@@ -7,12 +7,16 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "excludeFiles": "{tests/**,apps/ai_pipeline/weights/**,ops/docker/**,notes/**,dist/**,node_modules/**}"
+      "excludeFiles": "{tests/**,apps/ai_pipeline/weights/**,ops/docker/**,notes/**,dist/**,node_modules/**,**/ISLES-2022/**}"
     }
   },
   "routes": [
     {
       "src": "/api(?:/.*)?",
+      "dest": "/api/index.py"
+    },
+    {
+      "src": "/static(?:/.*)?",
       "dest": "/api/index.py"
     },
     {

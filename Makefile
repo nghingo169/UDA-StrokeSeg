@@ -3,13 +3,13 @@
 .PHONY: dev build test lint migrate gen-types fetch-weights pacs-sim
 
 dev:
-	pnpm --filter @uda-strokeseg/web dev
+	npm run dev
 
 build:
-	pnpm --filter @uda-strokeseg/web build
+	npm run build
 
 lint:
-	pnpm --filter @uda-strokeseg/web typecheck
+	npm run typecheck
 
 # TODO: alembic -c apps/server/... upgrade head
 migrate:

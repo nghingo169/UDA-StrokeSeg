@@ -5,6 +5,8 @@ build/
 .cache/
 .env*
 apps/server/.zoom-oauth.json
+apps/server/.demo-artifacts/
+apps/ai_pipeline/.demo-data/
 .vite/
 vite.config.*.timestamp-*
 *.tsbuildinfo
@@ -20,7 +22,7 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-.venv/
+.venv*/
 venv/
 *.egg-info/
 ./vscode
@@ -28,6 +30,11 @@ venv/
 
 # Synthetic PACS study data
 /ops/pacs-simulator/sample_studies/
+
+# Local ISLES dataset and scientific pipeline outputs
+ISLES-2022/
+ISLES-2022.zip
+/uda_strokeseg_workspace/
 
 # AI weights cache - never commit binaries (fetch via apps/ai_pipeline/scripts/fetch_weights.py)
 apps/ai_pipeline/weights/**
@@ -47,4 +54,14 @@ ops/docker/.env
 # Platform-managed agentplat state, not project source.
 /.plugins/
 /.opencode-skills/
-.venvcd/ 
+
+# Impeccable uses the shared Codex skill and keeps per-tool installs local.
+**/skills/impeccable/
+!/.agents/skills/impeccable/
+/.claude/agents/impeccable-*.md
+/.cursor/agents/impeccable-*.md
+/.github/agents/impeccable-*.agent.md
+/.github/hooks/impeccable.json
+/.grok/hooks/impeccable.json
+/.opencode/commands/impeccable.md
+/.impeccable/config.local.json

@@ -1,6 +1,6 @@
-# UDA-StrokeSeg Demo API
+# UDA-StrokeSeg API
 
-In-memory FastAPI backend for lecturer full-flow demos (no PostgreSQL / Redis / GPU required).
+FastAPI uses PostgreSQL for studies, accounts, consultations, and reports. For a synthetic demo, point `UDA_DATABASE_URL` at the seeded demo database and set `UDA_DEMO_PASSWORD` on the server. See the [database setup](../../ops/docker/README.md).
 
 ## Quick start
 
@@ -29,13 +29,13 @@ Open:
 
 ## Demo credentials
 
-| Role | Username | Password |
-| :--- | :--- | :--- |
-| Radiologist | `lena.morgan` | `Pass@123` |
-| Radiologist | `priya.shah` | `Pass@123` |
-| Stroke Physician | `maya.harris` | `Pass@123` |
-| Head of Department | `thomas.nguyen` | `Pass@123` |
-| IT Admin | `alex.nguyen` | `Pass@123` |
+| Role | Username |
+| :--- | :--- |
+| Radiologist | `lena.morgan` |
+| Radiologist | `priya.shah` |
+| Stroke Physician | `maya.harris` |
+| Head of Department | `thomas.nguyen` |
+| IT Admin | `alex.nguyen` |
 
 Login example:
 
@@ -43,7 +43,7 @@ Login example:
 POST /api/v1/auth/login
 {
   "username": "lena.morgan",
-  "password": "Pass@123",
+  "password": "<UDA_DEMO_PASSWORD>",
   "role": "radiologist"
 }
 ```
@@ -56,10 +56,10 @@ Use returned `access_token` as `Authorization: Bearer <token>`.
 2. Open study → `GET /studies/AIS-240913-084`
 3. Auto-save note → `PUT /studies/{id}/notes`
 4. Disposition + note → `PUT /studies/{id}/disposition`
-5. Mask revise → `POST /masks/{id}/revisions`
-6. Sign-off → `POST /sign-offs/{id}` (password `Pass@123`)
-7. Physician feedback → login `maya.harris` → `POST /feedback/{id}/clinical`
-8. HoD oversight → login `thomas.nguyen` → `GET /governance/overview`
+4. Mask revise → `POST /masks/{id}/revisions`
+5. Sign-off → `POST /sign-offs/{id}` (use the configured password)
+6. Physician feedback → login `maya.harris` → `POST /feedback/{id}/clinical`
+7. HoD oversight → login `thomas.nguyen` → `GET /governance/overview`
 9. Pause automated analysis → `POST /operations/suspension`
 10. Reset seed anytime → `POST /api/v1/demo/reset`
 
@@ -67,16 +67,16 @@ Use returned `access_token` as `Authorization: Bearer <token>`.
 
 Lifecycle under `/api/v1/consultation`:
 
-1. `POST Consultation` - radiologist requests a room. The standing chairman (physician) may also open one, but only for a study whose status is `Critical`. Creates a real Zoom meeting (password, waiting room, camera and mic off) and stores `meeting_id`, password, and host ZAK server-side. Status `PENDING_ASSIGNMENT`.
-2. `POST Consultation/{id}/assign` - Head of Department (or a user flagged `consultation_delegate`). The standing chairman may assign themselves on a Critical study they just opened. Sets the Chairman and participants, then writes in-app notices plus an email log.
-3. `POST Consultation/{id}/start|join` - Chairman receives SDK signature role `1` and a ZAK. Participants receive role `0` and their staff id in the display name. Attendance is appended for the audit log.
+1. `POST Consultation` - radiologist requests a room. The standing chairman (physician) may also open one, but only for a study whose status is `Critical`. Persists the room with status `PENDING_ASSIGNMENT`.
+2. `POST Consultation/{id}/assign` - Head of Department (or a user flagged `consultation_delegate`). The standing chairman may assign themselves on a Critical study they just opened. Sets the Chairman and participants, then writes in-app notices.
+3. `POST Consultation/{id}/start|join` - When Zoom is configured, the server creates a meeting on start and returns SDK credentials. When video is unavailable, the room still opens with `zoom: null`. Attendance is appended for the audit log.
 4. `POST Consultation/{id}/end` or `POST Consultation/zoom/webhook` with `meeting.ended` - status `AWAITING_CONCLUSION`.
 5. `POST Consultation/{id}/conclusion` - Chairman password check, digital signature, status `COMPLETED`, chart addendum.
 
 `POST Consultation/{id}/consensus` is the same closure as `/conclusion`.
 `WS Consultation/{id}/ws?token=...` syncs the shared viewport.
 
-The API requires a connected Zoom account to create consultations and never returns mock meetings. Optional env (prefix `UDA_`):
+A connected Zoom account enables video in consultation rooms. Set these optional variables on the API.
 
 ```env
 UDA_ZOOM_ACCOUNT_ID=
