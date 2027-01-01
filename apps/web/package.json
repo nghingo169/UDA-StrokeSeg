@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node verify-assets.mjs && vite build",
     "preview": "vite preview",
     "format": "oxfmt",
     "typecheck": "tsc --noEmit"
