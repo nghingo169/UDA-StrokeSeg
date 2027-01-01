@@ -364,15 +364,22 @@
   color: var(--ds-status-critical);
 }
 
-.cx-request-drawer .cx-request-form {
-  margin-top: 0;
-  scroll-padding-bottom: var(--ds-space-64);
+.cx-request-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-12);
 }
 
-.cx-request-drawer .cx-req-footer {
-  position: sticky;
-  bottom: 0;
-  background: var(--ds-surface);
+.cx-request-drawer .cx-request-form {
+  margin-top: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.cx-request-drawer .cx-request-fields {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .cx-req-footer {

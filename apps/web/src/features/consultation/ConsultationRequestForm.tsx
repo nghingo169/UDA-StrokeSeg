@@ -303,8 +303,8 @@ function StudyRequestForm({
     }
   };
 
-  return (
-    <form className="cx-request-form" onSubmit={submit}>
+  const fields = (
+    <div className="cx-request-fields">
       {studyField?.(busy, invalid && !studyId)}
 
       <div className="cx-req-pair">
@@ -444,7 +444,12 @@ function StudyRequestForm({
           Creating room…
         </p>
       )}
+    </div>
+  );
 
+  return (
+    <form className="cx-request-form" onSubmit={submit}>
+      {fields}
       <div className="desk-footer cx-req-footer">
         {onCancel && (
           <button type="button" onClick={onCancel}>
