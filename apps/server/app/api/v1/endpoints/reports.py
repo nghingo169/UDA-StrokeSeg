@@ -55,7 +55,7 @@ def pdf(study_id: str, user: ClinicalReader, draft: bool = False,
         raise HTTPException(501, "Draft export is unavailable")
     with SessionLocal() as db:
         study_uuid = resolve_study_id(db, study_id)
-    report = get_signed_report(str(study_uuid), report_version)
+    report = get_signed_report(str(study_uuid), report_version, include_document=True)
     if not report and report_version is not None:
         raise HTTPException(404, "Signed report not found")
     if not report or not all(report.get(field) for field in ("id", "signed", "signer")):

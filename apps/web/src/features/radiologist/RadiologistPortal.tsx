@@ -11,19 +11,17 @@ import { ConsultationStatusLabel, type Consultationession } from "../../types/co
 import { sexInitial, territoryPhrase } from "../../utils/studyPresentation";
 
 import "./radiologist-portal.css";
+import { LockedReport, reportDate } from "./SignedWorklistCase";
 
 import { downloadSignedReport, initialPage, savePage } from "@/services/workspaceApi";
 const CaseWorkspace = lazy(() => import("./CaseWorkspace").then((module) => ({ default: module.CaseWorkspace })));
-const SignedWorklistCase = lazy(() => import("./SignedWorklistCase").then((module) => ({ default: module.SignedWorklistCase })));
 const VirtualReviewRoom = lazy(() => import("../consultation/VirtualReviewRoom").then((module) => ({ default: module.VirtualReviewRoom })));
 const ConsultationDesk = lazy(() => import("../consultation/ConsultationDesk").then((module) => ({ default: module.ConsultationDesk })));
 const RadiologistScheduleView = lazy(() => import("./ShiftCalendar").then((module) => ({ default: module.RadiologistScheduleView })));
 const RequestConsultationDialog = lazy(() => import("../consultation/RequestConsultationDialog").then((module) => ({ default: module.RequestConsultationDialog })));
-const ReportCorrespondence = lazy(() => import("../shared/ReportCorrespondence").then((module) => ({ default: module.ReportCorrespondence })));
 type Page = "Home" | "Worklist" | "Reports" | "Consultation" | "Schedule";
 type WorkFilter = "Needs a closer look" | "Pending" | "Drafts" | "Signed today" | "Manual read";
 const WORKLIST_PAGE_SIZE = 10;
-const LEGAL = "Automated preliminary measurements. Must be verified and signed off by a qualified radiologist or neurologist before any clinical decision.";
 const pages = [
   { name: "Home", icon: "grid" },
   { name: "Worklist", icon: "activity" },
@@ -83,27 +81,6 @@ function draftSavedLabel(study: LiveStudy) {
   return `Saved at ${parsed.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false })}`;
 }
 
-function ReportNote({ text }: { text?: string }) {
-  if (!text?.trim()) return <p>No signed note recorded.</p>;
-
-  const headings = [...text.matchAll(/^(Technique|Findings|Impression|Recommendation):[ \t]*/gm)];
-  if (headings[0]?.index !== 0) return <pre>{text}</pre>;
-
-  return (
-    <div className="rad-report-note">
-      {headings.map((heading, index) => {
-        const start = heading.index + heading[0].length;
-        const section = text.slice(start, headings[index + 1]?.index).trim();
-        return <section key={heading.index}><h4>{heading[1]}</h4><pre>{section}</pre></section>;
-      })}
-    </div>
-  );
-}
-function reportHtml(study: LiveStudy) {
-  const escape = (value: string) => value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] || char);
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Diagnostic note — ${escape(study.id)}</title><style>body{font:15px/1.6 Arial,sans-serif;max-width:800px;margin:40px auto;color:#17212a}h1{font-size:24px}pre{white-space:pre-wrap;font:inherit}.meta{border-block:1px solid #ccc;padding:12px 0}footer{margin-top:32px;border-top:1px solid #ccc;padding-top:12px}</style></head><body><h1>Diagnostic note</h1><p class="meta">${escape(study.id)} - ${escape(study.patient)} - Signed ${escape(study.signed || "")}</p><pre>${escape(study.clinicalNote || "No signed note recorded.")}</pre><footer>${LEGAL}</footer></body></html>`;
-}
-
 export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }: {
   profile: SessionProfile | null; notify: NotifyFn; onLogout: () => void; onUnsavedChange: (dirty: boolean) => void;
 }) {
@@ -146,8 +123,7 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
   const [previewSlice, setPreviewSlice] = useState(0);
   const [reportPage, setReportPage] = useState(1);
   const [exportingReport, setExportingReport] = useState(false);
-  const [reportId, setReportId] = useState<string | null>(null);
-  const [reportComparison, setReportComparison] = useState<"ADC" | "FLAIR">("ADC");
+  const [report, setReport] = useState<LiveStudy | null>(null);
   const [reportFilter, setReportFilter] = useState("All");
   const [consultations, setConsultations] = useState<Consultationession[]>([]);
   const [invitationId, setInvitationId] = useState("");
@@ -226,7 +202,7 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
     setPage(next);
     setStudyId(null);
     setRoomId(null);
-    setReportId(null);
+    setReport(null);
     setReportPage(1);
     onUnsavedChange(false);
     const url = new URL(location.href);
@@ -258,13 +234,12 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
   const pageRows = filtered.slice(pageStart, pageStart + WORKLIST_PAGE_SIZE);
   useEffect(() => { setWorklistPage(1); }, [query, filter, sort]);
   const preview = loading || error ? undefined : pageRows.find((study) => study.id === previewId) || pageRows[0];
-  const visibleReports = page !== "Reports" ? [] : signedStudies.filter((s) => `${s.id} ${s.patient}`.toLowerCase().includes(reportQuery.trim().toLowerCase()) && (reportFilter !== "Last 7 days" || Date.now() - new Date(s.signed).getTime() < 7 * 86400000) && (reportFilter !== "Peer comments" || Boolean(s.treatment)));
-  const reportsPerPage = 4;
+  const visibleReports = page !== "Reports" ? [] : signedStudies.filter((s) => `${s.id} ${s.patient}`.toLowerCase().includes(reportQuery.trim().toLowerCase()) && (reportFilter !== "Last 7 days" || Date.now() - new Date(s.signed).getTime() < 7 * 86400000) && (reportFilter !== "Peer comments" || (s.feedbackCount ?? 0) > 0));
+  const reportsPerPage = 10;
   const reportPages = Math.ceil(visibleReports.length / reportsPerPage);
   const currentReportPage = Math.max(1, Math.min(reportPage, reportPages));
   const reportStart = (currentReportPage - 1) * reportsPerPage;
   const reportRows = visibleReports.slice(reportStart, reportStart + reportsPerPage);
-  const report = reportRows.find((study) => study.id === reportId) ?? reportRows[0];
   async function exportReport(study: LiveStudy) {
     if (exportingReport) return;
     setExportingReport(true);
@@ -278,7 +253,6 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
   }
   const name = profile?.display_name || profile?.username || "Radiologist";
   const initials = profile?.initials || name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-  const printReport = (study: LiveStudy) => { const win = window.open("", "_blank"); if (!win) { notify("Allow pop-ups to print the report."); return; } win.document.write(reportHtml(study)); win.document.close(); win.onload = () => { win.focus(); win.print(); }; };
   const nextStudy = useMemo(() => {
   if (!selected || urgent.length <= 1) return undefined;
   const idx = urgent.findIndex((item) => item.id === selected.id);
@@ -296,7 +270,7 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
   if (selected && isSigned(selected)) return (
     <Suspense fallback={<p role="status">Opening signed report…</p>}>
       <div className="radiologist-portal reading-mode">
-        <SignedWorklistCase study={selected} onBack={closeStudy} />
+        <main className="rad-main"><LockedReport study={selected} onBack={closeStudy} backLabel="Back to worklist" /></main>
       </div>
     </Suspense>
   );
@@ -433,7 +407,9 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
               <h2>Physician feedback</h2>
               {signedLoading ? <p role="status">Loading feedback…</p>
                 : signedError ? <p>Feedback unavailable.</p>
-                : <p>No new feedback on your signed reports.</p>}
+                 : signedStudies.some(s => s.feedbackCount) ? signedStudies.filter(s => s.feedbackCount).slice(0,3).map(s =>
+                    <div className="rad-row" key={s.id}><strong>{s.id}</strong><button onClick={() => {navigate("Reports");setReport(s);}}>View feedback ({s.feedbackCount})</button></div>)
+                : <p>No feedback available.</p>}
             </section>
           </div>
         </div>
@@ -593,20 +569,17 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
             </aside>}
           </div>
         </>}
-      {page === "Reports" && <>
+      {page === "Reports" && (report ?
+        <LockedReport key={report.id + ":" + report.reportVersion} study={report}
+          onBack={() => { setReport(null); void reloadSigned(); }} />
+        : <>
         <header className="rad-page-head" data-ui-region="header">
           <div className="rad-page-heading">
             <h1>Reports</h1>
             <p>Review signed diagnostic notes, archived outlines, and physician feedback.</p>
           </div>
-          {report && !signedLoading && !signedError && <div className="rad-head-actions">
-            <button onClick={() => printReport(report)}>Print</button>
-            <button className="rad-primary" disabled={exportingReport} onClick={() => exportReport(report)}>
-              {exportingReport ? "Exporting…" : "Export PDF"}
-            </button>
-          </div>}
         </header>
-        <div className="rad-controls rad-page-controls" data-ui-region="toolbar">
+        <div className="rad-controls rad-page-controls report-controls" data-ui-region="toolbar">
           <div className="rad-tabs" role="group" aria-label="Filter reports">
             {["All", "Peer comments", "Last 7 days"].map((item) => (
               <button key={item} className={reportFilter === item ? "active" : ""} aria-pressed={reportFilter === item}
@@ -620,73 +593,30 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
         </div>
         {signedLoading ? <p role="status">Loading reports…</p> : signedError ? (
           <ErrorState message="Could not load reports." retry={() => void reloadSigned()}/>
-        ) : !report ? <p className="rad-card">No signed reports match this view.</p> : (
-          <div className="rad-report-grid">
-            <aside className="rad-card rad-report-list" data-ui-region="detail" aria-labelledby="signed-reports-title">
-              <h2 id="signed-reports-title">Signed reports</h2>
-              <ul>
-                {reportRows.map((study) => (
-                  <li key={study.id}>
-                    <button type="button" aria-current={study.id === report.id ? "true" : undefined}
-                      onClick={() => setReportId(study.id)}>
-                      <span><strong>{study.id}</strong><time dateTime={study.signed}>{new Date(study.signed).toLocaleString([], {dateStyle: "medium", timeStyle: "short"})}</time></span>
-                      <span>{suggestionLabel(study)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              {reportPages > 1 && (
-                <PagePager
-                  label="Signed report pages"
-                  page={currentReportPage}
-                  pageCount={reportPages}
-                  summary={`${reportStart + 1}–${reportStart + reportRows.length} of ${visibleReports.length}`}
-                  onPrev={() => setReportPage(currentReportPage - 1)}
-                  onNext={() => setReportPage(currentReportPage + 1)}
-                />
-              )}
-            </aside>
-            <article className="rad-card rad-report" aria-labelledby="active-report-title">
-              <h2 id="active-report-title">{report.id} - Signed off</h2>
-              {report.seriesAvailable && report.reportVersion !== undefined && (
-                <div className="rad-report-comparison" data-comparison={reportComparison}>
-                  <div className="rad-report-sequences" role="group" aria-label="Report MRI comparison">
-                    {(["ADC", "FLAIR"] as const).map((modality) => (
-                      <button key={modality} type="button" aria-pressed={reportComparison === modality}
-                        onClick={() => setReportComparison(modality)}>DWI + {modality}</button>
-                    ))}
-                  </div>
-                  <div className="rad-report-scans">
-                  <Suspense fallback={<p role="status">Loading images…</p>}>
-                    <CornerstoneMaskViewer key={report.id} studyId={report.id} signed reportVersion={report.reportVersion}
-                      volumeMl={report.volume} side={report.side} territory={report.territory} clusters={report.clusters}
-                      tool="Select" showMask={report.hasSignedMask} showHeatmap={false} overlayOpacity={80}
-                      layout="triple" activeSequence={0} slice={previewSlice} onSliceChange={setPreviewSlice}
-                      onDepthChange={(depth) => setPreviewSlice(Math.floor(depth / 2))} onMaskChange={() => {}} onHistoryChange={() => {}} />
-                  </Suspense>
-                  </div>
-                </div>
-              )}
-              <dl className="rad-report-meta">
-                <div><dt>Signed by</dt><dd>{report.signer || "Unavailable"}</dd></div>
-                <div><dt>Report version</dt><dd>{report.reportVersion ?? "Unavailable"}</dd></div>
-                <div><dt>Outline agreement</dt><dd>{report.implicitEvaluation?.mask_dice_score == null ? "Unavailable" : `${Math.round(report.implicitEvaluation.mask_dice_score * 100)}%`}</dd></div>
-                <div><dt>Volume change</dt><dd>{report.implicitEvaluation?.mask_volume_delta_ml == null ? "Unavailable" : `${report.implicitEvaluation.mask_volume_delta_ml.toFixed(2)} mL`}</dd></div>
-              </dl>
-              <h3>Diagnostic note</h3>
-              <ReportNote text={report.clinicalNote} />
-              <Suspense fallback={<p role="status">Loading report correspondence…</p>}>
-                <ReportCorrespondence signer studyId={report.id} version={report.reportVersion} />
-              </Suspense>
-              <p className="rad-legal">{LEGAL}</p>
-              <dl className="rad-report-details">
-                
-                <div><dt>Audit trail</dt><dd>Signed and released - <time dateTime={report.signed}>{new Date(report.signed).toLocaleString([], {dateStyle: "medium", timeStyle: "short"})}</time></dd></div>
-              </dl>
-            </article>
-          </div>
+        ) : !reportRows.length ? <p className="rad-card">No signed reports match this view.</p> : (
+          <section className="rad-card report-register" aria-label="Signed reports">
+            <table>
+              <thead><tr><th>Study</th><th>Patient</th><th>Signed</th><th>Physician feedback</th><th colSpan={2}>Locked report</th></tr></thead>
+              <tbody>{reportRows.map(row => (
+                <tr key={row.id}>
+                  <th scope="row">{row.id}</th>
+                  <td>{row.patient} {row.age != null && <span>– {row.age}{sexInitial(row.sex)}</span>}</td>
+                  <td><time dateTime={row.signed}>{reportDate(row.signed)}</time></td>
+                  <td><span className="report-count" data-feedback={Boolean(row.feedbackCount)}>
+                    {row.feedbackCount == null ? "Unavailable" : row.feedbackCount === 0 ? "No feedback" :
+                      row.feedbackCount + (row.feedbackCount === 1 ? " comment" : " comments")}
+                  </span></td>
+                  <td><button onClick={() => { setReport(row); window.scrollTo(0, 0); }}>Open locked report</button></td>
+                  <td><button disabled={exportingReport || !row.reportVersion} onClick={() => exportReport(row)}>Export signed PDF</button></td>
+                </tr>
+              ))}</tbody>
+            </table>
+            {reportPages > 1 && <PagePager label="Signed report pages" page={currentReportPage} pageCount={reportPages}
+              summary={`${reportStart + 1}–${reportStart + reportRows.length} of ${visibleReports.length}`}
+              onPrev={() => setReportPage(currentReportPage - 1)} onNext={() => setReportPage(currentReportPage + 1)} />}
+          </section>
         )}
-      </>}
+      </>)}
       {page === "Consultation" && (
         <Suspense fallback={<p role="status">Loading consultations…</p>}>
           <ConsultationDesk

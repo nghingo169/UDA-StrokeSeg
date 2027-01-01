@@ -161,6 +161,20 @@ export function parseAssessmentFromFreeText(
   return next;
 }
 
+const reportFields = {
+  Findings: {
+    Lesion: ["Location","Number","Size","Structure","Diffusion","FLAIR","Margins","Enhancement","Invasion","Mass effect"],
+    Hemispheres: ["Right","Left"].flatMap(side => ["frontal","parietal","temporal","occipital"].map(lobe => side+" "+lobe+" lobe")),
+    "Deep structures": ["Basal ganglia","Thalami","Internal capsules","Corpus callosum"],
+    "Posterior fossa": ["Brainstem","Cerebellum"],
+    "Ventricles and spaces": ["Ventricles","Midline","Sulci and cisterns","Extra-axial spaces"],
+    "Vessels and hemorrhage": ["Vessels","Hemorrhage"],
+    "Skull base and surroundings": ["Sella and pituitary","Orbits","Sinuses and mastoids","Skull and scalp","Other findings"],
+  },
+  Impression: {Diagnosis:["Diagnosis","Complications","Stage","Severity","Differential diagnosis"]},
+  Recommendation: {Decision:["Further investigations","Intervention","Follow-up"]},
+};
+
 function noteLine(line: string, section: NoteSection) {
   const bullet = line.match(/^(\s*•\s*)(.*)$/);
   const marker = bullet?.[1] ?? "";
@@ -331,7 +345,7 @@ export function DiagnosticNote({
   const updateLine = (section: NoteSection, index: number, text: string) => {
     const lines = noteLines(section, latestNote.current);
     const existing = lines[index];
-    if (existing == null && !text.trim()) return;
+    if (existing == null && (!text.trim() || /^[^:\n]+:\s*$/.test(text))) return;
     const { prefix, label } = noteLine(existing ?? "• ", section);
     const remove = !text.trim() && !label;
     if (remove) lines.splice(index, 1);
@@ -346,6 +360,23 @@ export function DiagnosticNote({
     setMicError("");
     setEditing({ section, index: index ?? noteLines(section, latestNote.current).length, draft });
   };
+
+  const fieldPicker = (section: keyof typeof reportFields) => !consultation && (
+    <select className="rad-field-picker" aria-label={"Document 4D field in " + section}
+      disabled={disabled} value="" onChange={event => {
+        const label = event.target.value;
+        if (!label) return;
+        const index = noteLines(section,latestNote.current).findIndex(line =>
+          line.replace(/^[•\s-]*/, "").split(":")[0].trim().toLowerCase() === label.toLowerCase());
+        if (index >= 0) startEdit(section,index);
+        else startEdit(section,undefined,label + ": ");
+      }}>
+      <option value="">Document a 4D field…</option>
+      {Object.entries(reportFields[section]).map(([group,labels]) =>
+        <optgroup label={group} key={group}>{labels.map((label:string)=>
+          <option key={label} value={label}>{label}</option>)}</optgroup>)}
+    </select>
+  );
 
   const addLine = (section: "Findings" | "Impression" | "Recommendation") => (
     <button
@@ -693,6 +724,7 @@ export function DiagnosticNote({
         <div className="rad-note-box findings">
           <h3>Findings</h3>
           <div className="rad-note-lines">{renderLines("Findings")}</div>
+          {fieldPicker("Findings")}
           {consultation && !noteLines("Findings").some(line => {
             const { label, value } = noteLine(line, "Findings");
             return label === "Other findings" && /^(None recorded\.?|)$/.test(value.trim());
@@ -724,6 +756,7 @@ export function DiagnosticNote({
               )}
             </div>
             <div className="rad-note-lines">{renderLines(section)}</div>
+          {fieldPicker(section)}
             {addLine(section)}
           </div>
         ))}
@@ -734,6 +767,7 @@ export function DiagnosticNote({
         <div className="rad-note-lines" role="list" aria-label="Recommendations">
           {renderLines("Recommendation")}
         </div>
+        {fieldPicker("Recommendation")}
         {addLine("Recommendation")}
       </section>
 

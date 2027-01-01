@@ -9,6 +9,7 @@ from app.db.session import SessionLocal
 from app.schemas.clinical_schema import SignOffCorrectionRequest, SignOffRequest
 from app.schemas.mask_schema import MaskType
 from app.services.imaging_sources import resolve_storage_url
+from app.services.report_images import freeze_images
 from app.services.implicit_evaluation import mask_agreement
 from app.services.mask_snapshot import grid_matches, measure_mask, source_grid_matches, voxel_volume_ml
 
@@ -135,7 +136,7 @@ _RECEIPT_COLUMNS = """r.content, r.signed_at, r.report_version, r.correction_rea
 
 def _receipt(report):
     return {
-        **report["content"], **signed_snapshot_fields(report),
+        **{k: v for k, v in report["content"].items() if k != "document"}, **signed_snapshot_fields(report),
         "signed": report["signed_at"].isoformat() if report["signed_at"] else None,
         "report_version": report["report_version"], "correction_reason": report["correction_reason"],
     }
@@ -150,8 +151,9 @@ def save_signed_report(
     with SessionLocal.begin() as db:
         study_uuid = resolve_study_uuid(db, study_id)
         study = db.execute(text("""
-            SELECT study_id, external_id, status, clinical_data
-            FROM study WHERE study_id = :id FOR UPDATE
+            SELECT s.study_id, s.external_id, s.status, s.clinical_data, p.external_patient_ref
+            FROM study s JOIN patient p ON p.patient_id = s.patient_id
+            WHERE s.study_id = :id FOR UPDATE OF s
         """), {"id": study_uuid}).mappings().first() if study_uuid else None
         if study is None:
             return None
@@ -190,6 +192,18 @@ def save_signed_report(
             "initial_suggested_text": body.initial_suggested_text, "final_clinical_note": body.final_clinical_note,
             "implicit_evaluation": evaluation,
         }
+        prior = (previous["content"].get("document") or {}) if correcting else {}
+        patient = {k: clinical.get(k) for k in (
+            "patient", "age", "sex", "referrer", "indication", "scan_time", "hospital", "address"
+        )}
+        patient["patient_id"] = study["external_patient_ref"]
+        content["document"] = {
+            "patient": prior.get("patient", patient),
+            "images": prior.get("images", {}) if correcting and final_mask is None
+                      else freeze_images(db, study_uuid, snapshot),
+        }
+        if clinical.get("demo"):
+            content["demo"] = True
         if correcting:
             content["supersedes_report_version"] = previous["report_version"]
         clinical.update({key: content[key] for key in (
@@ -268,7 +282,7 @@ def save_signed_report(
         return _receipt(inserted), True
 
 
-def get_signed_report(study_id: str, version: int | None = None, *, include_mask: bool = False) -> dict[str, Any] | None:
+def get_signed_report(study_id: str, version: int | None = None, *, include_mask: bool = False, include_document: bool = False) -> dict[str, Any] | None:
     mask_columns = ", r.final_mask_data, r.mask_dimensions, r.mask_voxel_spacing_mm, r.signed_mask_grid" if include_mask else ""
     with SessionLocal() as db:
         study_uuid = resolve_study_uuid(db, study_id)
@@ -283,4 +297,9 @@ def get_signed_report(study_id: str, version: int | None = None, *, include_mask
         """), {"study": study_uuid, "version": version}).mappings().first()
         if report is None:
             return None
-        return dict(report) if include_mask else _receipt(report)
+        if include_mask:
+            return dict(report)
+        receipt = _receipt(report)
+        if include_document:
+            receipt["document"] = report["content"].get("document") or {}
+        return receipt

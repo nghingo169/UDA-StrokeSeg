@@ -1,4 +1,5 @@
 from app.db import domain
+from app.services.report_sections import review_gaps
 import asyncio
 from app.services.inference_queue import enqueue
 from uuid import UUID, uuid4
@@ -128,6 +129,22 @@ def list_studies(
 )
 def list_signed(_user: CurrentUser = Depends(require_roles("radiologist", "physician", "hod"))):
     studies = study_service.list_signed()
+    if _user.role == "radiologist" and studies:
+        # Aggregate only this signer's feedback, scoped to the release shown on each row.
+        with SessionLocal() as db:
+            rows = db.execute(text("""
+                SELECT s.external_id, r.report_version, r.correction_reason, count(m.message_id) AS total
+                FROM report r JOIN study s ON s.study_id = r.study_id
+                LEFT JOIN report_message m ON m.report_id = r.report_id AND m.kind = 'feedback'
+                WHERE r.signed_by = :actor AND r.status = 'SIGNED' AND s.external_id = ANY(:ids)
+                GROUP BY s.external_id, r.report_version, r.correction_reason
+            """), {"actor": _user["id"], "ids": [s["id"] for s in studies]}).mappings()
+            counts = {(r["external_id"], r["report_version"]): r for r in rows}
+        for study in studies:
+            row = counts.get((study["id"], study["report_version"]))
+            study["feedback_count"] = row["total"] if row else None
+            study["correction_reason"] = row["correction_reason"] if row else None
+            study["review_gaps"] = review_gaps(study.get("clinical_note"))
     if _user.role != "physician" or not studies:
         return studies
     # Feedback without a treatment must never supersede a recorded decision.

@@ -36,6 +36,9 @@ export type ApiStudyRecord = {
   mask_type?: import("../types/mask.types").MaskType | null;
   has_signed_mask?: boolean;
   signed?: string | null;
+  review_gaps?: Record<string,string>;
+  feedback_count?: number | null;
+  correction_reason?: string | null;
   report_version?: number | string | null;
   signed_mask_status?: "AVAILABLE" | "NO_MASK" | "LEGACY_MASK" | "LEGACY_NO_SNAPSHOT";
   clinical_note?: string | null;
@@ -86,6 +89,9 @@ export type LiveStudy = StrokeCase & {
   seriesAvailable: boolean;
   missingModalities: MriModality[];
   hasSignedMask: boolean;
+  reviewGaps?: Record<string,string>;
+  feedbackCount?: number | null;
+  correctionReason?: string;
   reportVersion?: number;
   signedMaskStatus?: ApiStudyRecord["signed_mask_status"];
   clinicalNote?: string;
@@ -209,6 +215,9 @@ export function mapLiveStudy(record: ApiStudyRecord): LiveStudy {
     seriesAvailable: missingModalities.length === 0,
     missingModalities,
     hasSignedMask: record.has_signed_mask === true,
+    reviewGaps: record.review_gaps,
+    feedbackCount: record.feedback_count,
+    correctionReason: record.correction_reason || undefined,
     reportVersion: numberValue(record.report_version) ?? undefined,
     signedMaskStatus: record.signed_mask_status,
     clinicalNote: record.clinical_note || undefined,

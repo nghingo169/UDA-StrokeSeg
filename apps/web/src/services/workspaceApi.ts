@@ -106,10 +106,16 @@ export async function loginApi(username: string, password: string, role?: Role) 
   return data;
 }
 
-export async function downloadSignedReport(id:string,version?:number|string|null){
+export async function fetchSignedReport(id:string,version?:number|string|null){
  const path="/reports/"+encodeURIComponent(id)+"/pdf"+(version!=null?"?report_version="+encodeURIComponent(version):"");
  const pdf=await request<Blob>(path,{cache:"no-store"},true,"pdf");
  if(!pdf?.size) throw new Error("Signed PDF unavailable");
+ if (await pdf.slice(0,5).text() !== "%PDF-") throw new Error("Invalid signed PDF");
+ return pdf;
+}
+
+export async function downloadSignedReport(id:string,version?:number|string|null){
+ const pdf=await fetchSignedReport(id,version);
  const href=URL.createObjectURL(pdf);
  const link=document.createElement("a");
  link.href=href;link.download=id+".pdf";link.click();

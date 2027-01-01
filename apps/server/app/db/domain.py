@@ -208,7 +208,7 @@ _STUDY_SELECT = """
         CASE WHEN job.output_metadata->>'mode'='comparison' AND job.status='COMPLETED'
              THEN jsonb_build_object('volume_ml',job.output_metadata->'lesion_volume_ml',
                                      'clusters',job.output_metadata->'cluster_count') END AS inference_comparison,
-        latest_report.content AS report_content,
+        latest_report.content - 'document' AS report_content,
         latest_report.signed_at AS report_signed_at,
         latest_report.report_version AS report_version,
         latest_report.signed_mask_measurements,

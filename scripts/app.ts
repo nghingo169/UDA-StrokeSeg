@@ -273,10 +273,20 @@ export async function open(p, role, key, state = "default") {
   const report = role === "radiologist" && key === "reports" && ["default","long","one","many"].includes(state);
   const result = role === "physician" && key === "result";
   const meeting = ["room","opinions","decision","people","end","invite","external","secretary","finalize"].includes(key);
+  if (report) {
+    await p.locator(".report-register tbody tr").first().waitFor();
+    await p.getByRole("button", {name: "Open locked report"}).first().click();
+    await p.getByRole("button", {name: "View exact report"}).waitFor();
+  }
   if (report || result || meeting) {
     await p.locator(".cs-viewer-status[role=alert], .cs-viewport canvas").first().waitFor({state:"attached",timeout:20000});
     await p.waitForFunction(()=>!document.querySelector('.cs-viewer-status[role=status]'),null,{timeout:20000});
     if(await p.locator(".cs-viewer-status[role=alert]").count())throw Error(await p.locator(".cs-viewer-status[role=alert]").first().innerText());
+    await settle(p);
+  }
+  if (report) {
+    await p.getByRole("button", {name: /Back to reports/}).click();
+    await p.locator(".report-register tbody tr").first().waitFor();
     await settle(p);
   }
   return { before, trigger };
