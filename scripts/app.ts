@@ -263,6 +263,11 @@ export async function open(p, role, key, state = "default") {
   }
   if (dialogs.includes(key)) await p.locator(regions.dialog).first().waitFor();
   if (key === "join") await p.locator(".cx-check").waitFor();
+  if (role === "radiologist" && key === "schedule") {
+    await p.locator(".gcal-schedule-shell").waitFor();
+    if (["default", "one", "many", "long"].includes(state))
+      await p.locator(".week-entry").first().waitFor();
+  }
   if (key === "reading-station") await p.locator(".reading-mode").waitFor();
   if (key === "details") await p.locator(".desk-panel").first().waitFor();
   const report = role === "radiologist" && key === "reports" && ["default","long","one","many"].includes(state);

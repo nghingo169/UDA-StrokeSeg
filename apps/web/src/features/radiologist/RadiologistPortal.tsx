@@ -109,9 +109,10 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
 }) {
   const [studyId, setStudyId] = useState(() => new URLSearchParams(location.search).get("study"));
   const [page, setPage] = useState<Page>(() => initialPage(pages.map(p => p.name)));
-  const shouldLoadStudyData = page !== "Schedule" || Boolean(studyId);
-  const { studies: records, loading, error, reload } = useStudies(false, shouldLoadStudyData, page === "Worklist" && !studyId);
-  const { studies: signedRecords, loading: signedLoading, error: signedError, reload: reloadSigned } = useStudies(true, shouldLoadStudyData);
+  // Schedule needs both authorized lists for Open MRI study. The hook reuses
+  // loaded records across navigation. Only Worklist polls pending inference.
+  const { studies: records, loading, error, reload } = useStudies(false, true, page === "Worklist" && !studyId);
+  const { studies: signedRecords, loading: signedLoading, error: signedError, reload: reloadSigned } = useStudies(true);
   const studies = useMemo(() => records.map(mapLiveStudy), [records]);
   const signedStudies = useMemo(() => signedRecords.map(mapLiveStudy).sort((a, b) => (
     (Date.parse(b.signed) || 0) - (Date.parse(a.signed) || 0)

@@ -57,6 +57,8 @@ try {
       const schedule = p
         .getByRole("button", { name: /^(Open )?my schedule$/i })
         .filter({ visible: true });
+      // Home can still be loading its lazy module after the sidebar mounts.
+      await schedule.nth(1).waitFor();
       assert((await schedule.count()) >= 2, "Missing Home schedule action");
       await schedule.last().click();
       await p.locator(".week-table").waitFor();
@@ -91,6 +93,7 @@ try {
         const session = await summary.getByRole("heading", { level: 2 }).innerText();
         assert.equal(await firstEntry.locator("strong").innerText(), session);
         assert(await summary.getByRole("button", { name: "Join consultation", exact: true }).isVisible());
+        await summary.getByRole("button", { name: "Open MRI study", exact: true }).waitFor();
         assert(await summary.getByRole("button", { name: "Open MRI study", exact: true }).isVisible());
         // Traverse all seven days without Playwright scrolling the event into view.
         await days.first().focus();
