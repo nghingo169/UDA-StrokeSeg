@@ -3,7 +3,8 @@ import { useEntrance } from "./useEntrance";
 import { useRef, useState } from "react";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
 
-import { Review } from "./ConsultationPanel";
+import { parseReport } from "./consensusTemplate.ts";
+import "./chair-dialogs.css";
 import type { Consultationession } from "../../types/consultation.types";
 type Props = {
   session: Consultationession;
@@ -36,10 +37,15 @@ export function ConsensusFinalizeModal({
     if (choice) counts[choice] = (counts[choice] || 0) + 1;
     return counts;
   }, {});
+  const order = ["agree", "partially", "disagree"];
+  const rank = (label: string) => (order.indexOf(label) + 1 || order.length + 1);
   const assessmentSummary =
     Object.entries(assessments)
-      .map(([response, count]) => `${count} ${response.toLowerCase()}`)
+      .map(([response, count]) => [response.toLowerCase().replace(/^partially agree$/, "partially"), count] as const)
+      .sort(([left], [right]) => rank(left) - rank(right))
+      .map(([label, count]) => `${count} ${label}`)
       .join(" · ") || "None submitted";
+  const report = parseReport(notes);
   const entrance = useEntrance<HTMLDivElement>(open);
   if (!open) return null;
 
@@ -61,14 +67,12 @@ export function ConsensusFinalizeModal({
           if (event.key === "Escape" && !busy) onClose();
         }}
       >
-        <h2 id="consensus-finalize-title">
-          <Icon name="shield" />
-          Finalize consensus
-        </h2>
-        <p>
-          Once finalized, the consultation minutes will become read-only. The imaging report
-          requires a separate signature.
-        </p>
+        <header className="cx-chair-head">
+          <h2 id="consensus-finalize-title">Finalize consensus</h2>
+          <button type="button" aria-label="Close" onClick={onClose} disabled={busy}>
+            ×
+          </button>
+        </header>
         <dl className="cx-finalize-stats">
           <div>
             <dt>Participants</dt>
@@ -82,23 +86,35 @@ export function ConsensusFinalizeModal({
             <dd>{opinions}</dd>
           </div>
           <div>
-            <dt>Outline opinions</dt>
+            <dt>Assessments</dt>
             <dd>{assessmentSummary}</dd>
           </div>
         </dl>
-        <Review s={session} />
-        <label>
-          Conclusion
-          <textarea
-            disabled={busy}
-            value={notes}
-            onChange={(event) => onNotesChange(event.target.value)}
-            rows={5}
-            placeholder="Record the panel conclusion for the electronic chart…"
-          />
-        </label>
+        {report ? (
+          <dl className="cx-finalize-stats">
+            <div>
+              <dt>Agreed diagnosis</dt>
+              <dd>{report.values.diagnosis}</dd>
+            </div>
+            <div>
+              <dt>Agreed treatment decision</dt>
+              <dd>{report.values.treatment}</dd>
+            </div>
+          </dl>
+        ) : (
+          <label>
+            Conclusion
+            <textarea
+              disabled={busy}
+              value={notes}
+              onChange={(event) => onNotesChange(event.target.value)}
+              rows={5}
+              placeholder="Record the panel conclusion for the electronic chart…"
+            />
+          </label>
+        )}
         <label className="cx-dialog-field">
-          Current password
+          Confirm your identity
           <input
             type="password"
             disabled={busy}
@@ -107,6 +123,9 @@ export function ConsensusFinalizeModal({
             onChange={(event) => setPassword(event.target.value)}
           />
         </label>
+        <p className="cx-chair-warning">
+          <strong>Once finalized, the consultation minutes become read-only.</strong>
+        </p>
         {error && (
           <p className="form-error" role="alert">
             {error}

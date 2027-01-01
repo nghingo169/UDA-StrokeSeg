@@ -13,6 +13,9 @@ import type {
 import type { ApiStudyRecord } from "../../hooks/useStudies";
 import { Icon } from "../shared/WorkspacePrimitives";
 import "./panel.css";
+import "./chair-dialogs.css";
+import "./invite-dialog.css";
+import "./secretary-dialog.css";
 
 import { Dialog } from "../shared/Dialog";
 export { Dialog };
@@ -187,49 +190,82 @@ export function Invite({ s, update, close }: Props & { close: () => void }) {
       .then(setData)
       .catch((e) => setError(e.message));
   }, [s.id]);
-  const candidates = data?.clinicians.filter(
-    (c) =>
-      ![...s.members, ...(s.invited || [])].some((m) => m.user_id === c.id) &&
-      c.display_name.toLowerCase().includes(q.toLowerCase()),
-  );
+  const roleLabels: Record<string, string> = {
+    physician: "Stroke physician",
+    radiologist: "Radiologist",
+    hod: "Head of Department",
+    it: "IT",
+  };
+  const query = q.trim().toLowerCase();
+  const candidates = data?.clinicians
+    .map((c) => ({
+      ...c,
+      department: (c as { department?: string | null }).department || roleLabels[c.role] || c.role,
+    }))
+    .filter((c) => `${c.display_name} ${c.department}`.toLowerCase().includes(query));
   return (
     <Dialog title="Invite clinician" close={close}>
-      <div className="cx-panel-fields">
-        <label className="cx-invite-search">
+      <div className="cx-invite-dialog">
+        <div className="cx-invite-search">
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <circle cx="7" cy="7" r="4.5" />
+            <path d="m10.5 10.5 3 3" />
+          </svg>
           <input
             type="search"
-            placeholder="Search by name"
-            aria-label="Search by name"
+            className="cx-invite-query"
+            placeholder="Search doctor by name or department"
+            aria-label="Search doctor by name or department"
             value={q}
             onChange={(e) => search(e.target.value)}
           />
-        </label>
-        {data && !data.signed && (
-          <small>A signed report is required to invite a Stroke Physician.</small>
-        )}
-        <div className="cx-panel-candidates">
-          {!data && !error && "Loading clinicians…"}
-          {candidates?.length === 0 && "No available clinicians."}
-          {candidates?.map((c) => (
-            <label key={c.id}>
-              <input
-                type="checkbox"
-                checked={ids.includes(c.id)}
-                disabled={busy || (!data?.signed && c.role === "physician")}
-                onChange={(e) =>
-                  setIds(e.target.checked ? [...ids, c.id] : ids.filter((id) => id !== c.id))
-                }
-              />
-              {c.display_name} · {c.role}
-            </label>
-          ))}
         </div>
+        <div className="cx-invite-list">
+          {!data && !error && <p>Loading clinicians…</p>}
+          {candidates?.length === 0 && <p>No available clinicians.</p>}
+          {candidates?.map((c) => {
+            const member = s.members.some((m) => m.user_id === c.id);
+            const invited = !member && !!s.invited?.some((m) => m.user_id === c.id);
+            const added = member || invited;
+            const blocked = !added && !data?.signed && c.role === "physician";
+            const checked = !added && ids.includes(c.id);
+            const status = added ? "Added" : blocked ? "Not available" : checked ? "Selected" : "Select";
+            const note = invited ? " · already invited" : member ? " · already a member" : "";
+            const letters = c.display_name.trim().replace(/^Dr\.?\s+/i, "").split(/\s+/).slice(0, 3)
+              .map((part) => part[0]).join("").toUpperCase();
+            return (
+              <label key={c.id} className="cx-invite-row">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  disabled={busy || added || blocked}
+                  onChange={(e) =>
+                    setIds(e.target.checked ? [...ids, c.id] : ids.filter((id) => id !== c.id))
+                  }
+                />
+                <span className="cx-invite-avatar" aria-hidden="true">{letters}</span>
+                <span className="cx-invite-name">
+                  <strong>{c.display_name}</strong>
+                  <small>{c.department}{note}</small>
+                </span>
+                <span className="cx-invite-status" data-status={status}>{status}</span>
+              </label>
+            );
+          })}
+        </div>
+        {data && !data.signed && (
+          <p className="cx-chair-warning">
+            Stroke physicians can only be invited once the case report is signed. This case is not
+            signed yet.
+          </p>
+        )}
         {error && <p role="alert">{error}</p>}
         <div className="cx-panel-buttons">
-          <button disabled={busy} onClick={close}>
+          <button type="button" disabled={busy} onClick={close}>
             Cancel
           </button>
           <button
+            type="button"
             className="primary-button"
             disabled={!ids.length || busy}
             onClick={async () => {
@@ -250,6 +286,9 @@ export function Invite({ s, update, close }: Props & { close: () => void }) {
             {busy ? "Sending…" : "Send invitation"}
           </button>
         </div>
+        <button type="button" className="cx-invite-close" aria-label="Close" disabled={busy} onClick={close}>
+          <Icon name="x" size={16} />
+        </button>
       </div>
     </Dialog>
   );
@@ -387,7 +426,6 @@ export function People({
       </section>
       {chair && (
         <div className="meeting-invites">
-          <button onClick={() => show("invite")}>Invite clinician</button>
           <button onClick={() => show("external")}>Add external participant</button>
         </div>
       )}
@@ -396,35 +434,39 @@ export function People({
         <Invite s={s} update={update} close={() => show("")} />, dialogHost
       )}
       {chair && dialogHost && dialog === "secretary" && createPortal(
-        <Dialog title="Assign secretary" close={() => show("")}>
-          <div className="cx-panel-fields">
-            <label>
-              Secretary
-              <select value={secretary} onChange={(event) => chooseSecretary(event.target.value)}>
-                {secretaryCandidates.map((m) => (
-                    <option key={m.user_id} value={m.user_id}>
-                      {m.display_name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            {s.secretary_id && (
-              <p>
-                Current secretary ·{" "}
-                {s.members.find((m) => m.user_id === s.secretary_id)?.display_name}
-              </p>
-            )}
+        <Dialog title="Assign as secretary" close={() => show("")}>
+          <div className="cx-secretary">
+            <button
+              type="button"
+              className="cx-secretary-close"
+              aria-label="Close"
+              disabled={busy}
+              onClick={() => show("")}
+            >
+              <Icon name="x" size={16} />
+            </button>
+            <p>
+              {s.members.find((m) => m.user_id === secretary)?.display_name} will record opinions on
+              behalf of external participants.
+            </p>
+            <p className="cx-secretary-note">
+              Each session has one secretary.
+              {s.secretary_id &&
+                s.secretary_id !== secretary &&
+                ` ${s.members.find((m) => m.user_id === s.secretary_id)?.display_name || "The current secretary"} becomes a member.`}
+            </p>
             {error && <p role="alert">{error}</p>}
             <div className="cx-panel-buttons">
-              <button onClick={() => show("")}>Cancel</button>
+              <button type="button" disabled={busy} onClick={() => show("")}>
+                Cancel
+              </button>
               <button
-                disabled={
-                  busy ||
-                  !secretaryCandidates.some((m) => m.user_id === secretary)
-                }
+                type="button"
+                className="primary-button"
+                disabled={busy || !secretaryCandidates.some((m) => m.user_id === secretary)}
                 onClick={() => save({ action: "secretary", target: secretary })}
               >
-                Assign secretary
+                {busy ? "Assigning…" : "Assign secretary"}
               </button>
             </div>
           </div>

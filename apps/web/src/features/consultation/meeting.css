@@ -448,7 +448,12 @@
     font: var(--ds-type-data);
     color: var(--ds-text-secondary);
   }
-  & .meeting-message-meta time {
+  & .meeting-messages .meeting-notice {
+    text-align: center;
+    font: var(--ds-type-data);
+    color: var(--ds-text-secondary);
+  }
+  & :is(.meeting-message-meta, .meeting-notice) time {
     flex: none;
     font: inherit;
     font-variant-numeric: tabular-nums slashed-zero;

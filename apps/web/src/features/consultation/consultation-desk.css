@@ -928,3 +928,231 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Assign chair and invitation dialogs */
+.consult-desk .desk-drawer:has(.desk-sketch, .desk-sketch-form) {
+  padding: var(--ds-space-24);
+  border-color: var(--ds-selection-edge);
+  border-radius: var(--ds-radius-panel);
+}
+.consult-desk .desk-sketch {
+  display: grid;
+  gap: var(--pad);
+  margin-top: var(--pad);
+}
+.consult-desk .desk-drawer form.desk-sketch-form {
+  gap: var(--pad);
+  margin-top: var(--pad);
+}
+.consult-desk .desk-box {
+  padding: var(--pad);
+  background: var(--ds-canvas);
+  border: var(--line);
+  border-radius: var(--ds-radius-control);
+}
+.consult-desk dl.desk-facts {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.consult-desk .desk-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--pad);
+  padding-block: var(--ds-space-12);
+}
+.consult-desk .desk-facts > div + div {
+  border-top: var(--line);
+}
+.consult-desk .desk-facts dd {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.consult-desk .desk-field {
+  display: grid;
+  gap: var(--unit);
+  font: var(--ds-type-label);
+  color: var(--muted);
+}
+.consult-desk .desk-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--unit);
+}
+.consult-desk .desk-person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+  min-height: var(--ds-control-min);
+  padding-inline: var(--ds-space-12);
+  background: var(--ds-surface-raised);
+  border-radius: var(--ds-radius-control);
+  color: var(--ds-text);
+}
+.consult-desk .desk-drawer .desk-person button {
+  min-height: 24px;
+  width: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.consult-desk .desk-drawer .desk-people select {
+  appearance: none;
+  width: auto;
+  padding-inline: var(--ds-space-12);
+  border-color: var(--ds-selection-edge);
+  cursor: pointer;
+}
+
+/* Assign chair dialog: compact layout. Scoped by .desk-assign, not .desk-drawer:
+   the shared Dialog does not carry that class. */
+.consult-desk dialog:has(.desk-assign) {
+  box-sizing: border-box;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: var(--ds-space-24);
+}
+.consult-desk dialog:has(.desk-assign) :is(h1, h2) {
+  margin: 0;
+  padding-right: 40px;
+  font-size: 20px;
+  line-height: 32px;
+}
+.consult-desk form.desk-assign {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-16);
+  margin: var(--ds-space-16) 0 0;
+  font-size: 14px;
+}
+.consult-desk .desk-assign .desk-close {
+  position: absolute;
+  top: var(--ds-space-24);
+  right: var(--ds-space-24);
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.consult-desk .desk-assign .desk-box {
+  padding: var(--ds-space-12) var(--ds-space-16);
+}
+.consult-desk .desk-assign h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.consult-desk .desk-assign .desk-facts > div {
+  align-items: baseline;
+  padding-block: var(--ds-space-8);
+  font-size: 14px;
+}
+.consult-desk .desk-assign .desk-facts dt {
+  flex: none;
+  color: var(--muted);
+}
+.consult-desk .desk-assign .desk-facts > div:last-child {
+  padding-bottom: 0;
+}
+.consult-desk .desk-assign .desk-field {
+  gap: var(--ds-space-8);
+  margin: 0;
+}
+.consult-desk .desk-assign .desk-field select {
+  width: 100%;
+  margin: 0;
+}
+.consult-desk .desk-assign .desk-people {
+  align-items: center;
+  gap: var(--ds-space-8);
+}
+.consult-desk .desk-assign > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.consult-desk .desk-assign .desk-person {
+  min-height: 32px;
+  padding-inline: var(--ds-space-8);
+  font-size: 13px;
+}
+.consult-desk .desk-assign .desk-person button {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.consult-desk .desk-assign .desk-people select {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 68px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--ds-space-8);
+  border: 1px solid var(--ds-action-bg);
+  border-radius: var(--ds-radius-control);
+  font-size: 13px;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+}
+.consult-desk .desk-assign .desk-assign-actions {
+  gap: var(--ds-space-8);
+  margin: 0;
+}
+
+/* A shared app style sizes and outlines every button in the dialog, so these
+   small controls need !important to stay small. */
+.consult-desk .desk-assign .desk-person {
+  height: 32px !important;
+  min-height: 32px !important;
+  gap: 4px !important;
+  padding-block: 0 !important;
+}
+.consult-desk .desk-assign .desk-person button,
+.consult-desk .desk-assign .desk-close {
+  min-width: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.consult-desk .desk-assign .desk-person button {
+  width: 18px !important;
+  height: 18px !important;
+  min-height: 0 !important;
+  color: var(--muted) !important;
+}
+.consult-desk .desk-assign .desk-close {
+  width: 32px !important;
+  height: 32px !important;
+  min-height: 0 !important;
+}
+.consult-desk .desk-assign .desk-person button:focus-visible,
+.consult-desk .desk-assign .desk-close:focus-visible {
+  outline: 2px solid var(--ds-focus-ring) !important;
+}
+.consult-desk .desk-assign .desk-people select {
+  height: 32px !important;
+  min-height: 32px !important;
+  min-width: 0 !important;
+}
+/* Own chevron so it can sit further from the right edge. */
+.consult-desk .desk-assign .desk-field > select {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  padding-right: 44px !important;
+  background-image:
+    linear-gradient(45deg, transparent 40%, currentColor 40% 60%, transparent 60%),
+    linear-gradient(135deg, transparent 40%, currentColor 40% 60%, transparent 60%) !important;
+  background-position:
+    right 23px center,
+    right 17px center !important;
+  background-size: 6px 6px !important;
+  background-repeat: no-repeat !important;
+}

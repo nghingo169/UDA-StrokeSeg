@@ -25,7 +25,11 @@ Thumbs.db
 repo_structure.txt
 .claude-replay.*
 .tmp-*
-
+.agents/skills
+.codex
+.impeccable
+.env.example
+.reading-fullscreen-1920.png
 # Python
 __pycache__/
 *.py[cod]

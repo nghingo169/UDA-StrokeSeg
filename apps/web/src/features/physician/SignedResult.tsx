@@ -1,3 +1,4 @@
+import { ClinicalNoteText } from "@/features/radiologist/NoteLayout";
 import {downloadSignedReport} from "../../services/workspaceApi";
 import { ReportCorrespondence } from "../shared/ReportCorrespondence";
 import { useState, useEffect } from "react";
@@ -76,7 +77,7 @@ export function SignedResult({
         <div className="ph-summary">
           <section>
             <h3>Radiologist findings and impression</h3>
-            <p>{s.clinical_note || "No signed note recorded."}</p>
+            <ClinicalNoteText text={s.clinical_note ?? undefined} />
           </section>
           <section>
             <h3>Final measurements</h3>

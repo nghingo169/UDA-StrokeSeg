@@ -1,4 +1,6 @@
+import { ClinicalNoteText } from "@/features/radiologist/NoteLayout";
 import { LoadingScreen } from "./features/shared/LoadingScreen";
+import "./session-lock.css";
 import {
   Icon, PageIntro, PagePager, PriorityBadge,
   StationBar, displayCell, displayDateCell, formatOnset, serviceReadout, type NotifyFn,
@@ -769,7 +771,7 @@ function SubWorkspaceView({
           <Icon name="lock" size={14} /> Released {lockedReport[4]}. Corrections are issued as new versions.
         </p>
         <h3>Impression</h3>
-        <p>{resolvedStudy?.clinicalNote || "No signed note recorded."}</p>
+        <ClinicalNoteText text={resolvedStudy?.clinicalNote ?? undefined} />
         <p>
           {resolvedStudy
             ? `${resolvedStudy.measurementAvailable ? `Released volume ${resolvedStudy.volume.toFixed(2)} mL.` : "No archived measurements."} Signed by ${resolvedStudy.signer}.`
@@ -1586,14 +1588,23 @@ function SessionLockOverlay({
 
   return (
     <div className="session-lock" role="dialog" aria-modal="true" aria-labelledby="lock-title">
-      <div className="session-lock-card" ref={ref}>
-        <span className="modal-icon">
-          <Icon name="lock" />
+      <div className="lock-panel" ref={ref}>
+        <span className="lock-panel-icon">
+          <Icon name="lock" size={26} />
         </span>
-        <h2 id="lock-title">Session locked</h2>
-        <p>
-          Locked after 15 minutes without activity. Sign in again to continue as {displayName(role, profile)}.
-        </p>
+        <div>
+          <h2 id="lock-title">Session locked</h2>
+          <p>
+            No activity for 15 minutes. Sign in again to continue as <strong>{displayName(role, profile)}</strong>.
+          </p>
+        </div>
+        <div className="lock-panel-timer" data-ending={remaining <= 60000}>
+          <span>Session ends in</span>
+          <time>
+            {String(Math.floor(remaining / 60000)).padStart(2, "0")}:
+            {String(Math.floor((remaining % 60000) / 1000)).padStart(2, "0")}
+          </time>
+        </div>
         {error && (
           <p className="auth-error" role="alert">
             {error}
@@ -1607,10 +1618,6 @@ function SessionLockOverlay({
         >
           {SSO_START_URL ? "Continue with hospital SSO" : "Sign in"}
         </button>
-        <small>
-          Session ends in {String(Math.floor(remaining / 60000)).padStart(2, "0")}:
-          {String(Math.floor((remaining % 60000) / 1000)).padStart(2, "0")}
-        </small>
       </div>
     </div>
   );
@@ -1667,5 +1674,3 @@ function AccountSettingsView({
 }
 
 export default App;
-
-

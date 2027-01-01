@@ -139,8 +139,9 @@ async function station(page, study) {
     .toContainText(study.inference_checkpoint.slice(0, 12));
   await expect(page.locator(".station-metrics .clinical-volume"))
     .toHaveText(study.volume.toFixed(2) + " mL");
-  const lines = note.locator(".rad-note-box.findings .rad-note-lines");
-  await expect(lines).toContainText("Diffusion");
+  const lines = note.locator(".note-layout");
+  await expect(lines.locator('[data-field="Diffusion"][data-recorded="true"]').first()).toContainText("Structure, DWI/ADC");
+  await expect(lines.locator("h3")).toHaveText(["1. Detection", "2. Description", "3. Diagnosis", "4. Decision"]);
   return lines.innerText();
 }
 

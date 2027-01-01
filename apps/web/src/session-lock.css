@@ -1,0 +1,39 @@
+.session-lock { display: flex; align-items: center; justify-content: center; padding: 24px; overflow: auto; }
+.lock-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+  box-sizing: border-box;
+  padding: 32px;
+  border: 1px solid var(--ds-divider);
+  border-radius: 16px;
+  background: var(--ds-surface);
+  color: var(--ds-text);
+  text-align: center;
+}
+.lock-panel-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--ds-selection-fill);
+  color: var(--ds-action-bg);
+}
+.lock-panel h2 { margin: 0; font-size: 24px; font-weight: 700; }
+.lock-panel p { margin: 8px 0 0; line-height: 1.5; color: var(--ds-text-secondary); }
+.lock-panel p strong { color: var(--ds-text); }
+.lock-panel p.auth-error { color: var(--ds-status-critical); }
+.lock-panel-timer {
+  align-self: stretch;
+  padding: 12px;
+  border-block: 1px solid var(--ds-divider);
+}
+.lock-panel-timer span { display: block; color: var(--ds-text-secondary); }
+.lock-panel-timer time { display: block; font-size: 36px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lock-panel-timer[data-ending="true"] time { color: var(--ds-status-critical); }
+.lock-panel > button { align-self: stretch; min-height: 48px; margin: 0; }

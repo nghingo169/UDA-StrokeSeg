@@ -1209,3 +1209,92 @@
   border-radius:var(--ds-radius-control);
   font-size:13px;
 }
+
+/* Reading station tool rail: same look as the consultation room rail (meeting.css). */
+.radiologist-portal.reading-mode .sketch-tools-rail :is(.rad-edit-tools, .station-tool-menu) > button,
+.radiologist-portal.reading-mode .sketch-tools-rail > .station-reset {
+  min-height: var(--workspace-control, var(--ds-control-min));
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-surface-raised);
+  color: var(--ds-text);
+}
+.radiologist-portal.reading-mode .rad-edit-tools > button { font-size: var(--text-xs); }
+.radiologist-portal.reading-mode .sketch-tools-rail :is(.rad-edit-tools, .station-tool-menu) > button:not(:disabled):hover,
+.radiologist-portal.reading-mode .sketch-tools-rail > .station-reset:not(:disabled):hover {
+  background: var(--ds-selected-bg);
+  border-color: transparent;
+}
+.radiologist-portal.reading-mode .sketch-tools-rail .rad-edit-tools > button[aria-pressed="true"],
+.radiologist-portal.reading-mode .sketch-tools-rail .station-tool-menu > button[aria-expanded="true"] {
+  background: var(--ds-selection-fill);
+  border-color: transparent;
+  color: var(--ds-text);
+}
+.radiologist-portal.reading-mode .sketch-tools-rail button:disabled {
+  opacity: .55;
+  color: var(--ds-text-secondary);
+  cursor: not-allowed;
+}
+@media (min-width: 1101px) {
+  .radiologist-portal.reading-mode .sketch-tools-rail {
+    padding: var(--ds-space-12) var(--ds-space-8) var(--ds-space-12) 0;
+  }
+  .radiologist-portal.reading-mode .station-tool-menu > button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--ds-space-8);
+  }
+  .radiologist-portal.reading-mode .station-tool-menu > button span { margin-left: auto; }
+  .radiologist-portal.reading-mode .station-tool-menu .station-flyout {
+    position: static;
+    width: auto;
+    max-height: clamp(114px, 100dvh - 580px, 320px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    margin: var(--ds-space-4) 0 0 var(--ds-space-8);
+    padding: 0 0 0 var(--ds-space-8);
+    background: transparent;
+    border: 0;
+    border-left: 1px solid var(--ds-divider);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .radiologist-portal.reading-mode .station-tool-menu .station-flyout strong { display: none; }
+  .radiologist-portal.reading-mode .station-tool-menu .station-flyout button {
+    white-space: normal;
+    text-align: left;
+    border-color: transparent;
+    font-size: var(--text-xs);
+  }
+  .radiologist-portal.reading-mode .station-tool-menu .station-flyout input[type="range"] { max-width: 100%; }
+}
+@media (max-width: 390px), (pointer: coarse) {
+  .radiologist-portal.reading-mode .sketch-tools-rail :is(.rad-edit-tools, .station-tool-menu) > button,
+  .radiologist-portal.reading-mode .sketch-tools-rail > .station-reset { min-height: var(--ds-control-touch); }
+}
+
+/* Compact worklist: one full-width triage card, flat study rows. */
+.radiologist-portal .rad-triage { grid-template-columns: minmax(0, 1fr); }
+.radiologist-portal .rad-worklist-controls :is(.rad-tabs button, .rad-sort-menu summary, .rad-worklist-search > input) {
+  min-height: 40px;
+  height: 40px;
+}
+.radiologist-portal .rad-work-grid .rad-table-scroll :is(th, td) { padding: 10px var(--ds-space-8); }
+.radiologist-portal .rad-work-grid .rad-study-select {
+  display: block;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--rad-text);
+  font-weight: 600;
+  text-align: left;
+}
+.radiologist-portal .rad-work-grid .rad-study-select:focus-visible { outline: 2px solid var(--rad-accent); outline-offset: 2px; }
+.radiologist-portal .rad-work-grid .rad-study-select + small { padding-top: 2px; }
+@media (pointer: coarse) {
+  .radiologist-portal .rad-worklist-controls :is(.rad-tabs button, .rad-sort-menu summary, .rad-worklist-search > input) { height: 44px; }
+}

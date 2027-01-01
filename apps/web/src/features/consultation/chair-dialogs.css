@@ -1,0 +1,144 @@
+/* Chair dialogs: Finalize consensus and Invite clinician */
+.cx-chair-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-12);
+}
+.cx-chair-head h2 { margin: 0; font-size: 20px; }
+body .consensus-finalize-modal .cx-chair-head button {
+  min-height: var(--ds-control-min);
+  width: var(--ds-control-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ds-text);
+  font-size: 22px;
+}
+body .consensus-finalize-modal {
+  display: grid;
+  gap: var(--ds-space-16);
+  padding: var(--ds-space-16);
+}
+body .consensus-finalize-modal :is(p, dl, dd) { margin: 0; }
+body .consensus-finalize-modal .cx-finalize-stats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding-inline: var(--ds-space-16);
+  background: var(--ds-canvas);
+  border: 1px solid var(--ds-divider);
+  border-radius: var(--ds-radius-control);
+}
+body .consensus-finalize-modal .cx-finalize-stats > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-space-12);
+  padding: var(--ds-space-12) 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+body .consensus-finalize-modal .cx-finalize-stats > div + div { border-top: 1px solid var(--ds-divider); }
+body .consensus-finalize-modal .cx-finalize-stats dt { color: var(--ds-text-secondary); }
+body .consensus-finalize-modal .cx-finalize-stats dd { text-align: right; }
+body .consensus-finalize-modal label {
+  display: grid;
+  gap: var(--ds-space-8);
+  color: var(--ds-text-secondary);
+}
+body .consensus-finalize-modal :is(textarea, input[type=password]) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--ds-space-12);
+  resize: none;
+}
+body .consensus-finalize-modal .modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ds-space-8);
+  margin: 0;
+}
+body .consensus-finalize-modal .modal-actions button {
+  min-height: var(--ds-control-min);
+  padding-inline: var(--ds-space-16);
+}
+
+.cx-chair-warning {
+  margin: 0;
+  padding: var(--ds-space-12) var(--ds-space-16);
+  border: 1px solid var(--ds-status-warning);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-status-warning-bg);
+  color: var(--ds-text);
+}
+
+dialog:has(.cx-invite-dialog) { width: min(580px, calc(100vw - 32px)); }
+.cx-invite-dialog { display: grid; gap: var(--ds-space-16); }
+.cx-invite-dialog .cx-invite-query {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--ds-control-min);
+  padding-inline: var(--ds-space-12);
+  background: var(--ds-canvas);
+  border: 1px solid var(--ds-divider);
+  border-radius: var(--ds-radius-control);
+  color: var(--ds-text);
+}
+.cx-invite-list {
+  max-height: min(320px, 40dvh);
+  overflow-y: auto;
+  padding-inline: var(--ds-space-16);
+  border: 1px solid var(--ds-divider);
+  border-radius: var(--ds-radius-control);
+}
+.cx-invite-dialog .cx-invite-row {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ds-space-12);
+  padding-block: var(--ds-space-12);
+  cursor: pointer;
+}
+.cx-invite-dialog .cx-invite-row + .cx-invite-row { border-top: 1px solid var(--ds-divider); }
+.cx-invite-dialog .cx-invite-row:has(input:disabled) { cursor: default; }
+.cx-invite-dialog .cx-invite-row > input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.cx-invite-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ds-surface-raised);
+  font-size: 12px;
+  font-weight: 600;
+}
+.cx-invite-name { display: grid; flex: 1; min-width: 0; color: var(--ds-text); }
+.cx-invite-name small { color: var(--ds-text-secondary); }
+.cx-invite-status {
+  flex: none;
+  padding: var(--ds-space-4) var(--ds-space-12);
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-surface-raised);
+  color: var(--ds-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.cx-invite-status[data-status="Select"] { background: transparent; border-color: var(--ds-divider); }
+.cx-invite-status[data-status="Selected"] {
+  background: var(--ds-selection-fill);
+  border-color: var(--ds-selection-edge);
+}
+.cx-invite-row > input:focus-visible ~ .cx-invite-status {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: 2px;
+}
+.cx-invite-dialog .cx-panel-buttons { display: flex; justify-content: flex-end; gap: var(--ds-space-8); }

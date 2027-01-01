@@ -283,7 +283,7 @@ async function render(browser, role, state, media) {
           if (role === "it")
             assert.equal(await p.getByText(/Request consultation|Sign report/).count(), 0);
           if (role === "radiologist" && label.includes("Worklist"))
-            await p.getByText("Triage by urgency", { exact: false }).first().waitFor();
+            await p.getByText("Time-critical queue", { exact: false }).first().waitFor();
           if(process.env.PAGE_AUDIT) {
             if(zoom>1)await p.evaluate(()=>{
               const identity=document.querySelector(".rad-user strong");

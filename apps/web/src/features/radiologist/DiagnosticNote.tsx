@@ -1,3 +1,4 @@
+import { NoteLayout, needsReview, noteLine, type NoteRow } from "./NoteLayout";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { gsap } from "gsap";
 import { createPortal } from "react-dom";
@@ -8,7 +9,6 @@ import {
   ASPECTS_REGIONS,
   ESTIMATED_STAGE_LABELS,
   diagnosticAlerts,
-  findingNeedsReview,
   parseDiagnosticNote,
   serializeDiagnosticNote,
   studyDiagnosticStage,
@@ -161,38 +161,6 @@ export function parseAssessmentFromFreeText(
   return next;
 }
 
-const reportFields = {
-  Findings: {
-    Lesion: ["Location","Number","Size","Structure","Diffusion","FLAIR","Margins","Enhancement","Invasion","Mass effect"],
-    Hemispheres: ["Right","Left"].flatMap(side => ["frontal","parietal","temporal","occipital"].map(lobe => side+" "+lobe+" lobe")),
-    "Deep structures": ["Basal ganglia","Thalami","Internal capsules","Corpus callosum"],
-    "Posterior fossa": ["Brainstem","Cerebellum"],
-    "Ventricles and spaces": ["Ventricles","Midline","Sulci and cisterns","Extra-axial spaces"],
-    "Vessels and hemorrhage": ["Vessels","Hemorrhage"],
-    "Skull base and surroundings": ["Sella and pituitary","Orbits","Sinuses and mastoids","Skull and scalp","Other findings"],
-  },
-  Impression: {Diagnosis:["Diagnosis","Complications","Stage","Severity","Differential diagnosis"]},
-  Recommendation: {Decision:["Further investigations","Intervention","Follow-up"]},
-};
-
-function noteLine(line: string, section: NoteSection) {
-  const bullet = line.match(/^(\s*•\s*)(.*)$/);
-  const marker = bullet?.[1] ?? "";
-  const content = bullet?.[2] ?? line;
-  if (section === "Findings") {
-    const divider = content.indexOf(":");
-    if (divider > -1) {
-      const label = content.slice(0, divider).trim();
-      return {
-        prefix: `${marker}${label}: `,
-        label,
-        value: content.slice(divider + 1).trimStart(),
-      };
-    }
-  }
-  return { prefix: marker, label: "", value: content };
-}
-
 export function DiagnosticNote({
   study,
   value,
@@ -205,7 +173,6 @@ export function DiagnosticNote({
   active = true,
   disabled,
   saveStatus,
-  generated,
   children,
 }: {
   study: LiveStudy;
@@ -237,6 +204,7 @@ export function DiagnosticNote({
     section: NoteSection;
     index: number;
     draft?: string;
+    field?: string;
   } | null>(null);
   const editorRef = useRef<HTMLDivElement>(null);
 
@@ -342,12 +310,12 @@ export function DiagnosticNote({
     if (JSON.stringify(parsed) !== JSON.stringify(latestAssessment.current)) onAssessmentChange(parsed);
   };
 
-  const updateLine = (section: NoteSection, index: number, text: string) => {
+  const updateLine = (section: NoteSection, index: number, text: string, field?: string) => {
     const lines = noteLines(section, latestNote.current);
     const existing = lines[index];
     if (existing == null && (!text.trim() || /^[^:\n]+:\s*$/.test(text))) return;
-    const { prefix, label } = noteLine(existing ?? "• ", section);
-    const remove = !text.trim() && !label;
+    const { prefix, label } = noteLine(existing ?? (field ? "• " + field + ": " : "• "), section);
+    const remove = !text.trim() && (!label || Boolean(field));
     if (remove) lines.splice(index, 1);
     else lines[index] = `${prefix}${text.trim().replace(/\r?\n/g, "\n• ")}`;
     update(section, lines.join("\n"), remove ? undefined : lines[index]);
@@ -355,151 +323,81 @@ export function DiagnosticNote({
 
   const noteLines = (section: NoteSection, source = note) => source[section] ? source[section].split("\n") : [];
 
-  const startEdit = (section: NoteSection, index?: number, draft?: string) => {
+  const startEdit = (section: NoteSection, index?: number, draft?: string, field?: string) => {
     focused.current?.blur();
     setMicError("");
-    setEditing({ section, index: index ?? noteLines(section, latestNote.current).length, draft });
+    setEditing({ section, index: index ?? noteLines(section, latestNote.current).length, draft, field });
   };
 
-  const fieldPicker = (section: keyof typeof reportFields) => !consultation && (
-    <select className="rad-field-picker" aria-label={"Document 4D field in " + section}
-      disabled={disabled} value="" onChange={event => {
-        const label = event.target.value;
-        if (!label) return;
-        const index = noteLines(section,latestNote.current).findIndex(line =>
-          line.replace(/^[•\s-]*/, "").split(":")[0].trim().toLowerCase() === label.toLowerCase());
-        if (index >= 0) startEdit(section,index);
-        else startEdit(section,undefined,label + ": ");
-      }}>
-      <option value="">Document a 4D field…</option>
-      {Object.entries(reportFields[section]).map(([group,labels]) =>
-        <optgroup label={group} key={group}>{labels.map((label:string)=>
-          <option key={label} value={label}>{label}</option>)}</optgroup>)}
-    </select>
-  );
+  const displayNote = { ...note };
+  if (editing?.field && editing.index === noteLines(editing.section).length) {
+    displayNote[editing.section] = [...noteLines(editing.section), "• " + editing.field + ": "].join("\n");
+  }
 
-  const addLine = (section: "Findings" | "Impression" | "Recommendation") => (
-    <button
-      type="button"
-      className="rad-add-finding"
-      disabled={disabled}
-      onMouseDown={(event) => { if (editing) event.preventDefault(); }}
-      onClick={() => startEdit(section, undefined, "")}
-    >
-      + Add {section === "Findings" ? "finding" : section.toLowerCase()}
-    </button>
-  );
+  const renderEdit = (row: NoteRow) => {
+    const { section, index, caption: displayLabel, value, missing, key } = row;
+    const active = !missing && editing?.section === section && editing.index === index;
+    if (!active && key === "Other findings" && /^None recorded\.?$/.test(value.trim())) return null;
+    const placeholder = missing;
+    const text = active ? editing.draft ?? value : value;
+    return active ? (
+      <div
+        ref={editorRef}
+        className="rad-line-editor"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setEditing(null);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            focused.current = null;
+            setEditing(null);
+          }
+        }}
+      >
+        <textarea
+          autoFocus
+          aria-label={`Edit ${displayLabel || section} line ${index + 1}`}
+          data-section={section}
+          data-index={index}
+          value={text}
+          disabled={disabled}
+          rows={Math.max(2, Math.ceil(text.length / 48))}
+          onFocus={(event) => {
+            focused.current = event.currentTarget;
+            lastDictationLine.current = { section, index };
+          }}
+          onBlur={(event) => {
+            if (focused.current === event.currentTarget) focused.current = null;
+            if (editing.draft !== undefined) updateLine(section, index, text, editing.field);
+          }}
+          onChange={(event) => setEditing({ ...editing, draft: event.target.value })}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              if (editing.draft !== undefined) updateLine(section, index, text, editing.field);
+              focused.current = null;
+              setEditing(null);
+              if (event.ctrlKey || event.metaKey) onSubmit?.();
+            }
+          }}
+        />
+      </div>
+    ) : (
+      <button type="button" className={"note-pair rad-note-line-value" + (needsReview(row) ? " needs-review" : "")}
+        disabled={disabled} aria-label={`Edit ${displayLabel} line ${index + 1}: ${value}`}
+        onClick={() => startEdit(section, missing ? undefined : index, placeholder ? "" : undefined, missing ? key : undefined)}>
+        <span>{displayLabel}</span><span>{value.trim() || "Not recorded"}</span>
+      </button>
+    );
+  };
 
-  const renderLines = (section: NoteSection) => {
-    const lines = noteLines(section);
-    if (editing?.section === section && editing.index === lines.length) lines.push("• ");
-    return lines.map((line, index) => {
-      const { label, value: lineValue } = noteLine(line, section);
-      const active = editing?.section === section && editing.index === index;
-      const placeholder = label === "Other findings" && /^(None recorded\.?|)$/.test(lineValue.trim());
-      const displayLabel = label === "Diffusion" ? "Diffusion (DWI + ADC)" : label;
-      const needsReview = section === "Findings" && findingNeedsReview(line);
-      const editLine = () => startEdit(section, index, placeholder ? "" : undefined);
-      const editProps = {
-        disabled,
-        onMouseDown: (event: React.MouseEvent<HTMLButtonElement>) => {
-          if (editing) event.preventDefault();
-        },
-        onClick: editLine,
-        "aria-label": `Edit ${displayLabel || section} line ${index + 1}: ${lineValue}`,
-      };
-      if (placeholder && !active) {
-        return (
-          <button
-            type="button"
-            key={index}
-            className="rad-add-finding"
-            disabled={disabled}
-            onMouseDown={(event) => {
-              if (editing) event.preventDefault();
-            }}
-            onClick={editLine}
-          >
-            + Add finding
-          </button>
-        );
-      }
-      const text = active ? (editing.draft ?? lineValue) : lineValue;
-      const firstSentence =
-        section === "Impression" && index === 0 ? text.match(/^(.+?\.)(\s.+)$/) : null;
-      const lineContent = (
-        <>
-          {label && <span className="rad-note-line-label">{displayLabel}</span>}
-          {(section === "Impression" || section === "Recommendation") && (
-            <span className="rad-note-bullet" aria-hidden="true">
-              •
-            </span>
-          )}
-          <span>
-            {firstSentence ? (
-              <>
-                <strong>{firstSentence[1]}</strong>
-                {firstSentence[2]}
-              </>
-            ) : (
-              text.trim() || "Click to add text"
-            )}
-          </span>
-        </>
-      );
-      return (
-        <div className={`rad-note-line${active ? " is-editing" : ""}`} key={`${section}-${index}`}>
-          {active ? (
-            <div
-              ref={editorRef}
-              className="rad-line-editor"
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) setEditing(null);
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  event.preventDefault();
-                  focused.current = null;
-                  setEditing(null);
-                }
-              }}
-            >
-              <textarea
-                autoFocus
-                aria-label={`Edit ${displayLabel || section} line ${index + 1}`}
-                data-section={section}
-                data-index={index}
-                value={text}
-                disabled={disabled}
-                rows={Math.max(2, Math.ceil(text.length / 48))}
-                onFocus={(event) => {
-                  focused.current = event.currentTarget;
-                  lastDictationLine.current = { section, index };
-                }}
-                onBlur={(event) => {
-                  if (focused.current === event.currentTarget) focused.current = null;
-                  if (editing.draft !== undefined) updateLine(section, index, text);
-                }}
-                onChange={(event) => setEditing({ section, index, draft: event.target.value })}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                    event.preventDefault();
-                    if (editing.draft !== undefined) updateLine(section, index, text);
-                    focused.current = null;
-                    setEditing(null);
-                    if (event.ctrlKey || event.metaKey) onSubmit?.();
-                  }
-                }}
-              />
-            </div>
-          ) : (
-            <button type="button" className={`rad-note-line-value${needsReview ? " needs-review" : ""}`} {...editProps}>
-              {lineContent}
-            </button>
-          )}
-        </div>
-      );
-    });
+  const addLine = (section: NoteSection, key: string, caption: string) => {
+    const empty = key === "Other findings" ? noteLines(section).findIndex(line => /^• Other findings: None recorded\.?$/.test(line)) : -1;
+    return (
+    <button type="button" className="rad-add-finding" disabled={disabled}
+      onClick={() => empty < 0 ? startEdit(section, undefined, "", key) : startEdit(section, empty, "")}>+ Add {caption}</button>
+    );
   };
 
   const dictate = () => {
@@ -571,8 +469,8 @@ export function DiagnosticNote({
         ? spoken
         : `${current.slice(0, start)}${spoken}${current.slice(end)}`;
 
-      setEditing({ section, index, draft: next });
-      updateLine(section, index, next);
+      setEditing({ ...editing, section, index, draft: next });
+      updateLine(section, index, next, editing?.field);
       const targetLabel =
         section === "Findings"
           ? noteLine(latestNote.current[section].split("\n")[index] ?? "", section).label
@@ -628,7 +526,7 @@ export function DiagnosticNote({
         {micError ||
           (listening
             ? "Listening…"
-            : `${editing?.draft !== undefined ? "Editing" : saveStatus}`)}
+            : /^saved/i.test(saveStatus) ? "" : saveStatus)}
       </span>
       <button
         type="button"
@@ -645,10 +543,12 @@ export function DiagnosticNote({
     </div>
   );
 
-  return (
-    <div className="rad-note-editor">
-      {!consultation && <section
-        className={`rad-critical-card${sentAt ? " is-sent" : showCritical ? " is-detected" : ""}`}
+  // A detected or recorded alert stays on top; manual flagging is a quiet link under the note.
+  const criticalOnTop = showCritical || Boolean(sentAt) || isDismissed;
+  const criticalCard = !consultation && (
+    <section
+        className={criticalOnTop || manualCompose
+          ? `rad-critical-card${sentAt ? " is-sent" : showCritical ? " is-detected" : ""}` : "rad-critical-idle"}
         aria-label="Critical finding review"
         onKeyDown={(event) => {
           if (event.key === "Escape" && manualCompose && !sendingAlert) {
@@ -712,64 +612,15 @@ export function DiagnosticNote({
           </button>
         )}
         {alertError && <p className="rad-critical-error" role="alert">{alertError}</p>}
-      </section>}
-      {children}
-      <div className="rad-note-boxes">
-        {consultation && note.Technique && (
-          <div className="rad-note-box">
-            <h3>Technique</h3>
-            <div className="rad-note-lines">{renderLines("Technique")}</div>
-          </div>
-        )}
-        <div className="rad-note-box findings">
-          <h3>Findings</h3>
-          <div className="rad-note-lines">{renderLines("Findings")}</div>
-          {fieldPicker("Findings")}
-          {consultation && !noteLines("Findings").some(line => {
-            const { label, value } = noteLine(line, "Findings");
-            return label === "Other findings" && /^(None recorded\.?|)$/.test(value.trim());
-          }) && addLine("Findings")}
-          {note.Findings !== generated.Findings && (
-            <button
-              className="rad-note-reset"
-              type="button"
-              disabled={disabled}
-              onClick={() => update("Findings", generated.Findings)}
-            >
-              Reset to original version
-            </button>
-          )}
-        </div>
-        {(["Impression"] as const).map((section) => (
-          <div key={section} className={`rad-note-box ${section.toLowerCase()}`}>
-            <div className="rad-note-box-heading">
-              <h3>{section}</h3>
-              {note[section] !== generated[section] && (
-                <button
-                  className="rad-note-reset"
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => update(section, generated[section])}
-                >
-                  Reset to original version
-                </button>
-              )}
-            </div>
-            <div className="rad-note-lines">{renderLines(section)}</div>
-          {fieldPicker(section)}
-            {addLine(section)}
-          </div>
-        ))}
-      </div>
+    </section>
+  );
 
-      <section className="station-recommendation">
-        <h3>Recommendation</h3>
-        <div className="rad-note-lines" role="list" aria-label="Recommendations">
-          {renderLines("Recommendation")}
-        </div>
-        {fieldPicker("Recommendation")}
-        {addLine("Recommendation")}
-      </section>
+  return (
+    <div className="rad-note-editor">
+      {criticalOnTop && criticalCard}
+      {children}
+      <NoteLayout note={displayNote} renderEdit={renderEdit} add={addLine} />
+      {!criticalOnTop && criticalCard}
 
       {footerTarget ? createPortal(noteFoot, footerTarget) : noteFoot}
     </div>

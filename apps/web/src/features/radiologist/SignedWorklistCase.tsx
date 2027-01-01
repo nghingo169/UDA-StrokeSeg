@@ -1,3 +1,4 @@
+import { ClinicalNoteText } from "./NoteLayout";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { CornerstoneMaskViewer } from "@/features/shared/WorkspacePrimitives";
 import type { LiveStudy } from "@/hooks/useStudies";
@@ -8,15 +9,6 @@ const Thread = lazy(() => import("../shared/ReportCorrespondence").then(m => ({d
 export function reportDate(value: string) {
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? date.toLocaleString("en-GB", {dateStyle:"medium", timeStyle:"short"}) : "Time unavailable";
-}
-
-// Display the released wording without applying draft normalization or inference.
-function sections(text: string) {
-  const fields: Record<string,string> = {Findings:"", Impression:"", Recommendation:"", Technique:""};
-  const parts = text.trim().split(/^(Technique|Findings|Impression|Recommendation):[ \t]*/gm);
-  fields.Findings = parts[0];
-  for(let i=1;i<parts.length;i+=2) fields[parts[i]] = [fields[parts[i]], parts[i+1].trim()].filter(Boolean).join("\n");
-  return fields;
 }
 
 function PdfPages({url}:{url:string}) {
@@ -87,8 +79,6 @@ export function LockedReport({study, onBack, backLabel="Back to reports"}: {stud
   const [depth,setDepth]=useState(study.seriesDepth || 1);
   const [overlay,setOverlay]=useState(study.hasSignedMask);
   const activeSlice=slice ?? Math.floor((depth-1)/2);
-  const note=sections(study.clinicalNote || "");
-  const lines=note.Findings.split("\n").map(line=>line.replace(/^\s*•\s*/,"")).filter(Boolean);
   const summary=study.reviewGaps;
   useEffect(()=>{window.scrollTo(0,0)},[exact]);
   return <div className="rad-locked-report">
@@ -118,17 +108,9 @@ export function LockedReport({study, onBack, backLabel="Back to reports"}: {stud
               {study.hasSignedMask && <label><input type="checkbox" checked={overlay} onChange={e=>setOverlay(e.target.checked)}/> Final outline</label>}
             </div>
           </> : <p>Archived MRI comparison unavailable.</p>}
-          <h2>Impression</h2><p>{note.Impression || "No separate impression recorded."}</p>
-          <h2>Key findings</h2>
-          <dl>
-            {study.hasSignedMask && study.measurementAvailable && <div><dt>Signed mask</dt><dd>{study.volume.toFixed(2)} mL, {study.clusters} segmented regions</dd></div>}
-            {lines.map((line,i)=>{const pos=line.indexOf(":");return <div key={i}>
-              <dt>{pos>0 ? line.slice(0,pos) : "Finding"}</dt><dd>{pos>0?line.slice(pos+1).trim():line}</dd>
-            </div>})}
-          </dl>
-          {!lines.length && <p>No separate findings recorded.</p>}
-          {note.Recommendation && <><h2>Recommendation</h2><p>{note.Recommendation}</p></>}
-          {note.Technique && <><h2>Technique</h2><p>{note.Technique}</p></>}
+          <h2>Diagnostic note</h2>
+          {study.hasSignedMask && study.measurementAvailable && <p>Signed mask · {study.volume.toFixed(2)} mL, {study.clusters} segmented regions</p>}
+          <ClinicalNoteText text={study.clinicalNote} />
         </article>
         <aside className="rad-card" data-ui-region="detail">
           <h2>4D completeness</h2>

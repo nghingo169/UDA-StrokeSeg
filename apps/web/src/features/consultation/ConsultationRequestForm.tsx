@@ -6,6 +6,7 @@ import {
 } from "../../services/workspaceApi";
 import type { Consultationession } from "../../types/consultation.types";
 import { Icon } from "../shared/WorkspacePrimitives";
+import { DateTimeField } from "./DateTimeField";
 import "./consultation-request.css";
 
 const URGENCIES = ["Critical", "Priority", "Routine"] as const;
@@ -380,10 +381,7 @@ function StudyRequestForm({
       </div>
 
       <div className="cx-req-pair">
-        <label className="cx-req-field">
-          <span>Scheduled date &amp; time</span>
-          <input type="datetime-local" name="schedule" required disabled={busy} />
-        </label>
+        <DateTimeField name="schedule" disabled={busy} />
 
         <fieldset className="cx-req-field">
           <legend>Urgency</legend>

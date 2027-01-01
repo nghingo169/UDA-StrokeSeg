@@ -173,8 +173,8 @@ async function run(browser,account){
    await page.locator(".cs-viewport canvas").first().waitFor({state:"visible",timeout:60000});
    await page.locator(".cs-viewer-status").first().waitFor({state:"hidden",timeout:60000});
    await page.screenshot({path:".cache/retained-mri.png"});
-   const findings=page.locator(".rad-note-box.findings");
-   await findings.getByText("Diffusion (DWI + ADC)",{exact:false}).first().waitFor();
+   const findings=page.locator(".note-layout");
+   await findings.locator('[data-field="Diffusion"][data-recorded="true"]').first().waitFor();
    assert.ok(!/Khuếch tán|Chưa xác định|Thể tích và điểm|Hiệu ứng khối|Xuất huyết/.test(await findings.innerText()),"Legacy clinical note");
    const note=page.locator('[role="dialog"] .clinical-composer textarea');
    const path="consultation/drafts/private";

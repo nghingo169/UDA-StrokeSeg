@@ -169,11 +169,11 @@ export default function LandingPage({ children }: { children: ReactNode }) {
 
           <aside className="landing-policies" aria-label="Product policies">
             <section id="intended-use" tabIndex={-1} aria-labelledby="intended-use-title">
-              <h2 id="intended-use-title">Intended Use</h2>
+              <h2 id="intended-use-title">Intended use</h2>
               <p>UDA-StrokeSeg supports trained radiologists reviewing acute ischemic stroke MRI. The radiologist verifies and signs the report. Model output does not determine reperfusion eligibility or identify a perfusion penumbra.</p>
             </section>
             {!privacyUrl && <section id="privacy-policy" tabIndex={-1} aria-labelledby="privacy-policy-title">
-              <h2 id="privacy-policy-title">Privacy Policy</h2>
+              <h2 id="privacy-policy-title">Privacy policy</h2>
               <p>Contact your hospital’s privacy office for the policy that governs staff accounts and clinical data in your deployment.</p>
             </section>}
           </aside>
@@ -182,8 +182,8 @@ export default function LandingPage({ children }: { children: ReactNode }) {
 
       <footer className="landing-footer landing-shell">
         <span>© 2026 UDA-StrokeSeg</span>
-        <a href="#intended-use">Intended Use</a>
-        <a href={privacyUrl || "#privacy-policy"}>Privacy Policy</a>
+        <a href="#intended-use">Intended use</a>
+        <a href={privacyUrl || "#privacy-policy"}>Privacy policy</a>
       </footer>
     </div>
   );

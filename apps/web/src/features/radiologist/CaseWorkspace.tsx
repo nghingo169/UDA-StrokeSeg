@@ -1,9 +1,9 @@
+import { ClinicalNoteText, NoteMetrics } from "./NoteLayout";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RequestConsultationDialog } from "@/features/consultation/RequestConsultationDialog";
 import { DiagnosticNote, initialDiagnosticNote, parseDiagnosticNote } from "./DiagnosticNote";
 import {
   assessmentGaps,
-  findingNeedsReview,
   buildDiagnosticNote,
   diagnosticAlerts,
   initialAssessment,
@@ -38,6 +38,7 @@ import { MASK_SOURCE_LABEL, type MaskSource } from "@/types/mask.types";
 import { sexInitial, territoryPhrase } from "@/utils/studyPresentation";
 import { StationSplitter } from "./StationSplitter";
 import "./reading-station.css";
+import "./release-receipt.css";
 
 
 
@@ -194,6 +195,7 @@ export function CaseWorkspace({
   const [signOffError, setSignOffError] = useState("");
   const [releasing, setReleasing] = useState(false);
   const releasingRef = useRef(false);
+  const previewRef = useRef<HTMLDialogElement>(null);
   const [signOpen, setSignOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [dirtyMask, setDirtyMask] = useState(false);
@@ -441,7 +443,7 @@ export function CaseWorkspace({
   useEffect(() => {
     if (signOpen || leaveOpen || requestOpen || signedReport) return;
     const handleShortcut = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.altKey || event.shiftKey || menu)
+      if (previewRef.current?.open || event.defaultPrevented || event.altKey || event.shiftKey || menu)
         return;
       if (event.ctrlKey || event.metaKey) {
         if (event.key === "Enter") {
@@ -570,71 +572,75 @@ export function CaseWorkspace({
     const baselineLabel =
       !baseline || baseline === "REVIEW_START" ? "review start" : MASK_SOURCE_LABEL[baseline];
     return (
-      <div className="success-screen" ref={receiptRef} aria-labelledby="release-title">
-        <span className="success-icon">
-          <Icon name="check" size={30} />
-        </span>
-        <h1 id="release-title" role="status">
-          Report released
-        </h1>
-        <p className="clinical-note-status verified">{NOTE_STATUS_LABEL.verified}</p>
-        <p>
-          Report for <span className="data-figure">{study.id}</span> is locked. Corrections are
-          issued as new versions.
-        </p>
-        <div className="success-meta">
-          {signedReport.signer && (
+      <div className="release-screen" ref={receiptRef} aria-labelledby="release-title">
+        <div className="release-body">
+          <header className="release-head">
+            <span className="release-icon">
+              <Icon name="check" size={26} />
+            </span>
             <div>
-              <span>Signed by</span>
-              <strong>{signedReport.signer}</strong>
+              <h1 id="release-title" role="status">Report released</h1>
+              <p>
+                <span className="data-figure">{study.id}</span>, sent to the stroke physician
+              </p>
             </div>
-          )}
-          <div>
-            <span>Lesion outline</span>
-            <strong>{maskRevised ? "Adjusted" : "Accepted"}</strong>
+          </header>
+          <section className="release-card" aria-label="Report summary">
+            <div className="release-hero">
+              {signedReport.signed_mask_measurements && (
+                <div>
+                  <span className="release-label">Final lesion volume</span>
+                  <strong className="release-volume data-figure">
+                    {signedReport.signed_mask_measurements.volume_ml.toFixed(2)} <small>mL</small>
+                  </strong>
+                </div>
+              )}
+              <div className="release-compare">
+                <div>
+                  {dice == null ? (
+                    "Match with suggestion unavailable"
+                  ) : (
+                    <><strong>{Math.round(dice * 100)}%</strong> match with suggestion</>
+                  )}
+                </div>
+                {volumeChange != null && (
+                  <div>
+                    <strong>{volumeChange > 0 ? "+" : ""}{volumeChange.toFixed(2)} mL</strong> volume change
+                  </div>
+                )}
+              </div>
+            </div>
+            <dl className="release-details">
+              {signedReport.signer && (
+                <div><dt>Signed by</dt><dd>{signedReport.signer}</dd></div>
+              )}
+              <div><dt>Lesion outline</dt><dd>{maskRevised ? "Adjusted" : "Accepted"}</dd></div>
+              {signedReport.report_version && (
+                <div><dt>Report version</dt><dd className="data-figure">{signedReport.report_version}</dd></div>
+              )}
+            </dl>
+          </section>
+          <p className="release-note">This version is locked. Corrections are issued as new versions.</p>
+          <div className="release-actions">
+            <button type="button" className="secondary-button" onClick={() => previewRef.current?.showModal()}>
+              View signed report
+            </button>
+            <button type="button" className="primary-button" onClick={onBack}>
+              Return to worklist
+            </button>
           </div>
-          {signedReport.report_version && (
-            <div>
-              <span>Report version</span>
-              <strong className="data-figure">{signedReport.report_version}</strong>
-            </div>
-          )}
-          {signedReport.signed_mask_measurements && (
-            <div>
-              <span>Final lesion volume</span>
-              <strong className="data-figure">
-                {signedReport.signed_mask_measurements.volume_ml.toFixed(2)} mL
-              </strong>
-            </div>
-          )}
-          <div>
-            <span>Match with suggestion</span>
-            <strong className={dice == null ? undefined : "data-figure"}>
-              {dice == null ? "Unavailable" : `${Math.round(dice * 100)}%`}
-            </strong>
-          </div>
-          {volumeChange != null && (
-            <div>
-              <span>Volume change from suggestion</span>
-              <strong className="data-figure">
-                {volumeChange > 0 ? "+" : ""}
-                {volumeChange.toFixed(2)} mL
-              </strong>
-            </div>
-          )}
         </div>
-        <button className="primary-button" onClick={onBack}>
-          Return to worklist
-        </button>
+        <dialog ref={previewRef} className="modal note-preview" aria-labelledby="signed-report-title" data-ui-region="dialog">
+          <button type="button" className="modal-close" aria-label="Close report" onClick={() => previewRef.current?.close()}><Icon name="x" /></button>
+          <h2 id="signed-report-title">Signed report · {study.id}</h2>
+          <ClinicalNoteText text={note} />
+        </dialog>
       </div>
     );
   }
 
 
   const gaps = assessmentGaps(study, assessment);
-  const reviewCount = parseDiagnosticNote(note, study)
-    .Findings.split("\n")
-    .filter(findingNeedsReview).length;
   const alerts = diagnosticAlerts(study, assessment);
 
 
@@ -822,7 +828,6 @@ export function CaseWorkspace({
                 ‹ Note
               </button>
               <div className="note-narrow-summary">
-                <span>{reviewCount} to review</span>
                 <strong>{hasVolume ? `${liveVolume.toFixed(2)} mL` : "Unavailable"}</strong>
                 {alerts.length > 0 && (
                   <button type="button" onClick={() => setNoteNarrow(false)}>
@@ -834,30 +839,9 @@ export function CaseWorkspace({
           )}
           <div className="station-metrics">
             {!emptyMask && (
-              <dl className="clinical-facts" aria-label="Lesion measurements">
-                <div>
-                  <dt>Original mask</dt>
-                  <dd className={hasVolume ? "data-figure clinical-volume" : undefined}>
-                    {study.measurementAvailable ? `${study.volume.toFixed(2)} mL` : "Unavailable"}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Edited mask</dt>
-                  <dd className="data-figure">
-                    {hasVolume ? `${liveVolume.toFixed(2)} mL` : "Unavailable"}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Clusters</dt>
-                  <dd className={hasVolume ? "data-figure" : undefined}>
-                    {hasVolume ? liveClusters : "Unavailable"}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Territory</dt>
-                  <dd>{dirtyMask ? "Pending save" : hasVolume ? territoryPhrase(measuredStudy) : "Unavailable"}</dd>
-                </div>
-              </dl>
+              <NoteMetrics original={study.measurementAvailable ? study.volume : undefined}
+                volume={hasVolume ? liveVolume : undefined} clusters={hasVolume ? liveClusters : undefined}
+                territory={dirtyMask ? "Pending save" : hasVolume ? territoryPhrase(measuredStudy) : "Unavailable"} />
             )}
             {emptyMask && (
               <div className="ai-caution" role="status">
@@ -871,17 +855,6 @@ export function CaseWorkspace({
           </div>
           <div className="note-title">
             <h2>Diagnostic note</h2>
-            <span className="rad-note-gap" aria-live="polite">
-              {reviewCount} to review
-            </span>
-            <button
-              type="button"
-              className="note-collapse"
-              onClick={() => setNoteNarrow(true)}
-              aria-label="Narrow diagnostic note"
-            >
-              ›
-            </button>
           </div>
           <div className="review-scroll" role="region" aria-label="Diagnostic note" tabIndex={0}>
             <div className="studio-note">
@@ -905,13 +878,6 @@ export function CaseWorkspace({
                     Retry loading findings
                   </button>
                 )}
-                {study.missingInputs
-                  .filter((item) => !item.startsWith("Empty mask"))
-                  .map((item) => (
-                    <p className="muted-line" key={item}>
-                      {item}
-                    </p>
-                  ))}
                 {lesionMaskConflict && (
                   <div className="rad-note-conflict" role="alert">
                     <strong>Outline and diagnosis conflict</strong>
@@ -919,12 +885,6 @@ export function CaseWorkspace({
                       Clear or revise the outline, or change the lesion assessment before signing.
                     </span>
                   </div>
-                )}
-                {isReferenceMask && (
-                  <p className="muted-line">ISLES-2022 reference annotation - read-only source</p>
-                )}
-                {maskSource?.parentType === "DATASET_REFERENCE" && (
-                  <p className="muted-line">Human revision derived from the ISLES-2022 reference.</p>
                 )}
               </DiagnosticNote>
             </div>
@@ -940,6 +900,7 @@ export function CaseWorkspace({
             </p>
             <div id="rad-note-dock-slot" className="rad-note-dock-slot" />
             <div className="review-dock-actions">
+              {!noteNarrow && <button type="button" disabled={!note.trim()} onClick={() => previewRef.current?.showModal()}>Preview report</button>}
               <button
                 type="button"
                 className="primary-button"
@@ -947,7 +908,7 @@ export function CaseWorkspace({
                 aria-describedby={dockStatus ? "review-dock-status" : undefined}
                 onClick={openSign}
               >
-                {noteNarrow ? "Sign…" : "Sign report (Ctrl+Enter)"}
+                {noteNarrow ? "Sign…" : "Sign report"}
               </button>
             </div>
           </footer>
@@ -963,6 +924,11 @@ export function CaseWorkspace({
           notify={notify}
         />
       )}
+      <dialog ref={previewRef} className="modal note-preview" aria-labelledby="note-preview-title" data-ui-region="dialog">
+        <button type="button" className="modal-close" aria-label="Close preview" onClick={() => previewRef.current?.close()}><Icon name="x" /></button>
+        <h2 id="note-preview-title">Draft report · {study.id}</h2>
+        <ClinicalNoteText text={note} />
+      </dialog>
       {signOpen && (
         <div className="modal-wrap">
           <div
@@ -971,6 +937,7 @@ export function CaseWorkspace({
             aria-modal="true"
             aria-labelledby="sign-dialog-title"
             ref={signModalRef}
+            style={{ maxHeight: "90vh", overflowY: "auto" }}
             onKeyDown={(event) => {
               if (event.key === "Escape" && !releasing) setSignOpen(false);
             }}
@@ -1011,15 +978,28 @@ export function CaseWorkspace({
               </div>
             </dl>
             {gaps.length > 0 && <p className="rad-note-gap">Still to review — {gaps.join(", ")}</p>}
-            <textarea
+            <div
               className="rad-sign-impression"
+              role="region"
               aria-label="Diagnostic note for sign-off"
-              readOnly
-              value={note}
-            />
+              style={{
+                height: "auto",
+                minHeight: "auto",
+                maxHeight: "none",
+                overflow: "visible",
+                flexShrink: 0,
+                padding: 0,
+                border: "none",
+                borderRadius: 0,
+                background: "transparent",
+              }}
+            >
+              <ClinicalNoteText text={note} />
+            </div>
             <label className="confirm-check">
               <input
                 type="checkbox"
+                style={{ width: 18, height: 18, minWidth: 18, minHeight: 18, padding: 0, margin: 0, flex: "none" }}
                 checked={attestChecked}
                 disabled={releasing}
                 onChange={(event) => setAttestChecked(event.target.checked)}

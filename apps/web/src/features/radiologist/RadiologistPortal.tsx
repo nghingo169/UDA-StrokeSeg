@@ -20,7 +20,7 @@ const ConsultationDesk = lazy(() => import("../consultation/ConsultationDesk").t
 const RadiologistScheduleView = lazy(() => import("./ShiftCalendar").then((module) => ({ default: module.RadiologistScheduleView })));
 const RequestConsultationDialog = lazy(() => import("../consultation/RequestConsultationDialog").then((module) => ({ default: module.RequestConsultationDialog })));
 type Page = "Home" | "Worklist" | "Reports" | "Consultation" | "Schedule";
-type WorkFilter = "Needs a closer look" | "Pending" | "Drafts" | "Signed today" | "Manual read";
+type WorkFilter = "Pending" | "Drafts" | "Signed today" | "Manual read";
 const WORKLIST_PAGE_SIZE = 10;
 const pages = [
   { name: "Home", icon: "grid" },
@@ -168,13 +168,12 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
   const now = Date.now();
   const deadline = useMemo(() => new Map(studies.map((s) => [s.id, Date.now() + Math.max(0, s.sla) * 60000])), [studies]);
   const remaining = (s: LiveStudy) => s.slaAvailable ? Math.max(0, Math.ceil(((deadline.get(s.id) || now) - now) / 1000)) : null;
-  const { pending, urgent, drafts, critical, nextCritical, closer, triage } = useMemo(() => {
+  const { pending, urgent, drafts, critical, nextCritical, triage } = useMemo(() => {
     const pending = studies.filter((s) => !isSigned(s));
     const due = (s: LiveStudy) => s.slaAvailable ? deadline.get(s.id) ?? Infinity : Infinity;
     const urgent = [...pending].sort((a, b) => due(a) - due(b));
     const drafts = pending.filter((s) => s.workflow === "Draft saved" || Boolean(s.clinicalNoteDraft));
     const critical = pending.filter((s) => s.status === "Critical" || s.criticalFlags.length > 0);
-    const closer = pending.filter(s=>s.measurementAvailable && s.volume===0 && s.nihssAvailable && s.nihss>=15);
     const criticalSet = new Set(critical);
     const triage = [
       ["Critical",critical],
@@ -182,7 +181,7 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
       ["Routine",pending.filter(s=>!criticalSet.has(s)&&s.status==="Routine")]
     ] as const;
     const nextCritical = urgent.find(s => criticalSet.has(s));
-    return { pending, urgent, drafts, critical, nextCritical, closer, triage };
+    return { pending, urgent, drafts, critical, nextCritical, triage };
   }, [studies, deadline]);
   const consultationStudies = useMemo(() =>
     [...new Map([...records, ...signedRecords].map(s => [s.id, s])).values()], [records, signedRecords]);
@@ -217,7 +216,7 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
   const filtered = useMemo(() => {
     if (page !== "Worklist" || selected || roomId) return [];
     const due = (s: LiveStudy) => s.slaAvailable ? deadline.get(s.id) ?? Infinity : Infinity;
-    const subset = filter === "Needs a closer look" ? new Set(closer) : filter === "Drafts" ? new Set(drafts) : null;
+    const subset = filter === "Drafts" ? new Set(drafts) : null;
     const search = query.toLowerCase();
     return worklist.filter((s) => {
       const matches = `${s.id} ${s.patient}`.toLowerCase().includes(search);
@@ -227,7 +226,7 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
       if (filter === "Manual read") return !isSigned(s) && (!s.measurementAvailable || !s.seriesAvailable);
       return !isSigned(s);
     }).sort((a, b) => sort === "arrival" ? a.received.localeCompare(b.received) : sort === "volume" ? b.volume - a.volume : (Number(b.status === "Critical" || b.criticalFlags.length > 0) - Number(a.status === "Critical" || a.criticalFlags.length > 0)) || due(a) - due(b));
-  }, [worklist, page, selected, roomId, deadline, closer, drafts, query, filter, sort, calendarDay]);
+  }, [worklist, page, selected, roomId, deadline, drafts, query, filter, sort, calendarDay]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / WORKLIST_PAGE_SIZE));
   const currentPage = Math.min(worklistPage, pageCount);
   const pageStart = (currentPage - 1) * WORKLIST_PAGE_SIZE;
@@ -424,7 +423,7 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
           {!loading && !error && (
             <div className="rad-triage">
               <section className="rad-card">
-                <h2>Triage by urgency <small>{pending.length} unread {pending.length === 1 ? "study" : "studies"}</small></h2>
+                <h2>Time-critical queue <small>{pending.length} unread {pending.length === 1 ? "study" : "studies"}</small></h2>
                 <div>
                   {triage.map(([label, group]) => {
                     const times = group.map(remaining).filter((t): t is number => t != null);
@@ -437,19 +436,6 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
                     );
                   })}
                 </div>
-              </section>
-              <section className="rad-card">
-                <h2>Needs a closer look</h2>
-                <p>Zero measured volume, NIHSS 15 or higher <strong>{closer.length}</strong></p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setFilter(filter === "Needs a closer look" ? "Pending" : "Needs a closer look");
-                  }}
-                >
-                  {filter === "Needs a closer look" ? "Show pending" : "Filter worklist"}
-                </button>
               </section>
             </div>
           )}
@@ -504,7 +490,7 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
                             {s.id}
                           </button>
                           <small>{s.patient} - {s.age ?? "?"}{sexInitial(s.sex)}</small>
-                          {s.inferenceStatus && <small>{s.inferenceMode === "comparison" ? "Comparison" : "Inference"} · {s.inferenceStatus}</small>}
+                          {s.inferenceStatus && s.inferenceStatus !== "COMPLETED" && <small>{s.inferenceMode === "comparison" ? "Comparison" : "Inference"} · {s.inferenceStatus}</small>}
                         </td>
                         <td><PriorityBadge status={s.criticalFlags.length ? "Critical" : s.status} /></td>
                         <td>{s.onset}</td>
@@ -666,5 +652,3 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
     )}
   </AppShell>;
 }
-
-

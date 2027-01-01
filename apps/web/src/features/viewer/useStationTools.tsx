@@ -304,7 +304,7 @@ export function ToolRail({
   undoMask,
   redoMask,
   resetMask,
-  inlineMenus = false,
+  inlineMenus = true,
   needsViewer = true,
   canReset = canEditMask,
 }: RailOptions & { state: ReturnType<typeof useStationTools>["railState"] }) {

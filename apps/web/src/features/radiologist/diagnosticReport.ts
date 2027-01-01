@@ -233,15 +233,22 @@ export function reconcileDiagnosticNote(value: string, previous: DiagnosticSecti
     if (sections[section] === previous[section]) sections[section] = next[section];
     else if (section === "Findings") {
       // Update untouched rows independently, preserving the clinician's free text.
+      const label = (row: string) => row.split(":")[0];
       const oldRows = previous.Findings.split("\n");
       const newRows = next.Findings.split("\n");
       const rows = sections.Findings.split("\n");
-      oldRows.forEach((row, i) => {
-        if (row === newRows[i]) return;
-        const at = rows.indexOf(row);
-        if (at >= 0) rows[at] = newRows[i];
-        else if (!stale.includes(section)) stale.push(section);
-      });
+      for (const key of new Set([...oldRows, ...newRows].map(label))) {
+        const before = oldRows.find((row) => label(row) === key);
+        const after = newRows.find((row) => label(row) === key);
+        if (before === after) continue;
+        const at = before === undefined ? -1 : rows.indexOf(before);
+        if (at >= 0) rows.splice(at, 1, ...(after === undefined ? [] : [after]));
+        else if (before === undefined && after !== undefined && !rows.some((row) => label(row) === key)) {
+          const earlier = newRows.slice(0, newRows.indexOf(after)).map(label);
+          const anchor = rows.reduce((last, row, index) => earlier.includes(label(row)) ? index : last, -1);
+          rows.splice(anchor + 1, 0, after);
+        } else if (!stale.includes(section)) stale.push(section);
+      }
       sections.Findings = rows.join("\n");
     } else stale.push(section);
   }
@@ -343,7 +350,7 @@ export function buildDiagnosticNote(study: LiveStudy, a: DiagnosticAssessment, v
   const measured = hasVolume && Number.isFinite(volume);
   const volumeText = measured ? `${volume.toFixed(2)} mL` : "unavailable";
   const score = a.aspectsReviewed && mca && a.lesion === "confirmed" && stage !== "undetermined" && stage !== "indeterminate_signal" && stage !== "subacute" && stage !== "chronic" ? 10 - a.aspectsRegions.length : null;
-  const scoreText = !hasTerritory(study) ? "DWI-ASPECTS not assessed (territory pending review)" : !mca ? "DWI-ASPECTS not applicable (non-MCA)" : score == null ? "DWI-ASPECTS pending region-by-region review" : `DWI-ASPECTS ${score}/10 (affected: ${a.aspectsRegions.join(", ") || "none"})`;
+  const scoreText = score == null ? "" : ` DWI-ASPECTS ${score}/10 (affected: ${a.aspectsRegions.join(", ") || "none"}).`;
   const available = ["DWI", "ADC", "FLAIR"].filter((sequence) => !missing.includes(sequence.toLowerCase() as "dwi" | "adc" | "flair"));
   const extraSequences = study.studyMetadata?.sequences_available?.filter((sequence) => !["DWI", "ADC", "FLAIR"].includes(sequence.toUpperCase()) && !available.includes(sequence)) ?? [];
   const sequences = [...available, ...extraSequences];
@@ -354,7 +361,7 @@ export function buildDiagnosticNote(study: LiveStudy, a: DiagnosticAssessment, v
   const stageText: Record<string, string> = {
     early_hyperacute: "Early hyperacute signal pattern with DWI–FLAIR mismatch; exact onset time requires clinical confirmation",
     acute: "Acute signal pattern with FLAIR hyperintensity",
-    restricted: "True restricted diffusion; FLAIR stage not established",
+    restricted: "True restricted diffusion",
     subacute: "Subacute pattern with ADC pseudonormalization/T2 shine-through; not a new hyperacute event",
     chronic: "Chronic pattern compatible with encephalomalacia/gliosis",
     undetermined: "Stage cannot be determined from unconfirmed or missing DWI/ADC findings",
@@ -387,13 +394,12 @@ export function buildDiagnosticNote(study: LiveStudy, a: DiagnosticAssessment, v
       ? (matched && paired ? `${clusters} ${clusters === 1 ? "focus" : "foci"} in ${place};` : `Focus in ${area}. Restriction not yet confirmed.`) :
     stage === "undetermined" || stage === "indeterminate_signal" ? `Lesion in ${area}. Signal correlation incomplete.` :
     `${clusters} ${clusters === 1 ? "focus" : "foci"} in ${place}; ${signals}.`;
-  const flair = !hasFlair ? "FLAIR unavailable; DWI–FLAIR mismatch cannot be assessed." : a.flair === "unknown" ? flairDetail || "Not read yet." : stage === "early_hyperacute" ? "DWI–FLAIR mismatch present; correlate with exact onset." : stage === "acute" ? "FLAIR signal high. No DWI–FLAIR mismatch." : `FLAIR signal ${a.flair}. DWI–FLAIR mismatch not determined.`;
+  const flair = !hasFlair ? "" : a.flair === "unknown" ? flairDetail : stage === "early_hyperacute" ? "DWI–FLAIR mismatch present; correlate with exact onset." : stage === "acute" ? "FLAIR signal high. No DWI–FLAIR mismatch." : `FLAIR signal ${a.flair}.`;
   const hemorrhage = a.hemorrhage === "unknown" ? swiAvailable ? "Hemorrhage not assessed on available susceptibility images." : "SWI/GRE not performed; microbleeds or early hemorrhagic transformation cannot be definitively excluded." : a.hemorrhage === "none" ? swiAvailable ? "No hemorrhage identified on susceptibility imaging." : "No hemorrhage recorded, but SWI/GRE is unavailable; exclusion is limited." : a.hemorrhage === "unclassified" ? "Hemorrhage present; type not recorded." : a.hemorrhage === "primary_ich" ? "Primary intracranial hemorrhage present." : a.hemorrhage === "transformation_ungraded" ? "Hemorrhagic transformation present; ECASS grade not recorded." : `Hemorrhagic transformation, ECASS ${a.hemorrhage}.`;
   const shiftValue = a.midlineShiftMm.trim();
   const shift = !shiftValue || !Number.isFinite(Number(shiftValue)) ? "" : ` Midline shift ${shiftValue} mm.`;
-  const mass = a.massEffect === "unknown"
-    ? (matched ? "No mass effect or midline shift observed." : "Not read yet.")
-    : a.massEffect === "none" ? "No mass effect identified." : `Mass effect present.${shift}`;
+  // An unreviewed item is omitted. Never state a negative that nobody observed.
+  const mass = a.massEffect === "unknown" ? "" : a.massEffect === "none" ? "No mass effect identified." : `Mass effect present.${shift}`;
   const vessels = a.vessels === "unknown" ? mraAvailable ? "Vessels not assessed on available angiography." : "Intracranial MR angiography was not included in this examination." : a.vessels === "no_lvo" ? mraAvailable ? "No large vessel occlusion identified." : "No large vessel occlusion recorded, but angiography is unavailable." : `Large vessel occlusion${!mraAvailable ? " (reported finding, angiography unavailable)" : ""}${a.occludedVessel.trim() ? `: ${a.occludedVessel.trim()}` : " (vessel not specified)"}.`;
   const diagnosis = measured && volume === 0 && a.lesion === "unconfirmed" ? "No segmented core. Ischemia cannot be excluded on this basis alone." :
     a.lesion === "absent" ? hasDwi && hasAdc ? "No acute restricted diffusion identified on clinician review." : "Acute restricted diffusion cannot be excluded without DWI/ADC." :
@@ -404,11 +410,11 @@ export function buildDiagnosticNote(study: LiveStudy, a: DiagnosticAssessment, v
           ? `Acute ischemic infarct in ${place}, ${volumeText}${score == null ? "" : `, DWI-ASPECTS ${score}/10`}.`
           : inferredStage === "restricted"
             ? `Ischemic lesion in ${place}, ${volumeText}${score == null ? "" : `, DWI-ASPECTS ${score}/10`}.`
-            : `Suspected ischemic lesion, ${area}. Stage not determined.`) :
+            : `Suspected ischemic lesion, ${area}.`) :
     a.lesion !== "confirmed" || !hasAdc || stage === "undetermined" || stage === "indeterminate_signal" ? `Suspected ischemic lesion in ${place}; acute infarction remains unconfirmed.` :
     stage === "subacute" ? `Subacute ischemic lesion in ${place}.` :
     stage === "chronic" ? `Chronic infarct in ${place}.` :
-    stage === "restricted" ? `Ischemic lesion with restricted diffusion in ${place}; timing indeterminate, ${volumeText}.` :
+    stage === "restricted" ? `Ischemic lesion with restricted diffusion in ${place}, ${volumeText}.` :
     `${stage === "early_hyperacute" ? "Early hyperacute" : "Acute"} ischemic infarct in ${place}, ${volumeText}${score == null ? "" : `, DWI-ASPECTS ${score}/10`}.`;
   const showHemorrhage = swiAvailable || a.hemorrhage !== "unknown";
   const showVessels = mraAvailable || a.vessels !== "unknown";
@@ -426,21 +432,22 @@ export function buildDiagnosticNote(study: LiveStudy, a: DiagnosticAssessment, v
     score != null && (score < 6 || volume > 70) ? "Large core profile; seek specialist multidisciplinary assessment." : "",
     stage === "early_hyperacute" || a.vessels === "lvo" ? "Urgent stroke team review for reperfusion eligibility; imaging alone does not establish treatment eligibility." : "",
   ].filter(Boolean);
-  const quality = study.qcStatus || study.studyMetadata?.image_quality || "not recorded";
+  const quality = study.qcStatus || study.studyMetadata?.image_quality;
   return {
-    Technique: `• Sequences: ${sequences.join(", ") || "none recorded"}. Not performed: ${notPerformed.join(", ") || "none"}. Image quality: ${quality}.`,
+    Technique: `• Sequences: ${sequences.join(", ")}.${notPerformed.length ? ` Not performed: ${notPerformed.join(", ")}.` : ""}${quality ? ` Image quality: ${quality}.` : ""}`,
     Findings: [
+      ...(measured && volume > 0 && a.lesion !== "absent" ? [`• Lesion: ${clusters} ${clusters === 1 ? "focus" : "foci"} in ${place}.`] : []),
       `• Diffusion: ${diffusion}${diffusionDetail}`,
-      `• FLAIR: ${flair}`,
-      `• Core & score: ${a.lesion === "absent" ? "Not applicable" : `Volume ${volumeText}. ${scoreText}.`}`,
+      ...(flair ? [`• FLAIR: ${flair}`] : []),
+      ...(measured && a.lesion !== "absent" ? [`• Core & score: Volume ${volumeText}.${scoreText}`] : []),
       ...(showHemorrhage ? [`• Hemorrhage: ${hemorrhage}`] : []),
-      `• Mass effect: ${mass}`,
+      ...(mass ? [`• Mass effect: ${mass}`] : []),
       ...(showVessels ? [`• Vessels: ${vessels}`] : []),
-      `• Other findings: ${a.additionalFindings.trim() || "None recorded"}.`,
+      ...(a.additionalFindings.trim() ? [`• Other findings: ${a.additionalFindings.trim()}.`] : []),
     ].join("\n"),
     Impression: [
       `• ${diagnosis}`,
-      ...(a.lesion === "confirmed" && stage !== "undetermined" ? [`• ${stageText[stage]}.`] : []),
+      ...(a.lesion === "confirmed" && stage !== "undetermined" && stage !== "indeterminate_signal" ? [`• ${stageText[stage]}.`] : []),
       ...(showHemorrhage ? [`• ${hemorrhageSummary}`] : []),
       ...(showVessels ? [`• ${vesselSummary}`] : []),
     ].join("\n"),

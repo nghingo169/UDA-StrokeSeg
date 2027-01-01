@@ -424,3 +424,105 @@
   opacity: 0.56;
   cursor: not-allowed;
 }
+
+/* Request drawer, matched to the sketch.
+   The longer selectors keep shared desk styles from overriding the form. */
+.consult-desk dialog.desk-drawer.cx-request-drawer {
+  border-color: var(--ds-selection-edge);
+}
+
+.consult-desk dialog.desk-drawer.cx-request-drawer > header h2 {
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.consult-desk dialog.desk-drawer.cx-request-drawer .cx-request-form .cx-req-field > :is(span, legend) {
+  margin: 0;
+  padding: 0;
+  font: var(--ds-type-label);
+  color: var(--ds-text-secondary);
+}
+
+/* legend is not a grid item, so the field's gap does not apply to it */
+.consult-desk dialog.desk-drawer.cx-request-drawer .cx-request-form .cx-req-field > legend {
+  margin-bottom: var(--ds-space-8);
+}
+
+.consult-desk dialog.desk-drawer.cx-request-drawer .cx-request-form textarea {
+  height: 52px;
+  min-height: 40px;
+  margin: 0;
+  padding: var(--ds-space-8) var(--ds-space-12);
+}
+
+.consult-desk dialog.desk-drawer.cx-request-drawer .cx-request-form textarea[name="optionalNote"] {
+  height: 40px;
+}
+
+/* One border only on the study search field */
+.consult-desk dialog.desk-drawer.cx-request-drawer .cx-request-form .cx-req-study-input input {
+  min-height: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.consult-desk dialog.desk-drawer.cx-request-drawer .cx-request-form .cx-req-study-input input:focus-visible {
+  outline: none;
+}
+
+.consult-desk dialog.desk-drawer.cx-request-drawer .cx-request-form .cx-req-footer {
+  margin: 0;
+  padding: var(--ds-space-8) 0 0;
+  border-top: 0;
+}
+
+/* Chừa chỗ cho focus ring (2px outline + 2px offset) */
+.consult-desk .cx-request-drawer .cx-request-fields {
+  padding: var(--ds-space-4);
+  margin: calc(-1 * var(--ds-space-4));
+}
+
+/* Option trong dropdown: dạng dòng list, không phải button */
+.consult-desk .cx-request-form .cx-req-study-option {
+  justify-content: space-between;
+  min-height: var(--ds-control-min);
+  padding: var(--ds-space-8) var(--ds-space-12);
+  background: transparent;
+  border: var(--ds-border-width) solid transparent;
+  font: var(--ds-type-compact);
+  font-weight: 400;
+  text-align: left;
+}
+
+.consult-desk .cx-request-form .cx-req-study-option:hover,
+.consult-desk .cx-request-form .cx-req-study-option[aria-selected="true"] {
+  background: var(--ds-selection-fill);
+  border-color: var(--ds-selection-edge);
+}
+
+.consult-desk .cx-request-form .cx-req-study-option:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Ẩn nút kéo resize cho giống hình 1 */
+.consult-desk .cx-request-drawer .cx-request-form textarea {
+  resize: none;
+}
+
+.consult-desk .cx-request-drawer .cx-request-form select {
+  appearance: none;
+  padding: 0 40px 0 var(--ds-space-12);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ds-text-secondary) 50%),
+    linear-gradient(135deg, var(--ds-text-secondary) 50%, transparent 50%);
+  background-position:
+    right 21px center,
+    right 16px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}

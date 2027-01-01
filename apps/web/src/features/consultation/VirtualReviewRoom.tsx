@@ -2,12 +2,13 @@ import { RoomViewport } from "./roomViewport";
 import { RoomMask, type MaskDelta } from "../viewer/roomMask";
 import type { ApiStudyRecord } from "../../hooks/useStudies";
 import { StudyNote } from "./StudyNote";
-import { Dialog, OpinionForm, Opinions, People, Review, Facts } from "./ConsultationPanel";
+import { Dialog, OpinionForm, Opinions, People, Review } from "./ConsultationPanel";
 import { Icon } from "../shared/WorkspacePrimitives";
 import { LoadingScreen } from "../shared/LoadingScreen";
 import { useEntrance } from "./useEntrance";
 import type { MeetingDevices } from "../../types/consultation.types";
-import { JoinCheck, Summary } from "./ConsultationViews";
+import { JoinCheck } from "./ConsultationViews";
+import { ConsensusReport } from "./ConsensusReport";
 import type { Devices } from "./useMeetingDevices";
 import type { SessionProfile } from "../../types/account.types";
 import {
@@ -52,6 +53,8 @@ import { MemberPollPanel } from "./MemberPollPanel";
 import { ConsensusFinalizeModal } from "./ConsensusFinalizeModal";
 import "../radiologist/reading-station.css";
 import "./meeting.css";
+import { SessionWaiting } from "./SessionWaiting";
+
 const loadVideo = () => import("./LiveKitVideoStrip").then(m => ({ default: m.LiveKitVideoStrip }));
 function RoomVideo(props: React.ComponentProps<typeof import("./LiveKitVideoStrip").LiveKitVideoStrip>) {
   const [Video] = useState(() => lazy(loadVideo));
@@ -89,6 +92,36 @@ type Props = {
 };
 
 type RailTab = "discussion" | "notes" | "vote" | "participants";
+
+function ChatEntry({ message }: { message: DiscussionMessage }) {
+  const time = (
+    <time className="data-figure" dateTime={message.sent_at}>
+      {new Date(message.sent_at).toLocaleTimeString("en-GB", {
+        hourCycle: "h23",
+        hour: "2-digit",
+        minute: "2-digit",
+      })}
+    </time>
+  );
+  if (message.role_in_session === "System" && message.username === "system") {
+    const notice = message.text.replace(/ (joined|left) the (?:meeting|room)\.?$/, " $1 the room");
+    return (
+      <li className="meeting-notice">
+        <span>{notice}<span aria-hidden="true"> · </span>{time}</span>
+      </li>
+    );
+  }
+  return (
+    <li>
+      <div className="meeting-message-meta">
+        <span>{message.author}</span>
+        <span aria-hidden="true">·</span>
+        {time}
+      </div>
+      <p>{message.text}</p>
+    </li>
+  );
+}
 
 
 const ROOM_REQUEST_TIMEOUT_MS = 20_000;
@@ -605,18 +638,15 @@ function RoomContent({
     return <LoadingScreen message="Checking membership…" onBack={onBack} />;
   }
 
+  if (pendingAssignment && canReadImaging && currentUser)
+    return <SessionWaiting s={session} study={study} onBack={onBack} />;
+
   if (!canReadImaging || pendingAssignment)
     return (
       <section className="panel workspace-state">
         <h1>Consultation {session.id}</h1>
         {!currentUser ? (
           <p>{currentUserError}</p>
-        ) : pendingAssignment && canReadImaging ? (
-          <>
-            <p>Waiting for chair</p>
-            <p>{session.trigger_reason}</p>
-            <Facts s={session} study={study} />
-          </>
         ) : (
           <p>Membership required. Check your invitations in Consultation.</p>
         )}
@@ -664,15 +694,18 @@ function RoomContent({
   return (
     <>
       {(readOnly || awaitingConclusion) && !review ? (
-        <Summary
+        <ConsensusReport
+          key={session.id}
           study={study}
           session={session}
-          notes={consensusNotes}
-          navigate={navigate}
-          initials={session.members.find((m) => sameClinician(actor, m))?.initials || "You"}
+          canEdit={amChairForSession && awaitingConclusion}
           close={() => (navigate ? navigate("Consultation") : onBack())}
           review={canReadImaging ? () => setReview(true) : undefined}
-          sign={amChairForSession && awaitingConclusion ? () => setFinalizeOpen(true) : undefined}
+          onFinalize={(conclusion) => {
+            consensusNotesDirtyRef.current = true;
+            setConsensusNotes(conclusion);
+            setFinalizeOpen(true);
+          }}
         />
       ) : (
         <div
@@ -945,20 +978,7 @@ function RoomContent({
                         }}
                       >
                         {(session?.discussion || []).map((message) => (
-                          <li key={message.id}>
-                            <div className="meeting-message-meta">
-                              <span>{message.author}</span>
-                              <span aria-hidden="true">·</span>
-                              <time className="data-figure" dateTime={message.sent_at}>
-                                {new Date(message.sent_at).toLocaleTimeString("en-GB", {
-                                  hourCycle: "h23",
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })}
-                              </time>
-                            </div>
-                            <p>{message.text}</p>
-                          </li>
+                          <ChatEntry key={message.id} message={message} />
                         ))}
                         {(session?.discussion || []).length === 0 && (
                           <li className="empty-row">No messages yet.</li>
@@ -1121,21 +1141,36 @@ function RoomContent({
         </div>
       )}
       {ending && inRoom && amChairForSession && (
-        <Dialog title="End meeting" close={() => setEnding(false)}>
-          <p>
-            End the meeting for all participants? You can review the submitted opinions and finalize
-            the conclusion later.
-          </p>
-          <div className="cx-panel-buttons">
-            <button onClick={() => setEnding(false)}>Cancel</button>
+        <Dialog title="End meeting?" close={() => setEnding(false)}>
+          <div className="cx-secretary">
             <button
-              onClick={() => {
-                setEnding(false);
-                void handleEnd();
-              }}
+              type="button"
+              className="cx-secretary-close"
+              aria-label="Close"
+              onClick={() => setEnding(false)}
             >
-              End meeting
+              <Icon name="x" size={16} />
             </button>
+            <p>
+              End the meeting for all participants? You can review the submitted opinions and
+              finalize the conclusion later.
+            </p>
+            <p className="cx-secretary-note">To leave without ending it for others, use Leave.</p>
+            <div className="cx-panel-buttons">
+              <button type="button" onClick={() => setEnding(false)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="cx-end-danger"
+                onClick={() => {
+                  setEnding(false);
+                  void handleEnd();
+                }}
+              >
+                End meeting
+              </button>
+            </div>
           </div>
         </Dialog>
       )}

@@ -22,6 +22,8 @@ import {
 import "./consultation-desk.css";
 import { Facts, Invite, panelRole, Dialog, stamp } from "./ConsultationPanel";
 import { InvitationActions } from "./InvitationActions";
+import { InvitationsTable } from "./InvitationsTable";
+import { NotificationBell, type Notice as BellItem } from "./NotificationBell";
 
 type Props = {
   initialId?: string;
@@ -106,6 +108,19 @@ function Chip({ value }: { value: string }) {
   );
 }
 
+function Rows({ rows }: { rows: [string, string | null | undefined][] }) {
+  return (
+    <dl className="desk-facts">
+      {rows.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value || "—"}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function Notice({ children }: { children: string }) {
   const ref = useEntrance<HTMLParagraphElement>(children, true);
   return (
@@ -164,6 +179,8 @@ function Detail({
             : "Start meeting"
           : "View details";
   const step = status === "Finalized" || signing ? 3 : live ? 2 : chair ? 1 : 0;
+
+  const requester = s.members.find((m) => m.role_in_session === "Requester");
 
   async function confirmAssign(e: FormEvent) {
     e.preventDefault();
@@ -267,47 +284,47 @@ function Detail({
       </div>
       {canAssign && pending && assigning && (
         <div className="desk-modal-host">
-          <Dialog title="Assign chair & participants" close={() => setAssigning(false)}>
-            <form className="desk-assign-form" onSubmit={confirmAssign}>
-              <section className="desk-assignment-summary">
-                <h3>Case summary</h3>
-                <dl>
-                  <dt>Study</dt>
-                  <dd>{s.study_id} · {s.case_summary?.patient || study?.patient || "—"}</dd>
-                  <dt>Urgency</dt>
-                  <dd>{urgency || "—"}</dd>
-                  <dt>Reason</dt>
-                  <dd>{reason || "—"}</dd>
-                  <dt>Requested by</dt>
-                  <dd>
-                    {s.members.find((person) => person.role_in_session === "Requester")?.display_name || "—"}
-                  </dd>
-                </dl>
+          <Dialog title="Assign chair and initial participants" close={() => setAssigning(false)}>
+            <form className="desk-sketch-form desk-assign" onSubmit={confirmAssign}>
+              <button
+                type="button"
+                className="desk-close"
+                aria-label="Close"
+                disabled={assignBusy}
+                onClick={() => setAssigning(false)}
+              >
+                <Icon name="x" size={16} />
+              </button>
+              <section className="desk-box">
+                <h3>
+                  {[s.id, s.study_id, s.case_summary?.patient || study?.patient]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </h3>
+                <Rows
+                  rows={[
+                    ["Requested by", requester?.display_name],
+                    ["Reason", reason],
+                    ["Issues to discuss", s.issues],
+                    ["Form · method", [s.consultation_form, s.meeting_method].filter(Boolean).join(" · ")],
+                    ["Scheduled", s.scheduled_at ? stamp(s.scheduled_at) : null],
+                    ["Urgency", urgency],
+                  ]}
+                />
               </section>
-              {(directoryLoading || directoryError || !doctors.length) && (
-                <button type="button" onClick={() => setAssigning(false)}>
-                  Close
-                </button>
-              )}
 
               {directoryLoading ? (
-                <p className="desk-notice" role="status">
-                  Loading clinicians…
-                </p>
+                <p className="desk-notice" role="status">Loading clinicians…</p>
               ) : directoryError ? (
                 <p role="alert">
                   {directoryError}{" "}
-                  <button type="button" onClick={retryDirectory}>
-                    Retry
-                  </button>
+                  <button type="button" onClick={retryDirectory}>Retry</button>
                 </p>
               ) : !doctors.length ? (
-                <p className="desk-notice" role="status">
-                  No clinicians available for assignment.
-                </p>
+                <p className="desk-notice" role="status">No clinicians available for assignment.</p>
               ) : (
                 <>
-                  <label>
+                  <label className="desk-field">
                     Chair
                     <select
                       value={chairmanId}
@@ -318,59 +335,76 @@ function Detail({
                       <option value="">Select the chair</option>
                       {doctors.map((doctor) => (
                         <option key={doctor.id} value={doctor.id}>
-                          {[doctor.display_name, doctor.employee_id].filter(Boolean).join(" — ")}
+                          {[
+                            doctor.display_name,
+                            (doctor as DirectoryUser & { department?: string | null }).department ||
+                              doctor.employee_id,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </option>
                       ))}
                     </select>
                   </label>
-                  <fieldset>
-                    <legend>Initial participants</legend>
-                    {s.requested_by_id && <p>The requester is included automatically.</p>}
-                    <ul className="desk-checklist">
+                  <div className="desk-field">
+                    <span>Initial participants</span>
+                    <div className="desk-people">
+                      {requester && requester.user_id !== chairmanId && (
+                        <span className="desk-person">{requester.display_name} · requester</span>
+                      )}
                       {doctors
                         .filter(
-                          (doctor) => doctor.id !== chairmanId && doctor.id !== s.requested_by_id,
+                          (d) => participantIds.includes(d.id) && d.id !== chairmanId && d.id !== s.requested_by_id,
                         )
-                        .map((doctor) => (
-                          <li key={doctor.id}>
-                            <label>
-                              <input
-                                type="checkbox"
-                                disabled={assignBusy}
-                                checked={participantIds.includes(doctor.id)}
-                                onChange={(e) => {
-                                  const checked = e.target.checked;
-                                  setParticipantIds((current) =>
-                                    checked
-                                      ? [...current, doctor.id]
-                                      : current.filter((item) => item !== doctor.id),
-                                  );
-                                }}
-                              />
-                              <span>
-                                {doctor.display_name}
-                                {doctor.employee_id && " (" + doctor.employee_id + ")"}
-                              </span>
-                            </label>
-                          </li>
+                        .map((d) => (
+                          <span className="desk-person" key={d.id}>
+                            {d.display_name}
+                            <button
+                              type="button"
+                              aria-label={`Remove ${d.display_name}`}
+                              disabled={assignBusy}
+                              onClick={() => setParticipantIds((ids) => ids.filter((id) => id !== d.id))}
+                            >
+                              <Icon name="x" size={14} />
+                            </button>
+                          </span>
                         ))}
-                    </ul>
-                  </fieldset>
-                  {assignError && <p role="alert">{assignError}</p>}
-                  <div className="desk-assign-actions">
-                    <button type="button" disabled={assignBusy} onClick={() => setAssigning(false)}>
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      className="desk-primary"
-                      disabled={assignBusy || !chairmanId}
-                    >
-                      {assignBusy ? "Assigning…" : "Confirm assignment"}
-                    </button>
+                      <select
+                        aria-label="Add participant"
+                        value=""
+                        disabled={assignBusy}
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          setParticipantIds((ids) => [...ids, id]);
+                        }}
+                      >
+                        <option value="" disabled>+ Add</option>
+                        {doctors
+                          .filter(
+                            (d) => !participantIds.includes(d.id) && d.id !== chairmanId && d.id !== s.requested_by_id,
+                          )
+                          .map((d) => (
+                            <option key={d.id} value={d.id}>{d.display_name}</option>
+                          ))}
+                      </select>
+                    </div>
                   </div>
+                  <p>The requester is not the chair by default. After confirmation the session moves to Assigned.</p>
                 </>
               )}
+              {assignError && <p role="alert">{assignError}</p>}
+              <div className="desk-assign-actions">
+                <button type="button" disabled={assignBusy} onClick={() => setAssigning(false)}>
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="desk-primary"
+                  disabled={assignBusy || !chairmanId || directoryLoading || !!directoryError}
+                >
+                  {assignBusy ? "Assigning…" : "Confirm assignment"}
+                </button>
+              </div>
             </form>
           </Dialog>
         </div>
@@ -469,11 +503,12 @@ export function ConsultationDesk(props: Props) {
   const listed = invitations.find((s) => s.id === invitation);
   const current =
     listed?.invitation_status === "pending" && response?.id === invitation ? response : listed;
+  const invitationChair = current?.members.find((m) => m.role_in_session === "Chair");
   const closeInvitation = () => {
     choose("");
     setResponse(null);
   };
-  const [notifications, toggle] = useState(false);
+  const [highlighted, highlight] = useState(props.initialId || "");
   const role = props.role ?? "radiologist";
   const canRequest = role !== "it";
   const canAssign = role === "hod";
@@ -529,12 +564,12 @@ export function ConsultationDesk(props: Props) {
   const studiesById = useMemo(() => new Map(props.studies.map((study) => [study.id, study])), [props.studies]);
   const tabs = [
     "All",
+    ...(canRequest ? ["Invitations"] : []),
     "Waiting for chair",
     "Assigned",
     "Live",
     "Awaiting conclusion",
     "Finalized",
-    ...(canRequest ? ["Invitations"] : []),
   ];
   const rows = useMemo(() => {
     const search = query.trim().toLowerCase();
@@ -554,6 +589,47 @@ export function ConsultationDesk(props: Props) {
     setQuery("");
     setFilter("All");
   };
+  const inviterOf = (s: Session) =>
+    s.inviter || s.members.find((m) => m.role_in_session === "Chair")?.display_name;
+  const bellItems: BellItem[] = [
+    ...pending.map((s) => ({
+      id: `invite-${s.id}`,
+      title: `${inviterOf(s) || "The chair"} invited you`,
+      sessionId: s.id,
+      onView: () => {
+        setFilter("Invitations");
+        setQuery("");
+        highlight(s.id);
+      },
+    })),
+    ...declines.map(({ id, name }, i) => ({
+      id: `decline-${id}-${i}`,
+      title: `${name} declined`,
+      sessionId: id,
+      onView: () => {
+        reset();
+        setSelected(id);
+      },
+    })),
+    ...(canAssign ? sessions.filter((s) => s.status === "PENDING_ASSIGNMENT") : []).map((s) => ({
+      id: `chair-${s.id}`,
+      title: "Consultation waiting for a chair",
+      sessionId: s.id,
+      time: s.created_at ? stamp(s.created_at) : undefined,
+      onView: () => {
+        reset();
+        setSelected(s.id);
+      },
+    })),
+  ];
+  async function joinInvited(s: Session) {
+    try {
+      if (s.status !== "LIVE") await enterConsultationLobby(s.id);
+      props.openRoom(s.id);
+    } catch {
+      setNotice("Couldn't open the consultation. Try again.");
+    }
+  }
   const request = (
     <>
       <Icon name="plus" size={16} />
@@ -570,40 +646,7 @@ export function ConsultationDesk(props: Props) {
         </div>
         {canRequest && (
           <div className="desk-head-actions">
-            <div className="cx-panel-alerts">
-              <button aria-expanded={notifications} onClick={() => toggle(!notifications)}>
-                Notifications ({pending.length + declines.length})
-              </button>
-              {notifications && (
-                <div>
-                  {declines.map(({ id, name }, i) => (
-                    <button
-                      key={i}
-                      onClick={() => {
-                        reset();
-                        setSelected(id);
-                        toggle(false);
-                      }}
-                    >
-                      {name} declined · {id}
-                    </button>
-                  ))}
-                  {pending.length + declines.length === 0
-                    ? "No pending invitations"
-                    : pending.map((s) => (
-                        <button
-                          key={s.id}
-                          onClick={() => {
-                            choose(s.id);
-                            toggle(false);
-                          }}
-                        >
-                          Invitation · {s.id}
-                        </button>
-                      ))}
-                </div>
-              )}
-            </div>
+            <NotificationBell items={bellItems} />
             <button
               ref={trigger}
               onClick={() => {
@@ -619,28 +662,36 @@ export function ConsultationDesk(props: Props) {
       {current && (
         <div className="desk-modal-host">
           <Dialog title="Consultation invitation" close={closeInvitation}>
-            <div className="cx-panel-record">
-              <strong role="status">
-                {current.id} ·{" "}
-                {current.invitation_status
-                  ? current.invitation_status[0].toUpperCase() + current.invitation_status.slice(1)
-                  : "Accepted"}
-              </strong>
+            <div className="desk-sketch">
               <p>
-                {current.inviter ||
-                  current.members.find((m) => m.role_in_session === "Chair")?.display_name ||
-                  "Chair"}{" "}
-                ·{" "}
-                {current.department ||
-                  current.members.find((m) => m.role_in_session === "Chair")?.department ||
-                  "—"}
+                {current.inviter || invitationChair?.display_name || "The chair"} has invited you to join a
+                consultation.
               </p>
-              <p>
-                {current.consultation_form || "—"} · {current.meeting_method || "—"}
-              </p>
-              <p>Scheduled {stamp(current.scheduled_at)}</p>
-              <div className="cx-panel-buttons">
-                <button onClick={closeInvitation}>Close</button>
+              <div className="desk-box" role="status">
+                <Rows
+                  rows={[
+                    ["Consultation ID", current.id],
+                    ["Chair", invitationChair?.display_name || current.inviter],
+                    ["Department", current.department || invitationChair?.department],
+                    ["Form", current.consultation_form],
+                    ["Method", current.meeting_method],
+                    ["Scheduled time", stamp(current.scheduled_at)],
+                    [
+                      "Invitation status",
+                      current.invitation_status
+                        ? current.invitation_status[0].toUpperCase() + current.invitation_status.slice(1)
+                        : "Accepted",
+                    ],
+                  ]}
+                />
+              </div>
+              {current.invitation_status === "pending" && (
+                <p>MRI images, members and discussion open after you accept.</p>
+              )}
+              <div className="desk-assign-actions">
+                {current.invitation_status !== "pending" && (
+                  <button type="button" onClick={closeInvitation}>Close</button>
+                )}
                 {current.invitation_status ? (
                   <InvitationActions
                     session={current}
@@ -653,6 +704,8 @@ export function ConsultationDesk(props: Props) {
                   />
                 ) : (
                   <button
+                    type="button"
+                    className="desk-primary"
                     onClick={() => {
                       closeInvitation();
                       reset();
@@ -721,38 +774,20 @@ export function ConsultationDesk(props: Props) {
             ) : error ? (
               <ErrorState message={error} retry={()=>{trigger.current?.focus();retry()}}/>
             ) : filter === "Invitations" ? (
-              invitations.length === 0 ? (
-                <div className="desk-empty-state">No invitations</div>
-              ) : (
-                invitations.map((s) => (
-                  <label className="desk-invitation" key={s.id}>
-                    <time>
-                      Scheduled<strong>{stamp(s.scheduled_at)}</strong>
-                    </time>
-                    <span className="desk-info">
-                      <button className="desk-row" type="button" onClick={() => choose(s.id)}>
-                        {s.id}
-                      </button>
-                      <span>
-                        {[
-                          s.inviter ||
-                            s.members.find((m) => m.role_in_session === "Chair")?.display_name,
-                          s.department,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </span>
-                      <span>
-                        {[s.consultation_form, s.meeting_method].filter(Boolean).join(" · ")}
-                      </span>
-                    </span>
-                    <span className="desk-status">
-                      <Chip value={s.invitation_status || "Accepted"} />
-                      <Icon name="chevron" size={18} />
-                    </span>
-                  </label>
-                ))
-              )
+              <InvitationsTable
+                rows={invitations.map((s) => ({
+                  session: s,
+                  status: s.invitation_status ?? "accepted",
+                  invitedBy: inviterOf(s) || "—",
+                  caseLabel: [s.study_id, s.case_summary?.patient || studiesById.get(s.study_id)?.patient]
+                    .filter(Boolean)
+                    .join(" · "),
+                }))}
+                highlightedId={highlighted}
+                refresh={(result) => (props.updated ?? props.created)(result)}
+                join={joinInvited}
+                open={(s) => choose(s.id)}
+              />
             ) : !sessions.length ? (
               <div className="desk-empty-state">
                 No consultations yet
@@ -880,4 +915,3 @@ export function ConsultationDesk(props: Props) {
     </div>
   );
 }
-

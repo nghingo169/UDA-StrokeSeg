@@ -1,0 +1,136 @@
+.note-layout, .note-history {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: var(--ds-type-compact);
+  color: var(--ds-text);
+}
+.note-history { white-space: pre-wrap; }
+.note-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-24);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.note-layout > section {
+  border-top: calc(2 * var(--ds-border-width)) solid var(--ds-action-bg);
+  padding-block-start: var(--ds-space-12);
+}
+.note-layout > section > h3 {
+  font: var(--ds-type-section);
+  font-size: 18px;
+  color: var(--ds-action-bg);
+  margin: 0 0 var(--ds-space-4);
+}
+.note-layout > section h4 {
+  font: var(--ds-type-compact);
+  font-weight: 600;
+  margin: var(--ds-space-16) 0 0;
+  color: var(--ds-text);
+}
+.note-layout .note-fact { border-bottom: var(--ds-border-width) solid var(--ds-divider); }
+.note-layout .note-fact .note-pair {
+  justify-content: start;
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: var(--ds-space-12);
+  align-items: start;
+  width: 100%;
+  height: auto;
+  text-align: left;
+  padding: 10px 0;
+  min-height: 0;
+  background: transparent;
+  border: 0;
+  font: var(--ds-type-compact);
+  color: var(--ds-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.note-layout button.note-pair { cursor: text; }
+.note-layout .note-pair > span:first-child { color: var(--ds-text-secondary); }
+.note-layout .note-pair > span:last-child { font-weight: 500; }
+.note-layout .note-fact .note-pair.needs-review > span:last-child { color: var(--ds-amber); }
+.note-layout .note-fact button.note-pair:hover { background: var(--ds-selection-fill); }
+.note-layout > section button.rad-add-finding, .note-layout > section button.rad-note-reset {
+  background: transparent;
+  border: 0;
+  padding: var(--ds-space-8) 0;
+  color: var(--ds-action-bg);
+  font: var(--ds-type-compact);
+}
+.note-layout button:focus-visible { outline: var(--ds-border-width) solid var(--ds-action-bg); }
+.note-layout summary, .note-fields summary { color: var(--ds-text-secondary); cursor: pointer; }
+.note-fields { margin-block-start: var(--ds-space-12); }
+.note-fields select { max-width: 100%; }
+.note-preview { max-height: 80dvh; overflow: auto; }
+
+dialog.note-preview:not([open]) { display: none; }
+dialog.note-preview[open] { margin: auto; background: var(--ds-surface); color: var(--ds-text); }
+.station-metrics .note-metrics { padding: var(--ds-space-12) var(--ds-space-16); }
+.cx-note-content { container-type: inline-size; }
+.note-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ds-space-8);
+  margin: 0;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.note-metrics > div {
+  padding: var(--ds-space-8);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-surface-raised);
+  overflow-wrap: anywhere;
+}
+.note-metrics dt { font: var(--ds-type-label); color: var(--ds-text-secondary); }
+.note-metrics dd { margin: 0; font: var(--ds-type-compact); font-weight: 600; color: var(--ds-text); }
+@container (width < 340px) {
+  .note-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.note-layout .note-fact:empty { display: none; }
+
+/* Flat rows as in the sketch: outrank the workstation's generic button styles. */
+.note-layout .note-fact > button.note-pair {
+  display: grid !important;
+  grid-template-columns: 128px minmax(0, 1fr) !important;
+  gap: 12px !important;
+  align-items: start !important;
+  justify-content: start !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 40px !important;
+  padding: 10px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  white-space: normal !important;
+  text-align: left !important;
+}
+.note-layout .note-fact > button.note-pair:hover { background: var(--ds-selection-fill) !important; }
+.note-layout .note-pair > span { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.note-layout button.rad-add-finding {
+  width: auto !important;
+  padding: 8px 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ds-action-bg) !important;
+}
+
+/* Footer on one row as in the sketch: mic, Preview report, Sign report. */
+.review-dock { display: flex !important; flex-wrap: wrap; align-items: center; gap: var(--ds-space-8); }
+.review-dock > .review-dock-status:not([hidden]) { flex-basis: 100%; }
+.review-dock > .review-dock-actions { flex: 1; margin: 0; }
+.rad-note-dock-slot .rad-note-foot { margin: 0; padding: 0; border: 0; }
+.rad-note-dock-slot .rad-note-foot > span:empty { display: none; }
+
+.rad-critical-idle .rad-critical-trigger {
+  margin-block-start: var(--ds-space-16);
+  min-height: 40px;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ds-text-secondary) !important;
+  font: var(--ds-type-label);
+  text-decoration: underline;
+}
