@@ -891,12 +891,14 @@
 
 .consult-desk .desk-when strong {
   font: var(--ds-type-section);
+  font-variant-numeric: tabular-nums slashed-zero;
   color: var(--ds-text);
 }
 
 .consult-desk .clinical-table .desk-info strong {
   color: var(--ds-text);
   font: var(--ds-type-body);
+  font-variant-numeric: tabular-nums slashed-zero;
   font-weight: 600;
 }
 

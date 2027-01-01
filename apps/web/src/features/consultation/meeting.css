@@ -149,15 +149,15 @@
   & .cx-station .rad-edit-tools > button[aria-pressed="true"],
   & .cx-station .station-tool-menu > button[aria-expanded="true"] { border-color: transparent; }
   @media (min-width: 561px) {
-    /* Share the tools track so resizing never takes space from the MRI. */
+    /* Reserve the last 8px of the tools rail for resizing, clear of the buttons. */
     & .cx-station .viewer-layout {
       display: grid;
-      grid-template-columns: var(--station-rail) minmax(0, 1fr);
+      grid-template-columns: calc(var(--station-rail) - var(--ds-space-8)) var(--ds-space-8) minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
     }
     & .cx-station .sketch-tools-rail { grid-area: 1 / 1; border-right: 0; }
     & .meeting-splitter {
-      grid-area: 1 / 1;
+      grid-area: 1 / 2;
       justify-self: end;
       width: var(--ds-space-8);
       z-index: var(--cx-layer-resize);
@@ -451,6 +451,7 @@
   & .meeting-message-meta time {
     flex: none;
     font: inherit;
+    font-variant-numeric: tabular-nums slashed-zero;
     color: inherit;
   }
   & .meeting-messages p {

@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
+// Admin and governance also open this modal before Consultation loads.
+import "../consultation/panel.css";
 
 /** Native modal isolation keeps keyboard navigation and Escape browser-managed. */
 export function Dialog({title,close,children,busy=false,variant="panel"}:{

@@ -247,6 +247,7 @@ html:has(.cx-panel-dialog:modal, .desk-drawer:modal, .radiologist-portal [role="
   display: block;
   color: var(--ds-text-secondary);
   font: var(--ds-type-label);
+  font-variant-numeric: tabular-nums slashed-zero;
 }
 .cx-panel-record p {
   white-space: pre-wrap;
