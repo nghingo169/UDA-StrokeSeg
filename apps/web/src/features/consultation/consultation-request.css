@@ -364,6 +364,17 @@
   color: var(--ds-status-critical);
 }
 
+.cx-request-drawer .cx-request-form {
+  margin-top: 0;
+  scroll-padding-bottom: var(--ds-space-64);
+}
+
+.cx-request-drawer .cx-req-footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--ds-surface);
+}
+
 .cx-req-footer {
   display: flex;
   align-items: center;

@@ -541,7 +541,6 @@
 .consult-desk .cx-existing-session {
   display: grid;
   gap: var(--ds-space-24);
-  margin-top: var(--ds-space-16);
 }
 
 .consult-desk .cx-existing-session p {

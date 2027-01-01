@@ -1005,7 +1005,7 @@
     gap: var(--ds-space-4);
     text-align: center;
   }
-  & .mini-cal-matrix {column-gap:0;row-gap:var(--ds-space-8)}
+  & .mini-cal-matrix { align-content: start; column-gap: 0; row-gap: var(--ds-space-8); }
   & .mini-cal-matrix .mini-day {
     padding: 0;
     border-color: transparent;

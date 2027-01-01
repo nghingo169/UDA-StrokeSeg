@@ -41,6 +41,15 @@ export function RequestDrawer({
     return () => dialog.close();
   }, [ref]);
 
+  // Selecting a different study remounts the keyed form. Keep keyboard focus
+  // inside the modal when that field or the entire form is replaced.
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    if (!dialog?.open || dialog.contains(document.activeElement)) return;
+    const next = existing ? ".cx-existing-session button" : "select[name=reason]";
+    dialog.querySelector<HTMLElement>(next)?.focus();
+  }, [ref, study, existing]);
+
   return (
     <div className="consult-desk request-host">
       <dialog
