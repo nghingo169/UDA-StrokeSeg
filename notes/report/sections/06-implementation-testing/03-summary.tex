@@ -1,0 +1,10 @@
+\clearpage
+\section{Summary}
+
+The implementation connects role-specific browser workspaces to FastAPI, PostgreSQL and an asynchronous inference worker. Intake validates the sequence list, and the worker returns a mask on the native DWI grid. During review, the service rejects edits based on an outdated revision. At sign-off, it preserves the measurements and mask associated with the released report.
+
+The regression run passed 27 frontend checks, 80 backend and integration tests and six workflow specifications. To check what users actually saw, we also traced public MRI studies from checkpoint inference through authenticated retrieval to the overlays displayed on all three sequences.
+
+The information available to a reader depended on both role and study status. In Chrome, the ordering physician viewed all three original series before sign-off while the draft report and working mask remained restricted. Of two consultation invitations, only the accepted invitation granted lobby access. Two simultaneous requests for the same study returned a single active consultation.
+
+The workload test examined a different form of concurrency. The service completed 50 processing jobs while readers accessed the worklist. Recovery after a connection failure remains less certain. One consultation retry failed against the live service, and the successful retry used intercepted responses. Acceptance testing must also follow late predictions and report corrections across independent sessions. These remaining scenarios define the limits of the implementation evidence and guide the evaluation of the complete workflow.

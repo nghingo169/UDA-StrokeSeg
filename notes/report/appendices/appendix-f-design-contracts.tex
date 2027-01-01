@@ -1,0 +1,227 @@
+\begingroup\DesignCodeSetup
+\section{Adaptation and localization parameters}\label{sec:model-spec}
+The training configuration links a preprocessing profile to a checkpoint and its validation results. The profile fixes channel order, spatial resolution and the crop used by the network. The training partition determines which labels the optimizer may read. Appendix~\ref{app:research-protocol} specifies the evaluation protocol for comparing these configurations.
+
+\subsection{Selective Fourier-domain adaptation}
+The model transfers low-frequency amplitude from target images to labeled source images during training. The transformation retains the source phase and applies only to the DWI and FLAIR channels~\cite{yang2020fda}. The Fourier adaptation module uses a central frequency window controlled by \(\beta=0.05\). The source labels remain spatially aligned with the transformed image. The ADC channel retains its original values so that frequency transfer does not change the quantitative basis of the diffusion gate.
+
+\subsection{Diffusion-based feature pairing and boundary supervision}
+The SDF gives a negative distance inside a source lesion and a positive distance outside it. Source anchors are preferentially sampled at least 4\,mm inside a lesion, with a fallback to its available foreground voxels for small lesions. Source background within 6\,mm of the lesion forms a band of hard negatives. For a negative voxel \(v\) at distance \(\phi(v)>0\), the loss function applies the weight
+\begin{equation}
+    w(v) = 1 + 2\exp\bigl[-\phi(v)/(2\,\mathrm{mm})\bigr].
+\end{equation}
+The weight decreases with distance, giving greater emphasis to background voxels adjacent to the source lesion. At the feature-grid resolution, the target gate samples within an eroded intracranial mask where ADC lies in \([0.20,0.62]\times 10^{-3}\,\mathrm{mm}^2/\mathrm{s}\) and normalized DWI exceeds \(0.5\). An empty eroded gate triggers a retry with the un-eroded mask. Target background candidates use ADC above \(0.62\times 10^{-3}\,\mathrm{mm}^2/\mathrm{s}\) and normalized DWI at most zero inside the brain. The selection algorithm ranks gate candidates with a prior centered at ADC \(0.45\times 10^{-3}\,\mathrm{mm}^2/\mathrm{s}\). If any candidate has a teacher score of at least \(0.30\), ranking uses the product of the prior and teacher score for all gate candidates. Up to 16 candidates are retained.
+
+The projection head preserves correspondence between each selected voxel and its feature vector. Source student features are contrasted against the selected target teacher embeddings and their class centroid. Target student features are contrasted against a detached source lesion centroid. The exponential hard-negative weights apply in the source-to-target direction.
+
+\subsection{Training objective and inference}
+The segmentation head returns one logit per voxel. A second head regresses the signed distance field on labeled scans. The projection head combines two encoder scales into normalized embeddings. These outputs enter the training objective below.
+\begin{equation}
+    \mathcal{L} =
+    \mathcal{L}_{\mathrm{Dice}}+\mathcal{L}_{\mathrm{focal}}
+    +0.25\,\mathcal{L}_{\mathrm{SDF}}
+    +\lambda_e\bigl(5\,\mathcal{L}_{\mathrm{cons}} + 0.15\,\mathcal{L}_{\mathrm{con}}\bigr).
+\end{equation}
+The SDF head uses smooth \(\ell_1\) loss on the scaled and clipped distance field. The consistency term compares student and EMA teacher predictions inside the target brain mask~\cite{tarvainen2017}. The contrastive term aligns sampled source and target features. The weight \(\lambda_e\) increases linearly to \(0.40\) over the first eight epochs. The primary UDA condition uses labeled source training and validation cases and unlabeled target adaptation cases. Held-out target cases are reserved for evaluation. The supervised target condition is an experimental comparator with separate label access.
+
+The application runner uses the segmentation head and the checkpoint threshold, removes small predicted components, and maps the binary mask back to the original DWI grid. The dispatch worker uses the registered checkpoint digest and records the model version and inference task with the resulting mask. The teacher and auxiliary heads remain outside the clinical inference path. The transformation history accompanies the prediction back to the original grid.
+
+\subsection{Stage 7 arterial territory mapping}
+\phantomsection\label{sec:stage7-design}
+Stage~7 uses a saved checkpoint to predict on the cropped evaluation grid. It registers the masked DWI crop to the MNI152 T2 template using a SimpleITK affine transform with Mattes mutual information. The registration module builds a centered affine for the DWI crop and uses a fixed affine for the atlas array. It then resamples the atlas and template brain mask onto the prediction grid using the inverse transform and nearest-neighbor interpolation. The brain-mask Dice measures registration overlap and is reported as provenance.
+
+Only positive atlas labels intersecting the predicted mask enter the territory analysis. The territory analysis module groups voxels by atlas label and reports left or right laterality when that hemisphere contains at least 80\% of labeled lesion voxels. Otherwise it reports bilateral involvement when labels are present. Territory fractions exclude periventricular labels when other labeled tissue is available. Empty predictions and predictions outside atlas coverage have distinct outputs.
+
+If direct mapping is unavailable, the module looks up the case in \texttt{stat\_\allowbreak{}atlas\_\allowbreak{}location.\allowbreak{}csv}; if no row is available, it reports the territory as undetermined. Reference masks support slice selection and visual comparison in the overlay. They do not determine the overlap with the warped atlas. The reporting service treats localization as a separate annotation with its own provenance.
+
+\section{Clinical edit classification}\label{sec:clinical-edit}
+The report retains the suggestion shown to the reader and the confirmed impression. A later suggestion has its own \texttt{suggestionId} and cannot silently replace the comparison baseline. The clinical comparison examines the conclusion, including presence, side and location of the finding. Table~\ref{tab:edit-mapping} separates this decision from the lexical measure stored with the report.
+
+\begin{table}[H]
+\centering\small\linespread{1.1}\selectfont
+\caption{Clinical interpretation of changes at sign-off.}\label{tab:edit-mapping}
+\begin{tabularx}{\linewidth}{@{}Y P{4cm}P{4.6cm}@{}}
+\toprule
+\textbf{Clinical comparison} & \textbf{Edit class} & \textbf{Implicit evaluation}\\
+\midrule
+Same impression & \texttt{UNCHANGED} & \texttt{ACCEPTED}\\
+Reworded, same conclusion & \texttt{WORDING\_ONLY} & \texttt{ACCEPTED}\\
+Changed clinical conclusion & \texttt{SEMANTIC} & \texttt{NEEDS\_REVIEW}\\
+No applicable baseline & \texttt{NO\_SUGGESTION} & \texttt{NOT\_APPLICABLE}\\
+\bottomrule
+\end{tabularx}
+\ReportAnalysis{The lexical measure \texttt{implicit\_\allowbreak{}text\_\allowbreak{}classification} uses case-folded alphanumeric tokens. Equal normalized strings produce \texttt{ACCEPTED}, while replacement dictation takes precedence and produces \texttt{OVERRIDDEN}. Other edits produce \texttt{REFINED} when sequence similarity reaches 0.72 and at least 65\% of the distinct original terms remain, and \texttt{OVERRIDDEN} otherwise. An absent suggestion leaves this field null. A left-to-right change can exceed both thresholds, so a lexical match alone cannot establish clinical agreement.}
+\end{table}
+
+For baseline mask \(B\) and final mask \(F\), Dice equals \(2|B\cap F|/(|B|+|F|)\) and the signed change equals \(V(F)-V(B)\). Two valid empty masks have Dice one by convention. An absent pair leaves both comparisons null. These measures describe editing behaviour and provide no independent reference diagnosis. Clinical follow-up and treatment decisions remain separate from model evaluation.
+
+\section{Resource and transport contracts}\label{sec:route-catalog}
+The Swagger UI at \texttt{/docs} reads the FastAPI OpenAPI schema from \texttt{/openapi.json}. Table~\ref{tab:api-endpoints} lists all 81 HTTP operations on 78 paths in API version 0.1.0. The operation names reproduce the schema summaries. Paths are relative to \texttt{/api/v1} except for the service root. Braces identify path parameters.
+
+The final row describes the consultation WebSocket separately. This channel and the compatibility alias \texttt{/Report} are outside the OpenAPI count. For UC-18, a successful request returns the session with \texttt{reopened} set to \texttt{true} for an existing room and \texttt{false} for a new one. If an open room exists and the requester is outside the panel, the service returns HTTP~409 without its identifier.
+
+For UC-43, the recipient posts a \texttt{decision} of \texttt{accept} or \texttt{decline} to the invitation response route. Acceptance creates membership. Repeating the same choice preserves the decision, while a conflicting response returns HTTP~409. A different account receives HTTP~403. For UC-44, ending a meeting and signing its conclusion are distinct operations.
+
+\begingroup\footnotesize\linespread{1.1}\selectfont
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}P{1.55cm}P{7.95cm}P{\dimexpr\linewidth-9.5cm-4\tabcolsep\relax}@{}}
+\caption{HTTP resources and the consultation event channel.}\label{tab:api-endpoints}\\*
+\toprule \textbf{Method} & \textbf{Path} & \textbf{Operation}\\\midrule\endfirsthead
+\toprule \textbf{Method} & \textbf{Path} & \textbf{Operation}\\\midrule\endhead
+\midrule\endfoot
+\LastTableAnalysis{3}{The intake operation accepts \texttt{accession} and \texttt{series} from an authorized radiologist or IT administrator. This metadata contract complements the hospital gateway's authenticated retrieval and object checks. It returns \texttt{HTTP~200} for an existing validated accession and \texttt{HTTP~201} for a new study or quarantine entry. A client must inspect the outcome before requesting inference. A report read uses the signed version, while the working route is restricted to radiology.}
+\endlastfoot
+\texttt{POST} & \texttt{/\allowbreak{}auth/\allowbreak{}login} & Sign in and issue a bearer token \\
+\texttt{GET} & \texttt{/\allowbreak{}auth/\allowbreak{}hrm/\allowbreak{}status} & Hrm Status \\
+\texttt{POST} & \texttt{/\allowbreak{}auth/\allowbreak{}hrm/\allowbreak{}sync} & Hrm Sync \\
+\texttt{POST} & \texttt{/\allowbreak{}auth/\allowbreak{}step-up} & Verify the current password \\
+\texttt{GET} & \texttt{/\allowbreak{}auth/\allowbreak{}me} & Read the current session profile \\
+\texttt{GET} & \texttt{/\allowbreak{}users} & List directory users \\
+\texttt{GET} & \texttt{/\allowbreak{}users/\allowbreak{}\{user\_\allowbreak{}id\}} & Get a directory profile \\
+\texttt{POST} & \texttt{/\allowbreak{}studies/\allowbreak{}\{study\_\allowbreak{}id\}/\allowbreak{}inference} & Queue study inference \\
+\texttt{GET} & \texttt{/\allowbreak{}studies} & Search the worklist \\
+\texttt{GET} & \texttt{/\allowbreak{}studies/\allowbreak{}signed} & List signed studies \\
+\texttt{GET} & \texttt{/\allowbreak{}studies/\allowbreak{}\{study\_\allowbreak{}id\}} & Read a study and its addenda \\
+\texttt{PUT} & \texttt{/\allowbreak{}studies/\allowbreak{}\{study\_\allowbreak{}id\}/\allowbreak{}notes} & Save a clinical note draft \\
+\texttt{POST} & \texttt{/\allowbreak{}studies/\allowbreak{}\{study\_\allowbreak{}id\}/\allowbreak{}critical-alerts} & Queue a critical finding \\
+\texttt{GET} & \texttt{/\allowbreak{}series/\allowbreak{}local-files/\allowbreak{}\{kind\}/\allowbreak{}\{object\_\allowbreak{}id\}} & Download a local imaging file \\
+\texttt{GET} & \texttt{/\allowbreak{}series/\allowbreak{}inference-artifacts/\allowbreak{}\{task\_\allowbreak{}id\}/\allowbreak{}\{attempt\_\allowbreak{}id\}/\allowbreak{}mask.\allowbreak{}nii.\allowbreak{}gz} & Download a completed inference mask \\
+\texttt{GET} & \texttt{/\allowbreak{}series/\allowbreak{}\{study\_\allowbreak{}id\}} & List MRI series and available masks \\
+\texttt{GET} & \texttt{/\allowbreak{}series/\allowbreak{}\{study\_\allowbreak{}id\}/\allowbreak{}signed-mask} & Read a signed mask snapshot \\
+\texttt{POST} & \texttt{/\allowbreak{}study-intake} & Validate incoming MRI sequences \\
+\texttt{GET} & \texttt{/\allowbreak{}masks/\allowbreak{}\{study\_\allowbreak{}id\}} & Read working mask metadata \\
+\texttt{GET} & \texttt{/\allowbreak{}masks/\allowbreak{}\{study\_\allowbreak{}id\}/\allowbreak{}revisions/\allowbreak{}latest} & Read the latest saved mask revision \\
+\texttt{POST} & \texttt{/\allowbreak{}masks/\allowbreak{}\{study\_\allowbreak{}id\}/\allowbreak{}revisions} & Save a mask revision \\
+\texttt{POST} & \texttt{/\allowbreak{}sign-offs/\allowbreak{}\{study\_\allowbreak{}id\}} & Sign a diagnostic report \\
+\texttt{POST} & \texttt{/\allowbreak{}sign-offs/\allowbreak{}\{study\_\allowbreak{}id\}/\allowbreak{}corrections} & Append a signed report correction \\
+\texttt{GET} & \texttt{/\allowbreak{}reports/\allowbreak{}\{study\_\allowbreak{}id\}/\allowbreak{}draft} & Read a draft report \\
+\texttt{GET} & \texttt{/\allowbreak{}reports/\allowbreak{}\{study\_\allowbreak{}id\}} & Read a signed report version \\
+\texttt{GET} & \texttt{/\allowbreak{}reports/\allowbreak{}\{study\_\allowbreak{}id\}/\allowbreak{}pdf} & Request report PDF export \\
+\texttt{GET} & \texttt{/\allowbreak{}reports/\allowbreak{}\{study\_\allowbreak{}id\}/\allowbreak{}versions/\allowbreak{}\{version\}/\allowbreak{}messages} & Read report correspondence \\
+\texttt{POST} & \texttt{/\allowbreak{}reports/\allowbreak{}\{study\_\allowbreak{}id\}/\allowbreak{}versions/\allowbreak{}\{version\}/\allowbreak{}messages} & Send report correspondence \\
+\texttt{GET} & \texttt{/\allowbreak{}consultation} & List consultation sessions \\
+\texttt{POST} & \texttt{/\allowbreak{}consultation} & Request a consultation \\
+\texttt{GET} & \texttt{/\allowbreak{}consultation/\allowbreak{}\{consultation\_\allowbreak{}id\}} & Read a consultation session \\
+\texttt{POST} & \texttt{/\allowbreak{}consultation/\allowbreak{}\{consultation\_\allowbreak{}id\}/\allowbreak{}assign} & Assign a chair and participants \\
+\texttt{POST} & \texttt{/\allowbreak{}consultation/\allowbreak{}\{consultation\_\allowbreak{}id\}/\allowbreak{}lobby} & Enter the consultation lobby \\
+\texttt{POST} & \texttt{/\allowbreak{}consultation/\allowbreak{}\{consultation\_\allowbreak{}id\}/\allowbreak{}start} & Start a consultation \\
+\texttt{POST} & \texttt{/\allowbreak{}consultation/\allowbreak{}\{consultation\_\allowbreak{}id\}/\allowbreak{}join} & Join a consultation \\
+\texttt{POST} & \texttt{/\allowbreak{}consultation/\allowbreak{}\{consultation\_\allowbreak{}id\}/\allowbreak{}leave} & Leave a consultation \\
+\texttt{POST} & \texttt{/\allowbreak{}consultation/\allowbreak{}\{consultation\_\allowbreak{}id\}/\allowbreak{}end} & End a live consultation \\
+\texttt{POST} & \texttt{/\allowbreak{}consultation/\allowbreak{}\{consultation\_\allowbreak{}id\}/\allowbreak{}invitation-response} & Accept or decline an invitation \\
+\texttt{POST} & \texttt{/\allowbreak{}consultation/\allowbreak{}\{consultation\_\allowbreak{}id\}/\allowbreak{}invite} & Invite an on-duty clinician \\
+\texttt{POST} & \texttt{/\allowbreak{}consultation/\allowbreak{}\{consultation\_\allowbreak{}id\}/\allowbreak{}discussion} & Post a discussion entry \\
+\texttt{POST} & \texttt{/\allowbreak{}consultation/\allowbreak{}\{consultation\_\allowbreak{}id\}/\allowbreak{}agreement} & Record an agreement vote \\
+\texttt{POST} & \texttt{/\allowbreak{}consultation/\allowbreak{}\{consultation\_\allowbreak{}id\}/\allowbreak{}conclusion} & Sign the consultation conclusion \\
+\texttt{POST} & \texttt{/\allowbreak{}consultation/\allowbreak{}\{consultation\_\allowbreak{}id\}/\allowbreak{}consensus} & Finalize consensus notes \\
+\texttt{POST} & \texttt{/\allowbreak{}feedback/\allowbreak{}\{study\_\allowbreak{}id\}/\allowbreak{}treatment} & Record a treatment plan \\
+\texttt{POST} & \texttt{/\allowbreak{}feedback/\allowbreak{}\{study\_\allowbreak{}id\}/\allowbreak{}clinical} & Record clinical feedback \\
+\texttt{GET} & \texttt{/\allowbreak{}feedback/\allowbreak{}\{study\_\allowbreak{}id\}} & Read the latest clinical feedback \\
+\texttt{GET} & \texttt{/\allowbreak{}governance/\allowbreak{}overview} & Review department workload \\
+\texttt{GET} & \texttt{/\allowbreak{}governance/\allowbreak{}roster} & List department readers \\
+\texttt{POST} & \texttt{/\allowbreak{}governance/\allowbreak{}roster/\allowbreak{}\{name\}/\allowbreak{}toggle} & Request a shift status change \\
+\texttt{GET} & \texttt{/\allowbreak{}governance/\allowbreak{}policies} & Policies \\
+\texttt{POST} & \texttt{/\allowbreak{}governance/\allowbreak{}policies/\allowbreak{}validate} & Validate Policy \\
+\texttt{POST} & \texttt{/\allowbreak{}governance/\allowbreak{}policies/\allowbreak{}activate} & Activate Policy \\
+\texttt{GET} & \texttt{/\allowbreak{}governance/\allowbreak{}escalations} & Alerts \\
+\texttt{POST} & \texttt{/\allowbreak{}governance/\allowbreak{}leave} & Create Leave \\
+\texttt{PATCH} & \texttt{/\allowbreak{}governance/\allowbreak{}leave/\allowbreak{}\{leave\_\allowbreak{}id\}} & Update Leave \\
+\texttt{POST} & \texttt{/\allowbreak{}governance/\allowbreak{}reassign} & Reassign a study \\
+\texttt{POST} & \texttt{/\allowbreak{}governance/\allowbreak{}clinical-gate} & Clinical Gate \\
+\texttt{GET} & \texttt{/\allowbreak{}operations/\allowbreak{}health} & Check API and database health \\
+\texttt{GET} & \texttt{/\allowbreak{}operations/\allowbreak{}dashboard} & Read operational metrics \\
+\texttt{POST} & \texttt{/\allowbreak{}operations/\allowbreak{}suspension} & Request inference suspension \\
+\texttt{GET} & \texttt{/\allowbreak{}model-registry} & List registered model versions \\
+\texttt{POST} & \texttt{/\allowbreak{}model-registry/\allowbreak{}technical-gate} & Technical Gate \\
+\texttt{GET} & \texttt{/\allowbreak{}pacs/\allowbreak{}nodes} & List configured PACS nodes \\
+\texttt{GET} & \texttt{/\allowbreak{}quarantine} & List quarantine records \\
+\texttt{GET} & \texttt{/\allowbreak{}audit} & List recent audit events \\
+\texttt{DELETE} & \texttt{/\allowbreak{}audit} & Reject audit deletion \\
+\texttt{GET} & \texttt{/\allowbreak{}notifications} & List visible notifications \\
+\texttt{POST} & \texttt{/\allowbreak{}notifications/\allowbreak{}read-all} & Mark personal notifications as read \\
+\texttt{POST} & \texttt{/\allowbreak{}dictation/\allowbreak{}transcribe} & Request audio transcription \\
+\texttt{GET} & \texttt{/\allowbreak{}admin/\allowbreak{}overview} & Read Workspace \\
+\texttt{GET} & \texttt{/\allowbreak{}admin/\allowbreak{}events} & Read Events \\
+\texttt{POST} & \texttt{/\allowbreak{}admin/\allowbreak{}accounts/\allowbreak{}\{uid\}} & Change Access \\
+\texttt{POST} & \texttt{/\allowbreak{}admin/\allowbreak{}models} & Import Version \\
+\texttt{POST} & \texttt{/\allowbreak{}admin/\allowbreak{}models/\allowbreak{}\{uid\}} & Deploy Version \\
+\texttt{POST} & \texttt{/\allowbreak{}admin/\allowbreak{}quarantine/\allowbreak{}\{uid\}/\allowbreak{}reprocess} & Reprocess \\
+\texttt{POST} & \texttt{/\allowbreak{}admin/\allowbreak{}jobs/\allowbreak{}\{uid\}/\allowbreak{}retry} & Retry Job \\
+\texttt{POST} & \texttt{/\allowbreak{}admin/\allowbreak{}backups} & Create Backup \\
+\texttt{POST} & \texttt{/\allowbreak{}admin/\allowbreak{}backups/\allowbreak{}\{uid\}/\allowbreak{}\{action\}} & Recover \\
+\texttt{POST} & \texttt{/\allowbreak{}admin/\allowbreak{}schedule} & Schedule \\
+\texttt{POST} & \texttt{/\allowbreak{}admin/\allowbreak{}schedule/\allowbreak{}\{uid\}/\allowbreak{}\{status\}} & Close Task \\
+\texttt{GET} & \texttt{/\allowbreak{}} & Discover API endpoints \\
+\texttt{WS} & \texttt{/\allowbreak{}consultation/\allowbreak{}\{consultation\_\allowbreak{}id\}/\allowbreak{}ws} & Stream consultation events \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{table}[H]
+\centering\small\linespread{1.08}\selectfont
+\caption{HTTP status codes and their interpretation in the v1 API.}\label{tab:api-status}
+\begin{tabularx}{\linewidth}{@{}P{1.4cm}P{5.8cm}Y@{}}
+\toprule
+\textbf{Code} & \textbf{Meaning in the workflow} & \textbf{Example or client action} \\
+\midrule
+\texttt{200} & The operation completed. & Read a report, save a revision or update an existing accession. \\
+\texttt{201} & Intake created a study or quarantine entry. & Inspect \texttt{status} for \texttt{validated} or \texttt{quarantined} before proceeding. \\
+\texttt{202} & The service accepted a task or recorded an alert. & Check the task state separately. Verify alert delivery separately. \\
+\midrule
+\texttt{400} & A business requirement is missing. & Supply the required attestation or conclusion. \\
+\texttt{401} & Authentication failed. & Check the bearer token or password supplied for signing. \\
+\texttt{403} & The account lacks permission. & Verify the clinical role, signer identity or consultation membership. \\
+\texttt{404} & The requested record is unavailable. & Check the study, artifact or report version. \\
+\texttt{405} & The resource disallows the method. & \texttt{DELETE /\allowbreak{}audit} always fails because the audit log is append-only. \\
+\texttt{409} & The version or workflow state conflicts with the request. & Reload the affected record and reconcile the local change. \\
+\texttt{422} & Request validation failed. & Correct field values, binary mask data or geometry. \\
+\midrule
+\texttt{500} & An unexpected server error occurred. & Check the recorded state before repeating a write. \\
+\texttt{501} & The requested function is unavailable in this release. & Classify PDF export as incomplete. No file is produced. \\
+\texttt{503} & A required integration or configuration is unavailable. & Check the directory integration or signing configuration. \\
+\bottomrule
+\end{tabularx}
+\ReportAnalysis{\texttt{HTTP~401} prompts renewed authentication, while \texttt{HTTP~403} requires a change in access or case relationship. A conflict requires comparison with the latest saved evidence before another write. An invalid payload must be corrected before retrying. A client facing an ambiguous server failure first checks the stored outcome and reuses the original signing intent where appropriate.}
+\end{table}
+
+\begin{table}[H]
+\centering\small\linespread{1.08}\selectfont
+\caption{Mask field limits, decoded dimensions and PostgreSQL storage.}\label{tab:api-mask-limits}
+\begin{tabularx}{\linewidth}{@{}P{3.3cm}P{5.3cm}Y@{}}
+\toprule
+\textbf{Stage} & \textbf{Field or record} & \textbf{Limit or representation} \\
+\midrule
+Working revision & \texttt{gzip\_base64} & One gzip-compressed mask, up to 45,000,000 Base64 characters. \\
+\addlinespace
+Sign-off or correction & \texttt{initial\_\allowbreak{}mask\_\allowbreak{}base64} and \texttt{final\_\allowbreak{}mask\_\allowbreak{}base64} & Up to 45,000,000 characters per field. The pair permits 90,000,000 characters before JSON overhead. \\
+\addlinespace
+Decoding & \texttt{mask\_encoding} and the declared dimensions & Sign-off accepts raw or gzip data. Each decoded mask has at most 32,000,000 voxels, with one byte per voxel valued 0 or 1. \\
+\addlinespace
+Revision storage & \texttt{mask\_\allowbreak{}revision\_\allowbreak{}snapshot} & PostgreSQL stores gzip bytes, grid geometry and measurements under the mask UUID. \\
+\addlinespace
+Release storage & \texttt{report.\allowbreak{}initial\_\allowbreak{}mask\_\allowbreak{}data} and \texttt{report.\allowbreak{}final\_\allowbreak{}mask\_\allowbreak{}data} & The report version retains the binary snapshots when supplied. A note-only correction preserves the previous mask. \\
+\bottomrule
+\end{tabularx}
+\ReportAnalysis{The gateway must account for JSON overhead and the combined encoded size of both masks. The service checks decoded length, binary values, dimensions and finite geometry before calculating a volume. The DWI reference includes \texttt{series\_id}, \texttt{storage\_\allowbreak{}object\_\allowbreak{}id}, \texttt{file\_hash} and a sixteen-value affine. The signing fingerprint includes the actor and decoded mask digests and excludes the password and transport encoding. Equivalent encodings therefore preserve the identity of a repeated request.}
+\end{table}
+
+\section{Workspace session states and recovery}\label{sec:ui-states}
+The authentication gate routes authenticated users to the workspace for their role. The browser uses \texttt{IDLE\_TIMEOUT\_MS} to lock the workspace after 15 minutes of inactivity. The \texttt{keepAlive} exception applies while the selected study has status \texttt{Critical}. Room membership alone grants no exception. The five-minute \texttt{LOCK\_GRACE\_MS} interval governs recovery from a locked screen. L4 tests browser locking separately from server-side session validity, study authorization and password confirmation at sign-off.
+
+Inside the reading station, UI component state separates image presentation, working mask edits and release readiness:
+\begin{itemize}
+\item Saving a mask revision via \texttt{POST /\allowbreak{}masks/\allowbreak{}\{study\_\allowbreak{}id\}/\allowbreak{}revisions} transitions the evidence panel to pending recalculation until the child \texttt{mask\_id}, updated \texttt{MeasurementSet} and new \texttt{Diagnostic\allowbreak{}Suggestion} (\texttt{suggestionId}) return. Any clinician-edited impression remains untouched in its composer, while the updated suggestion appears beside it.
+\item Modal dialogs and sign-off confirmations trap keyboard focus and return it to the invoking control on close. Reduced-motion preferences suppress non-essential transitions, and active canvas annotation keeps the viewport stationary.
+\item The WebSocket carries room events. If the channel disconnects or rejects a transition, the client reloads the consultation through \texttt{GET /\allowbreak{}consultation/\allowbreak{}\{consultation\_\allowbreak{}id\}}. It restores the recorded state and leaves committed minutes intact.
+\end{itemize}
+
+\section{Deployment, model readiness and recovery controls}\label{sec:deployment-controls}
+
+The proposed hospital deployment keeps DICOM objects, NIfTI volumes, masks, signed reports and LiveKit media on institution-controlled infrastructure. The intake gateway assigns \texttt{patient\_pseudo\_id} and keeps the identity mapping in a restricted hospital service. It removes identifying DICOM attributes from processing copies and checks filenames, sidecars and image pixels for identifying text. A failed check sends the transfer to quarantine. Kafka messages carry opaque study and task references and state changes. They exclude patient identifiers, image data, audio and clinical text.
+
+The baseline function \texttt{create\_study} derives \texttt{external\_patient\_ref} from the accession. This value remains within the clinical trust boundary. The proposed gateway maps its pseudonym to that field before downstream processing. The name \texttt{patient\_pseudo\_id} denotes an interface field and maps to the existing SQL schema. L4 verifies the mapping, inspects messages and tests denied access to source objects. External research transfer requires separate authorization and de-identification review.
+
+The registry exposes version metadata for inspection. Under UC-39, the IT administrator requests activation and the service checks readiness against the selected package. A failed check preserves the previous configuration. L4 verifies the audit record and the version assigned to the next job. The Phase~1 API retains two inactive routes for earlier approval requests. Neither changes deployment state or implements the readiness check.
+
+The operations design separates service state from audit and quarantine history. Its circuit breaker suspends automated dispatch while clinicians continue manual review from readable source images. In the evaluated configuration, the suspension route returns \texttt{HTTP~503}. L2 verifies the dispatch transition independently of the HTTP response. L4 requires a consistent restore of PostgreSQL and the referenced objects. The recovery exercise checks stored object identifiers and hashes, reopens signed releases, and repeats the native-grid measurement checks before accepting the restored environment.
+\endgroup

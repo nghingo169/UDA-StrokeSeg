@@ -1,0 +1,175 @@
+.hd-layout:has(> .hd-cases) {
+  row-gap: var(--ds-space-24);
+}
+
+.hd-layout > .hd-cases {
+  gap: var(--ds-space-16);
+}
+
+.hd-layout .hd-cases :is(.rad-page-head, .hd-tools) {
+  margin-block: 0;
+}
+
+.hd-layout .hd-cases .hd-tools .hd-case-search {
+  width: min(100%, var(--ds-side-width));
+  flex: 1 1 32ch;
+  max-width: var(--ds-side-width);
+  min-width: 0;
+}
+
+.hd-cases .hd-case-search,
+.hd-case-reassign .hd-reader-field,
+.hd-reassign-dialog .hd-reader-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-block-size: var(--ds-control-touch);
+}
+
+.hd-layout .hd-cases .hd-case-search > input[type="search"],
+.hd-reader-field > select {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+@media (max-width: 390px), (pointer: coarse) {
+  dialog.cx-panel-dialog .hd-reassign-dialog .hd-reader-field > select {
+    min-block-size: var(--ds-control-touch);
+  }
+}
+
+@media (min-width: 391px) and (pointer: fine) {
+  .hd-cases .hd-tools button,
+  #case-detail .hd-case-reassign button,
+  dialog.cx-panel-dialog .hd-reassign-dialog button {
+    position: relative;
+  }
+
+  .hd-cases .hd-tools button::after,
+  #case-detail .hd-case-reassign button::after,
+  dialog.cx-panel-dialog .hd-reassign-dialog button::after {
+    content: "";
+    position: absolute;
+    pointer-events: auto;
+    inset-inline: calc(-1 * var(--ds-border-width));
+    inset-block: calc((var(--ds-control-min) - var(--ds-control-touch)) / 2 - var(--ds-border-width));
+  }
+}
+
+.hd-cases .hd-tools button {
+  min-inline-size: var(--ds-control-touch);
+}
+
+dialog.cx-panel-dialog > .hd-reassign-dialog > strong {
+  font-weight: 600;
+}
+
+dialog.cx-panel-dialog .hd-reassign-dialog .rad-primary {
+  background-color: var(--ds-action-bg);
+  border-color: var(--ds-action-bg);
+  color: var(--ds-action-ink);
+}
+
+dialog.cx-panel-dialog .hd-reassign-dialog .rad-primary:hover:not(:disabled) {
+  background-color: var(--ds-action-bg-hover);
+  border-color: var(--ds-action-bg-hover);
+}
+
+.hd-layout .hd-cases .hd-table table {
+  min-width: 100%;
+}
+
+.hd-cases .hd-table td:nth-child(2),
+.hd-cases .hd-table td:nth-child(3) {
+  overflow-wrap: break-word;
+}
+
+.hd-cases .hd-table td:first-child,
+.hd-cases .hd-table td:nth-child(5) {
+  white-space: nowrap;
+}
+
+.hd-layout .hd-case-reassign {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-12);
+  min-width: 0;
+  padding: var(--ds-space-16);
+  border: 1px solid var(--ds-divider);
+  border-radius: var(--ds-radius-panel);
+}
+
+.hd-layout .hd-case-reassign > * {
+  margin: 0;
+}
+
+.hd-layout .hd-case-reassign :is(select, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+
+dialog.cx-panel-dialog:has(> .hd-reassign-dialog) > h2 {
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "tnum", "zero";
+}
+
+dialog.cx-panel-dialog > .hd-reassign-dialog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-16);
+}
+
+dialog.cx-panel-dialog > .hd-reassign-dialog > * {
+  margin: 0;
+  min-width: 0;
+}
+
+.hd-reassign-dialog > .cx-panel-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ds-space-8);
+  padding-block: 0;
+}
+
+.hd-reassign-dialog > .cx-panel-buttons > button {
+  width: auto;
+}
+
+@media (min-width: 1025px) and (max-height: 720px) {
+  .hd-cases + #case-detail dl > div {
+    padding-block: var(--ds-space-8);
+  }
+
+  .hd-cases + #case-detail .hd-case-reassign {
+    gap: var(--ds-space-8);
+  }
+}
+
+@media (max-width: 1024px) {
+  .hd-layout:has(> .hd-cases) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hd-layout > .hd-cases,
+  .hd-layout > .hd-cases + .hd-rail {
+    flex: none;
+    width: 100%;
+  }
+
+  /* The dialog owns the inputs when the rail stacks below the table. */
+  #case-detail .hd-case-reassign {
+    padding: 0;
+    border: 0;
+  }
+
+  #case-detail .hd-case-reassign > :not(button) {
+    display: none;
+  }
+
+  #case-detail:has(> .hd-case-reassign) > .rad-card {
+    order: 1;
+  }
+}

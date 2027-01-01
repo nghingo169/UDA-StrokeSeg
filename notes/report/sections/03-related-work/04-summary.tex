@@ -1,0 +1,5 @@
+\section{Summary}
+
+The segmentation studies identify two challenges that an aggregate overlap score can obscure. Performance can change across scanners, and a model can delineate a large lesion accurately while missing smaller lesions. Comparing methods on the same held-out cases makes it possible to examine these effects through lesion detection, boundary distance and volume error alongside Dice.
+
+The software review extends the comparison to what happens after inference. A clinician may revise a contour, recalculate its measurements and release a report. To trace a finding back to its source, the system must preserve the link between the released report, the measurements and the contour the reader approved. This need shapes the access and revision rules in Chapter~\ref{ch:proposed-solution}. A separate comparison of assisted and unassisted readers would be needed to assess the effect on clinical decisions.

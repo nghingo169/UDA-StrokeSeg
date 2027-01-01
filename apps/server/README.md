@@ -1,6 +1,23 @@
 # UDA-StrokeSeg API
 
-FastAPI uses PostgreSQL for studies, accounts, consultations, and reports. For a synthetic demo, point `UDA_DATABASE_URL` at the seeded demo database and set `UDA_DEMO_PASSWORD` on the server. See the [database setup](../../ops/docker/README.md).
+FastAPI uses PostgreSQL for studies, accounts, consultations, and reports. Apply `010_user_password_hash.sql`, provision each account's `app_user.password_hash`, and set `UDA_AUTH_SECRET` to a random value of at least 32 characters. For isolated testing, set `UDA_TEST_DATABASE_URL` to a disposable PostgreSQL database. See the [database setup](../../ops/docker/README.md).
+
+Generate a hash with `python -c "from app.core.security import hash_password; import getpass; print(hash_password(getpass.getpass()))"` from `apps/server`, then update the intended `app_user` row. Seeded accounts have no default password.
+
+## MRI storage
+
+The API uses remote MRI files by default. Set `UDA_ISLES_BASE_URL` to the public
+ISLES bucket URL, for example
+`https://<project-ref>.supabase.co/storage/v1/object/public/isles-2022`.
+The existing `ISLES_BASE_URL` and `VITE_ISLES_BASE_URL` aliases also work.
+Use the bucket root without a subject path. Registered ISLES keys resolve
+against this root for both sequences and masks. The browser downloads the
+NIfTI files directly. Only use this public bucket for public dataset objects.
+
+For offline development, set `UDA_ISLES_LOCAL_DIR` explicitly to an ISLES
+dataset root. Unset it and restart the API to return to remote-only operation.
+The demo seed's `synthetic/` keys are placeholders and do not identify ISLES
+subjects. Use registered studies from `ops/scripts/ingest_isles_2022.py`.
 
 ## Quick start
 
@@ -27,7 +44,7 @@ Open:
 - Swagger UI: http://127.0.0.1:8000/docs
 - Health: http://127.0.0.1:8000/api/v1/operations/health
 
-## Demo credentials
+## Seeded accounts
 
 | Role | Username |
 | :--- | :--- |
@@ -43,59 +60,96 @@ Login example:
 POST /api/v1/auth/login
 {
   "username": "lena.morgan",
-  "password": "<UDA_DEMO_PASSWORD>",
+  "password": "<account password>",
   "role": "radiologist"
 }
 ```
 
 Use returned `access_token` as `Authorization: Bearer <token>`.
 
+## HTTP contract and limits
+
+Use `/openapi.json` for the machine-readable contract and **Authorize** in
+`/docs` for protected operations. Paths below are relative to `/api/v1`.
+The token identifies an account. Role checks and consultation membership
+still apply on each request. `POST /auth/step-up` checks the current password
+for that request only. Report signing, corrections and consultation signing
+verify the password again. Use HTTPS and exclude tokens, request bodies and
+clinical payloads from proxy logs and tracing. Validation errors return field
+locations, messages and types without the submitted input.
+
+| Operation | Result |
+| --- | --- |
+| `POST /study-intake` | 201 for a new study or quarantine entry, 200 for an updated accession. Check `status` before proceeding. |
+| Inference and critical alerts | 202 acknowledges a queued or existing task or a recorded alert. External alert delivery is simulated. |
+| Mask revisions and report signing | 200 returns the saved revision or receipt. On 409 reload the parent mask or signed report and reconcile changes before resubmitting. |
+| `DELETE /audit` | Always 405. Only IT and department heads can read the log. |
+| Report PDF export | 501 for authorized requests. A metadata download URL does not guarantee an available PDF. |
+
+### Mask transport and persistence
+
+Each Base64 field accepts up to 45,000,000 characters. A mask may contain up
+to 32,000,000 voxels. Revisions use gzip. Sign-off and corrections accept raw
+or gzip bytes according to `mask_encoding` and can include both initial and
+final masks, up to 90,000,000 encoded characters before JSON overhead.
+The API parses JSON in memory. These per-field checks do not cap the HTTP
+body before parsing. Set ingress limits and timeouts for the deployment.
+
+MRI series reference registered storage objects by UUID and object key.
+PostgreSQL stores revision gzip bytes in `mask_revision_snapshot` by mask UUID
+and the signed binary snapshots in `report` by report version. Direct uploads
+of working masks to object storage are not implemented. A future upload flow
+could use a private object and a short-lived upload URL, then verify ownership,
+hash, grid and version before accepting the artifact UUID at sign-off.
+
 ## Suggested lecturer walkthrough
 
 1. **Login** as radiologist → `GET /studies`
 2. Open study → `GET /studies/AIS-240913-084`
 3. Auto-save note → `PUT /studies/{id}/notes`
-4. Disposition + note → `PUT /studies/{id}/disposition`
 4. Mask revise → `POST /masks/{id}/revisions`
 5. Sign-off → `POST /sign-offs/{id}` (use the configured password)
 6. Physician feedback → login `maya.harris` → `POST /feedback/{id}/clinical`
 7. HoD oversight → login `thomas.nguyen` → `GET /governance/overview`
 9. Pause automated analysis → `POST /operations/suspension`
-10. Reset seed anytime → `POST /api/v1/demo/reset`
 
-## Consultation + Zoom Meeting SDK
+## Consultation with LiveKit
 
-Lifecycle under `/api/v1/consultation`:
+Install requirements.txt and run npm ci at the repository root. Use a separate
+LiveKit server for media. On Windows, `npm run dev` starts it on loopback.
+Use these development-only values in apps/server/.env.
 
-1. `POST Consultation` - radiologist requests a room. The standing chairman (physician) may also open one, but only for a study whose status is `Critical`. Persists the room with status `PENDING_ASSIGNMENT`.
-2. `POST Consultation/{id}/assign` - Head of Department (or a user flagged `consultation_delegate`). The standing chairman may assign themselves on a Critical study they just opened. Sets the Chairman and participants, then writes in-app notices.
-3. `POST Consultation/{id}/start|join` - When Zoom is configured, the server creates a meeting on start and returns SDK credentials. When video is unavailable, the room still opens with `zoom: null`. Attendance is appended for the audit log.
-4. `POST Consultation/{id}/end` or `POST Consultation/zoom/webhook` with `meeting.ended` - status `AWAITING_CONCLUSION`.
-5. `POST Consultation/{id}/conclusion` - Chairman password check, digital signature, status `COMPLETED`, chart addendum.
-
-`POST Consultation/{id}/consensus` is the same closure as `/conclusion`.
-`WS Consultation/{id}/ws?token=...` syncs the shared viewport.
-
-A connected Zoom account enables video in consultation rooms. Set these optional variables on the API.
-
-```env
-UDA_ZOOM_ACCOUNT_ID=
-UDA_ZOOM_CLIENT_ID=
-UDA_ZOOM_CLIENT_SECRET=
-UDA_ZOOM_SDK_KEY=
-UDA_ZOOM_SDK_SECRET=
-UDA_ZOOM_REDIRECT_URI=https://uda-strokeseg.vercel.app/api/v1/zoom/callback
-UDA_ZOOM_HOST_USER_ID=me
-UDA_ZOOM_SDK_VERSION=6.10.0
-UDA_ZOOM_WEBHOOK_SECRET=
+```dotenv
+UDA_LOCAL_LIVEKIT_URL=ws://127.0.0.1:7880
+UDA_LOCAL_LIVEKIT_API_KEY=devkey
+UDA_LOCAL_LIVEKIT_API_SECRET=secret
+UDA_AI_NOTETAKER_ENABLED=false
 ```
 
-Put the real values in `apps/server/.env` only. A General app uses one Client ID and Client Secret for both REST and the Meeting SDK JWT, so `UDA_ZOOM_SDK_KEY` and `UDA_ZOOM_SDK_SECRET` can stay empty. Leave `UDA_ZOOM_ACCOUNT_ID` empty unless the app is Server-to-Server OAuth. After the keys are set, open `https://uda-strokeseg.vercel.app/api/v1/zoom/authorize` once. The redirect URL in the Zoom app must match `UDA_ZOOM_REDIRECT_URI` exactly. Existing seeded consultations do not contain Zoom meetings; create a new consultation after authorization.
+Vercel uses only `UDA_LIVEKIT_URL`, `UDA_LIVEKIT_API_KEY` and `UDA_LIVEKIT_API_SECRET`.
+Elsewhere, defining any local variable selects the whole local group. An incomplete
+local group disables media. Without local variables the original group still works.
+Keep Cloud credentials in the deployment environment.
 
-When `UDA_ZOOM_WEBHOOK_SECRET` is set, `meeting.ended` must send header `x-uda-webhook-token` equal to the hex HMAC-SHA256 of the raw body.
+For Vercel HTTPS use wss://<livekit-host> from a LiveKit Cloud project or a
+separately hosted SFU. Set UDA variables only on the serving API. For full
+collaboration set VITE_API_BASE_URL to the HTTPS origin of a persistent FastAPI
+instance (no /api/v1 suffix), add the web origin to UDA_CORS_ORIGINS (JSON array)
+and redeploy. The in-memory consultation_hub needs a single worker and WebSocket
+upgrade support. The serverless API rewrite alone cannot host that hub or the SFU.
 
-Frontend Client View uses `@zoom/meetingsdk` in `apps/web` (`npm install @zoom/meetingsdk -w @uda-strokeseg/web` from the repo root). The Chairman join payload includes `zak` for `ZoomMtg.join`.
+POST /api/v1/consultation/{id}/start or /join returns livekit only to the caller.
+A null payload leaves review available without media. Mic and camera start off.
+End moves LIVE to AWAITING_CONCLUSION. Signing completes review. Room deletion
+is best effort. Previously issued tokens may remain usable until expiry (2 minutes).
+The notetaker flag is reserved. No audio capture or inference is performed by it.
 
 ## Frontend proxy
 
 Vite proxies `/api` (including WebSocket) → `http://127.0.0.1:8000` so the SPA can call the same paths.
+
+## Signed report versions
+
+Sending the same sign-off request again as the same signer returns its original version. To issue a correction, the signer of the current version sends `POST /sign-offs/{id}/corrections` with the password, attestation, corrected note, `expected_report_version`, and `correction_reason`. A note-only correction carries forward the previous mask. A mask correction supplies the source mask ID and version, comparison baseline, registered DWI grid, and binary snapshots. The earlier version is preserved.
+
+`GET /reports/{id}` and `GET /series/{id}/signed-mask` accept `report_version` to read metadata and overlay from the same release. An omitted version selects the latest signed release. The legacy `/Report/{id}` paths, including `/draft` and `/pdf`, remain available but are excluded from OpenAPI.

@@ -1,135 +1,281 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { RoomViewport } from "./roomViewport";
+import { RoomMask, type MaskDelta } from "../viewer/roomMask";
+import type { ApiStudyRecord } from "../../hooks/useStudies";
+import { StudyNote } from "./StudyNote";
+import { Dialog, OpinionForm, Opinions, People, Review, Facts } from "./ConsultationPanel";
+import { Icon } from "../shared/WorkspacePrimitives";
+import { LoadingScreen } from "../shared/LoadingScreen";
+import { useEntrance } from "./useEntrance";
+import type { MeetingDevices } from "../../types/consultation.types";
+import { JoinCheck, Summary } from "./ConsultationViews";
+import type { Devices } from "./useMeetingDevices";
+import type { SessionProfile } from "../../types/account.types";
+import {
+  Component,
+  type ReactNode,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import type {
-  AgreementWithAI,
+  OutlineOpinion,
   Consultationession,
   ConsultationViewport,
   DiscussionMessage,
-  ZoomJoinPayload,
+  LiveKitJoinPayload,
 } from "../../types/consultation.types";
 import {
   CLOSED_CONSULTATION_STATUSES,
   ConsultationStatusLabel,
-  formatMeetingNumber,
   sameClinician,
 } from "../../types/consultation.types";
 import {
   endConsultation,
+  getStudyDetails,
   fetchCurrentUser,
   getConsultation,
   joinConsultation,
   leaveConsultation,
   postConsultationNote,
-  saveConsultationAgreement,
+  panelEntry,
   startConsultation,
   submitConsultationConclusion,
 } from "../../services/workspaceApi";
 import { connectConsultationRoom } from "../../services/websocketService";
-import {
-  CollaborativeCanvas,
-  type CollaborativeCanvasHandle,
-} from "./CollaborativeCanvas";
+import { CollaborativeCanvas, type CursorPeer, type CollaborativeCanvasHandle } from "./CollaborativeCanvas";
 import { MemberPollPanel } from "./MemberPollPanel";
 import { ConsensusFinalizeModal } from "./ConsensusFinalizeModal";
-import { ZoomVideoStrip } from "./ZoomVideoStrip";
+import "../radiologist/reading-station.css";
+import "./meeting.css";
+const loadVideo = () => import("./LiveKitVideoStrip").then(m => ({ default: m.LiveKitVideoStrip }));
+function RoomVideo(props: React.ComponentProps<typeof import("./LiveKitVideoStrip").LiveKitVideoStrip>) {
+  const [Video] = useState(() => lazy(loadVideo));
+  return <Suspense fallback={<span role="status">Connecting…</span>}><Video {...props} /></Suspense>;
+}
+
+class RoomBoundary extends Component<{
+  children: ReactNode;
+  label: string;
+  onFailure?: () => void;
+}, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onFailure?.(); }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <div role="alert">
+      <p>{this.props.label} could not load.</p>
+      <button type="button" className="secondary-button" onClick={() => this.setState({ failed: false })}>
+        Retry {this.props.label}
+      </button>
+    </div>;
+  }
+}
 
 type Role = "radiologist" | "physician" | "hod" | "it";
 
 type Props = {
   sessionId: string;
+  initialMedia?: LiveKitJoinPayload | null;
   role: Role;
   onBack: () => void;
+  navigate?: (page: "Worklist" | "Reports" | "Consultation") => void;
   notify: (message: string) => void;
 };
 
-type CursorPeer = {
-  actor: string;
-  display_name: string;
-  initials: string;
-  x: number;
-  y: number;
-};
+type RailTab = "discussion" | "notes" | "vote" | "participants";
 
-export function VirtualReviewRoom({ sessionId, role, onBack, notify }: Props) {
+
+const ROOM_REQUEST_TIMEOUT_MS = 20_000;
+const MIN_RAIL_WIDTH = 280;
+const MAX_RAIL_WIDTH = 620;
+
+export function VirtualReviewRoom(props: Props) {
+  return <RoomBoundary key={props.sessionId} label="consultation">
+    <RoomContent {...props} />
+  </RoomBoundary>;
+}
+
+function RoomContent({
+  sessionId,
+  initialMedia,
+  role,
+  onBack,
+  notify,
+  navigate,
+}: Props) {
   const [session, setSession] = useState<Consultationession | null>(null);
-  const [zoom, setZoom] = useState<ZoomJoinPayload | null>(null);
-  const [agreement, setAgreement] = useState<AgreementWithAI | "">("");
-  const [agreementNote, setAgreementNote] = useState("");
+  const [loadState, setLoadState] = useState<"loading" | "error" | "empty" | "success">("loading");
+  const [attempt, setAttempt] = useState(0);
+  const [media, setMedia] = useState<LiveKitJoinPayload | null | undefined>(initialMedia);
+  const [opinion, setOpinion] = useState<{ choice?: OutlineOpinion; text: string }>();
+
   const [consensusNotes, setConsensusNotes] = useState("");
   const [finalizeOpen, setFinalizeOpen] = useState(false);
+  const [unacknowledged, setPendingEdits] = useState(0);
+  const [savingRevision, setSavingRevision] = useState(0);
+  const pendingEdits = unacknowledged + (savingRevision ? 1 : 0);
+  const [syncFailed, setSyncError] = useState(false);
+  const [disconnected, setDisconnected] = useState(false);
+  const syncError = syncFailed || disconnected;
+  const outstanding = useRef(0);
   const [voteBusy, setVoteBusy] = useState(false);
+  const cursorExpiry = useRef(new Map<string, number>());
   const [cursors, setCursors] = useState<Record<string, CursorPeer>>({});
-  const [viewport, setViewport] = useState<ConsultationViewport>({
-    slice: 0,
-    zoom: 1,
-    pan_x: 0,
-    pan_y: 0,
-  });
-  const [followChair, setFollowChair] = useState(true);
+  const sharedView = useMemo(() => new RoomViewport(), [sessionId]);
+  const [viewport, setViewport] = useState(() => sharedView.current());
   const [noteDraft, setNoteDraft] = useState("");
   const [noteBusy, setNoteBusy] = useState(false);
-  const [rail, setRail] = useState<"discussion" | "notes" | "vote">("discussion");
-  const [currentUser, setCurrentUser] = useState<Record<string, unknown> | null>(null);
+  const [rail, setRail] = useState<RailTab>("discussion");
+  const [railWidth, setRailWidth] = useState<number | null>(null);
+  const [resizingRail, setResizingRail] = useState(false);
+  const resizeState = useRef<{ startX: number; startWidth: number } | null>(null);
+  const [currentUser, setCurrentUser] = useState<SessionProfile | null>(null);
   const [currentUserError, setCurrentUserError] = useState("");
   const consensusNotesDirtyRef = useRef(false);
 
   const wsRef = useRef<ReturnType<typeof connectConsultationRoom> | null>(null);
+  const notifyRef = useRef(notify);
+  notifyRef.current = notify;
   const canvasRef = useRef<CollaborativeCanvasHandle | null>(null);
-  const followChairRef = useRef(true);
-  followChairRef.current = followChair;
   const actor = {
-    id: String(currentUser?.id || currentUser?.user_id || ""),
-    username: String(currentUser?.username || ""),
-    employeeId: String(currentUser?.employee_id || currentUser?.employeeId || ""),
+    id: currentUser?.id ?? "",
+    username: currentUser?.username ?? "",
+    employeeId: currentUser?.employee_id ?? "",
   };
-  const amChairForSession = Boolean(
-    session &&
-      (session.lead_chair_id === actor.id ||
-        session.members.some(
-          (member) => member.role_in_session === "Chair" && sameClinician(actor, member),
-        )),
-  );
-
   const readOnly = !session || CLOSED_CONSULTATION_STATUSES.includes(session.status);
   const awaitingConclusion = session?.status === "AWAITING_CONCLUSION";
   const pendingAssignment = session?.status === "PENDING_ASSIGNMENT";
   const inRoom = session?.status === "LIVE";
+  const [study, setStudy] = useState<ApiStudyRecord>();
+  const [metrics, setMetrics] = useState<{ studyId: string; volume: number; clusters: number }>();
+  const [studyFailed, setStudyFailed] = useState(false);
+  const [studyAttempt, setStudyAttempt] = useState(0);
+  const [review, setReview] = useState(false);
+  const mediaActive = useRef(false);
+  const [memberDevices, setMemberDevices] = useState<MeetingDevices>(() => new Map());
+  const [hands, setHands] = useState<Record<string, boolean>>({});
+  const [ending, setEnding] = useState(false);
+  const [roomElement, setRoomElement] = useState<HTMLDivElement | null>(null);
+  const me = session?.members.find((m) => sameClinician(actor, m));
+  useEffect(() => setOpinion(undefined), [sessionId, me?.user_id]);
+  const submittedOpinion = session?.opinions?.find(o => o.choice && o.author_id === me?.user_id);
+  const amChairForSession = me?.role_in_session === "Chair";
+  const studyId = session?.study_id;
+  const canReadImaging = !!me && !session?.invitation_status && role !== "it";
+  const showStudy = canReadImaging;
+  const remoteMeeting = session?.meeting_method !== "In person";
+  useEffect(() => {
+    if (!canReadImaging || !inRoom || !remoteMeeting) return;
+    // Load code during device selection. No camera, microphone or room connection yet.
+    void loadVideo().catch(() => {});
+  }, [canReadImaging, inRoom, remoteMeeting]);
+  useEffect(() => {
+    if (!resizingRail) return;
+    const prevCursor = document.body.style.cursor;
+    const prevSelect = document.body.style.userSelect;
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
 
-  const initialMaskOverrides = useMemo(() => {
-    const raw = (session as (Consultationession & { mask_overrides?: Record<string, 0 | 1> }) | null)
-      ?.mask_overrides;
-    if (!raw || typeof raw !== "object") return undefined;
-    return Object.entries(raw).map(([k, v]) => ({
-      index: Number(k),
-      value: (v === 0 ? 0 : 1) as 0 | 1,
-    }));
-  }, [session]);
+    const onMove = (e: PointerEvent) => {
+      if (!resizeState.current) return;
+      const delta = resizeState.current.startX - e.clientX;
+      const maxAllowed = Math.min(
+        MAX_RAIL_WIDTH,
+        Math.max(MIN_RAIL_WIDTH, window.innerWidth - 420),
+      );
+      const nextWidth = Math.min(
+        maxAllowed,
+        Math.max(MIN_RAIL_WIDTH, resizeState.current.startWidth + delta),
+      );
+      setRailWidth(nextWidth);
+    };
 
-  const applySession = useCallback((next: Consultationession) => {
-    setSession(next);
-    if (next.viewport) setViewport(next.viewport);
-    if (!consensusNotesDirtyRef.current) setConsensusNotes(next.consensus_notes || "");
-  }, []);
+    const onUp = () => {
+      resizeState.current = null;
+      setResizingRail(false);
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    return () => {
+      document.body.style.cursor = prevCursor;
+      document.body.style.userSelect = prevSelect;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+  }, [resizingRail]);
 
   useEffect(() => {
+    if (!studyId || !showStudy) return;
+    let active = true;
+    setStudyFailed(false);
+    setStudy(undefined);
+    void getStudyDetails<ApiStudyRecord>(studyId, sessionId)
+      .then((result) => {
+        if (!active) return;
+        if (result?.id === studyId) setStudy(result);
+        else setStudyFailed(true);
+      })
+      .catch(() => {
+        if (active) setStudyFailed(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [studyId, sessionId, showStudy, studyAttempt]);
+
+  const roomMask = useMemo(() => new RoomMask(), [sessionId]);
+  const applyDelta = useCallback((delta: MaskDelta) => canvasRef.current?.applyRemoteStroke(delta), []);
+  const flushViewport = useCallback(() => {
+    const sent = sharedView.flush((patch, id) =>
+      wsRef.current?.send("canvas.viewport", { ...patch, request_id: id }) ?? false);
+    if (!sent) notifyRef.current("The room connection is unavailable.");
+    setViewport(sharedView.current());
+  }, [sharedView]);
+
+  const applySession = useCallback((next: Consultationession) => {
+    if (next.mask_overrides && next.mask_revision)
+      roomMask.snapshot(next.mask_revision, next.mask_overrides, applyDelta);
+    setSession(next);
+    setLoadState("success");
+    if (next.viewport) setViewport(sharedView.receive(next.viewport, next.viewport_revision ?? 0));
+    if (!consensusNotesDirtyRef.current) setConsensusNotes(next.consensus_notes || "");
+  }, [roomMask, applyDelta, sharedView]);
+
+  const latestRoomEvent = useRef(0);
+  useEffect(() => {
     let cancelled = false;
+    const version = latestRoomEvent.current;
     (async () => {
+      // StrictMode tears down its first mount before this microtask runs.
+      await Promise.resolve();
+      if (cancelled) return;
       try {
-        const data = await getConsultation<Consultationession>(sessionId);
-        if (!cancelled && data) applySession(data);
+        const data = await getConsultation<Consultationession>(sessionId, AbortSignal.timeout(ROOM_REQUEST_TIMEOUT_MS));
+        if (!cancelled && version === latestRoomEvent.current) {
+          if (data) applySession(data);
+          else setLoadState((state) => (state === "success" ? state : "empty"));
+        }
       } catch {
-        notify("Failed to load consultation");
+        if (!cancelled) setLoadState((state) => (state === "success" ? state : "error"));
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [sessionId, applySession, notify]);
+  }, [sessionId, applySession, attempt]);
 
   useEffect(() => {
     let active = true;
-    void fetchCurrentUser<Record<string, unknown>>()
+    void Promise.resolve().then(() => active ? fetchCurrentUser(AbortSignal.timeout(ROOM_REQUEST_TIMEOUT_MS)) : null)
       .then((user) => {
-        if (active) setCurrentUser(user);
+        if (active && user) setCurrentUser(user);
       })
       .catch((cause: unknown) => {
         if (active) {
@@ -144,16 +290,50 @@ export function VirtualReviewRoom({ sessionId, role, onBack, notify }: Props) {
   }, []);
 
   useEffect(() => {
+    if (!actor.username) return;
+    const expiry = cursorExpiry.current;
+    let active = true;
+    let recovering = false;
+    const recoverMask = async () => {
+      recovering = true;
+      try {
+        const snapshot = await getConsultation<Consultationession>(sessionId);
+        if (!active) return;
+        if (snapshot?.mask_overrides && snapshot.mask_revision)
+          roomMask.snapshot(snapshot.mask_revision, snapshot.mask_overrides, applyDelta);
+        else setSyncError(true);
+      } catch {
+        if (active) setSyncError(true);
+      } finally {
+        recovering = false;
+      }
+    };
     const room = connectConsultationRoom(sessionId, (event, payload) => {
       if (event === "session.snapshot" || event === "member.presence" || event === "poll.updated") {
         const consultation = payload.consultation as Consultationession | undefined;
-        if (consultation) applySession(consultation);
+        if (consultation) {
+          latestRoomEvent.current++;
+          if (event === "session.snapshot") {
+            setDisconnected(false);
+            setSavingRevision(consultation.mask_pending ? consultation.mask_revision ?? 0 : 0);
+          }
+          applySession(consultation);
+          setHands((previous) =>
+            Object.fromEntries(
+              Object.entries(previous).filter(([name]) =>
+                consultation.members.some((m) => m.username === name && m.presence === "IN_ROOM"),
+              ),
+            ),
+          );
+        }
       }
       if (event === "session.status") {
         const consultation = payload.consultation as Consultationession | undefined;
         if (consultation) applySession(consultation);
         else if (typeof payload.status === "string") {
-          setSession((prev) => (prev ? { ...prev, status: payload.status as Consultationession["status"] } : prev));
+          setSession((prev) =>
+            prev ? { ...prev, status: payload.status as Consultationession["status"] } : prev,
+          );
         }
         if (
           payload.status === "COMPLETED" ||
@@ -161,10 +341,10 @@ export function VirtualReviewRoom({ sessionId, role, onBack, notify }: Props) {
           payload.status === "AWAITING_CONCLUSION" ||
           String(payload.status).startsWith("ENDED")
         ) {
-          setZoom(null);
-          notify(
+          setMedia(null);
+          notifyRef.current(
             payload.status === "AWAITING_CONCLUSION"
-              ? "Meeting ended — the Chairman still needs to sign the conclusion"
+              ? "Meeting ended. Awaiting conclusion."
               : `Session ${ConsultationStatusLabel(String(payload.status))}`,
           );
         }
@@ -180,93 +360,159 @@ export function VirtualReviewRoom({ sessionId, role, onBack, notify }: Props) {
           });
         }
       }
-      if (event === "canvas.viewport") {
+      if (event === "room.signal") {
+        const name = String(payload.actor);
+        const signal = String(payload.signal);
+        if (signal === "raise" || signal === "lower") {
+          setHands((previous) => ({ ...previous, [name]: signal === "raise" }));
+        }
+        if (signal !== "lower" && mediaActive.current)
+          notifyRef.current(`${payload.display_name} ${signal === "raise" ? "raised a hand" : signal}`);
+      }
+      if (event === "canvas.viewport" || event === "canvas.sync") {
         const next = payload.viewport as ConsultationViewport | undefined;
-        if (next && (followChairRef.current || payload.actor === actor.username)) setViewport(next);
+        const id = event === "canvas.sync" ? payload.through : payload.request_id;
+        const revision = Number(payload.viewport_revision ?? 0);
+        if (next && (event === "canvas.viewport" || sharedView.needsSync(revision, id))) {
+          sharedView.receive(next, revision, typeof id === "string" ? id : undefined);
+          flushViewport();
+        }
+        if (event === "canvas.sync" && Number(payload.mask_revision) > roomMask.version && !recovering) {
+          void recoverMask();
+        }
+      }
+      if (event === "canvas.viewport_rejected") {
+        sharedView.reject(String(payload.request_id));
+        flushViewport();
+        notifyRef.current("The room could not apply this view change.");
       }
       if (event === "canvas.cursor") {
         const cursorActor = String(payload.actor || "");
-        if (!cursorActor) return;
+        if (!cursorActor || cursorActor === actor.username) return;
+        window.clearTimeout(expiry.get(cursorActor));
+        expiry.set(
+          cursorActor,
+          window.setTimeout(() => {
+            expiry.delete(cursorActor);
+            setCursors((prev) => {
+              const next = { ...prev };
+              delete next[cursorActor];
+              return next;
+            });
+          }, 1800),
+        );
         setCursors((prev) => ({
           ...prev,
           [cursorActor]: {
             actor: cursorActor,
             display_name: String(payload.display_name || cursorActor),
             initials: String(payload.initials || "??"),
+            slice: typeof payload.slice === "number" ? payload.slice : undefined,
+            point: Array.isArray(payload.world) && payload.world.length === 3 &&
+              payload.world.every(Number.isFinite) && typeof payload.sequence === "number"
+              ? { world: payload.world as [number, number, number], sequence: payload.sequence }
+              : undefined,
             x: Number(payload.x || 0),
             y: Number(payload.y || 0),
           },
         }));
       }
+      if (event === "canvas.rejected" || event === "connection.lost") {
+        if (event === "connection.lost") {
+          setViewport(sharedView.disconnect());
+          setDisconnected(true);
+          setCursors({});
+        }
+        if (event === "canvas.rejected" || outstanding.current) setSyncError(true);
+        outstanding.current = 0;
+        setPendingEdits(0);
+      }
+      if (event === "canvas.saved") {
+        const saved = Number(payload.revision);
+        setSavingRevision((pending) => pending <= saved ? 0 : pending);
+      }
       if (event === "canvas.mask_stroke") {
-        if (payload.actor === actor.username) return;
+        if (payload.actor === actor.username) {
+          outstanding.current = Math.max(0, outstanding.current - 1);
+          setPendingEdits(outstanding.current);
+        }
         const indices = Array.isArray(payload.indices)
           ? (payload.indices as unknown[]).map((n) => Number(n)).filter(Number.isFinite)
           : [];
         const value = payload.value === 0 ? 0 : 1;
         if (indices.length > 0) {
-          canvasRef.current?.applyRemoteStroke({ indices, value });
+          const revision = Number(payload.revision);
+          if (!Number.isSafeInteger(revision) || revision < 1) return setSyncError(true);
+          if (payload.pending) setSavingRevision(revision);
+          const gap = roomMask.receive(revision, { indices, value }, applyDelta);
+          if (gap && !recovering) void recoverMask();
         }
       }
     });
     wsRef.current = room;
     return () => {
+      active = false;
+      sharedView.disconnect();
+      expiry.forEach((timer) => window.clearTimeout(timer));
+      expiry.clear();
       room.close();
       wsRef.current = null;
     };
-  }, [sessionId, applySession, notify, actor.username]);
+  }, [sessionId, applySession, actor.username, roomMask, applyDelta, sharedView, flushViewport]);
+
+  useEffect(() => {
+    if (!inRoom || me?.presence !== "IN_ROOM") return;
+    const check = () => {
+      if (!document.hidden) wsRef.current?.send("canvas.sync", { through: sharedView.through });
+    };
+    const timer = window.setInterval(check, 1500);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [inRoom, me?.presence, sharedView]);
 
   const handleStart = async () => {
-    try {
-      const result = await startConsultation(sessionId);
-      if (!result) throw new Error("API offline");
-      applySession(result.session as Consultationession);
-      setZoom(result.zoom as ZoomJoinPayload);
-      notify("Consultation is live");
-    } catch (err) {
-      notify(err instanceof Error ? err.message : "Start failed");
-    }
+    const result = await startConsultation(sessionId, AbortSignal.timeout(ROOM_REQUEST_TIMEOUT_MS));
+    if (!result) throw new Error("API offline");
+    applySession(result.session as Consultationession);
+    setMedia(result.livekit ?? null);
+    notify("Consultation is live");
   };
 
   const handleJoin = async () => {
-    try {
-      const result = await joinConsultation(sessionId);
-      if (!result) throw new Error("API offline");
-      applySession(result.session as Consultationession);
-      if (result.waiting) {
-        notify("Waiting in the lobby until the Chairman starts");
-        setZoom(null);
-        return;
-      }
-      setZoom(result.zoom as ZoomJoinPayload);
-      notify("Joined consultation room");
-    } catch (err) {
-      notify(err instanceof Error ? err.message : "Join failed");
+    const result = await joinConsultation(sessionId, AbortSignal.timeout(ROOM_REQUEST_TIMEOUT_MS));
+    if (!result) throw new Error("API offline");
+    applySession(result.session as Consultationession);
+    if (result.waiting) {
+      notify("Waiting in the lobby until the Chairman starts");
+      setMedia(undefined);
+      return;
     }
+    setMedia(result.livekit ?? null);
+    notify("Joined consultation room");
   };
 
-  const zoomBootRef = useRef(false);
+  const [devices, setDevices] = useState<Devices>({ audio: false, video: false });
+  mediaActive.current = inRoom && media !== undefined;
+  const [focus, setFocus] = useState(false);
   useEffect(() => {
-    if (!session || zoom || zoomBootRef.current) return;
-    if (readOnly || pendingAssignment || awaitingConclusion) return;
-    const openable =
-      session.status === "ASSIGNED" ||
-      session.status === "WAITING" ||
-      session.status === "SCHEDULED" ||
-      session.status === "LIVE";
-    if (!openable) return;
-    if (session.status !== "LIVE" && !amChairForSession) return;
-    zoomBootRef.current = true;
-    if (amChairForSession && session.status !== "LIVE") void handleStart();
-    else void handleJoin();
-  }, [session, zoom, readOnly, pendingAssignment, awaitingConclusion, amChairForSession]);
+    if (!focus) return;
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) setFocus(false);
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [focus]);
 
-  const handleLeave = async () => {
+  const handleLeave = async (destination?: "Worklist" | "Reports" | "Consultation") => {
     try {
+      setMedia(undefined);
       await leaveConsultation(sessionId);
-      setZoom(null);
       notify("Left consultation");
-      onBack();
+      if (destination && navigate) navigate(destination);
+      else onBack();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Leave failed");
     }
@@ -276,311 +522,662 @@ export function VirtualReviewRoom({ sessionId, role, onBack, notify }: Props) {
     try {
       const ended = (await endConsultation(sessionId)) as Consultationession | null;
       if (ended) applySession(ended);
-      setZoom(null);
-      notify("Meeting ended. Record the conclusion and sign the chart.");
+      setMedia(null);
+      notify("Meeting ended. Awaiting conclusion.");
     } catch (err) {
       notify(err instanceof Error ? err.message : "End failed");
     }
   };
-
-  const joinedCount =
-    session?.members.filter((member) => member.presence === "IN_ROOM" || member.presence === "IN_LOBBY")
-      .length ?? 0;
 
   useEffect(() => {
     document.documentElement.classList.add("sketch-immersive");
     return () => document.documentElement.classList.remove("sketch-immersive");
   }, []);
 
-  const chairName =
-    session?.members.find((member) => member.role_in_session === "Chair")?.display_name || "Unassigned";
-
   const onRailKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    const order = ["discussion", "notes", "vote"] as const;
+    const order: RailTab[] = ["discussion", "notes", "vote", "participants"];
     const index = order.indexOf(rail);
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
-    const next = order[(index + (event.key === "ArrowRight" ? 1 : order.length - 1)) % order.length];
+    const next =
+      order[(index + (event.key === "ArrowRight" ? 1 : order.length - 1)) % order.length];
+    if (next === "discussion") pinnedToLatest.current = true;
     setRail(next);
     event.currentTarget.querySelector<HTMLButtonElement>(`#consult-tab-${next}`)?.focus();
   };
 
-  return (
-    <div className="consultation-workspace virtual-review-room sketch-live">
-      <header className="sketch-live-bar">
-        <button type="button" className="sketch-btn outline" onClick={onBack}>
-          Back
-        </button>
-        <div className="consult-heading">
-          <h1>Consultation</h1>
-          <span className="data-figure">{session?.study_id || "Unassigned study"}</span>
-        </div>
-        <span className="sketch-chip crit">{session ? ConsultationStatusLabel(session.status) : "…"}</span>
-        <div className="sketch-live-actions">
-          {session && !readOnly && !inRoom && !awaitingConclusion && !pendingAssignment && amChairForSession && (
-            <button type="button" className="primary-button" onClick={handleStart}>
-              Start meeting
-            </button>
-          )}
-          {session && !readOnly && inRoom && !zoom && (
-            <button type="button" className="primary-button" onClick={handleJoin}>
-              Join meeting
-            </button>
-          )}
-          {session && !readOnly && !inRoom && !awaitingConclusion && !pendingAssignment && !amChairForSession && (
-            <button type="button" className="secondary-button" onClick={handleJoin}>
-              Join meeting
-            </button>
-          )}
-          {amChairForSession && (inRoom || awaitingConclusion) && (
-            <button type="button" className="primary-button" onClick={() => setFinalizeOpen(true)}>
-              Review summary
-            </button>
-          )}
-          {amChairForSession && inRoom && (
-            <button type="button" className="sketch-btn danger" onClick={handleEnd}>
-              End meeting
-            </button>
-          )}
-          <button type="button" className="sketch-btn outline" onClick={handleLeave}>
-            Leave
+  const messages = useRef<HTMLUListElement>(null);
+  const pinnedToLatest = useRef(true);
+  useEffect(() => {
+    const list = messages.current;
+    if (list && pinnedToLatest.current) list.scrollTop = list.scrollHeight;
+  }, [session?.discussion?.length, rail, media]);
+
+  const panel = useEntrance<HTMLDivElement>(
+    session && !focus && (media !== undefined || review) ? rail : false,
+    true,
+  );
+  const previousRail = useRef(rail);
+  useEffect(() => {
+    panel.current?.scrollTo(0, 0);
+    if (previousRail.current !== rail && window.matchMedia("(max-width: 1000px), (max-height: 600px)").matches) {
+      // Expose the whole stacked panel before an action near its end opens a dialog.
+      panel.current?.closest(".consult-rail")?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+    previousRail.current = rail;
+  }, [rail, panel]);
+
+  if (!session && loadState === "loading") {
+    return <LoadingScreen message="Loading consultation…" onBack={onBack} />;
+  }
+
+  if (!session) {
+    return (
+      <section className="panel workspace-state" data-state={loadState}>
+        <h1>Consultation</h1>
+        <p role={loadState === "error" ? "alert" : "status"}>
+          {loadState === "error"
+            ? "Could not load this consultation."
+            : "This consultation is unavailable."}
+        </p>
+        <div className="workspace-state-actions">
+          <button type="button" className="secondary-button" onClick={onBack}>
+            Back to consultations
           </button>
+          {loadState === "error" && (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => {
+                setLoadState("loading");
+                setAttempt((value) => value + 1);
+              }}
+            >
+              Retry
+            </button>
+          )}
         </div>
-      </header>
+      </section>
+    );
+  }
 
-      <div className="room-status-bar consult-case-strip">
-        <span>Chair {chairName}</span>
-        {session?.zoom_meeting_number && <span>Zoom <span className="data-figure">{formatMeetingNumber(session.zoom_meeting_number)}</span></span>}
-        {inRoom && <button
-          type="button"
-          className="secondary-button small"
-          aria-pressed={followChair}
-          disabled={amChairForSession}
-          onClick={() => setFollowChair((value) => !value)}
+  if (!currentUser && !currentUserError && (!canReadImaging || pendingAssignment)) {
+    return <LoadingScreen message="Checking membership…" onBack={onBack} />;
+  }
+
+  if (!canReadImaging || pendingAssignment)
+    return (
+      <section className="panel workspace-state">
+        <h1>Consultation {session.id}</h1>
+        {!currentUser ? (
+          <p>{currentUserError}</p>
+        ) : pendingAssignment && canReadImaging ? (
+          <>
+            <p>Waiting for chair</p>
+            <p>{session.trigger_reason}</p>
+            <Facts s={session} study={study} />
+          </>
+        ) : (
+          <p>Membership required. Check your invitations in Consultation.</p>
+        )}
+        <button className="secondary-button" onClick={onBack}>
+          Back to consultations
+        </button>
+      </section>
+    );
+
+  if (
+    media === undefined &&
+    (inRoom || ["ASSIGNED", "WAITING", "SCHEDULED"].includes(session.status))
+  ) {
+    return (
+      <JoinCheck
+        session={session}
+        study={study}
+        chair={amChairForSession}
+        back={() => void handleLeave("Consultation")}
+        enter={async (choices) => {
+          // Fetch the viewer module in parallel with admission, never patient data.
+          void import("../viewer/CornerstoneMaskViewer").catch(() => {});
+          setDevices(choices);
+          await (inRoom ? handleJoin() : handleStart());
+        }}
+      />
+    );
+  }
+
+  const video = session.meeting_method !== "In person" && inRoom && media !== undefined && (
+    <RoomBoundary label="media">
+      <RoomVideo
+        devices={devices}
+        onDevices={setMemberDevices}
+        connection={media}
+        raised={!!hands[actor.username]}
+        signal={(signal) => {
+          if (!wsRef.current?.send("room.signal", { signal })) notify("Room connection unavailable");
+        }}
+        retry={handleJoin}
+      />
+    </RoomBoundary>
+  );
+  const canWrite = amChairForSession && (inRoom || awaitingConclusion);
+  return (
+    <>
+      {(readOnly || awaitingConclusion) && !review ? (
+        <Summary
+          study={study}
+          session={session}
+          notes={consensusNotes}
+          navigate={navigate}
+          initials={session.members.find((m) => sameClinician(actor, m))?.initials || "You"}
+          close={() => (navigate ? navigate("Consultation") : onBack())}
+          review={canReadImaging ? () => setReview(true) : undefined}
+          sign={amChairForSession && awaitingConclusion ? () => setFinalizeOpen(true) : undefined}
+        />
+      ) : (
+        <div
+          ref={setRoomElement}
+          className="consultation-workspace virtual-review-room sketch-live cx-room meeting"
+          data-focus={focus}
         >
-          {amChairForSession
-            ? "Broadcasting viewport"
-            : followChair
-              ? "Following chair"
-              : "Follow chair"}
-        </button>}
-      </div>
-
-      {pendingAssignment && (
-        <p className="lifecycle-banner">
-          Awaiting assignment of the chair and panel.
-        </p>
-      )}
-      {awaitingConclusion && (
-        <p className="lifecycle-banner">
-          Meeting ended. The chair can finalize the conclusion.
-        </p>
-      )}
-
-      <div className="consultation-layout">
-        <div className="consultation-main-column">
-          <CollaborativeCanvas
-            ref={canvasRef}
-            studyId={session?.study_id || ""}
-            consultationId={session?.id || ""}
-            viewport={viewport}
-            readOnly={readOnly || !inRoom}
-            isChair={amChairForSession}
-            followChair={followChair}
-            initialMaskOverrides={initialMaskOverrides}
-            cursors={Object.values(cursors)}
-            onViewportChange={(next) => {
-              setViewport(next);
-              wsRef.current?.send("canvas.viewport", {
-                slice: next.slice,
-                zoom: next.zoom,
-                pan_x: next.pan_x,
-                pan_y: next.pan_y,
-              });
-            }}
-            onCursorMove={(x, y) => {
-              wsRef.current?.send("canvas.cursor", { x, y });
-            }}
-            onStrokeCommit={(stroke) => {
-              wsRef.current?.send("canvas.mask_stroke", {
-                indices: stroke.indices,
-                value: stroke.value,
-              });
-            }}
-          />
-        </div>
-
-        <aside className="clinical-panel consult-rail">
-          <ZoomVideoStrip
-            zoom={zoom}
-            active={!!session && !readOnly}
-            members={session?.members || []}
-            meetingNumber={session?.zoom_meeting_number}
-            canInvite={(amChairForSession || role === "hod") && inRoom}
-          />
-          {currentUserError && <p className="muted-line" role="alert">{currentUserError}</p>}
-          <div className="review-nav consult-rail-nav" role="tablist" aria-label="Consultation record" onKeyDown={onRailKey}>
-            <button type="button" role="tab" id="consult-tab-discussion" aria-selected={rail === "discussion"} aria-controls="consult-panel-discussion" tabIndex={rail === "discussion" ? 0 : -1} onClick={() => setRail("discussion")}>
-              <span>Discussion</span>
+          <header data-ui-region="header" className="sketch-live-bar">
+            <button
+              type="button"
+              className="sketch-btn outline"
+              aria-label={readOnly || awaitingConclusion ? "Summary" : "Back"}
+              onClick={
+                inRoom
+                  ? () => void handleLeave()
+                  : readOnly || awaitingConclusion
+                    ? () => setReview(false)
+                    : onBack
+              }
+            >
+              <span className="cx-back">
+                <Icon name="arrow" />
+              </span>
+              {readOnly || awaitingConclusion ? "Summary" : "Consultations"}
             </button>
-            <button type="button" role="tab" id="consult-tab-notes" aria-selected={rail === "notes"} aria-controls="consult-panel-notes" tabIndex={rail === "notes" ? 0 : -1} onClick={() => setRail("notes")}>
-              <span>Session notes</span>
-            </button>
-            <button type="button" role="tab" id="consult-tab-vote" aria-selected={rail === "vote"} aria-controls="consult-panel-vote" tabIndex={rail === "vote" ? 0 : -1} onClick={() => setRail("vote")}>
-              <span>Vote</span>
-            </button>
-          </div>
-          <div className="consult-rail-scroll">
-            {rail === "discussion" ? (
-              <div role="tabpanel" id="consult-panel-discussion" aria-labelledby="consult-tab-discussion">
-                <div className="clinical-section">
-                  <div className="section-title">
-                    <span>Panel</span>
-                    <em>{joinedCount} present</em>
-                  </div>
-                  <ul className="member-list">
-                    {(session?.members || []).map((member) => (
-                      <li key={member.user_id}>
-                        <span className="avatar">{member.initials}</span>
-                        <span>{member.display_name}
-                          {member.employee_id && <> (<span className="data-figure">{member.employee_id}</span>)</>}, {member.role_in_session}
-                        </span>
-                        <em className="member-presence">
-                          {{ INVITED: "Invited", IN_LOBBY: "In lobby", IN_ROOM: "In room", LEFT: "Left" }[member.presence]}
-                        </em>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="clinical-section discussion-thread">
-                  <div className="section-title">
-                    <span>Shared discussion</span>
-                  </div>
-                  <ul className="discussion-list">
-                    {(session?.discussion || []).map((message) => (
-                      <li key={message.id}>
-                        <strong>
-                          {message.author}, {message.role_in_session}
-                        </strong>
-                        <time className="data-figure" dateTime={message.sent_at}>{message.sent_at.slice(11, 16)}</time>
-                        <p>{message.text}</p>
-                      </li>
-                    ))}
-                    {(session?.discussion || []).length === 0 && <li className="empty-row">No shared notes yet.</li>}
-                  </ul>
-                  <form
-                    onSubmit={async (event) => {
-                      event.preventDefault();
-                      const text = noteDraft.trim();
-                      if (!text) return;
-                      setNoteBusy(true);
-                      try {
-                        const saved = (await postConsultationNote(sessionId, text)) as DiscussionMessage | null;
-                        if (saved) {
-                          setSession((prev) => {
-                            if (!prev || prev.discussion?.some((item) => item.id === saved.id)) return prev;
-                            return { ...prev, discussion: [...(prev.discussion || []), saved] };
-                          });
-                        }
-                        setNoteDraft("");
-                      } catch (err) {
-                        notify(err instanceof Error ? err.message : "Note failed");
-                      } finally {
-                        setNoteBusy(false);
+            <h1>{session.study_id}</h1>
+            <span className="sketch-chip crit">
+              {ConsultationStatusLabel(session.status)}{" "}
+              {inRoom && session.started_at && <Elapsed start={session.started_at} />}
+            </span>
+            <dl className="meeting-meta">
+              <div>
+                <dt>Patient</dt>
+                <dd>
+                  {study?.patient || session.case_summary?.patient} · {study?.age ?? session.case_summary?.age ?? "—"}
+                  {study?.sex?.[0]?.toUpperCase() || session.case_summary?.sex}
+                </dd>
+              </div>
+              <div>
+                <dt>NIHSS</dt>
+                <dd>{study?.nihss ?? "—"}</dd>
+              </div>
+              <div>
+                <dt>Consultation</dt>
+                <dd>{session.id}</dd>
+              </div>
+            </dl>
+            <div className="sketch-live-actions">
+              {studyFailed && (
+                <button onClick={() => setStudyAttempt((n) => n + 1)}>Retry study details</button>
+              )}
+              {inRoom && syncError && (
+                <span role="alert">
+                  {syncFailed ? "Outline sync interrupted. Leave and reopen to load the saved version."
+                      : "Reconnecting to the shared outline…"}
+                </span>
+              )}
+              {inRoom && !syncError && pendingEdits > 0 && (
+                <span role="status">Saving outline…</span>
+              )}
+              {canWrite && (focus || (awaitingConclusion && rail !== "vote")) && (
+                <button
+                  type="button"
+                  className="primary-button"
+                  disabled={pendingEdits > 0 || syncError}
+                  onClick={() => setFinalizeOpen(true)}
+                >
+                  Finalize consensus
+                </button>
+              )}
+              {amChairForSession && inRoom && (
+                <button
+                  type="button"
+                  className="sketch-btn outline cx-end"
+                  disabled={pendingEdits > 0 || syncError}
+                  onClick={() => setEnding(true)}
+                >
+                  End meeting
+                </button>
+              )}
+            </div>
+          </header>
+
+          {awaitingConclusion && (
+            <p className="lifecycle-banner">
+              Meeting ended. The chair can finalize the conclusion.
+            </p>
+          )}
+
+          <div data-ui-region="content" data-ui-padding="none" className="consultation-layout">
+            <div className="consultation-main-column">
+              {canReadImaging ? (
+                <RoomBoundary label="MRI viewer" onFailure={() => { setMetrics(undefined); setSyncError(true); }}>
+                  <CollaborativeCanvas
+                    key={session.id + ":" + session.study_id}
+                    ref={canvasRef}
+                    studyId={session.study_id}
+                    onMeasurements={setMetrics}
+                    territory={study?.territory}
+
+                    suggested={
+                      study?.inference_mode === "primary" && study.inference_status === "COMPLETED" &&
+                      study.mask_type === "AI_DRAFT" && study.measurement_available === true
+                        ? study.volume
+                        : undefined
+                    }
+                    saving={pendingEdits > 0}
+                    syncError={syncError}
+                    focus={focus}
+                    toggleFocus={() => setFocus(!focus)}
+                    consultationId={session?.id || ""}
+                    viewport={viewport}
+                    readOnly={role !== "radiologist" || readOnly || !inRoom || syncError}
+                    initialMaskOverrides={() => roomMask.initial()}
+                    cursors={
+                      inRoom ? Object.values(cursors) : []
+                    }
+                    onViewportChange={(patch) => {
+                      if (!inRoom) {
+                        setViewport((current) => ({ ...current, ...patch }));
+                        return;
+                      }
+                      if (me?.presence !== "IN_ROOM" || disconnected) return;
+                      const current = sharedView.current();
+                      if (Object.entries(patch).every(([key, value]) =>
+                        current[key as keyof ConsultationViewport] === value)) return;
+                      sharedView.stage(patch);
+                      flushViewport();
+                    }}
+                    onCursorMove={(x, y, slice, point) => {
+                      if (inRoom) wsRef.current?.send("canvas.cursor", { x, y, slice, ...point });
+                    }}
+                    onStrokeCommit={(stroke, maskId) => {
+                      for (let offset = 0; offset < stroke.indices.length; offset += 50000) {
+                        const sent = wsRef.current?.send("canvas.mask_stroke", {
+                          indices: stroke.indices.slice(offset, offset + 50000),
+                          value: stroke.value,
+                          mask_id: maskId,
+                        });
+                        if (sent) setPendingEdits(++outstanding.current);
+                        else setSyncError(true);
                       }
                     }}
-                  >
-                    <textarea
-                      aria-label="Note to the consultation panel"
-                      value={noteDraft}
-                      rows={3}
-                      disabled={readOnly || !session}
-                      onChange={(event) => setNoteDraft(event.target.value)}
-                      placeholder="Message the panel…"
-                    />
-                    <button type="submit" className="secondary-button" disabled={noteBusy || readOnly || !noteDraft.trim()}>
-                      {noteBusy ? "Sending…" : "Post note"}
-                    </button>
-                  </form>
-                </div>
-              </div>
-            ) : rail === "notes" ? (
-              <div role="tabpanel" id="consult-panel-notes" aria-labelledby="consult-tab-notes">
-                <div className="clinical-section">
-                  <div className="section-title">
-                    <span>Shared clinical note</span>
-                  </div>
-                  <textarea
-                    className="consensus-notes-preview"
-                    aria-label="Shared clinical note"
-                    value={consensusNotes}
-                    readOnly={!amChairForSession || (readOnly && !awaitingConclusion)}
-                    onChange={(event) => {
-                      consensusNotesDirtyRef.current = true;
-                      setConsensusNotes(event.target.value);
-                    }}
-                    placeholder="The chair records the consultation conclusion here…"
-                    rows={8}
                   />
-                </div>
-              </div>
-            ) : (
-              <div role="tabpanel" id="consult-panel-vote" aria-labelledby="consult-tab-vote">
-                <MemberPollPanel
-                  members={session?.members || []}
-                  myAgreement={agreement}
-                  myNote={agreementNote}
-                  disabled={readOnly || session?.status !== "LIVE"}
-                  submitting={voteBusy}
-                  onAgreementChange={setAgreement}
-                  onNoteChange={setAgreementNote}
-                  notify={notify}
-                  draftKey={`${sessionId}:agreement`}
-                  onSubmit={async () => {
-                    if (!agreement) return;
-                    setVoteBusy(true);
-                    try {
-                      const updated = (await saveConsultationAgreement(
-                        sessionId,
-                        agreement,
-                        agreementNote,
-                      )) as Consultationession | null;
-                      if (updated) applySession(updated);
-                      notify("Vote saved");
-                    } catch (err) {
-                      notify(err instanceof Error ? err.message : "Vote failed");
-                    } finally {
-                      setVoteBusy(false);
-                    }
-                  }}
-                />
-              </div>
-            )}
-          </div>
-        </aside>
-      </div>
+                </RoomBoundary>
+              ) : (
+                <p className="muted-line">
+                  MRI and diagnostic notes are available to radiologists and stroke physicians.
+                </p>
+              )}
+            </div>
 
+            <aside
+              data-ui-region="panel" className="clinical-panel consult-rail"
+              data-resizing={resizingRail}
+              style={railWidth === null ? undefined : { "--resized-rail": `${railWidth}px` } as React.CSSProperties}
+            >
+              <div
+                className="consult-rail-resizer"
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="Resize consultation panel"
+                title="Drag to resize · Double-click to reset"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  resizeState.current = { startX: e.clientX, startWidth: e.currentTarget.closest("aside")!.getBoundingClientRect().width };
+                  setResizingRail(true);
+                }}
+                onDoubleClick={() => setRailWidth(null)}
+              />
+              {currentUserError && (
+                <p className="muted-line" role="alert">
+                  {currentUserError}
+                </p>
+              )}
+              <div
+                data-ui-region="toolbar" className="review-nav consult-rail-nav"
+                role="tablist"
+                aria-label="Consultation record"
+                onKeyDown={onRailKey}
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  id="consult-tab-discussion"
+                  aria-selected={rail === "discussion"}
+                  aria-controls="consult-panel-discussion"
+                  tabIndex={rail === "discussion" ? 0 : -1}
+                  onClick={() => {
+                    pinnedToLatest.current = true;
+                    setRail("discussion");
+                  }}
+                >
+                  <span>Chat</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="consult-tab-notes"
+                  aria-selected={rail === "notes"}
+                  aria-controls="consult-panel-notes"
+                  tabIndex={rail === "notes" ? 0 : -1}
+                  onClick={() => setRail("notes")}
+                >
+                  <span>Note</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="consult-tab-vote"
+                  aria-selected={rail === "vote"}
+                  aria-controls="consult-panel-vote"
+                  tabIndex={rail === "vote" ? 0 : -1}
+                  onClick={() => setRail("vote")}
+                >
+                  <span>Opinions</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="consult-tab-participants"
+                  aria-selected={rail === "participants"}
+                  aria-controls="consult-panel-participants"
+                  tabIndex={rail === "participants" ? 0 : -1}
+                  onClick={() => setRail("participants")}
+                >
+                  <span>People</span>
+                </button>
+              </div>
+              <div ref={panel} className="consult-rail-scroll">
+                <div
+                  role="tabpanel"
+                  id="consult-panel-notes"
+                  aria-labelledby="consult-tab-notes"
+                  hidden={rail !== "notes"}
+                >
+                  {canReadImaging ? (
+                      <StudyNote
+                        key={session.id}
+                        draftKey={inRoom && me?.presence === "IN_ROOM" ? session.id + ":diagnostic-note" : undefined}
+                        active={rail === "notes"}
+                        notify={notify}
+                        study={study?.id === session.study_id ? study : undefined}
+                        failed={studyFailed}
+                        metrics={
+                          !syncError && metrics?.studyId === session.study_id ? metrics : undefined
+                        }
+                        reload={() => setStudyAttempt((n) => n + 1)}
+                      />
+                  ) : <p>Diagnostic notes are available to clinical members only.</p>}
+                </div>
+                {rail === "notes" ? null : rail === "discussion" ? (
+                  <div
+                    role="tabpanel"
+                    id="consult-panel-discussion"
+                    aria-labelledby="consult-tab-discussion"
+                  >
+                    <div className="meeting-chat">
+                      <ul
+                        ref={messages}
+                        className="meeting-messages"
+                        role="log"
+                        aria-label="Panel messages"
+                        onScroll={({ currentTarget }) => {
+                          pinnedToLatest.current =
+                            currentTarget.scrollHeight -
+                              currentTarget.clientHeight -
+                              currentTarget.scrollTop <
+                            48;
+                        }}
+                      >
+                        {(session?.discussion || []).map((message) => (
+                          <li key={message.id}>
+                            <div className="meeting-message-meta">
+                              <span>{message.author}</span>
+                              <span aria-hidden="true">·</span>
+                              <time className="data-figure" dateTime={message.sent_at}>
+                                {new Date(message.sent_at).toLocaleTimeString("en-GB", {
+                                  hourCycle: "h23",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </time>
+                            </div>
+                            <p>{message.text}</p>
+                          </li>
+                        ))}
+                        {(session?.discussion || []).length === 0 && (
+                          <li className="empty-row">No messages yet.</li>
+                        )}
+                      </ul>
+                      {inRoom && (
+                        <form
+                          data-ui-region="footer"
+                          onSubmit={async (event) => {
+                            event.preventDefault();
+                            const text = noteDraft.trim();
+                            if (!text || noteBusy) return;
+                            setNoteBusy(true);
+                            try {
+                              const saved = (await postConsultationNote(
+                                sessionId,
+                                text,
+                              )) as DiscussionMessage | null;
+                              if (saved) {
+                                setSession((prev) => {
+                                  if (
+                                    !prev ||
+                                    prev.discussion?.some((item) => item.id === saved.id)
+                                  )
+                                    return prev;
+                                  return {
+                                    ...prev,
+                                    discussion: [...(prev.discussion || []), saved],
+                                  };
+                                });
+                              }
+                              pinnedToLatest.current = true;
+                              setNoteDraft("");
+                            } catch (err) {
+                              notify(err instanceof Error ? err.message : "Note failed");
+                            } finally {
+                              setNoteBusy(false);
+                            }
+                          }}
+                        >
+                          <textarea
+                            aria-label="Message the room"
+                            maxLength={500}
+                            value={noteDraft}
+                            rows={1}
+                            disabled={noteBusy || readOnly || !session}
+                            onChange={(event) => setNoteDraft(event.target.value)}
+                            placeholder="Message the room"
+                          />
+                          <button
+                            type="submit"
+                            className="secondary-button"
+                            disabled={noteBusy || readOnly || !noteDraft.trim()}
+                          >
+                            {noteBusy ? "Sending…" : "Send"}
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  </div>
+                ) : rail === "vote" ? (
+                  <div role="tabpanel" id="consult-panel-vote" aria-labelledby="consult-tab-vote">
+                    {inRoom && me && (
+                      <MemberPollPanel
+                        value={opinion ?? submittedOpinion ?? { text: "" }}
+                        disabled={me.presence !== "IN_ROOM" || voteBusy}
+                        submitting={voteBusy}
+                        onChange={setOpinion}
+                        onSubmit={async (choice, text) => {
+                          setVoteBusy(true);
+                          try {
+                            applySession(await panelEntry(session.id, { action: "opinion", choice, text }));
+                            setOpinion(undefined);
+                            notify("Opinion submitted");
+                          } catch (err) {
+                            notify(err instanceof Error ? err.message : "Opinion submission failed");
+                          } finally {
+                            setVoteBusy(false);
+                          }
+                        }}
+                      />
+                    )}
+                    {inRoom && me?.presence === "IN_ROOM" && (amChairForSession || me.user_id === session.secretary_id) && !!session.external?.length && (
+                      <details>
+                        <summary>Record an external opinion</summary>
+                        <OpinionForm s={session} update={applySession} />
+                      </details>
+                    )}
+                    {!canWrite && !!session.opinions?.length ? (
+                      <details>
+                        <summary>Submitted opinions</summary>
+                        <Opinions s={session} />
+                      </details>
+                    ) : null}
+                    {canWrite && (
+                      <section className="cx-panel-fields">
+                        <h3>Consultation conclusion</h3>
+                        <details>
+                          <summary>Review participants and opinions</summary>
+                          <Review s={session} />
+                        </details>
+                        <textarea
+                          aria-label="Consultation conclusion"
+                          rows={5}
+                          onFocus={(event) => {
+                            // Keep the following action in view while editing in the stacked rail.
+                            if (window.matchMedia("(max-width: 1000px), (max-height: 600px)").matches) {
+                              event.currentTarget.closest(".cx-panel-fields")?.scrollIntoView({
+                                block: "nearest",
+                                behavior: "instant",
+                              });
+                            }
+                          }}
+                          value={consensusNotes}
+                          onChange={(e) => {
+                            consensusNotesDirtyRef.current = true;
+                            setConsensusNotes(e.target.value);
+                          }}
+                        />
+                        <button
+                          className="primary-button"
+                          disabled={pendingEdits > 0 || syncError || !consensusNotes.trim()}
+                          onClick={() => setFinalizeOpen(true)}
+                        >
+                          Finalize consensus
+                        </button>
+                      </section>
+                    )}
+                    {readOnly && <p>{session.conclusion || session.consensus_notes}</p>}
+                  </div>
+                ) : (
+                  <div
+                    role="tabpanel"
+                    id="consult-panel-participants"
+                    aria-labelledby="consult-tab-participants"
+                  >
+                    <People
+                      dialogHost={roomElement}
+                      s={session}
+                      chair={amChairForSession && inRoom}
+                      hands={hands}
+                      devices={memberDevices}
+                      update={applySession}
+                    />
+                  </div>
+                )}
+              </div>
+            </aside>
+          </div>
+
+          {inRoom && (
+            <footer data-ui-region="footer" className="cx-dock">
+              {video}
+              <button className="sketch-btn danger" onClick={() => void handleLeave()}>
+                <Icon name="logout" size={16} />
+                Leave meeting
+              </button>
+            </footer>
+          )}
+        </div>
+      )}
+      {ending && inRoom && amChairForSession && (
+        <Dialog title="End meeting" close={() => setEnding(false)}>
+          <p>
+            End the meeting for all participants? You can review the submitted opinions and finalize
+            the conclusion later.
+          </p>
+          <div className="cx-panel-buttons">
+            <button onClick={() => setEnding(false)}>Cancel</button>
+            <button
+              onClick={() => {
+                setEnding(false);
+                void handleEnd();
+              }}
+            >
+              End meeting
+            </button>
+          </div>
+        </Dialog>
+      )}
       <ConsensusFinalizeModal
-        open={finalizeOpen}
+        session={session}
+        key={finalizeOpen ? "open" : "closed"}
+        open={finalizeOpen && canWrite}
         notes={consensusNotes}
-        onNotesChange={setConsensusNotes}
+        onNotesChange={(value) => {
+          consensusNotesDirtyRef.current = true;
+          setConsensusNotes(value);
+        }}
         notify={notify}
         draftKey={`${sessionId}:consensus`}
         onClose={() => setFinalizeOpen(false)}
         onConfirm={async (stepUpPassword) => {
           const updated = (await submitConsultationConclusion(sessionId, {
             conclusion: consensusNotes,
-            agreement: agreement || "Agree",
-            agreement_note: agreementNote,
+
             step_up_password: stepUpPassword,
           })) as Consultationession | null;
           if (!updated) throw new Error("Could not sign the conclusion");
           applySession(updated);
-          setZoom(null);
+          setMedia(null);
+          setReview(false);
           setFinalizeOpen(false);
           notify("Conclusion signed into the chart");
         }}
       />
-    </div>
+    </>
   );
+}
+
+function Elapsed({ start }: { start: string }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const seconds = Math.max(0, Math.floor((now - Date.parse(start)) / 1000));
+  if (!Number.isFinite(seconds)) return null;
+  const parts = [Math.floor(seconds / 60) % 60, seconds % 60];
+  if (seconds >= 3600) parts.unshift(Math.floor(seconds / 3600));
+  return <time>{parts.map((value) => String(value).padStart(2, "0")).join(":")}</time>;
 }

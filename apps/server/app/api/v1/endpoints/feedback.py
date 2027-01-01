@@ -1,32 +1,33 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 
+from app.schemas import responses as out
 from app.api.deps import CurrentUser, require_roles
 from app.db.session import SessionLocal
 from app.db import state as store
+from app.db.study_lookup import resolve_study_uuid
 from app.schemas.clinical_schema import ClinicalFeedbackRequest, TreatmentPlanRequest
 
 router = APIRouter(prefix="/feedback", tags=["feedback"])
 
 
-@router.post("/{study_id}/treatment")
+@router.post(
+    "/{study_id}/treatment",
+    summary="Record a treatment plan",
+    description="Physicians can add and audit treatment decisions for signed studies.",
+    response_model=out.Treatment,
+    responses=out.errors(401, 403, 404, 503),
+)
 def save_treatment(
     study_id: str,
     body: TreatmentPlanRequest,
     user: CurrentUser = Depends(require_roles("physician")),
 ):
     with SessionLocal.begin() as db:
-        study = db.execute(
-            text("""
-                SELECT s.study_id
-                FROM study s
-                JOIN report r ON r.study_id = s.study_id AND r.status = 'SIGNED'
-                WHERE s.external_id = :study_id OR s.accession_no = :study_id
-                LIMIT 1
-            """),
-            {"study_id": study_id},
-        ).scalar_one_or_none()
-        if not study:
+        study = resolve_study_uuid(db, study_id)
+        if study is None or not db.execute(text("""
+            SELECT EXISTS (SELECT 1 FROM report WHERE study_id = :id AND status = 'SIGNED')
+        """), {"id": study}).scalar_one():
             raise HTTPException(status_code=404, detail="Signed study not found")
         user_id = db.execute(
             text("SELECT user_id FROM app_user WHERE username = :username"),
@@ -34,8 +35,9 @@ def save_treatment(
         ).scalar_one()
         db.execute(
             text("""
-                INSERT INTO clinical_feedback(study_id, author_id, treatment_decision, comments)
-                VALUES (:study_id, :user_id, :treatment, :comments)
+                INSERT INTO clinical_feedback(study_id, mask_id, author_id, treatment_decision, comments)
+                SELECT study_id, approved_mask_id, :user_id, :treatment, :comments FROM report
+                WHERE study_id=:study_id AND status='SIGNED' ORDER BY report_version DESC LIMIT 1
             """),
             {
                 "study_id": study,
@@ -48,21 +50,21 @@ def save_treatment(
     return {"treatment": body.treatment, "treatment_note": body.note, "by": user.username}
 
 
-@router.post("/{study_id}/clinical")
+@router.post(
+    "/{study_id}/clinical",
+    summary="Record clinical feedback",
+    description="Physicians can rate a signed study. The submission is audited.",
+    response_model=out.Feedback,
+    response_model_exclude_unset=True,
+    responses=out.errors(401, 403, 404, 409, 503),
+)
 def save_clinical_feedback(
     study_id: str,
     body: ClinicalFeedbackRequest,
     user: CurrentUser = Depends(require_roles("physician")),
 ):
     with SessionLocal.begin() as db:
-        study = db.execute(
-            text("""
-                SELECT study_id FROM study
-                WHERE external_id = :study_id OR accession_no = :study_id
-                LIMIT 1
-            """),
-            {"study_id": study_id},
-        ).scalar_one_or_none()
+        study = resolve_study_uuid(db, study_id)
         if not study:
             raise HTTPException(status_code=404, detail="Study not found")
         report = db.execute(
@@ -82,9 +84,10 @@ def save_clinical_feedback(
         db.execute(
             text("""
                 INSERT INTO clinical_feedback(
-                    study_id, author_id, clinical_utility_rating, treatment_decision, comments
+                    study_id, mask_id, author_id, clinical_utility_rating, treatment_decision, comments
                 )
-                VALUES (:study_id, :user_id, :clinical_utility, :treatment, :comments)
+                SELECT study_id, approved_mask_id, :user_id, :clinical_utility, :treatment, :comments
+                FROM report WHERE study_id=:study_id AND status='SIGNED' ORDER BY report_version DESC LIMIT 1
             """),
             {
                 "study_id": study,
@@ -103,22 +106,26 @@ def save_clinical_feedback(
     }
 
 
-@router.get("/{study_id}")
+@router.get(
+    "/{study_id}",
+    summary="Read the latest clinical feedback",
+    description="Physicians and department heads receive the latest entry or an empty object.",
+    response_model=out.Feedback,
+    response_model_exclude_unset=True,
+    responses=out.errors(401, 403, 503),
+)
 def get_feedback(study_id: str, user: CurrentUser = Depends(require_roles("physician", "hod"))):
     with SessionLocal() as db:
-        row = db.execute(
-            text("""
-                SELECT f.comments, f.treatment_decision, f.clinical_utility_rating,
-                       u.username, f.created_at
-                FROM clinical_feedback f
-                LEFT JOIN app_user u ON u.user_id = f.author_id
-                JOIN study s ON s.study_id = f.study_id
-                WHERE s.external_id = :study_id OR s.accession_no = :study_id
-                ORDER BY f.created_at DESC
-                LIMIT 1
-            """),
-            {"study_id": study_id},
-        ).mappings().first()
+        study = resolve_study_uuid(db, study_id)
+        row = db.execute(text("""
+            SELECT f.comments, f.treatment_decision, f.clinical_utility_rating,
+                   u.username, f.created_at
+            FROM clinical_feedback f
+            LEFT JOIN app_user u ON u.user_id = f.author_id
+            WHERE f.study_id = :study_id
+            ORDER BY f.created_at DESC
+            LIMIT 1
+        """), {"study_id": study}).mappings().first() if study else None
     if not row:
         return {}
     return {

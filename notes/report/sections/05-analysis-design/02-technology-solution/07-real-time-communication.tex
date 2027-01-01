@@ -1,0 +1,34 @@
+\subsection{Real-time communication}
+
+Consultation \& Panel Review needs both a media channel and persisted case discussion. Room membership controls media access, while clinical opinions and the chair's conclusion remain part of the case workflow. A room invitation must confer no independent right to retrieve a volume. Media loss must leave the stored opinions accessible to authorized reviewers. Consultation can proceed on readable source images after the automated path times out.
+
+FastAPI WebSockets carry changes in the shared viewer position between authorized sessions~\cite{websocketdocs}. LiveKit provides WebRTC media through a hospital-hosted service for rooms with audio or video enabled~\cite{livekitdocs}. The consultation service stores participant assignments, opinions and the chair's conclusion in PostgreSQL. A reconnecting participant retrieves the saved room state through the API before continuing the discussion.
+
+\begin{itemize}
+    \item The API checks access before returning room connection information.
+    \item LiveKit carries media for configured consultations.
+    \item The consultation service retains opinions and conclusions apart from the media stream.
+    \item A slice change refers to the active study and series. A participant who returns after a disconnect must recover the correct case before following another reader's position.
+\end{itemize}
+
+\begin{table}[H]
+    Table~\ref{tab:tech-webrtc} compares how the three communication designs support group discussion, shared navigation and recovery after a disconnection.\par\vspace{\ReportGap}
+    \TechnologyTableSetup
+    \caption{Comparison of real-time communication options.}\label{tab:tech-webrtc}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}YYY@{}}
+        \toprule
+        \textbf{Criteria} & \textbf{WebSockets and LiveKit} & \textbf{Peer-to-peer WebRTC} & \textbf{HTTP polling} \\
+        \midrule
+        Room media & LiveKit SFU & Participants exchange peer streams & No media transport \\
+        Room access & API-issued room credentials & Custom signaling and admission & API authentication per request \\
+        Case records & Persisted by application service & Separate application persistence & Application persistence \\
+        Panel sessions & Configured multi-participant room & Connection count rises with participant count & Polling fetches state only \\
+        Shared navigation & WebSocket events & Custom data channel & Repeated state requests \\
+        \bottomrule
+    \end{tabularx}
+
+\par\vspace{\ReportGap}
+    \begin{minipage}{\linewidth}\linespread{1.22}\normalsize\selectfont
+    WebSockets provide a direct channel for navigation events, while LiveKit manages media distribution across participants. Peer-to-peer WebRTC would require the application to manage signaling and additional connections as specialists join. HTTP polling can recover saved state but introduces an interval between a change and its display. Separate media and data channels allow a participant to lose audio while the consultation remains active. The workspace therefore treats media availability independently of meeting closure and requires the chair to confirm the conclusion through the authenticated service.
+    \end{minipage}
+\end{table}

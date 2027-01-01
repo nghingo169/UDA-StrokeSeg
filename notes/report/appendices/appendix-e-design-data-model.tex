@@ -1,0 +1,122 @@
+\begingroup\DesignCodeSetup
+\section{From conceptual relationships to stored keys}
+The database markup diagram in Figure~\ref{fig:dbml-model} groups the relations by the clinical objects they describe. The logical design maps 24 entities to 24 tables and adds \texttt{user\_role} for the many-to-many relationship between users and roles. Figures~\ref{fig:dbml-01}--\ref{fig:dbml-06} show the six groups in detail. Each table retains its header color from the overview. Tables from other groups appear where a foreign key crosses a group boundary. The physical inventory describes the application migrations, which extend this model. Table~\ref{tab:logical-schema} gives the physical names used in queries and migrations.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{\detokenize{assets/diagrams/app-e-dbml.png}}
+\caption{Logical relationships between study data, clinical records and operations.}\label{fig:dbml-model}
+\ReportAnalysis{The figure shows one responsible user per study. In the application, \texttt{user\_role} grants a role, \texttt{study\_\allowbreak{}responsibility} links a person to an examination in a particular capacity and \texttt{consultation\_\allowbreak{}member} limits room access to a particular session. A department query first resolves the head's \texttt{app\_\allowbreak{}user.\allowbreak{}department} and selects studies with a matching responsible user. It uses that same set to filter details, aggregate queue statistics and identify eligible reassignment targets. A missing department cannot broaden the query.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.68\textheight,keepaspectratio]{assets/diagrams/ch05-logical-01-identity-auth.png}
+\caption{Identity, authentication and access.}\label{fig:dbml-01}
+\ReportAnalysis{The user role table links accounts to roles. A session belongs to the account, so a user with several roles needs only one session.}
+\end{figure}
+
+\DesignLandscapeFigure{assets/diagrams/ch05-logical-02-clinical-imaging.png}{Clinical records and imaging acquisition.}{fig:dbml-02}{The study links a patient to a scanner and its acquisition site. Each series refers to stored images, while the study and log number identify the quarantine event that a reason explains.}
+
+\DesignLandscapeFigure{assets/diagrams/ch05-logical-03-ai-adaptation.png}{AI models and domain adaptation.}{fig:dbml-03}{An inference task identifies the exact model version used for a study. The adaptation record links the source and target versions, preserving the history of the model used for inference.}
+
+\DesignLandscapeFigure{assets/diagrams/ch05-logical-04-segmentation-feedback.png}{Segmentation, feedback and lesion measurements.}{fig:dbml-04}{A parent mask links a revision to its predecessor. The mask identifier and measurement number together identify the measurements behind a diagnostic suggestion.}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.68\textheight,keepaspectratio]{assets/diagrams/ch05-logical-05-reporting-consultation.png}
+\caption{Reporting and consultation.}\label{fig:dbml-05}
+\ReportAnalysis{The report identifies the approved mask and the signer. A consultation records its own members, minutes and consensus mask, so the discussion can be traced separately from report approval.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.68\textheight,keepaspectratio]{assets/diagrams/ch05-logical-06-governance-audit.png}
+\caption{Governance and audit.}\label{fig:dbml-06}
+\ReportAnalysis{The study identifier links audit events to the examination. Several events can refer to the same study without duplicating its imaging records.}
+\end{figure}
+
+\section{Physical column inventory and constraints}
+
+The clinical schema uses \texttt{patient\_id} as a local key and \texttt{external\_patient\_ref} for the intake reference. The proposed gateway supplies the pseudonym described in Section~\ref{sec:deployment-controls}. Access to the identity mapping is independent of permission to run inference. The schema records audit events in \texttt{audit\_log}, adaptation history in \texttt{domain\_adaptation\_run} and signed versions in \texttt{report}. L4 verifies the corresponding write and retrieval paths separately from the presence of these relations.
+The baseline in \texttt{001\_schema.sql} and the relationships in \texttt{003\_\allowbreak{}latest\_\allowbreak{}erd.\allowbreak{}sql} define the core inventory. The later migrations add the consultation identifiers, evaluation fields, working snapshots and release metadata. In the inventory, PK identifies an individual primary key and FK identifies a foreign key. Composite keys are listed after the table, and repeated relation names continue the same record.
+
+\begingroup\footnotesize\linespread{1.1}\selectfont
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}P{4.4cm}P{11.1cm}@{}}
+\caption{PostgreSQL columns, types and key roles by relation.}\label{tab:logical-schema}\\*
+\toprule \textbf{Relation} & \textbf{Column and type}\\\midrule\endfirsthead
+\toprule \textbf{Relation} & \textbf{Column and type}\\\midrule\endhead
+\midrule\endfoot
+\endlastfoot
+\texttt{app\_state} & \texttt{state\_key} (varchar(80) PK), \texttt{state} (jsonb), \texttt{updated\_at} (timestamptz) \\
+\texttt{app\_user} & \texttt{user\_id} (uuid PK), \texttt{username} (varchar(120)), \texttt{email} (varchar(320)), \texttt{full\_name} (varchar(200)), \texttt{department} (varchar(160)), \texttt{employee\_id} (varchar(80)), \texttt{password\_hash} (text) \\
+\texttt{app\_user} (cont.) & \texttt{is\_active} (boolean), \texttt{created\_at} (timestamptz), \texttt{updated\_at} (timestamptz), \texttt{organization} (varchar(200)) \\
+\texttt{role} & \texttt{role\_id} (uuid PK), \texttt{role\_name} (varchar(80)), \texttt{access\_level} (smallint), \texttt{permissions} (jsonb), \texttt{role\_code} (varchar(80)) \\
+\texttt{user\_role} & \texttt{user\_id} (uuid FK), \texttt{role\_id} (uuid FK) \\
+\texttt{user\_session} & \texttt{session\_id} (uuid PK), \texttt{user\_id} (uuid FK), \texttt{token\_hash} (varchar(64)), \texttt{expires\_at} (timestamptz), \texttt{status} (varchar(40)), \texttt{last\_state} (jsonb) \\
+\texttt{site\_source} & \texttt{site\_id} (uuid PK), \texttt{site\_code} (varchar(80)), \texttt{site\_name} (varchar(200)), \texttt{site\_type} (varchar(80)), \texttt{timezone} (varchar(80)), \texttt{description} (text) \\
+\texttt{scanner} & \texttt{scanner\_id} (uuid PK), \texttt{site\_id} (uuid FK), \texttt{vendor} (varchar(120)), \texttt{model\_name} (varchar(160)), \texttt{protocol\_config} (jsonb), \texttt{field\_strength} (numeric(5,2)) \\
+\texttt{patient} & \texttt{patient\_id} (uuid PK), \texttt{external\_\allowbreak{}patient\_\allowbreak{}ref} (varchar(160)), \texttt{created\_at} (timestamptz) \\
+\texttt{study} & \texttt{study\_id} (uuid PK), \texttt{external\_id} (varchar(160)), \texttt{patient\_id} (uuid FK), \texttt{site\_id} (uuid FK), \texttt{scanner\_id} (uuid FK), \texttt{accession\_number} (varchar(160)), \texttt{study\_\allowbreak{}instance\_\allowbreak{}uid} (varchar(192)) \\
+\texttt{study} (cont.) & \texttt{acquired\_at} (timestamptz), \texttt{symptom\_\allowbreak{}onset\_\allowbreak{}time} (timestamptz), \texttt{status} (varchar(40)), \texttt{stroke\_type} (varchar(80)), \texttt{qc\_status} (varchar(40)), \texttt{qc\_details} (jsonb), \texttt{assigned\_user\_id} (uuid FK) \\
+\texttt{study} (cont.) & \texttt{clinical\_data} (jsonb), \texttt{created\_at} (timestamptz), \texttt{updated\_at} (timestamptz), \texttt{baseline\_nihss} (integer), \texttt{accession\_no} (varchar(160)), \texttt{clinical\_\allowbreak{}diagnosis} (text), \texttt{time\_\allowbreak{}from\_\allowbreak{}onset\_\allowbreak{}hours} (numeric(8,2)) \\
+\texttt{study} (cont.) & \texttt{pre\_stroke\_mrs} (smallint) \\
+\texttt{series} & \texttt{series\_id} (uuid PK), \texttt{study\_id} (uuid FK), \texttt{series\_\allowbreak{}instance\_\allowbreak{}uid} (varchar(192)), \texttt{modality} (varchar(32)), \texttt{series\_number} (integer), \texttt{sequence\_type} (varchar(80)), \texttt{slice\_thickness} (numeric(8,3)) \\
+\texttt{series} (cont.) & \texttt{file\_count} (integer), \texttt{metadata} (jsonb), \texttt{affine\_matrix} (jsonb), \texttt{repetition\_\allowbreak{}time\_\allowbreak{}tr} (numeric(12,4)), \texttt{echo\_time\_te} (numeric(12,4)), \texttt{pixel\_spacing} (jsonb), \texttt{voxel\_spacing} (jsonb) \\
+\texttt{storage\_object} & \texttt{storage\_\allowbreak{}object\_\allowbreak{}id} (uuid PK), \texttt{series\_id} (uuid FK), \texttt{bucket} (varchar(120)), \texttt{object\_key} (text), \texttt{file\_size} (bigint), \texttt{file\_hash} (varchar(128)), \texttt{mime\_type} (varchar(120)) \\
+\texttt{storage\_object} (cont.) & \texttt{location} (jsonb), \texttt{created\_at} (timestamptz), \texttt{file\_url} (text), \texttt{file\_type} (varchar(120)) \\
+\texttt{model} & \texttt{model\_id} (uuid PK), \texttt{model\_name} (varchar(160)), \texttt{model\_description} (text), \texttt{vendor} (varchar(120)) \\
+\texttt{model\_version} & \texttt{version\_id} (uuid PK), \texttt{model\_id} (uuid FK), \texttt{version\_tag} (varchar(80)), \texttt{hyperparameters} (jsonb), \texttt{architecture} (varchar(120)), \texttt{deployed\_at} (timestamptz), \texttt{deployment\_status} (varchar(40)) \\
+\texttt{model\_version} (cont.) & \texttt{input\_modalities} (jsonb) \\
+\texttt{inference\_task} & \texttt{task\_id} (uuid PK), \texttt{study\_id} (uuid FK), \texttt{version\_id} (uuid FK), \texttt{status} (varchar(40)), \texttt{execution\_queue} (varchar(120)), \texttt{started\_at} (timestamptz), \texttt{completed\_at} (timestamptz) \\
+\texttt{inference\_task} (cont.) & \texttt{error\_message} (text), \texttt{input\_modalities} (jsonb), \texttt{output\_metadata} (jsonb), \texttt{created\_at} (timestamptz), \texttt{execution\_status} (varchar(40)), \texttt{triggered\_by} (uuid FK), \texttt{execution\_time} (numeric(10,3)) \\
+\texttt{segmentation\_mask} & \texttt{mask\_id} (uuid PK), \texttt{study\_id} (uuid FK), \texttt{task\_id} (uuid FK), \texttt{parent\_mask\_id} (uuid FK), \texttt{mask\_type} (varchar(40)), \texttt{version\_no} (integer), \texttt{object\_key} (text) \\
+\texttt{segmentation\_mask} (cont.) & \texttt{approval\_status} (varchar(40)), \texttt{dice\_score} (numeric(8,5)), \texttt{created\_by} (uuid FK), \texttt{created\_at} (timestamptz), \texttt{version\_id} (uuid FK) \\
+\texttt{lesion\_\allowbreak{}measurement} & \texttt{measurement\_id} (uuid PK), \texttt{mask\_id} (uuid FK), \texttt{lesion\_volume} (numeric(12,4)), \texttt{diameter} (numeric(12,4)), \texttt{surface\_area} (numeric(12,4)), \texttt{cluster\_count} (integer), \texttt{laterality} (varchar(32)) \\
+\texttt{lesion\_\allowbreak{}measurement} (cont.) & \texttt{vascular\_\allowbreak{}territory} (varchar(120)), \texttt{position} (jsonb), \texttt{measured\_at} (timestamptz), \texttt{measurement\_no} (integer), \texttt{severity\_score} (numeric(8,4)), \texttt{severity\_grade} (varchar(64)) \\
+\texttt{report} & \texttt{report\_id} (uuid PK), \texttt{study\_id} (uuid FK), \texttt{report\_version} (integer), \texttt{status} (varchar(40)), \texttt{content} (jsonb), \texttt{generated\_at} (timestamptz), \texttt{signed\_by} (uuid FK) \\
+\texttt{report} (cont.) & \texttt{signed\_at} (timestamptz), \texttt{pdf\_object\_key} (text), \texttt{initial\_\allowbreak{}suggested\_\allowbreak{}text} (text), \texttt{final\_\allowbreak{}clinical\_\allowbreak{}note} (text), \texttt{implicit\_\allowbreak{}text\_\allowbreak{}classification} (varchar(16)), \texttt{initial\_\allowbreak{}mask\_\allowbreak{}data} (bytea), \texttt{final\_mask\_data} (bytea) \\
+\texttt{report} (cont.) & \texttt{mask\_dimensions} (integer[]), \texttt{mask\_\allowbreak{}voxel\_\allowbreak{}spacing\_\allowbreak{}mm} (numeric[]), \texttt{mask\_dice\_score} (numeric(8,6)), \texttt{mask\_\allowbreak{}volume\_\allowbreak{}delta\_\allowbreak{}ml} (numeric(12,6)), \texttt{signed\_\allowbreak{}mask\_\allowbreak{}measurements} (jsonb), \texttt{signed\_mask\_grid} (jsonb), \texttt{signoff\_\allowbreak{}request\_\allowbreak{}sha256} (varchar(64)) \\
+\texttt{report} (cont.) & \texttt{supersedes\_\allowbreak{}report\_\allowbreak{}id} (uuid FK), \texttt{correction\_reason} (text), \texttt{qc\_details} (jsonb), \texttt{approved\_\allowbreak{}consultation\_\allowbreak{}id} (uuid FK) \\
+\texttt{diagnostic\_\allowbreak{}suggestion} & \texttt{suggestion\_id} (uuid PK), \texttt{study\_id} (uuid FK), \texttt{mask\_id} (uuid FK), \texttt{suggested\_text} (text), \texttt{generated\_at} (timestamptz), \texttt{generated\_version} (varchar(80)) \\
+\texttt{consultation\_\allowbreak{}session} & \texttt{consultation\_id} (uuid PK), \texttt{external\_id} (varchar(160)), \texttt{study\_id} (uuid FK), \texttt{requested\_by} (uuid FK), \texttt{lead\_chair\_id} (uuid FK), \texttt{status} (varchar(40)), \texttt{meeting\_provider} (varchar(40)) \\
+\texttt{consultation\_\allowbreak{}session} (cont.) & \texttt{provider\_\allowbreak{}meeting\_\allowbreak{}id} (varchar(120)), \texttt{provider\_metadata} (jsonb), \texttt{consensus\_notes} (text), \texttt{digital\_signature} (text), \texttt{started\_at} (timestamptz), \texttt{ended\_at} (timestamptz), \texttt{created\_at} (timestamptz) \\
+\texttt{consultation\_\allowbreak{}session} (cont.) & \texttt{consensus\_\allowbreak{}mask\_\allowbreak{}id} (uuid FK), \texttt{consultation\_\allowbreak{}scope} (varchar(160)), \texttt{consensus\_score} (numeric(8,4)), \texttt{trigger\_reason} (text), \texttt{finalized\_at} (timestamptz) \\
+\texttt{consultation\_\allowbreak{}member} & \texttt{consultation\_id} (uuid FK), \texttt{user\_id} (uuid FK), \texttt{external\_user\_id} (varchar(160)), \texttt{member\_metadata} (jsonb), \texttt{role\_in\_session} (varchar(40)), \texttt{joined\_at} (timestamptz), \texttt{left\_at} (timestamptz) \\
+\texttt{consultation\_\allowbreak{}member} (cont.) & \texttt{submitted\_at} (timestamptz), \texttt{agreement\_\allowbreak{}with\_\allowbreak{}ai} (varchar(80)) \\
+\texttt{clinical\_feedback} & \texttt{feedback\_id} (uuid PK), \texttt{study\_id} (uuid FK), \texttt{author\_id} (uuid FK), \texttt{agreement\_\allowbreak{}with\_\allowbreak{}ai} (boolean), \texttt{clinical\_\allowbreak{}utility\_\allowbreak{}rating} (smallint), \texttt{treatment\_\allowbreak{}decision} (text), \texttt{comments} (text) \\
+\texttt{clinical\_feedback} (cont.) & \texttt{created\_at} (timestamptz), \texttt{mask\_id} (uuid FK) \\
+\texttt{audit\_log} & \texttt{log\_id} (uuid PK), \texttt{study\_id} (uuid FK), \texttt{user\_id} (uuid FK), \texttt{action} (varchar(120)), \texttt{entity\_type} (varchar(80)), \texttt{entity\_id} (uuid), \texttt{ip} (inet) \\
+\texttt{audit\_log} (cont.) & \texttt{device} (varchar(200)), \texttt{payload\_snapshot} (jsonb), \texttt{created\_at} (timestamptz), \texttt{ip\_address} (inet) \\
+\texttt{quarantine\_log} & \texttt{quarantine\_id} (uuid PK), \texttt{study\_id} (uuid FK), \texttt{reason\_code} (varchar(80)), \texttt{details} (jsonb), \texttt{resolved\_at} (timestamptz), \texttt{resolved\_by} (uuid FK), \texttt{created\_at} (timestamptz) \\
+\texttt{quarantine\_log} (cont.) & \texttt{reason\_id} (uuid FK) \\
+\texttt{domain\_\allowbreak{}adaptation\_\allowbreak{}run} & \texttt{run\_id} (uuid PK), \texttt{external\_id} (varchar(160)), \texttt{source\_\allowbreak{}model\_\allowbreak{}version\_\allowbreak{}id} (uuid FK), \texttt{target\_\allowbreak{}model\_\allowbreak{}version\_\allowbreak{}id} (uuid FK), \texttt{adapted\_\allowbreak{}target\_\allowbreak{}dataset} (text), \texttt{validation\_\allowbreak{}metrics} (jsonb), \texttt{adapted} (boolean) \\
+\texttt{domain\_\allowbreak{}adaptation\_\allowbreak{}run} (cont.) & \texttt{method} (varchar(120)), \texttt{baseline\_\allowbreak{}target\_\allowbreak{}dice} (numeric(8,5)), \texttt{adapted\_\allowbreak{}target\_\allowbreak{}dice} (numeric(8,5)), \texttt{created\_by} (uuid FK), \texttt{created\_at} (timestamptz) \\
+\texttt{reason} & \texttt{reason\_id} (uuid PK), \texttt{reason\_code} (varchar(80)), \texttt{reason\_type} (varchar(80)), \texttt{description} (text), \texttt{created\_at} (timestamptz) \\
+\texttt{consultation\_\allowbreak{}artifact} & \texttt{artifact\_id} (uuid PK), \texttt{consultation\_id} (uuid FK), \texttt{external\_id} (varchar(160)), \texttt{scope} (varchar(80)), \texttt{mode} (varchar(80)), \texttt{scheduled\_at} (timestamptz), \texttt{location} (text) \\
+\texttt{consultation\_\allowbreak{}artifact} (cont.) & \texttt{report\_\allowbreak{}object\_\allowbreak{}key} (text), \texttt{created\_by} (uuid FK), \texttt{created\_at} (timestamptz) \\
+\texttt{consultation\_\allowbreak{}minutes} & \texttt{minutes\_id} (uuid PK), \texttt{consultation\_id} (uuid FK), \texttt{scope} (varchar(80)), \texttt{mode} (varchar(80)), \texttt{scheduled\_at} (timestamptz), \texttt{location} (text), \texttt{consultation\_\allowbreak{}scope} (varchar(160)) \\
+\texttt{consultation\_\allowbreak{}minutes} (cont.) & \texttt{consultation\_\allowbreak{}request} (text), \texttt{recipient\_unit} (varchar(160)), \texttt{hospital\_\allowbreak{}rep\_\allowbreak{}opinion} (text) \\
+\texttt{study\_\allowbreak{}responsibility} & \texttt{study\_id} (uuid FK), \texttt{user\_id} (uuid FK), \texttt{responsibility} (varchar(80)), \texttt{assigned\_at} (timestamptz) \\
+\texttt{study\_\allowbreak{}report\_\allowbreak{}link} & \texttt{study\_id} (uuid FK), \texttt{report\_id} (uuid FK), \texttt{linked\_at} (timestamptz) \\
+\texttt{study\_audit\_link} & \texttt{study\_id} (uuid FK), \texttt{log\_id} (uuid FK) \\
+\texttt{mask\_\allowbreak{}revision\_\allowbreak{}snapshot} & \texttt{mask\_id} (uuid PK FK), \texttt{gzip\_data} (bytea), \texttt{dimensions} (integer[]), \texttt{voxel\_spacing\_mm} (double precision[]), \texttt{revision\_reason} (text), \texttt{tool} (varchar(20)), \texttt{content\_sha256} (varchar(64)) \\
+\texttt{mask\_\allowbreak{}revision\_\allowbreak{}snapshot} (cont.) & \texttt{created\_at} (timestamptz), \texttt{dwi\_grid} (jsonb) \\*
+\noalign{\hrule}
+\LastTableAnalysis{2}{The primary key of \texttt{user\_role} combines user and role, while \texttt{study\_\allowbreak{}responsibility} combines study, user and responsibility. The consultation membership key pairs \texttt{consultation\_id} with \texttt{external\_user\_id}. The link relations \texttt{study\_\allowbreak{}report\_\allowbreak{}link} and \texttt{study\_audit\_link} pair a study with the referenced report or event. These keys prevent duplicate relationships while preserving multiple roles or responsibilities for one user.}
+\end{longtable}
+\endgroup
+
+\begin{itemize}
+\item \texttt{accession\_number} and \texttt{external\_id} are unique study references. Resolve alternate accession input to \texttt{study\_id} before joining series or changing the case state.
+\item \texttt{model\_id} and \texttt{version\_tag} identify a model release. \texttt{task\_id} distinguishes attempts to process a study with that release. The reference import policy in \texttt{007\_\allowbreak{}isles\_\allowbreak{}reference\_\allowbreak{}masks.\allowbreak{}sql} separates \texttt{DATASET\_REFERENCE} from a predicted mask.
+\item The tuple (\texttt{study\_id}, \texttt{mask\_type}, \texttt{version\_no}) distinguishes versions within a mask category. \texttt{parent\_mask\_id} links a human revision to the reviewed source. A measurement has its own \texttt{measurement\_id} and a local \texttt{measurement\_no} within the mask.
+\item A unique (\texttt{study\_id}, \texttt{report\_version}) identifies the release. The signing fingerprint detects repeated intent, and \texttt{supersedes\_\allowbreak{}report\_\allowbreak{}id} links a correction to its predecessor.
+\end{itemize}
+
+\section{Transaction boundaries and retained history}
+A revision transaction locks the study, compares the expected parent and verifies the DWI reference. It appends the child mask, the compressed snapshot defined in \texttt{008\_\allowbreak{}mask\_\allowbreak{}revision\_\allowbreak{}snapshots.\allowbreak{}sql}, its measurements and an audit event. A failed write rolls back that group, leaving the previous revision readable. Publication of the new suggestion requires a complete measurement set, and its \texttt{mask\_id} identifies the revision used to generate the text. A saved revision with pending enrichment cannot supply stale findings to sign-off.
+
+The release transaction preserves the baseline and final text through \texttt{006\_\allowbreak{}implicit\_\allowbreak{}clinical\_\allowbreak{}evaluation.\allowbreak{}sql}. The snapshot fields in \texttt{009\_\allowbreak{}signed\_\allowbreak{}report\_\allowbreak{}snapshots.\allowbreak{}sql} and \texttt{011\_\allowbreak{}report\_\allowbreak{}contract.\allowbreak{}sql} retain the grid, measurements, mask bytes and correction history. A note-only correction preserves the preceding spatial evidence. The optional agreement and utility columns in follow-up records play no part in deriving the sign-off evaluation. Resolution metadata on a quarantine record serves as a status summary, while append-only events retain the original rejection and each subsequent action.
+\endgroup

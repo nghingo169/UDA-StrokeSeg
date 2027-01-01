@@ -1,0 +1,82 @@
+% Speaker note: Identify which actor can edit, sign, reassign or administer a case.
+\begin{frame}[label=detail46]{A7. Use-Case Model}
+\begin{columns}[c,onlytextwidth]\begin{column}{0.48\linewidth}\centering \includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{figures/fig25}\end{column}\begin{column}{0.49\linewidth}\footnotesize
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item The assigned radiologist edits and signs.
+\item The ordering physician reviews released findings.
+\item Department heads manage assignment. IT staff manage services and models.
+\end{itemize}\end{column}\end{columns}
+\end{frame}
+
+% Speaker note: Follow the request through revision validation and measurement refresh.
+\begin{frame}[label=detail47]{A8. Revision Sequence}
+\centering \includegraphics[width=\linewidth,height=.69\textheight,keepaspectratio]{figures/fig29}
+\end{frame}
+
+% Speaker note: Use role changes and reassignment as negative tests. A reader who loses the assignment must lose edit access without losing historical attribution.
+\begin{frame}[label=detail48]{A9. Functional Requirements by Role}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{FR-01--13.} Authenticate active users, apply role permissions, record access and expire sessions.
+\item \textbf{FR-14--20.} Validate the three series, dispatch a single job and map the predicted mask back to the study.
+\item \textbf{FR-21--43.} Display and edit the overlay, save revisions, refresh measurements and require confirmation before sign-off.
+\item \textbf{FR-44--55.} Restrict physician access by order and release state. Record exports and link feedback to the signed result.
+\item \textbf{FR-56--69.} Limit consultation access to participants. Record invitations and opinions. Only the chair can finalize consensus.
+\item \textbf{FR-70--88.} Let department heads assign cases and monitor queues. Let IT check models, monitor operations and manage backups.
+\end{itemize}
+\end{frame}
+
+% Speaker note: A recovery test should restore a signed report and resolve its exact mask with the expected checksum.
+\begin{frame}[label=detail49]{A10. Data Protection and Recovery}
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{FR-89--94.} Keep suggestions editable, preserve clinician text and record the accepted version. IT sees aggregate counts without patient details.
+\item \textbf{DR-01--03.} Identify DWI, ADC and FLAIR in DICOM or research NIfTI input. Validate study identity and context before processing.
+\item \textbf{DR-04--05.} Retain original series and checksums. Store every mask on the native grid and respect the retention period.
+\item \textbf{NFR-01--04.} Protect originals, omit identifiers from logs and use TLS 1.2+ with salted password hashes. Allow 24 hours of data loss and 4 hours for recovery.
+\end{itemize}
+\end{frame}
+
+% Speaker note: These are prospective criteria. A short workload run cannot establish continuous service, and a label update does not measure the full display.
+\begin{frame}[label=detail50]{A11. Workflow Acceptance Criteria}
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{NFR-05--08.} At the 95th percentile, allow 180 seconds for a draft, 3 seconds to display a study, 200 ms for a viewer action and 5 seconds to refresh a revision.
+\item \textbf{NFR-09.} Sustain those timings with 10 concurrent users and 50 studies over a full day.
+\item \textbf{NFR-10--11.} Open the next study in one action, sign an unchanged case in at most five and reach a signed result in at most two.
+\item \textbf{NFR-12.} Give at least five representative users up to 15 minutes of orientation. Require at least 90\% unaided task completion.
+\end{itemize}
+\end{frame}
+
+% Speaker note: Distinguish a consultation opinion from radiologist sign-off.
+\begin{frame}[label=detail51]{A12. Consultation and Consensus}
+\begin{columns}[c,onlytextwidth]\begin{column}{0.63\linewidth}\centering \includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{figures/fig42}\end{column}\begin{column}{0.34\linewidth}\footnotesize
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item The chair manages invitations.
+\item Participants compare the same slice and record opinions.
+\item The chair confirms consensus. The assigned radiologist signs the report.
+\end{itemize}\end{column}\end{columns}
+\end{frame}
+
+% Speaker note: Weeks 4 and 5 cover the Lunar New Year break. Dates from week 13 onward are proposed.
+\begin{frame}[label=detail52]{A13. Graduation Project Schedule}
+\begin{columns}[c,onlytextwidth]\begin{column}{0.59\linewidth}\centering \includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{figures/fig58}\end{column}\begin{column}{0.38\linewidth}\footnotesize
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item Nghi coordinates data and backend work.
+\item Thien leads model comparisons.
+\item Ngan leads review and usability checks.
+\item The team delivers a reproducible release in week 17.
+\end{itemize}\end{column}\end{columns}
+\end{frame}
+
+% Speaker note: Trace the overdue job from receipt to the manual route. The timeout must include queue wait.
+\begin{frame}[label=detail53]{A14. Inference Timeout and Manual Review}
+\centering
+\includegraphics[width=\linewidth,height=.70\textheight,keepaspectratio]{figures/fig28}
+\end{frame}
+
+% Speaker note: Follow the password confirmation, report release and version-specific retrieval.
+\begin{frame}[label=detail54]{A15. Confirmation and Report Release}
+\centering
+\includegraphics[width=\linewidth,height=.70\textheight,keepaspectratio]{figures/fig30}
+\end{frame}

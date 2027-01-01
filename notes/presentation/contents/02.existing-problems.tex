@@ -1,0 +1,11 @@
+\section{Existing Problems}
+
+% Speaker note: The lines compare each model with itself across vendors. These are published results, separate from our experiments.
+\begin{frame}{Existing Problems}
+\begin{columns}[c,onlytextwidth]\begin{column}{0.54\linewidth}\centering \includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{figures/fig17}\end{column}\begin{column}{0.43\linewidth}\footnotesize
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item Alis et al. (2021) [4] trained one lesion segmentation model per MRI scanner vendor.
+\item Each model was tested on scans from the same vendor (internal) and the other vendor (external).
+\item Dice measures overlap with the expert mask. Before fine-tuning, median Dice fell by 0.124 for A and 0.101 for B on external scans.
+\end{itemize}\end{column}\end{columns}
+\end{frame}

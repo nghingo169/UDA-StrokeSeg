@@ -1,11 +1,9 @@
-﻿# MK-15 Checklist - Dark Patterns
+# MK-15 Checklist - Dark Patterns
 
-| ID | Kiểm tra | Kỳ vọng | P | Status |
-| :--- | :--- | :--- | :---: | :---: |
-| MK-15-01 | (điền theo Markdao §§15.1–15.3) | … | P? | TODO |
-| MK-15-02 | Clinical map: Attest unchecked by default, neutral decline copy | Không regression so audit | P1 | TODO |
+Use the [shared fixtures](../../../README.md) in the indicated workspace. Repeat applicable checks at desktop and mobile size. Attach redacted evidence per ID.
 
-## Ghi chú chạy
-* Ngày:
-* Tester:
-* Build:
+| ID | Source | Action | Expected | Priority | Status |
+|---|---|---|---|---|---|
+| MK-15-01 | §15.1 | Open and reopen sign-off for a different case|Attestation starts unchecked each time | P0 | Not run |
+| MK-15-02 | §15.2 | Decline a consultation invitation|Neutral wording and no accidental acceptance | P2 | Not run |
+| MK-15-03 | §15.3 | Cancel a pending dialog by keyboard|No unintended save and focus returns to opener | P2 | Not run |

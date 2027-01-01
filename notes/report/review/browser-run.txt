@@ -1,0 +1,12 @@
+waiting for server to start.... done
+server started
+C:\Users\Admin\AppData\Local\Temp\uda-qa-3euz0g01
+Running consultation-desk
+Consultation desk passed
+Finished consultation-desk
+Running report-slices
+p95 82.5
+Finished report-slices
+waiting for server to shut down.... done
+server stopped
+Failed: []

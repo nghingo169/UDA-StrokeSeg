@@ -1,0 +1,43 @@
+UDA-StrokeSeg receives magnetic resonance imaging (MRI) studies from the picture archiving and communication system (PACS). The design organizes the process around three handoffs. Table~\ref{tab:design-handoffs} describes the information transferred at each handoff and the conditions that govern it. Chapter~\ref{ch:proposed-solution} defines the associated business rules.
+
+\begin{table}[H]
+    \centering\small
+    \caption{Handoffs in the study review process.}\label{tab:design-handoffs}
+\begin{tabularx}{\linewidth}{P{3.2cm}YY}
+        \toprule
+        \textbf{Handoff} & \textbf{Normal path} & \textbf{Exception path} \\
+        \midrule
+        Receipt to processing & Check DWI, ADC and FLAIR for completeness, identity and compatible geometry before dispatch. & Wait for missing series until intake expires. Retain the reason for any failed check. \\
+        Processing to review & Link the draft mask, measurements and model version to the assigned study. & Preserve source images for manual review after a failure. Distinguish a valid empty mask from failed inference. \\
+        Review to clinical release & The assigned radiologist confirms the findings and signs the selected revision. The physician opens the released result. & Before sign-off, show the ordering physician only the original series. A correction creates a new release while preserving the earlier version. \\
+        \bottomrule
+    \end{tabularx}
+
+\ReportAnalysis{A failure in processing must remain visible even after a radiologist signs a manual report. Otherwise, a completed examination could count as a successful inference in the operations dashboard. The system records the processing outcome separately from the review state and preserves the failure reason. A valid empty mask carries zero volume, whereas failed inference supplies no measurement. L2 tests this distinction during timeout and recovery, and L3 checks that the physician receives the corresponding release.}
+\end{table}
+
+The following activity diagrams trace a single study through the three handoffs in Table~\ref{tab:design-handoffs}. At intake, the question is whether the images support automated processing. During review, the radiologist decides which evidence supports the report. After release, the stroke physician uses that report to document a clinical assessment and a treatment plan.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=.70\textheight,keepaspectratio]{assets/diagrams/AD/[UDA-StrokeSeg] Activity diagram/AD1-intake.png}
+    \caption{Activity diagram for MRI intake, validation and placement on the radiologist's worklist.}
+    \label{fig:activity-intake}
+    \ReportAnalysis{Figure~\ref{fig:activity-intake} shows why a study can appear on the worklist without a mask. A missing sequence or incompatible geometry can prevent processing from starting. A study that passes validation can still fail during segmentation or measurement. Both paths keep the case visible, but the recorded cause tells the reader whether to request corrected input or proceed with the available images.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=.70\textheight,keepaspectratio]{assets/diagrams/AD/[UDA-StrokeSeg] Activity diagram/AD2-review sign-off.png}
+    \caption{Activity diagram for image review, mask revision and radiologist sign-off.}
+    \label{fig:activity-sign-off}
+    \ReportAnalysis{In Figure~\ref{fig:activity-sign-off}, each saved correction returns the radiologist to the overlay with updated measurements. This loop lets the reader check that the reported volume matches the revised boundary. When no mask is available, the reader can still document findings from the source images. Both paths require the system to accept the radiologist's signature before the report becomes available for export.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{assets/diagrams/AD/[UDA-StrokeSeg] Activity diagram/AD3.png}
+    \caption{Activity diagram for physician review, feedback and treatment planning.}
+    \label{fig:activity-physician}
+    \ReportAnalysis{Figure~\ref{fig:activity-physician} distinguishes the release of an imaging report from completion of the physician's task. Before sign-off, the physician can inspect the original series. After release, the physician can comment on the findings or send feedback to the radiologist without changing the signed report. The patient remains on the list of pending plans until the physician records a treatment plan.}
+\end{figure}

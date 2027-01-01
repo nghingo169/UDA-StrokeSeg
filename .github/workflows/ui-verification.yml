@@ -1,0 +1,35 @@
+name: UI verification
+on: [push, pull_request]
+env:
+  POWERSHELL_TELEMETRY_OPTOUT: "1"
+  DO_NOT_TRACK: "1"
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm ci --prefix tests/e2e && npm ci --prefix scripts/ui-tools
+      - run: tests/e2e/node_modules/.bin/playwright install --with-deps chromium
+      - id: preflight
+        run: npm run ui:preflight
+      - run: npm run typecheck --prefix apps/web
+      - run: npm run build --prefix apps/web
+      - run: npm run ui:test
+      - run: node --experimental-strip-types --test tests/frontend/*.test.mjs
+      - run: npm run ui:roles
+      - if: always() && steps.preflight.outcome == 'success'
+        run: npm run ui:check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-evidence
+          path: |
+            artifacts/ui
+            docs/ui-baseline.md
+            docs/ui-review-log.md
+            docs/sketch-sanity.md
+

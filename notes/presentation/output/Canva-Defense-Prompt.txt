@@ -1,0 +1,426 @@
+Revise my existing UDA-StrokeSeg academic defense presentation in Canva. Work on a duplicate. Produce a complete editable English presentation for the HCMUT Computer Science Council 5CC. Preserve my original files.
+
+INPUTS AND PRIORITY
+1. Use Blue Green and White Modern Medical Healthcare Presentation.pptx as the only visual template. Import and duplicate its actual pages, groups and picture frames. If the original Canva design is open, duplicate it before editing.
+2. Use main.pdf as the authority on facts, names, methods, tables, figures, scope and implementation status. Printed page numbers differ from PDF page numbers by 26. Use figure and table numbers first.
+3. Use UDA-StrokeSeg-Defense.pdf as the old content draft. Remove its chapter-by-chapter agenda and rebuild the sequence below. The old deck has 78 slides. Compress old 3–15 into context and questions, 16–37 into a short case workflow, 38–43 into evidence and conclusions, 44–48 into the plan and 49–51 into closing material. Move old technical content to the appendix. Discard duplicated slides and old page numbers.
+4. If supplied, use UDA-StrokeSeg-Council-EN.pptx as the revised working copy and UDA-StrokeSeg-20min-EN.pdf as the main-talk proof. In that case, improve alignment in the copy and retain the sequence, wording, notes and figures. Do not append a second version of the talk.
+5. Apply the following instructor feedback even where the old slides differ.
+
+TALK DESIGN
+Use 22 main slides in 16:9. The timed material lasts 18 minutes 15 seconds, including a two-minute live demonstration. Leave 105 seconds for transitions and delays. Stop at Thank you. Keep all 75 backup slides after it for questions. If the editor limits batch size, finish the main talk first and then continue in the same design using the appendix map. Do not compress or silently drop figures.
+Group the agenda into Problem, Proposal, Evaluation and Next steps. Cover clinical context, problems, motivation, introduction, objectives, practical and scientific significance, research problems, RQ1–RQ4, scope, related studies and software, evidence gaps, proposed solution, evaluation, conclusion, graduation plan, references, demo and thanks. Use four short step labels on the workflow overview. Explain inputs and outputs only on the following slide. Use a thin native connector between adjacent step labels where space permits. Keep detailed architecture, ERDs, UML, theory and training details in backup slides.
+Use the original template's navy background, mint headline, translucent perimeter, white/teal panels and illustration on pages 1 and 10. Keep Anton headlines and Open Sauce body text. Use the system's #7CC4F2 blue for emphasis on dark surfaces and #F2F4F1 for high-contrast text. Retain the template typography where DESIGN.md differs. Remove the fictitious clinic logo text, phone, website, portraits, sample names, statistics and dates. Preserve the medical illustration. Keep clear space around every author name.
+Use template page 8 as the four-position sequence layout. Replace stock portraits with step numbers, scan counts or week ranges. For dense comparisons reuse the background and border of page 8, remove cards and portraits, and use a native editable table or aligned text rows. Use the source photos only as illustrations. The actual MRI and interface must come from the supplied project. Keep the image aspect ratio. Never invent a scan, a lesion overlay, an interface screenshot or evidence.
+Write in concise academic English. Keep one point per slide. Use short parallel labels and move spoken context to presenter notes. Avoid superlatives, sales language, chapter labels, decorative footers and unsupported clinical claims. Preserve the distinction between a design decision, a tested prototype feature and planned validation. Keep proposed MinIO and Kafka separate from prototype file retrieval and the PostgreSQL queue. Do not claim prospective clinical benefit or hospital deployment. Compare technologies by task and integration cost. Do not claim a speed advantage without a benchmark.
+Use the content below. Preserve exact IDs, dates, sample sizes, units, decimals and test conditions. The lines marked Presenter notes, Report source and Layout belong outside the visible content. Turn cues into natural spoken English. Keep the references in native speaker notes. Table rows use a vertical separator only to indicate column boundaries. Build actual editable cells.
+
+MAIN TALK AND BACKUP GUIDE
+
+Slide 01    25 seconds
+Layout    Template page 1
+UDA-StrokeSeg
+An AI-based diagnostic support system for acute ischemic stroke using lesion segmentation on multi-center MRI
+HCMUT    /    Computer Science    /    Council 5CC
+Semester 261    /    December 2026
+Ngo Tieu Nghi   2352799
+Le Phuoc Minh Thien   2353132
+Pham Thanh Bao Ngan   2352797
+Supervisor
+Assoc. Prof. Vo Thi Ngoc Chau
+Presenter notes    Good morning, members of the council. If a radiologist corrects a stroke contour today, which contour will the physician see when reopening the report tomorrow?
+Report source    Cover and §1.2
+
+Slide 02    20 seconds
+Layout    Template page 8
+Overview
+How can a physician recover the exact contour a radiologist approved?
+Problem
+Clinical context
+Proposal
+Model and review
+Evaluation
+Results and limits
+Next steps
+Plan and demo
+Presenter notes    Introduce the two questions that connect the talk. How reliable is the initial contour, and how do we preserve the correction?
+Report source    §§1.2–1.4, 8.4
+
+Slide 03    50 seconds
+Layout    Template page 3
+Stroke MRI
+A radiologist traces an ischemic lesion across MRI slices. Two problems arise before another clinician can use that contour.
+Acquisition changes
+Clinical corrections
+Differences in scanner protocols can reduce agreement with expert masks.
+A later edit can change the measured volume. Which version did the radiologist sign?
+Presenter notes    A reader compares diffusion-weighted images, ADC maps and FLAIR across slices. Alis et al. observed absolute median Dice drops of 0.124 and 0.101 across vendors. Those values come from prior work.
+Report source    §§1.1, 1.4, 3.1 and Fig. 17
+
+Slide 04    45 seconds
+Layout    Template page 5
+Project aims
+UDA-StrokeSeg proposes a draft lesion mask for radiologist review. The radiologist controls release.
+The scope excludes automated treatment decisions and prospective clinical validation.
+Research aim
+Clinical aim
+Compare adaptation methods on the same unseen scans.
+Preserve the reviewed mask and its measurements with each report.
+Presenter notes    Define unsupervised domain adaptation as using target scans without their annotations during adaptation. Explain why comparing methods on the same studies and retaining edits serve different objectives.
+Report source    §§1.2–1.4
+
+Slide 05    55 seconds
+Layout    Template page 8, clear body for aligned editable text
+Research questions
+RQ1   Transfer
+How does full adaptation compare with source-only training and Mean Teacher?
+RQ2   Fourier transfer
+How does removing Fourier adaptation affect performance across acquisition protocols?
+RQ3   Contrastive loss
+What changes when we remove both the contrastive loss and its boundary sampling rule?
+RQ4   Traceability
+Can the system restrict access, block early release and retrieve the signed mask?
+Presenter notes    RQ1 to RQ3 use paired cases. For RQ4, replay one case under different accounts and check the revision identifier at retrieval.
+Report source    §1.2.3
+
+Slide 06    50 seconds
+Layout    Template page 6
+Related work
+Adaptation studies
+Imaging software
+Self-ensembling uses unlabeled scans. Fourier transfer changes image appearance. We compare both on the same scans.
+Brainomix assesses MRI mismatch. OHIF displays studies. Our evaluation asks which mask a signed report retrieves.
+Presenter notes    Perone et al. motivate a consistency baseline. Yang and Soatto motivate the Fourier ablation. Brainomix describes mismatch assessment and OHIF supports image review. Public descriptions cannot establish comparative accuracy.
+Report source    §§3.1–3.3 and references [4], [6], [27], [62], [64]
+
+Slide 07    40 seconds
+Layout    Template page 8
+Study workflow
+The radiologist can review the original images while the model runs.
+Open study
+Check access
+Segment
+Create a draft
+Review
+Revise the mask
+Sign report
+Release findings
+Presenter notes    Keep this at task level. The reader can inspect original images while a background worker prepares the draft.
+Report source    §§4.1–4.3, 5.3 and Figs. 22–24
+
+Slide 08    75 seconds
+Layout    Template page 8, clear body for editable table
+
+WHAT EACH STEP PRODUCES
+Step | Input | Action | Output
+1   Access | Session and study ID | FastAPI checks role and assignment. | Authorized MRI series
+2   Processing | Stored MRI series | A worker segments the study in the background. | Draft mask and volume
+3   Review | Draft and source MRI | The radiologist adjusts the contour and saves it. | New revision and measurements
+4   Release | Approved revision | The radiologist signs the report. | Report linked to the approved mask
+The study ID connects the stored MRI to every mask revision.
+PostgreSQL links the signed report to its mask file. The physician retrieves that version even after a later edit.
+Presenter notes    A study ID connects all four steps. A worker reads the stored series and registers the mask under the same study. The prototype resolves files locally or by URL. MinIO and Kafka belong to the proposed hospital design.
+Report source    §§5.2, 5.3, 6.2 and Figs. 26, 28–30
+
+Slide 09    55 seconds
+Layout    Template page 4
+Model task
+A residual 3D U-Net classifies each voxel as ischemic lesion or background using aligned DWI, ADC and FLAIR volumes.
+The output is a binary mask on the original DWI grid.
+Training
+Inference
+Use unsupervised domain adaptation (UDA) to learn from unlabeled target scans and labeled source scans.
+Apply the saved model to one study and return a draft contour.
+Presenter notes    The model estimates a lesion probability for each voxel. The worker thresholds the output and restores the mask to the original diffusion image grid. Target annotations remain separate from adaptation.
+Report source    §§1.3, 5.2.4–5.2.5 and 7.1
+
+Slide 10    70 seconds
+Layout    Template page 8, clear body for aligned editable text
+Technology choices
+Cornerstone3D vs. VTK.js
+Cornerstone3D includes segmentation tools. VTK.js would require a separate clinical editing layer.
+FastAPI vs. Express
+FastAPI validates requests in Python. Express would need a separate interface to the imaging code.
+PyTorch vs. ONNX Runtime
+PyTorch loads the training checkpoint directly. ONNX would require export and a new verification run.
+PostgreSQL vs. Redis/Celery
+A PostgreSQL queue ties each job to the study record. A separate broker would require reconciliation.
+Presenter notes    These choices reflect integration requirements. We did not benchmark framework speed. React and TypeScript host the viewer. SimpleITK handles alignment and NiBabel preserves the DWI affine. Database polling can delay dispatch.
+Report source    §5.2, Tables 15–18 and 21
+
+Slide 11    50 seconds
+Layout    Template page 8 with counts 147, 37, 17 and 45 above the four corresponding study groups
+Evaluation cohort
+ISLES 2022 provides 246 studies. All seven configurations use the same test cases.
+D1 source
+147 labeled scans
+D3 adaptation
+37 unlabeled scans
+D3 test
+17 held-out scans
+D2 test
+45 zero-shot scans
+Presenter notes    D1 contains 118 training and 29 validation studies. D3 has 4.8 mm diffusion slices. Only the supervised reference uses adaptation labels. D2 tests a change in FLAIR acquisition without further training.
+Report source    §7.1 and Table 41
+
+Slide 12    70 seconds
+Layout    Template page 8, clear body for editable table
+
+BOUNDARY ERROR AND LESION DETECTION
+Training condition | HD95 (mm) | Lesion F1 | Mean Dice
+Source only | 19.51 | 0.6316 | 0.7841
+Thick-slice augmentation | 13.17 | 0.6871 | 0.7895
+Mean Teacher with augmentation | 14.21 | 0.6664 | 0.7855
+Full UDA | 8.74 | 0.7375 | 0.7883
+D3 test set, 17 studies on a 2 mm grid. Lower HD95 indicates closer boundaries.
+None of the 20 non-oracle comparisons reached the 0.05 threshold after Holm correction.
+Presenter notes    HD95 is the 95th percentile of boundary distances for each study, averaged over the cohort. Lesion F1 counts distinct lesions. Dice measures voxel overlap. The lesion F1 comparison had raw p = 0.0030 and adjusted p = 0.0594.
+Report source    Tables 41–42, pp. 109–110
+
+Slide 13    55 seconds
+Layout    Template page 8, clear body for editable table
+
+WHICH COMPONENTS MATTER?
+Condition | D3 Dice | HD95 (mm) | AVD (mL) | D2 Dice
+Full UDA | 0.7883 | 8.74 | 2.361 | 0.7011
+Without Fourier transfer | 0.7786 | 12.90 | 2.769 | 0.6851
+Without contrastive loss | 0.8005 | 11.25 | 1.414 | 0.6956
+HD95 and absolute volume difference (AVD) refer to the 17 D3 test cases.
+Removing the contrastive loss and its sampling rule lowered volume error but increased boundary error.
+Presenter notes    Removing contrastive learning also removed boundary sampling, so this experiment cannot separate their effects. A choice based on volume alone would differ from one based on HD95.
+Report source    Tables 41 and 44
+
+Slide 14    45 seconds
+Layout    Template page 8, clear body and center report Fig. 49 above the caption. Use the actual figure as supplied.
+A draft contour on the original MRI
+ISLES 2022 case 0001. The radiologist can inspect the proposed contour before editing it.
+Presenter notes    Point to the same slice in both views. The red contour comes from the trained checkpoint. Retrieval verifies the image path for case 0001. This illustration does not measure diagnostic accuracy.
+Report source    §6.2.5 and Fig. 49
+
+Slide 15    55 seconds
+Layout    Template page 8, clear body for aligned editable text
+Prototype verification
+Concurrent edits
+The service rejected a save from an outdated tab and preserved the newer mask.
+Signed retrieval
+The physician could reopen the signed report with the revision that supplied its measurements.
+Processing time
+Intake to draft took 27.681 seconds at the 95th percentile across 50 local studies with ten reader sessions.
+Test conditions
+The run lasted about 18 minutes. Full-day workload and hospital integration tests remain open.
+Presenter notes    The timing ends at publication. Download p95 was 27.965 seconds. Local files and immediate dispatch omit hospital transfer and queue contention. Explain the difference between this run and a full-day trial.
+Report source    Table 36, Table 51 and §§7.3–7.4, 8.1
+
+Slide 16    50 seconds
+Layout    Template page 3
+Limitations
+The study covers one public dataset and a prototype workflow. Two gaps limit what we can conclude.
+Generalization
+Clinical use
+Only 17 target scans formed the primary test set. External scanners may yield different errors.
+The team still needs to test unaided use and link physician feedback to a specific signed report.
+Presenter notes    The two outlier cases 0197 and 0241 motivate targeted review. Future tests should include additional vendors and 1.5 T acquisitions. Clinical benefit requires further study.
+Report source    §§8.2–8.3
+
+Slide 17    35 seconds
+Layout    Template page 5
+Conclusion
+Full adaptation had the lowest mean boundary error on D3. The variant without contrastive learning had lower volume error.
+Further testing must establish how these findings transfer across sites.
+Model choice
+Review history
+Choose evaluation criteria before selecting a model.
+Retrieve the mask the radiologist signed, even after a later edit.
+Presenter notes    Return to the opening question. The evidence behind a report should remain reproducible even if a later edit changes the current draft.
+Report source    §8.1 and Tables 41–42
+
+Slide 18    55 seconds
+Layout    Template page 8 with week ranges above the stages Setup, Evaluation, Integration and Acceptance
+Graduation project plan
+11 January to 9 May 2027. Dates from week 13 onward are provisional.
+Weeks 1–3
+Verify data and setup
+Weeks 6–7
+Compare models
+Weeks 8–12
+Test review and export
+Weeks 13–17
+Verify and hand over
+Presenter notes    Nghi coordinates data and services, Thien leads model evaluation and Ngan leads interface and usability work. Weeks 4 and 5 are the Lunar New Year break. The schedule has 15 working weeks.
+Report source    §8.4, Fig. 58 and Table 59
+
+Slide 19    55 seconds
+Layout    Template page 8, clear body for aligned editable text
+What the next phase must verify
+Model evaluation
+Repeat all seven conditions and vary boundary sampling independently.
+Recovery after delay
+After 180 seconds, allow manual review. A late prediction must preserve the reader’s edits.
+Release integrity
+Reopen an earlier signed report after a correction. Verify that the PDF and restored record use the same mask.
+Usability target
+Recruit at least five users and target 90% unaided task completion after up to 15 minutes of orientation.
+Presenter notes    These are proposed criteria. At handover, reproduce one de-identified study from the package. Match the report identifier and mask after restoration and document any failed checks.
+Report source    §§8.3–8.5 and Tables 58–59
+
+Slide 20    10 seconds
+Layout    Template page 8, clear body for aligned editable text
+Selected references
+Dataset [1]
+Hernandez Petzsche et al. (2022). ISLES 2022. Scientific Data 9, 762.
+Scanner variation [4]
+Alis et al. (2021). Inter-vendor performance in acute ischemic lesion segmentation. Scientific Reports 11, 12434.
+Adaptation [6, 27]
+Perone et al. (2019). Self-ensembling for medical image segmentation. NeuroImage 194, 1–11. Yang and Soatto (2020). Fourier domain adaptation. CVPR, 4085–4095.
+Software [62, 64]
+Brainomix 360 Stroke. Open Health Imaging Foundation, OHIF Viewer documentation.
+Presenter notes    Acknowledge the dataset and the studies that motivated the comparison. Proceed directly to the demonstration.
+Report source    Report bibliography [1], [4], [6], [27], [62], [64]
+
+Slide 21    120 seconds
+Layout    Template page 8, clear body and center report Fig. 41 above the caption. Use the actual figure as supplied.
+Demonstration
+Open an assigned study, correct the mask and sign the report. Reopen it as the physician to verify the contour.
+Presenter notes    Use an authorized de-identified case. Allow 25 seconds to open it, 45 to edit and check the volume, 25 to sign and 25 to reopen as the physician. If access fails, use the screenshots and describe the intended steps.
+Report source    Figs. 41, 49–50 and Table 36
+
+Slide 22    10 seconds
+Layout    Template page 10
+Thank you
+UDA-StrokeSeg    /    HCMUT
+Questions and discussion
+Presenter notes    Thank the council and invite questions. Stop here unless a technical question calls for the appendix.
+Report source    Cover and §8.1
+
+Slide 23    Backup
+Layout    Template page 8, clear body for aligned editable text
+Technical appendix
+Slides 24–26
+Model training, inference and statistical interpretation
+Slides 27–45
+Clinical background, adaptation theory and related work
+Slides 46–61
+System design, review sequences, model architecture and schedule
+Slides 62–97
+Detailed sequence diagrams, classes, role navigation, database relationships and evaluation figures
+Presenter notes    Use the slide numbers to jump to the relevant question.
+Report source    Chapters 2–8 and Appendices D–E
+
+Slide 24    Backup
+Layout    Template page 8, clear body for aligned editable text
+Training objectives
+Source supervision
+The residual 3D U-Net combines Dice and focal loss with signed distance regression. The distance term has weight 0.25.
+Fourier adaptation
+Transfer low-frequency amplitude from target DWI and FLAIR with β = 0.05. Preserve source phase and ADC values.
+Mean Teacher
+An exponential moving average of the student weights defines a teacher for consistency training on target scans.
+Contrastive alignment
+DWI and ADC criteria select target voxels. Source background voxels near the lesion boundary supply hard negatives.
+Presenter notes    The shared encoder feeds a segmentation head and a distance head. Distance supervision adds information about proximity to the contour.
+Report source    §§2.2–2.3, 5.2 and 6.2
+
+Slide 25    Backup
+Layout    Template page 8, clear body for aligned editable text
+Inference and geometry
+Preprocessing
+Resample to a 2 mm isotropic grid and crop to 112 × 112 × 72 voxels.
+Optimization
+Train with AdamW for up to 70 epochs at a learning rate of 0.001 and batch size 2.
+Postprocessing
+Threshold the probability map at 0.40 and remove components smaller than 0.05 mL.
+Verification
+Restore the DWI grid and check the dimensions and affine. Five authenticated downloads matched their source geometry.
+Presenter notes    A completed empty mask has zero foreground. A failed run provides no valid volume.
+Report source    §6.2 and Tables 38, 50
+
+Slide 26    Backup
+Layout    Template page 8, clear body for aligned editable text
+Interpreting the metrics
+Voxel overlap
+Dice equals twice the intersection volume divided by the sum of predicted and reference volumes.
+Boundary distance
+HD95 measures the 95th percentile of surface distances in millimeters. Distant false positives can increase it.
+Lesion detection
+Lesion F1 combines precision and recall for individual lesions. The source-only comparison gave raw p = 0.0030 and Holm-adjusted p = 0.0594.
+Native DWI grid
+After restoration, lesion F1 was 0.6947 for full adaptation and 0.6983 without the contrastive term.
+Presenter notes    Paired Wilcoxon tests compare predictions for the same cases. Use the adjusted result when discussing the family of comparisons.
+Report source    Tables 41–44
+
+APPENDIX FIGURE MAP
+Use one original figure per page. Center it at the largest undistorted size within the template border, with an editable figure caption below. Preserve diagram labels, line directions and legends. If the updated PPTX is available, reuse the picture objects on slides 27–97. Otherwise extract the original figures from main.pdf. Each line below gives the slide, report figure, printed page and caption. If the source is missing, identify the missing asset instead of drawing a replacement.
+27. Figure 1, p. 7    Ischemic and hemorrhagic stroke
+28. Figure 2, p. 7    Infarct core and penumbra
+29. Figure 3, p. 9    DWI, ADC, and FLAIR
+30. Figure 4, p. 9    DWI–FLAIR mismatch
+31. Figure 5, p. 10    Orthogonal DWI views
+32. Figure 6, p. 11    Arterial territory overlap
+33. Figure 7, p. 12    Classification, detection, and segmentation
+34. Figure 8, p. 13    3D U-Net
+35. Figure 9, p. 14    Signed distance function
+36. Figure 10, p. 15    DWI slice spacing
+37. Figure 11, p. 16    Fourier domain adaptation
+38. Figure 12, p. 17    Mean Teacher
+39. Figure 13, p. 18    Boundary hard negatives
+40. Figure 14, p. 19    Segmentation errors
+41. Figure 15, p. 22    HITL and HOTL
+42. Figure 16, p. 25    Equal Dice scores with different lesion counts
+43. Figure 17, p. 26    Cross-vendor performance on diffusion MRI
+44. Figure 18, p. 28    Effect of a contour error on contrastive sampling
+45. Figure 19, p. 30    Roles of segmentation and review software
+46. Figure 20, p. 32    Hospital stroke services within the wider health system
+47. Figure 21, p. 35    Patient journey and escalation across hospital roles
+48. Figure 22, p. 44    MRI intake and validation
+49. Figure 23, p. 45    Mask revision and sign-off
+50. Figure 24, p. 46    Physician review and treatment planning
+51. Figure 25, p. 47    System use cases
+52. Figure 26, p. 65    System architecture
+53. Figure 27, p. 66    Clinical navigation and consultation
+54. Figure 28, p. 69    Delayed inference and manual review
+55. Figure 29, p. 70    Mask correction and measurement updates
+56. Figure 30, p. 71    Report confirmation and release
+57. Figure 31, p. 72    Core classes for mask review
+58. Figure 32, p. 73    Conceptual database design
+59. Figure 33, p. 75    Offline training and clinical inference
+60. Figure 34, p. 75    Model architecture and training signals
+61. Figure 58, p. 134    Graduation project schedule
+62. Figure 59, p. 181    Sign-in and access control
+63. Figure 60, p. 182    Sign-out and session expiry
+64. Figure 61, p. 183    Study intake and quality validation
+65. Figure 62, p. 184    Open assigned case and review AI output
+66. Figure 63, p. 185    View and export signed-off results
+67. Figure 64, p. 186    Clinical feedback and treatment planning
+68. Figure 65, p. 187    Create consultation and invite doctors
+69. Figure 66, p. 188    Contribute opinions and finalize consensus
+70. Figure 67, p. 189    Department dashboard and case details
+71. Figure 68, p. 190    Reassign case and doctor directory
+72. Figure 69, p. 191    Reviewer assignment and queue monitoring
+73. Figure 70, p. 192    Processing and audit events
+74. Figure 71, p. 193    User accounts and HRM synchronization
+75. Figure 72, p. 194    Model lifecycle versions, import and deployment
+76. Figure 73, p. 195    Infrastructure, quarantine and backup
+77. Figure 74, p. 197    Identity and access
+78. Figure 75, p. 198    Study intake and imaging
+79. Figure 76, p. 199    AI models and inference
+80. Figure 77, p. 200    Segmentation and review
+81. Figure 78, p. 201    Reporting and clinical care
+82. Figure 79, p. 202    Consultation and consensus
+83. Figure 80, p. 203    Assignment and worklists
+84. Figure 81, p. 204    Operations and integration
+85. Figure 82, p. 205    Head of department sitemap
+86. Figure 83, p. 206    IT administrator sitemap
+87. Figure 84, p. 207    Radiologist sitemap
+88. Figure 85, p. 208    Stroke physician sitemap
+89. Figure 86, p. 210    Logical database relationships
+90. Figure 87, p. 211    Identity, authentication and access
+91. Figure 88, p. 212    Clinical records and imaging acquisition
+92. Figure 89, p. 213    AI models and domain adaptation
+93. Figure 90, p. 214    Segmentation, feedback and lesion measurements
+94. Figure 91, p. 215    Reporting and consultation
+95. Figure 92, p. 215    Governance and audit
+96. Figure 56, p. 123    Browser timing boundaries
+97. Figure 52, p. 113    Lesion overlays on held-out cases
+
+FINAL REVIEW
+Check every slide in presentation mode. Confirm slide 7 can be understood at a glance, slide 8 links the stored MRI to the approved mask, slide 10 names actual alternatives and slides 12–13 preserve the evidence from Tables 41–42. Verify that Fig. 49 shows case 0001. Keep the results on the 2 mm evaluation grid separate from the native-grid results. No non-oracle comparison reached the Holm-adjusted threshold. Do not attribute the entire contrastive ablation to one component. Check that slide 18 reserves weeks 4–5 for Lunar New Year and marks weeks 13 onward as provisional. Keep the demo in an authorized, de-identified environment. Verify that every text box is editable, no line overlaps the illustration, and no letter or table cell is clipped. Keep the project title intact, the slide numbers aligned with the backup guide and all speaker cues off the canvas. Deliver the editable Canva design, an editable PPTX with speaker notes and a separate PDF containing slides 1–22 only. Do not publish the design or share it externally.

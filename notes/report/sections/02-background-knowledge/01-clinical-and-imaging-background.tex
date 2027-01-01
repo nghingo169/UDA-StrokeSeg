@@ -1,0 +1,150 @@
+\section{Clinical and imaging background}
+\label{sec:clinical}
+
+\subsection{Stroke types and the role of brain imaging}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[font=\small,>=Stealth,flow/.style={->,thick,blue!45!black},box/.style={draw=blue!45!black,fill=blue!6,minimum height=8mm,minimum width=24mm,align=center}]
+\foreach \x/\l in {0/Arterial obstruction,7/Bleeding through a rupture}{
+\begin{scope}[xshift=\x cm]
+\node at (3,1.5) {\l};
+\fill[red!7] (0,-.48) rectangle (6,.48);
+\draw[red!55!black,very thick] (0,.48)--(6,.48) (0,-.48)--(2.7,-.48) (3.3,-.48)--(6,-.48);
+\draw[flow] (.3,0)--(2,0);
+\end{scope}}
+\draw[red!55!black,very thick] (2.7,-.48)--(3.3,-.48);
+\fill[red!50!black] (3,0) ellipse (.52 and .48);
+\draw[flow,dashed] (3.8,0)--(5.6,0);
+\node at (4.8,-1) {Reduced flow};
+\draw[->,red!60!black,thick] (10,.15)--(10,-1);
+\fill[red!35] (10,-1.3) ellipse (.86 and .28);
+\node[anchor=north] at (10,-1.65) {Blood in tissue};
+\end{tikzpicture}%
+    }
+    \caption[Ischemic and hemorrhagic stroke]{Ischemic and hemorrhagic stroke~\cite{nhlbiStroke}}
+    \label{fig:background-stroke}
+\ReportAnalysis{Figure~\ref{fig:background-stroke} shows two mechanisms of brain injury. An obstruction reduces blood flow in ischemic stroke, while a ruptured vessel causes bleeding in hemorrhagic stroke~\cite{nhlbiStroke}. Both mechanisms can produce similar neurological symptoms. Brain imaging helps distinguish them and locate the affected tissue.}
+\end{figure}
+
+\subsection{Acute ischemic stroke and MRI}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\small,>=Stealth,flow/.style={->,thick,blue!45!black},box/.style={draw=blue!45!black,fill=blue!6,minimum height=8mm,minimum width=24mm,align=center}]
+\filldraw[fill=teal!12,draw=teal!70!black] (0,0) ellipse (3 and 1.55);
+\filldraw[fill=blue!25,draw=blue!50!black] (-.6,0) ellipse (1.2 and .86);
+\node at (-.6,0) {Core};
+\node at (1.85,-.55) {Penumbra};
+\draw[very thick,dashed] (-.52,.08) ellipse (1.55 and 1.04);
+\draw[thick,dashed] (3.6,.85)--(4.5,.85) node[right]{Diffusion lesion};
+\fill[blue!25] (3.6,-.2) rectangle (4.5,.2);
+\node[right] at (4.5,0) {Irreversibly injured tissue};
+\fill[teal!12] (3.6,-1.05) rectangle (4.5,-.65);
+\node[right] at (4.5,-.85) {Potentially salvageable tissue};
+\end{tikzpicture}
+    \caption[Infarct core and penumbra]{Infarct core and penumbra~\cite{albers2018defuse3,nogueira2018dawn}}
+    \label{fig:background-tissue}
+\ReportAnalysis{In acute ischemic stroke, the infarct core comprises irreversibly injured tissue. The penumbra consists of hypoperfused tissue that may survive if blood flow returns in time~\cite{albers2018defuse3}. On magnetic resonance imaging (MRI), a bright lesion on diffusion-weighted imaging (DWI) with a low apparent diffusion coefficient (ADC) indicates restricted diffusion. Some of this abnormality may reverse after reperfusion. The dashed contour in Figure~\ref{fig:background-tissue} illustrates why the diffusion lesion provides only an estimate of core extent.}
+\end{figure}
+
+Perfusion-weighted imaging (PWI) estimates the extent of hypoperfusion. When the perfusion deficit extends beyond the diffusion lesion, the excess region provides an estimate of tissue at risk (DWI--PWI mismatch)~\cite{albers2018defuse3}. This estimate depends on the thresholds used to delineate both regions. The segmentation target in this study is the annotated diffusion lesion, so its volume alone cannot quantify the penumbra.
+
+\subsection{Diffusion-weighted imaging, ADC, and FLAIR}
+
+MRI sequences differ in how they encode water motion and tissue relaxation. Diffusion gradients make the measured signal sensitive to microscopic displacement. Inversion recovery changes the relative signal of tissues by controlling the interval between inversion and excitation. These mechanisms explain why the same ischemic region may appear conspicuous on one sequence and subtle on another.
+
+\begin{itemize}
+    \item In diffusion-weighted imaging (DWI), diffusion gradients attenuate the signal more strongly where water moves freely. Restricted diffusion can therefore appear bright at high diffusion weighting.
+    \item An apparent diffusion coefficient (ADC) map estimates water diffusivity in \(\mathrm{mm}^2/\mathrm{s}\) from signals acquired at different diffusion weightings (\(b\)-values in \(\mathrm{s}/\mathrm{mm}^2\)). Low ADC at a bright DWI focus supports restricted diffusion and helps distinguish it from T2 shine-through.
+    \item In fluid-attenuated inversion recovery (FLAIR), an inversion pulse suppresses cerebrospinal fluid signal when excitation coincides with its longitudinal magnetization crossing zero. T2 hyperintensity in adjacent tissue then becomes easier to see.
+\end{itemize}
+
+Figure~\ref{fig:background-sequences} illustrates the three MRI contrasts from the same examination.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.92\linewidth]{assets/images/ch02-sequences.pdf}
+    \caption[DWI, ADC, and FLAIR]{DWI, ADC, and FLAIR}
+    \label{fig:background-sequences}
+    \par\vspace{\ReportGap}\noindent\begin{minipage}{0.92\linewidth}\small
+    \textit{Note.} ISLES-2022 case 0001, slice 44~\cite{islesData,hernandez2022isles}. FLAIR was resampled using the image affines. Each sequence uses a separate grayscale window. The source data are licensed under CC BY 4.0.
+    \end{minipage}
+\ReportAnalysis{A DWI--FLAIR mismatch describes a visible DWI lesion without clear corresponding FLAIR hyperintensity. Diffusion changes can precede conspicuous changes on FLAIR. The mismatch therefore provides probabilistic evidence about lesion age when the time of onset is unknown~\cite{thomalla2011preflair,thomalla2018wakeup}. DWI--FLAIR mismatch concerns the timing of injury, whereas DWI--PWI mismatch concerns the spatial extent of tissue at risk.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\small,>=Stealth,flow/.style={->,thick,blue!45!black},box/.style={draw=blue!45!black,fill=blue!6,minimum height=8mm,minimum width=24mm,align=center}]
+\foreach \x/\l in {0/DWI,3/FLAIR,7/DWI,10/FLAIR}{
+\fill[black!55] (\x,0) ellipse (1.15 and 1.32);
+\node at (\x,1.7) {\l};
+\draw[white!65!black] (\x,-.9)--(\x,.9);
+\draw[white,dashed] (\x-.55,.22) circle (.4);}
+\foreach \x in {0,7,10}{\fill[white] (\x-.55,.22) ellipse (.22 and .29);}
+\node at (1.5,-1.8) {Mismatch};
+\node at (8.5,-1.8) {Corresponding hyperintensity};
+\end{tikzpicture}
+    \caption[DWI--FLAIR mismatch]{DWI--FLAIR mismatch~\cite{thomalla2011preflair}}
+    \label{fig:background-mismatch}
+\ReportAnalysis{Figure~\ref{fig:background-mismatch} isolates the visual comparison by holding the DWI finding constant. The dashed circles indicate corresponding regions on the two sequences. In the left pair, the FLAIR region resembles its surroundings. In the right pair, a corresponding hyperintensity is visible. These drawings illustrate the criterion without assigning a mismatch label to the preceding MRI example.}
+\end{figure}
+
+\subsection{Multimodal MRI and synchronized image review}
+
+A voxel represents a small volume of tissue sampled during image acquisition. Its intensity depends on the sequence, so the same tissue can appear bright on DWI and dark on an ADC map. Multimodal review compares these complementary signals at the same anatomical location. A synchronized crosshair links views through physical coordinates, allowing a radiologist to inspect a suspected focus across sequences even when slice indices differ~\cite{dicom_ps31,cornerstonedocs2026}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.92\linewidth]{assets/images/ch02-planes.pdf}
+    \caption[Orthogonal DWI views]{Orthogonal DWI views\\[2pt]
+        {\footnotesize ISLES-2022 (CC BY 4.0)~\cite{islesData}. Case 0001, RAS voxel (35, 61, 44), zero-based.}}
+    \label{fig:background-planes}
+\ReportAnalysis{The crosshairs in Figure~\ref{fig:background-planes} mark one voxel across three planes. Axial, coronal, and sagittal views show the brain in complementary planes. Multiplanar reconstruction samples a volume along a chosen plane, which helps a radiologist follow the extent of a focus across slices. A translucent overlay shows the proposed contour against the underlying anatomy. Hiding the overlay allows independent inspection of the original signal. For thick slices, a smooth reconstructed view can conceal the limited resolution perpendicular to the acquisition plane.}
+\end{figure}
+
+\subsection{Image formats, alignment, and voxel geometry}
+
+Digital Imaging and Communications in Medicine (DICOM) stores and exchanges medical images together with study and acquisition metadata~\cite{dicom_ps31}. A Neuroimaging Informatics Technology Initiative (NIfTI) volume pairs a voxel array with spatial metadata~\cite{nifti1}. An affine matrix \(A\) maps voxel indices to physical coordinates through \((x,y,z,1)^\top=A(i,j,k,1)^\top\). Its translation locates the origin, and its linear block encodes the voxel axes and their scale. Arrays of identical dimensions can thus represent different anatomical locations.
+
+Registration estimates the spatial correspondence between examinations or sequences. Resampling evaluates an image at locations on a chosen reference grid using that correspondence. Trilinear interpolation weights the eight neighboring samples of a continuous three-dimensional image by their distances along each axis. For a categorical mask, nearest-neighbor interpolation copies a single label and avoids fractional classes. A change of grid can still alter the apparent extent of a small lesion.
+
+Voxel geometry also determines the conversion from a count to a physical volume. For a binary mask \(M\), let \(A_{3\times3}\) be the spatial linear block of its voxel-to-world affine in millimeters. The absolute determinant gives the volume of one voxel in cubic millimeters. On an orthogonal grid, this equals the product of the three voxel spacings. With \(|M|\) foreground voxels and \(1000\,\mathrm{mm}^3\) per milliliter, the lesion volume is
+\begin{equation}
+    V(M) = \frac{|M|\,|\det A_{3\times3}|}{1000}\ \mathrm{mL}.
+    \label{eq:volume}
+\end{equation}
+
+\subsection{Arterial territory atlas and spatial registration}
+\label{sec:ch2-atlas}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\small,>=Stealth,flow/.style={->,thick,blue!45!black},box/.style={draw=blue!45!black,fill=blue!6,minimum height=8mm,minimum width=24mm,align=center}]
+\foreach \x/\l in {0/Atlas labels,5/Lesion mask,10/Intersection}{
+\begin{scope}[xshift=\x cm]
+\node at (0,1.95) {\l};
+\begin{scope}
+\clip (0,0) ellipse (1.7 and 1.48);
+\ifnum\x=0
+\fill[blue!22] (-2,-2) rectangle (0,2);
+\fill[orange!30] (0,-2) rectangle (2,2);
+\node at (-.8,0) {A};\node at (.8,0) {B};
+\else
+\ifnum\x=5 \fill[black!65] (-.3,.3) ellipse (1.05 and .58);
+\else
+\clip (-.3,.3) ellipse (1.05 and .58);
+\fill[blue!35] (-2,-2) rectangle (0,2);
+\fill[orange!55] (0,-2) rectangle (2,2);
+\fi\fi
+\end{scope}
+\draw (0,0) ellipse (1.7 and 1.48);
+\ifnum\x=10 \draw[dashed] (0,-1.48)--(0,1.48);\fi
+\end{scope}}
+\node at (2.5,0) {$\cap$};\node at (7.5,0) {$=$};
+\end{tikzpicture}
+    \caption[Arterial territory overlap]{Arterial territory overlap~\cite{liu2023arterial}}
+    \label{fig:background-atlas}
+\ReportAnalysis{Figure~\ref{fig:background-atlas} uses two abstract regions to illustrate overlap after registration. An arterial territory atlas labels brain regions by their typical vascular supply. The Montreal Neurological Institute 152 (MNI152) template provides a population reference for comparing anatomy across individuals. Registration relates an individual examination to this reference space. Mapping categorical arterial territories into the examination grid allows each territory to intersect the lesion mask~\cite{liu2023arterial}. The volume of each intersection describes the distribution of injury. Individual vascular variation and registration error limit the inference of an occluded artery from this distribution alone.}
+\end{figure}

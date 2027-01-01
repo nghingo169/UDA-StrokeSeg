@@ -1,14 +1,22 @@
 from fastapi import APIRouter, Depends
 
+from app.schemas import responses as out
 from app.api.deps import CurrentUser, get_current_user
 from app.db import state as store
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 
-@router.get("")
+@router.get(
+    "",
+    summary="List visible notifications",
+    description="Authenticated users see broadcasts and messages addressed to their username.",
+    response_model=list[out.Notification],
+    response_model_exclude_unset=True,
+    responses=out.errors(401, 503),
+)
 def list_notifications(user: CurrentUser = Depends(get_current_user)):
-    items = store.snapshot()["notifications"]
+    items = store.notifications()
     return [
         item
         for item in items
@@ -16,7 +24,14 @@ def list_notifications(user: CurrentUser = Depends(get_current_user)):
     ]
 
 
-@router.post("/read-all")
+@router.post(
+    "/read-all",
+    summary="Mark personal notifications as read",
+    description="Updates and returns only messages addressed to the authenticated user.",
+    response_model=list[out.Notification],
+    response_model_exclude_unset=True,
+    responses=out.errors(401, 503),
+)
 def read_all(user: CurrentUser = Depends(get_current_user)):
     def write(state):
         items = [item for item in state["notifications"] if item.get("recipient") == user.username]

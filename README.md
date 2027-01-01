@@ -39,6 +39,7 @@ Set the API environment in `apps/server/.env`.
 
 ```env
 UDA_DATABASE_URL=postgresql+psycopg://uda:uda_dev_password@localhost:5432/uda_strokeseg
+UDA_DEMO_MODE=true
 UDA_DEMO_PASSWORD=choose-a-password-for-the-demo-accounts
 ```
 
@@ -61,7 +62,21 @@ python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-On Windows, you can also run the API from the repo root after creating the server virtual environment.
+For the configured Windows demo run **`npm run dev` from the repository root**.
+Wait for `[worker] Inference ready`, then open http://localhost:8443.
+Press Ctrl+C once to stop Vite, FastAPI, LiveKit and the CPU inference worker.
+Stop any separately running copies before starting. This launches a queue consumer.
+It does not re-seed the database or run the whole batch.
+
+On a fresh checkout install Node dependencies with `npm install`, put `livekit-server`
+on PATH and configure [local LiveKit](apps/server/README.md#consultation-with-livekit).
+The combined command uses the **root** Python environment for both the API and worker.
+Install dependencies there with
+`.venv\Scripts\python.exe -m pip install -r requirements.txt -r apps/ai_pipeline/requirements.txt`.
+See the [60-study runbook](ops/scripts/demo36/SCIENTIFIC.md) for the required
+Supabase configuration and registered checkpoint.
+
+To run just the API from the repo root on Windows:
 
 ```bash
 npm run dev:api
@@ -77,7 +92,7 @@ npm run dev:api
 ```bash
 # From repo root
 npm install
-npm run dev
+npm run dev:web
 ```
 
 Vite proxies `/api` and WebSocket requests to the FastAPI server on port 8000. Open `http://localhost:8443` and sign in using a seeded account. The server resolves its workspace role from PostgreSQL.
@@ -86,27 +101,14 @@ Vite proxies `/api` and WebSocket requests to the FastAPI server on port 8000. O
 
 ## Deploy frontend to Vercel
 
-The existing Vercel project now hosts both the Vite SPA and the FastAPI API as a Python Function. PostgreSQL still has to be an external managed database because Vercel does not provide a persistent local database volume. Kafka is optional for this demo deployment; the current event publisher records request events without requiring a broker.
+Vercel project `web` publishes the SPA at https://uda-strokeseg.vercel.app.
+Both /api and /static use the Railway API through same-origin rewrites. Keep
+VITE_API_BASE_URL empty. VITE_WS_BASE_URL points directly at the Railway API
+for consultation and inference sockets. See [release instructions](ops/cloud/README.md).
+The worker is independent of the web deployment. Do not run a second local
+worker against production during a cloud demo.
 
-The existing Vercel project is already connected to this repository and deploys from `main`. Keep that project; the committed [vercel.json](./vercel.json) uses `npm ci`, runs `npm run build`, and publishes `apps/web/dist` when the Vercel Root Directory is the repository root.
-
-For the real PostgreSQL-backed backend, configure these Vercel environment variables for **Production**:
-
-```env
-UDA_DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require
-UDA_CORS_ORIGINS=["https://uda-strokeseg.vercel.app"]
-UDA_DEMO_PASSWORD=your-demo-account-password
-```
-
-Leave `VITE_API_BASE_URL` empty so the browser calls the same Vercel origin at `/api/v1`. If the API is later moved to another host, set:
-
-```env
-VITE_API_BASE_URL=https://your-api.example.com
-```
-
-`VITE_API_BASE_URL` is the backend origin only; do not append `/api/v1`. Configure the backend CORS allow-list to include the Vercel domain.
-
-Before deploying against an existing PostgreSQL database, apply [006_implicit_clinical_evaluation.sql](./ops/docker/postgres/init/006_implicit_clinical_evaluation.sql), [007_isles_reference_masks.sql](./ops/docker/postgres/init/007_isles_reference_masks.sql), and [008_mask_revision_snapshots.sql](./ops/docker/postgres/init/008_mask_revision_snapshots.sql) in order. For a fresh database, follow the [PostgreSQL initialization order](./ops/docker/README.md). The Vercel Function uses the managed PostgreSQL database.
+Follow the [PostgreSQL upgrade instructions](./ops/docker/README.md) for the one-time [Chapter 5 ERD cutover](./ops/docker/postgres/init/015_public_erd.sql). The API and workers use `app_runtime` for operational writes. The managed PostgreSQL database publishes the 25 ERD tables in `public`.
 
 Production is deployed automatically by the existing Vercel Git Integration when `main` is updated. The GitHub Actions [cd-production.yml](./.github/workflows/cd-production.yml) workflow is manual-only, for cases where you explicitly want a Vercel CLI deploy; it requires `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. Preview deployment is manual through [cd-staging.yml](./.github/workflows/cd-staging.yml).
 
@@ -119,7 +121,10 @@ Production is deployed automatically by the existing Vercel Git Integration when
 | Command | What it does |
 | :--- | :--- |
 | `npm install` | Install monorepo deps |
-| `npm run dev` | Start Vite web (`apps/web`, port **8443**) |
+| `npm run dev` | Start web, FastAPI, local LiveKit and the inference worker (Windows) |
+| `npm run dev:worker` | Start just the scientific inference queue consumer |
+| `npm run dev:web` | Start Vite web (`apps/web`, port **8443**) |
+| `npm run dev:livekit` | Start LiveKit in development mode (port **7880**) |
 | `npm run dev:api` | Start FastAPI (`apps/server`, port **8000**) |
 | `npm run build` | Production build of web |
 | `npm run preview` | Preview production build |
@@ -131,11 +136,10 @@ Production is deployed automatically by the existing Vercel Git Integration when
 
 | Command | What it does |
 | :--- | :--- |
-| `npm run dev -w @uda-strokeseg/web` | Same as `npm run dev` |
+| `npm run dev -w @uda-strokeseg/web` | Same as `npm run dev:web` |
 | `npx vite --port 8443` | Start Vite without the workspace script |
 | `npx tsc --noEmit` | Typecheck |
 | `npm run build -w @uda-strokeseg/web` | Build |
-| `npm install @zoom/meetingsdk -w @uda-strokeseg/web` | Zoom Meeting SDK Client View |
 
 Set `VITE_API_BASE_URL` when the API is hosted on a separate origin. Local development uses the Vite proxy.
 
@@ -148,19 +152,7 @@ Set `VITE_API_BASE_URL` when the API is hosted on a separate origin. Local devel
 | `python -m uvicorn app.main:app --reload --port 8000` | Run API (note: **one** colon) |
 | `python -m pytest ../../tests/backend -q` | Consultation lifecycle test (needs `pytest` + `httpx` in venv) |
 
-Optional Zoom (prefix `UDA_`):
-
-```env
-UDA_ZOOM_ACCOUNT_ID=
-UDA_ZOOM_CLIENT_ID=
-UDA_ZOOM_CLIENT_SECRET=
-UDA_ZOOM_SDK_KEY=
-UDA_ZOOM_SDK_SECRET=
-UDA_ZOOM_REDIRECT_URI=http://127.0.0.1:8000/api/v1/zoom/callback
-UDA_ZOOM_HOST_USER_ID=me
-```
-
-Real values belong in `apps/server/.env` only. A General app reuses its Client ID and Client Secret as the SDK key pair, so the SDK lines can stay empty. When Zoom is unavailable, the room supports the consultation workflow without video.
+See [LiveKit configuration](apps/server/README.md#consultation-with-livekit) for local and production media settings.
 
 ### Tests
 
@@ -183,7 +175,7 @@ make fetch-weights  # AI weights from Model Registry (not committed)
 
 ## Seeded demo accounts
 
-Sign in with a username from the seed and the password configured as `UDA_DEMO_PASSWORD` on the API.
+Sign in with a username from the seed and the password configured as `UDA_DEMO_PASSWORD` on the API. Set `UDA_DEMO_MODE=true` only for the isolated test instance.
 
 | Role | Username |
 | :--- | :--- |
@@ -208,13 +200,13 @@ Content-Type: application/json
 
 ---
 
-## Consultation demo (Zoom Meeting SDK)
+## Consultation demo (LiveKit)
 
 1. Start API + web (commands above).
-2. Sign in as **Stroke Physician** → sidebar **Consultation** → **Create consultation room**. The room waits for assignment. Zoom is created with a password, waiting room, and camera/mic off. The host token stays on the server.
+2. Sign in as Stroke Physician and create a consultation in Consultation.
 3. Sign in as **HoD** → **Waiting for chairman assignment** → choose a Chairman and participants. Each person gets an in-app notice.
-4. Open the room as the Chairman → **Start**. Other doctors **Join**. The room opens a video meeting when the Zoom integration is configured.
-5. **End meeting** (or a Zoom `meeting.ended` webhook) → **Sign conclusion**.
+4. Open the room as chair. Members join when live. Enable mic, camera or screen sharing as needed.
+5. End the meeting and sign the conclusion.
 
 Details: [`apps/server/README.md`](apps/server/README.md)
 
@@ -224,10 +216,10 @@ Details: [`apps/server/README.md`](apps/server/README.md)
 
 This local-only flow runs the registered checkpoint through the inference worker, opens the resulting AI draft in the web viewer, and saves radiologist edits as immutable database revisions. It uses the public ISLES-2022 case `sub-strokecase0001`; it is a software demonstration, not a clinical validation. The helper registers a `DEPLOYED` model version directly in the **local demo database** so the worker can run; this does not implement or replace UC-10 technical/clinical approvals.
 
-1. Start the demo database and apply init scripts. For an existing local volume, apply migration `008_mask_revision_snapshots.sql`:
+1. Start the demo database and apply init scripts. For an existing local volume already on migration `008`, apply migration `009_signed_report_snapshots.sql`:
 
    ```powershell
-   Get-Content -Raw ops\docker\postgres\init\008_mask_revision_snapshots.sql |
+   Get-Content -Raw ops\docker\postgres\init\009_signed_report_snapshots.sql |
      docker compose -f ops\docker\docker-compose.dev.yml exec -T postgres psql -v ON_ERROR_STOP=1 -U uda -d uda_strokeseg
    ```
 

@@ -1,1 +1,1 @@
-"""UDA-StrokeSeg API Gateway (demo mode)."""
+"""UDA-StrokeSeg API Gateway."""

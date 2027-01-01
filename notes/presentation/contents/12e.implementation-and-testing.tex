@@ -1,0 +1,11 @@
+% \subsection{Implementation and Testing}
+% Speaker note: Distinguish offline training from the inference path tested on case 0002.
+\begin{frame}{Implementation and Testing}
+\begin{columns}[c,onlytextwidth]\begin{column}{0.54\linewidth}\centering \includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{figures/fig33}\end{column}\begin{column}{0.43\linewidth}\footnotesize
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item The upper row shows how training produces a versioned model checkpoint.
+\item For ISLES 2022 case 0002, the worker used the trained model to generate a mask on the original DWI grid.
+\item An authenticated request retrieved the images and mask. The reader could inspect the same contour on DWI, ADC and FLAIR.
+\end{itemize}\end{column}\end{columns}
+\end{frame}
+

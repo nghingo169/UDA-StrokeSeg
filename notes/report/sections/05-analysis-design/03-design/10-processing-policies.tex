@@ -1,0 +1,25 @@
+\label{sec:processing-design}
+Processing authority follows the purpose of each connection. The hospital archive supplies imaging objects through a dedicated service identity, while the personnel directory supplies staff identifiers, employment status and role information. Clinical users receive the study data needed for their assigned work. Operational dashboards expose task references, timing and causes of failure without patient images or clinical text.
+
+\begin{itemize}
+\item Approve the purpose, fields, location, retention period and incident contact before enabling an integration. Restrict meeting credentials to the authorized room. Send audio only to a verified hospital transcription service after an explicit recording action. If the processing location is unknown, disable dictation and retain keyboard entry. Keep DWI, ADC and FLAIR volumes out of both the speech service and the event stream.
+\item Isolate research data from clinical storage. Reuse of images, contours or corrections requires institutional authorization and de-identification. A signed edit never triggers automatic retraining.
+\item Check the selected package and runtime before activation. Record the version, IT administrator and time. Rollback changes future dispatch while preserving historical results.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small\linespread{1.1}\selectfont
+\caption{Operational signals, immutable incident records and clinical evidence.}\label{tab:design-policies}
+\begin{tabularx}{\linewidth}{@{}P{3.3cm}Y Y@{}}
+\toprule
+\textbf{Information} & \textbf{Purpose} & \textbf{Control}\\
+\midrule
+Telemetry & Detect overdue work, saturation and recurring errors. & Refresh counters and breaker state independently of clinical records.\\
+Audit history & Establish actor, action, time, outcome and affected version. & Append an immutable event for each decision, including denials and recovery actions.\\
+Quarantine history & Explain rejection and identify the isolated payload. & Preserve the original reason and object reference. Record resolution separately.\\
+Clinical evidence & Reproduce the signed interpretation. & Retain versioned snapshots and restrict retrieval by role and case relationship.\\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{Table~\ref{tab:design-policies} distinguishes operational counters from records that must survive recovery. Resetting a counter cannot resolve a quarantined transfer or revoke a signed finding. An overdue job raises an alert at the 180-second deadline, while the circuit breaker evaluates service health across attempts and can suspend new dispatch. Recovery probes determine when automated processing may resume. Clearing an alert leaves the original audit and quarantine history intact. A restored installation must reconcile database references, object checksums and signed versions before reopening access, as detailed in Section~\ref{sec:deployment-controls} of Appendix~\ref{app:design-contracts}.}
+\end{table}

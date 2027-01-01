@@ -1,14 +1,5 @@
-﻿# FLOW 0 - Authentication & Session
+# Auth · Workflow tests
 
-* **Nguồn:** `notes/UIUX/testing_uiux.md`
-* **Layer:** Frontend UI/UX flows (task-level)
-
-## Test cases
-
-| Mã | Tên | Status |
-| :--- | :--- | :---: |
-| `TC-AUTH-01` | Role-Based Login Redirect | TODO |
-| `TC-AUTH-02` | Idle Session Lock 15min | TODO |
-| `TC-AUTH-03` | Emergency Keep-Alive Bypass | TODO |
-
-Chi tiết từng TC nằm trong file `TC-*.md` cùng thư mục.
+- [TC-AUTH-01 — Đăng nhập thành công và Phân hướng theo Vai trò (Role-Based Redirect)](TC-AUTH-01.md)
+- [TC-AUTH-02 — Khóa phiên làm việc tự động sau 15 phút không tương tác (Idle Timeout)](TC-AUTH-02.md)
+- [TC-AUTH-03 — Cơ chế Miễn trừ Khóa phiên khi Đang đọc Ca Cấp cứu (Emergency Bypass)](TC-AUTH-03.md)

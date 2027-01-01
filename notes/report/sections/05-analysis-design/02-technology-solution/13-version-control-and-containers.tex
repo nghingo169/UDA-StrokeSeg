@@ -1,0 +1,34 @@
+\subsection{Version control and containerization}
+
+The Web Application \& Services layer and AI Processing Pipeline require compatible versions of the API, worker and database schema. The Backup service must restore a release with the same clinical records and model references across these independently managed processes. Deployment must keep MRI volumes and identity mappings outside the source repository. A restored worker must resolve the checkpoint recorded for each task. L2 timing records must identify the release and workstation used to test the 180-second target.
+
+Git records changes to source, configuration and migration scripts in a version history~\cite{gitdocs}. Docker Compose defines PostgreSQL and Kafka services with their runtime settings~\cite{dockerdocs}. The application build and inference worker have distinct runtime requirements. The proposed release record associates the source revision with the database schema, service configuration and checkpoint digest used for each verification run.
+
+\begin{itemize}
+    \item A Git revision identifies the code and database migrations used during testing.
+    \item Compose declares the database and broker dependencies for the integration environment.
+    \item A recovery check links the selected build to the retained schema and model artifacts.
+    \item The release record distinguishes service definitions from credentials so the same build can run with institution-specific access settings.
+\end{itemize}
+
+\begin{table}[H]
+    Table~\ref{tab:tech-deploy} compares the steps needed to reproduce the service environment and recover a compatible version of the inference worker.\par\vspace{\ReportGap}
+    \TechnologyTableSetup
+    \caption{Comparison of version control and deployment options.}\label{tab:tech-deploy}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}YYY@{}}
+        \toprule
+        \textbf{Criteria} & \textbf{Git and Docker Compose} & \textbf{Host-native services} & \textbf{Kubernetes} \\
+        \midrule
+        Local services & Compose service definitions & Host-specific setup & Cluster and manifests \\
+        Worker isolation & Separate process and configuration & Manual process supervision & Workload scheduling \\
+        Operations data & Existing API summaries & Requires service aggregation & Requires metrics integration \\
+        Restore test & Restore linked database and artifacts & Restore host configuration and volumes & Restore persistent services and objects \\
+        Release identity & Git revision and service definitions & Installed package inventory & Image digest and manifests \\
+        \bottomrule
+    \end{tabularx}
+
+\par\vspace{\ReportGap}
+    \begin{minipage}{\linewidth}\linespread{1.22}\normalsize\selectfont
+    Git and Docker Compose give the integration environment a reviewable definition of the services required by the API and worker. Host-native installation depends on local packages and service configuration. Kubernetes offers workload scheduling but requires a cluster and separate policies for persistent data. A Compose file alone cannot recreate the contents of a database or the weights behind a model identifier. The release procedure therefore records artifact digests separately and checks the restored schema and checkpoint against the selected revision before accepting a rollback.
+    \end{minipage}
+\end{table}

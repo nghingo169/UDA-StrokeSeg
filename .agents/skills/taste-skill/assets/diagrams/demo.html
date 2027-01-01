@@ -123,7 +123,7 @@
     if (Object.keys(o).length) a.querySelector('.dg').dataset.diagramOpts = JSON.stringify(o);
     a.dataset.preset = id;
     wrap.append(a);
-    if (q.get('labels')) { const code = document.createElement('code'); code.textContent = id + (o.ground ? ` · ground ${o.ground}` : ''); wrap.append(code); }
+    if (q.get('labels')) { const code = document.createElement('code'); code.textContent = id + (o.ground ? ` - ground ${o.ground}` : ''); wrap.append(code); }
     return wrap;
   };
   const set = (theme, title, text, list, wideCards, accent) => {

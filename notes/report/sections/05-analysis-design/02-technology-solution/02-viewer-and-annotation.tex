@@ -1,0 +1,34 @@
+\subsection{Medical image viewer and annotation}
+
+The Mask Review \& Revision block aligns the lesion overlay with the acquisition grid. Radiologists need to compare DWI, ADC, and FLAIR at corresponding locations and save edits against a specific parent mask. The viewer retrieves the three volumes through authorized study links. A delayed draft must leave the original slices available for review. The 180-second deadline governs draft availability independently of the viewing session.
+
+Cornerstone3D supplies medical image viewports and tools for working with segmentation data~\cite{cornerstonedocs2026}. The reading station embeds these facilities in its own case workflow. OHIF provides an example of a complete viewer application built around medical imaging workflows~\cite{ohifdocs2026}. Using the rendering library directly leaves the application responsible for linking annotation events to the assigned radiologist and the saved version.
+
+\begin{itemize}
+    \item The viewer aligns the overlay with the registered DWI grid.
+    \item Brush and eraser tools change the draft mask during review.
+    \item The review API associates each saved change with a parent revision and a DWI grid.
+    \item When a reader moves through the stack, the reference position determines the displayed anatomy. A change in window settings must leave the stored mask values intact.
+\end{itemize}
+
+\begin{table}[H]
+    Table~\ref{tab:tech-viewer} compares the rendering and annotation work required to support synchronized inspection and reproducible edits.\par\vspace{\ReportGap}
+    \TechnologyTableSetup
+    \caption{Comparison of medical image viewer and annotation options.}\label{tab:tech-viewer}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}YYY@{}}
+        \toprule
+        \textbf{Criteria} & \textbf{Cornerstone3D} & \textbf{Custom Canvas} & \textbf{VTK.js} \\
+        \midrule
+        MRI rendering & Medical image viewports & Application implements viewports & Scientific visualization pipeline \\
+        Series navigation & Integrated review controls & Custom synchronization & Custom clinical controls \\
+        Mask editing & Segmentation tools & Custom editing and overlays & Custom annotation integration \\
+        Volume loading & NIfTI and DICOM handling through the application & Custom decoding and geometry & Loader and geometry integration \\
+        Revision API & Existing workspace and API & New adapter required & New adapter required \\
+        \bottomrule
+    \end{tabularx}
+
+\par\vspace{\ReportGap}
+    \begin{minipage}{\linewidth}\linespread{1.22}\normalsize\selectfont
+    Cornerstone3D gives the radiologist a common viewport for inspecting the source image and adjusting a contour. A Canvas implementation would require separate code for coordinate transforms and tool interaction. VTK.js supports volumetric visualization but requires a clinical editing layer to associate changes with a specific revision. Embedding a library leaves the application responsible for synchronizing series and tracking revisions~\cite{cornerstonedocs2026,ohifdocs2026}. A plausible overlay can still belong to another acquisition. The proposed save path therefore checks the study identifier, DWI dimensions and spatial reference before accepting an edit. A parent-version conflict returns the reader to the latest saved revision.
+    \end{minipage}
+\end{table}

@@ -1,0 +1,234 @@
+{
+  "file": "notes/sketch/sketch_web.html",
+  "selectors": {
+    "sidebar": [
+      "aside.sb",
+      "aside.rad-nav"
+    ],
+    "content": [
+      "main,.main,.app > div:nth-child(2)",
+      "main#main-content,main,.virtual-review-room,.reading-mode"
+    ],
+    "header": [
+      "h1,.title,.hb",
+      "main h1,main h2,.sketch-live-bar,.sketch-studio-bar"
+    ],
+    "action": [
+      "main button,.main button",
+      "main button"
+    ],
+    "dialog": [
+      ".ov > .dlg,.ov > :last-child,.modal,[role=dialog]",
+      "[role=dialog]"
+    ],
+    "panel": [
+      ".app > div > aside,.panel-right,.main > .fld + .grid > :has(table) + .card",
+      ".desk-panel,.consult-rail,.viewer-layout > aside.clinical-panel"
+    ],
+    "toolbar": [
+      ".tb:has(> .btn,> button,> .tab,> .fld,> .chip.a,> .tl),.ut:has(> a)",
+      "[data-ui-region=toolbar],[role=toolbar],.toolbar,.rad-controls,.desk-tabs,.rad-tabs,.hd-tabs,.hd-tools:has(button[aria-pressed]),.it-actions:has(.it-filter),.ph-filters:has(button[aria-pressed])"
+    ],
+    "detail": [
+      "aside.rp,.detail,.main > .tb + .grid > :has(table) + .card",
+      ".case-detail,.hd-rail,.it-side,.ph-side,.rad-preview,.detail-panel,[data-ui-region=detail]"
+    ]
+  },
+  "routes": {
+    "physician-home": {
+      "frame": 0
+    },
+    "physician-worklist": {
+      "frame": 1
+    },
+    "physician-cases": {
+      "frame": 2
+    },
+    "physician-result": {
+      "frame": 3
+    },
+    "physician-consultation": {
+      "frame": 4
+    },
+    "physician-schedule": {
+      "frame": 5
+    },
+    "physician-room": {
+      "frame": 6
+    },
+    "physician-status": {
+      "frame": 7
+    },
+    "hod-home": {
+      "frame": 8
+    },
+    "hod-dashboard": {
+      "frame": 9
+    },
+    "hod-cases": {
+      "frame": 10
+    },
+    "hod-doctors": {
+      "frame": 11
+    },
+    "hod-org-chart": {
+      "frame": 12
+    },
+    "hod-leave": {
+      "frame": 13
+    },
+    "hod-assignment": {
+      "frame": 14
+    },
+    "hod-schedule": {
+      "frame": 15
+    },
+    "hod-consultation": {
+      "frame": 16
+    },
+    "hod-room": {
+      "frame": 17
+    },
+    "hod-reassign": {
+      "frame": 18
+    },
+    "it-home": {
+      "frame": 19
+    },
+    "it-ops": {
+      "frame": 20
+    },
+    "it-accounts": {
+      "frame": 21
+    },
+    "it-models": {
+      "frame": 22
+    },
+    "it-quarantine": {
+      "frame": 23
+    },
+    "it-audit": {
+      "frame": 24
+    },
+    "it-schedule": {
+      "frame": 25
+    },
+    "it-enable": {
+      "frame": 26
+    },
+    "it-restore": {
+      "frame": 27
+    },
+    "radiologist-home": {
+      "frame": 28
+    },
+    "radiologist-worklist": {
+      "frame": 29
+    },
+    "radiologist-reading-station": {
+      "frame": 30
+    },
+    "radiologist-reports": {
+      "frame": 31
+    },
+    "radiologist-consultation": {
+      "frame": 32
+    },
+    "radiologist-room": {
+      "frame": 33
+    },
+    "radiologist-schedule": {
+      "frame": 34
+    },
+    "radiologist-request": {
+      "frame": 35
+    },
+    "radiologist-sign-off": {
+      "frame": 36
+    },
+    "physician-emergency-chair": {
+      "frame": 37
+    },
+    "hod-assign-chair": {
+      "frame": 38
+    },
+    "physician-invitation": {
+      "frame": 39
+    },
+    "radiologist-opinions": {
+      "frame": 40
+    },
+    "radiologist-decision": {
+      "frame": 41
+    },
+    "hod-people": {
+      "frame": 42
+    },
+    "hod-invite": {
+      "frame": 43
+    },
+    "hod-end": {
+      "frame": 44
+    },
+    "hod-awaiting": {
+      "frame": 45
+    },
+    "hod-minutes": {
+      "frame": 46
+    },
+    "physician-notifications": {
+      "frame": 47,
+      "overlay": ".app > .card:nth-child(3)"
+    },
+    "radiologist-consultation:empty": {
+      "frame": 48
+    },
+    "hod-details": {
+      "frame": 49
+    },
+    "hod-join": {
+      "frame": 50
+    },
+    "radiologist-duplicate": {
+      "frame": 51
+    },
+    "radiologist-in-person": {
+      "frame": 52
+    },
+    "radiologist-sent": {
+      "frame": 53,
+      "overlay": ".app > div:nth-child(3)"
+    },
+    "hod-opinions": {
+      "frame": 54
+    },
+    "hod-decision": {
+      "frame": 55
+    },
+    "radiologist-people": {
+      "frame": 56
+    },
+    "hod-external": {
+      "frame": 57
+    },
+    "hod-secretary": {
+      "frame": 58
+    },
+    "hod-finalize": {
+      "frame": 59
+    }
+  },
+  "structure": {
+    "contentRoot": "main#main-content",
+    "contentAnchor": ".it-body > .it-metrics,.it-body > .it-columns,.it-body > .it-box,.it-body table",
+    "countedTabs": ".tb .tab",
+    "columns": "th,[role=columnheader]",
+    "tabs": ".tb .tab,.tb:has(> .chip.a) > .chip,.ut a,[role=tab],.tab,.desk-tabs button,.rad-tabs button,.hd-tabs button,.hd-tools button[aria-pressed],.it-actions .it-filter,.ph-filters button[aria-pressed],[data-ui-region=toolbar] button[aria-pressed]",
+    "buttons": "button:not([role=tab],[aria-pressed]),.btn,[role=button]",
+    "order": [
+      "header",
+      "toolbar",
+      "content"
+    ]
+  }
+}

@@ -1,16 +1,9 @@
-# Test Execution Run Report
+# TR-YYYYMMDD-<scope>
 
-* **Mã đợt:** TR-YYYYMMDD-\<TAG\>
-* **Phiên bản:** UDA-StrokeSeg vX.Y.Z
-* **Người thực hiện:** …
-* **Ngày:** YYYY-MM-DD
-* **Môi trường:** localhost / staging / …
+Record tester, date, build, platform, service versions, fixture snapshot and settings.
 
-| Mã Test Case | Phân hệ | Kết quả | Thời gian | Ghi chú |
-| :--- | :--- | :---: | :---: | :--- |
-| **TC-…** | … | PASS/FAIL | … | … |
+| Case and variant | Preconditions | Expected | Actual | Status | Duration | Redacted evidence | Defect |
+|---|---|---|---|---|---|---|---|
+| Case ID | Initial state | Acceptance criterion | Observed state | Not run | — | — | — |
 
-## Tổng kết
-* Pass: …
-* Fail: …
-* Blocked: …
+Summarize counts by status, blocked dependencies, deviations and retest references.

@@ -1,11 +1,10 @@
-﻿# MK-11 Checklist - Search & Filter
+# MK-11 Checklist - Search & Filter
 
-| ID | Kiểm tra | Kỳ vọng | P | Status |
-| :--- | :--- | :--- | :---: | :---: |
-| MK-11-01 | (điền theo Markdao §§11.1–11.4) | … | P? | TODO |
-| MK-11-02 | Clinical map: Worklist search, filter tabs, empty recovery CTA | Không regression so audit | P1 | TODO |
+Use the [shared fixtures](../../../README.md) in the indicated workspace. Repeat applicable checks at desktop and mobile size. Attach redacted evidence per ID.
 
-## Ghi chú chạy
-* Ngày:
-* Tester:
-* Build:
+| ID | Source | Action | Expected | Priority | Status |
+|---|---|---|---|---|---|
+| MK-11-01 | §11.1 | Mistype a case ID|No unrelated case auto-opens and query is editable | P2 | Not run |
+| MK-11-02 | §11.2 | Type a case prefix|Suggestions or results stay within authorized scope | P2 | Not run |
+| MK-11-03 | §11.3 | Search for absent QA-999|Clear search restores the previous list | P2 | Not run |
+| MK-11-04 | §11.4 | Combine status and owner filters|Active constraints visible and independently removable | P2 | Not run |

@@ -1,0 +1,210 @@
+@import "tailwindcss";
+
+:root {
+  --bg: var(--ds-canvas);
+  --surface: var(--ds-surface);
+  --surface-raised: var(--ds-surface-raised);
+  --scan-bg: var(--ds-scan);
+  --ink: var(--ds-text);
+  --muted: var(--ds-text-secondary);
+  --line: var(--ds-divider);
+  --line-strong: var(--ds-control-border);
+  --action-bg: var(--ds-action-bg);
+  --action-hover: var(--ds-action-bg-hover);
+  --action-ink: var(--ds-action-ink);
+  --accent: var(--ds-action-bg);
+  --active-bg: var(--ds-selected-bg);
+  --mask-contour: var(--ds-mask-contour);
+  --mask-rim: var(--ds-mask-rim);
+  --status-critical: var(--ds-status-critical);
+  --status-critical-bg: var(--ds-status-critical-bg);
+  --status-warning: var(--ds-status-warning);
+  --status-warning-bg: var(--ds-status-warning-bg);
+  --scrim: color-mix(in srgb, var(--ds-scan) 68%, transparent);
+  --status-success: var(--ds-status-success);
+  --status-success-bg: var(--ds-status-success-bg);
+
+  /* Shared aliases for existing component styles. */
+  --navy: var(--ds-canvas);
+  --navy-2: var(--ds-surface);
+  --white: var(--ds-surface);
+  --line-soft: var(--ds-divider);
+  --blue: var(--ds-action-bg);
+  --blue-dark: var(--ds-action-bg-hover);
+  --red: var(--ds-status-critical);
+  --amber: var(--ds-status-warning);
+  --status-neutral: var(--ds-text-secondary);
+  --status-neutral-bg: var(--ds-surface);
+  --status-neutral-line: var(--ds-divider);
+  --status-info: var(--ds-action-bg);
+  --status-info-bg: var(--ds-selected-bg);
+  --status-info-line: var(--ds-control-border);
+  --status-warning-line: var(--ds-control-border);
+  --status-critical-line: var(--ds-control-border);
+  --sidebar-bg: var(--ds-canvas);
+  --sidebar-ink: var(--ds-text);
+  --font-sans: var(--ds-font-sans);
+  --font-display: var(--ds-font-sans);
+  --font-mono: var(--ds-font-sans);
+
+  /* Fixed chrome */
+  --sidebar-w: 184px;
+  --topbar-h: 74px;
+  --page-max-w: 1540px;
+
+  /* Hairline-bounded controls and panels. */
+  --radius-xs: 4px;
+  --radius-sm: var(--ds-radius-control);
+  --radius-md: 8px;
+  --radius-panel: var(--ds-radius-panel);
+  --radius-lg: 12px;
+
+  /* Spacing - 4px grid */
+  --space-1: var(--ds-space-4);
+  --space-2: var(--ds-space-8);
+  --space-3: var(--ds-space-12);
+  --space-4: var(--ds-space-16);
+  --space-5: calc(var(--ds-space-16) + var(--ds-space-4));
+  --space-6: var(--ds-space-24);
+
+  /* Type scale: 36 / 24 / 18 / 16 / 14 / 12 / 10 */
+  --text-2xs: 13px;
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-2xl: 24px;
+  --text-hero: 24px;
+
+  /* Weights available in Be Vietnam Pro. */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 600;
+  --fw-heavy: 600;
+
+  --control-h: var(--ds-control-min);
+  --control-h-sm: var(--ds-control-min);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--ds-font-sans);
+  --font-display: var(--ds-font-sans);
+  --default-font-family: var(--ds-font-sans);
+}
+
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ds-control-border) transparent;
+  }
+  html {
+    font-family: var(--ds-font-sans);
+    accent-color: var(--ds-action-bg);
+  }
+  ::selection {
+    color: var(--ds-action-ink);
+    background: var(--ds-action-bg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ds-focus-ring);
+    outline-offset: 2px;
+  }
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    color: var(--ds-text);
+    background: var(--ds-canvas);
+    font-family: var(--ds-font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button,
+  input,
+  textarea,
+  select,
+  option {
+    font: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3,
+  .brand strong,
+  .page-intro h1,
+  .topbar-title strong,
+  .metric-card strong,
+  .volume-result strong,
+  .review-steps span b {
+    font-family: var(--ds-font-sans);
+    letter-spacing: -0.02em;
+  }
+  /* Tabular figures for vitals / volumes / SLA timers (clinical scan columns) */
+  .sla,
+  .sla-clock,
+  .dense-metric,
+  .volume-result strong,
+  .big-measurements strong,
+  .metric-card strong,
+  .processing-timer strong,
+  .measurement-grid strong,
+  .confidence-row strong,
+  .worklist-table td,
+  .data-table td,
+  .scan-hud,
+  .sequence-label {
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  .clinical-timestamp {
+    font-family: var(--ds-font-sans);
+    font-variant-numeric: tabular-nums slashed-zero;
+    font-feature-settings: "zero";
+  }
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+.app-loading {
+  margin: 0;
+  padding: var(--ds-space-24);
+  color: var(--ds-text-secondary);
+}
+
+.app-shell button,
+.app-shell input,
+.app-shell textarea,
+.app-shell select,
+.app-shell label,
+.app-shell td,
+.app-shell th,
+.app-shell span,
+.app-shell p,
+.app-shell small,
+.app-shell li,
+.app-shell strong,
+.app-shell em {
+  font-family: var(--ds-font-sans);
+}
+
+.app-shell h1,
+.app-shell h2,
+.app-shell h3,
+.app-shell .brand strong,
+.app-shell .page-intro h1,
+.app-shell .topbar-title strong,
+.app-shell .metric-card strong,
+.app-shell .volume-result strong,
+.app-shell .section-title > span,
+.app-shell .section-kicker,
+.app-shell .workspace-label span {
+  font-family: var(--ds-font-sans);
+}

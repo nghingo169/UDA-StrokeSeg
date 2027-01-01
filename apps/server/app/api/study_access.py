@@ -6,20 +6,15 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, require_roles
+from app.db.study_lookup import resolve_study_uuid
 
 
+ImagingReader = Annotated[CurrentUser, Depends(require_roles("radiologist", "physician", "hod"))]
 ClinicalReader = Annotated[CurrentUser, Depends(require_roles("radiologist", "physician"))]
 
 
 def resolve_study_id(db: Session, study_id: str) -> UUID:
-    key = study_id.strip()
-    study_uuid = db.execute(text("""
-        SELECT study_id FROM study
-        WHERE :key IN (study_id::text, external_id, accession_no, accession_number)
-        ORDER BY (study_id::text = :key) DESC, (external_id = :key) DESC NULLS LAST,
-                 (accession_no = :key) DESC NULLS LAST, study_id
-        LIMIT 1
-    """), {"key": key}).scalar_one_or_none()
+    study_uuid = resolve_study_uuid(db, study_id)
     if study_uuid is None:
         raise HTTPException(status_code=404, detail="Study not found")
     return study_uuid
@@ -27,6 +22,7 @@ def resolve_study_id(db: Session, study_id: str) -> UUID:
 
 def can_read_working_mask(
     db: Session, study_uuid: UUID, user: CurrentUser, consultation_id: str | None = None,
+    *, original_series: bool = False,
 ) -> bool:
     """Authorize an imaging read and return whether it includes working masks."""
     if consultation_id is not None:
@@ -43,8 +39,15 @@ def can_read_working_mask(
         if not member:
             raise HTTPException(status_code=403, detail="No access to this study in the consultation")
         return True
+    if user.role == "hod":
+        raise HTTPException(status_code=403, detail="Department heads require consultation membership")
     if user.role == "radiologist":
         return True
+    if original_series and user.role == "physician" and db.execute(text("""
+        SELECT 1 FROM study_responsibility WHERE study_id=:study
+        AND user_id::text=:actor AND responsibility='ORDERING_PHYSICIAN'
+    """), {"study": study_uuid, "actor": str(user["id"])}).scalar():
+        return False
     signed = db.execute(text("""
         SELECT EXISTS (SELECT 1 FROM report WHERE study_id = :study AND status = 'SIGNED')
     """), {"study": study_uuid}).scalar_one()

@@ -1,0 +1,8 @@
+waiting for server to start.... done
+server started
+Verified checksum rejection and mask orientation round-trip
+ec0cb199-9c0a-4c6f-97ec-66d4c93f7d50: COMPLETED (155316 lesion voxels)
+Claim and processing seconds 0.008519799999703537 2.1473384000000806
+VERIFIED (112, 112, 72)
+waiting for server to shut down.... done
+server stopped

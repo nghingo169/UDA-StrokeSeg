@@ -1,17 +1,8 @@
-﻿# FLOW 1 - Radiologist Workspace
+# Radiologist · Workflow tests
 
-* **Nguồn:** `notes/UIUX/testing_uiux.md`
-* **Layer:** Frontend UI/UX flows (task-level)
-
-## Test cases
-
-| Mã | Tên | Status |
-| :--- | :--- | :---: |
-| `TC-RAD-01` | Worklist SLA 180s Timer | TODO |
-| `TC-RAD-02` | Synchronized Multi-slice Viewer | TODO |
-| `TC-RAD-03` | HITL Mask Revision | TODO |
-| `TC-RAD-04` | Empty Mask Warning | TODO |
-| `TC-RAD-05` | Voice Dictation STT | TODO |
-| `TC-RAD-06` | Sign-off & Lock Case | TODO |
-
-Chi tiết từng TC nằm trong file `TC-*.md` cùng thư mục.
+- [TC-RAD-01 — Giám sát Hàng đợi Cấp cứu và Đếm ngược SLA 180s thời gian thực](TC-RAD-01.md)
+- [TC-RAD-02 — Đồng bộ Khung nhìn Đa chuỗi xung (Synchronized Multi-slice Scrolling)](TC-RAD-02.md)
+- [TC-RAD-03 — Chỉnh sửa Mask Thủ công (Human-in-the-Loop Revision) & Tự động Tính lại Thể tích](TC-RAD-03.md)
+- [TC-RAD-04 — Xử lý Mặt nạ Dự đoán Rỗng (Empty Mask Warning)](TC-RAD-04.md)
+- [TC-RAD-05 — Thu âm Nhận định Lâm sàng bằng Giọng nói (Ambient Voice Dictation)](TC-RAD-05.md)
+- [TC-RAD-06 — Khảo sát Phản hồi Chất lượng AI & Ký duyệt Báo cáo (Sign-off)](TC-RAD-06.md)

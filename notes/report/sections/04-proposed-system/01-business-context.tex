@@ -1,0 +1,73 @@
+\section{System overview and clinical scope}
+
+UDA-StrokeSeg is designed to support magnetic resonance imaging (MRI) review in an acute ischemic stroke service. A radiologist examines diffusion-weighted imaging (DWI), the apparent diffusion coefficient (ADC) map, and fluid-attenuated inversion recovery (FLAIR) images. The system presents a draft lesion mask and measurements alongside the source images. The radiologist interprets the study, signs off the findings, and makes the result available to the ordering stroke physician for clinical follow-up.
+
+UDA-StrokeSeg supports radiologists in delineating ischemic lesions and measuring lesion burden. Its scope ends at reviewed imaging findings and documentation of follow-up. Scanner control, hemorrhage exclusion, perfusion assessment, and determination of treatment eligibility remain part of the hospital's clinical pathway. The Ischemic Stroke Lesion Segmentation (ISLES-2022) dataset provides research inputs for technical evaluation~\cite{hernandez2022isles,deepisles2025}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{\input{assets/clinical-scope.tex}}
+\caption{Hospital stroke services within the wider health system}\label{fig:clinical-scope}
+\ReportAnalysis{The hospital receives referrals and remains responsible for care. The arrows to and from health authorities represent policy and aggregate oversight in the proposed setting. No patient-level transfer to government is part of UDA-StrokeSeg. The dashed boundary identifies the imaging workflow supported by the application.}
+\end{figure}
+The core workflow covers validation, preprocessing, segmentation, mask review, report release and audit. The 180-second deadline protects access to manual review. Hospital-wide identity synchronization, production PACS routing and disaster recovery require site-specific integration. Chapters~\ref{ch:implementation} and~\ref{ch:evaluation} distinguish tested paths from deployment requirements.
+
+\section{Problem domain and clinical context}
+
+In this report an electronic medical record (EMR) documents care at the treating institution, including examination results and progress notes. An electronic health record (EHR) can follow the patient across providers\footnote{\url{https://healthit.gov/health-it-basics/hit-hie-faqs}}. PACS stores the imaging study. A study groups the series for one examination, and a mask labels voxels on a specified grid. A category such as thin-slice or thick-slice acquisition groups studies for analysis. A research transfer conveys only the approved de-identified subset under a separate agreement.
+
+The adaptation experiment uses labeled source-domain studies and unlabeled target-domain images. Held-out target annotations are reserved for evaluation. The supervised comparison and gate diagnostic use adaptation-subset annotations. Appendix~\ref{app:research-protocol} describes the protocol.
+
+Model development and case processing occur at different stages. The training pipeline produces a checkpoint and an operating threshold. For a new study, the inference runner loads the selected checkpoint, preprocesses DWI, ADC, and FLAIR, and maps the binary draft mask back to the native DWI grid. The recorded standalone CPU check reproduced a previously saved prediction for one public ISLES-2022 case on its original DWI grid. This reproducibility check concerns output geometry and prediction agreement with a saved artifact. The evaluation protocol reserves held-out masks for measuring segmentation agreement. Integrated acceptance tests cover intake, review and sign-off.
+
+Differences in MRI scanners and acquisition protocols can reduce the performance of lesion segmentation models at a new center~\cite{guan2022survey,alis2021intervendor}. The benchmark tests whether unsupervised domain adaptation (UDA) improves target-domain performance when the adaptation loss uses unlabeled target inputs. It compares source-only training, Mean Teacher adaptation, and the full method with ablations of Fourier transfer and the complete contrastive term. Small and multifocal lesions and class imbalance motivate lesion-level analysis~\cite{hernandez2022isles,zeng2021pcl,mscda2023}.
+
+Dice similarity and the 95th-percentile Hausdorff distance (HD95) require reference annotations. The clinical viewer instead reports quantities derived from the current mask, such as volume.
+
+\section{Stakeholder organization}\label{sec:key-users}
+
+At shift change the outgoing reader hands the study identifier, last saved revision and unresolved quality concerns to the department lead for reassignment. The imaging department owns mask review and radiology sign-off. The stroke unit owns clinical review and the treatment decision. A difficult case goes to a multidisciplinary panel. A suspected acquisition mismatch also goes to PACS staff and the model custodian for review.
+
+The proposed deployment assumes a hospital stroke service. The Head of Department supervises review backlog, assignment, and turnaround. The IT administrator monitors service health, investigates failed jobs, and manages version changes. These roles provide human-on-the-loop (HOTL) oversight of the service. The data custodian controls research identifiers and authorized reuse.
+
+
+Figure~\ref{fig:use-case-diagram} presents the user-facing use-case model. Table~\ref{tab:key-users} identifies the responsibilities of each user role and the external systems that supply studies and account information.
+
+\begin{table}[H]
+    \centering
+    \small\linespread{1.1}\selectfont
+    \renewcommand{\arraystretch}{1.2}
+    \caption{User roles and external systems.}\label{tab:key-users}
+\begin{tabularx}{\textwidth}{P{3.7cm}Y}
+        \toprule
+        \textbf{Actor or system} & \textbf{Responsibility} \\
+        \midrule
+        Radiologist & Reviews assigned studies and QC findings, corrects draft masks, confirms the impression, and signs off the report. \\
+        Stroke physician & Follows studies they ordered, reads signed results, records assessment and treatment plans, and sends feedback. \\
+        Head of Department & Monitors department workload, configures assignment, and reassigns cases before sign-off when required. \\
+        IT administrator & Manages account synchronization, audit access, service monitoring, model versions, and recovery. \\
+        PACS & Submits the required image series through a service account. \\
+        HRM system & Provides employment records and job titles used to provision accounts and roles. \\
+        \bottomrule
+    \end{tabularx}
+
+\ReportAnalysis{Clinical signing belongs to the assigned radiologist. Departmental oversight and infrastructure administration require different access, so their roles do not inherit signing rights. PACS and HRM are integration actors governed by their own interface contracts.}
+\end{table}
+
+\section{Core clinical and review workflows}\label{sec:clinical-workflow}
+
+Figure~\ref{fig:review-workflow} follows the patient from arrival through emergency assessment, imaging, treatment planning and follow-up. Dashed paths show exceptions. The Head of Department (HoD) coordinates a second review or reassignment. IT investigates service interruptions while clinical work continues.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{\input{assets/clinical-lanes.tex}}
+\caption{Patient journey and escalation across hospital roles}\label{fig:review-workflow}
+\ReportAnalysis{Missing input returns to the sender for reconciliation. When inference is late, the reader can inspect the available images and document a manual interpretation. Both routes preserve the same authority to sign.}
+\end{figure}
+For an in-hospital examination, the MRI console sends the study to PACS. For a transferred examination, hospital staff verify the patient--study linkage and import the external images into PACS before submission. The system verifies modality completeness, examination consistency, spatial units, orientation, geometry, and image dimensions. The proposed integration test uses a PACS simulator to supply research volumes. Once a study passes validation, the system aligns the input series for inference and binds the job to the enabled model version. The proposed outputs include a lesion-probability map, a binary mask, total lesion volume, connected-component count, laterality, and arterial territory. Lesion volume is derived from the mask on the native DWI grid.
+
+The assigned radiologist reviews the source images, clinical context, and quality-control (QC) findings. When the AI result is available, the radiologist can inspect its overlay and measurements, revise the mask, or record that the result was not used. A saved mask revision triggers recalculation of dependent measurements. The corresponding rule-based impression is presented as editable draft text. To sign off, the radiologist confirms the impression and re-enters the account password. The system records the signed report and the versions to which it applies.
+
+After sign-off, the ordering stroke physician can open the reviewed result, record an assessment and treatment plan, and use \emph{Send feedback} to contact the radiologist (UC-14). Recording the treatment plan marks the study as \emph{handled}. A doctor with case access may initiate a consultation under the participation rules. The consultation chair manages invitations and records the conclusion.
+
+Because several clinicians may act on the same study, the final report alone cannot explain how a decision was reached. The audit history connects each release to intake, processing and review, then records who accessed it. These records allow the department to reconstruct the sequence of events after a correction.

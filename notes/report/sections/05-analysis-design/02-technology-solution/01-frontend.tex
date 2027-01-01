@@ -1,0 +1,34 @@
+\subsection{Frontend technology}
+
+The Web UI and Worklist \& Review blocks must preserve study identity and review state while clinicians move between worklists, imaging, and signed reports. The browser presents available actions for the active role. FastAPI authorizes the underlying request. A study change must invalidate pending viewer responses. After a timeout, the worklist must distinguish manual review from a completed AI draft.
+
+React~19 provides a component model for rendering workspaces, while TypeScript defines the data that crosses component boundaries~\cite{reactdocs2026,typescriptdocs}. Vite builds the application from these modules~\cite{vitedocs}. React hooks hold the selected case, active series and unsaved edits. The client in \texttt{workspaceApi.ts} exchanges study records with FastAPI so each view can retrieve the version appropriate to its role.
+
+\begin{itemize}
+    \item The application opens a workspace for the authenticated user's role.
+    \item The workspace retains the selected study and the state of the current review.
+    \item TypeScript types describe API data at build time. FastAPI validates requests at runtime.
+    \item A report opened by a physician uses the signed mask identifier even when the review workspace contains a more recent working copy.
+\end{itemize}
+
+\begin{table}[H]
+    Table~\ref{tab:tech-frontend} compares how the three component frameworks organize local viewer state and access to shared study records.\par\vspace{\ReportGap}
+    \TechnologyTableSetup
+    \caption{Comparison of frontend technology options.}\label{tab:tech-frontend}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}YYY@{}}
+        \toprule
+        \textbf{Criteria} & \textbf{React~19 and TypeScript} & \textbf{Angular} & \textbf{Vue.js} \\
+        \midrule
+        Workspace structure & React components and hooks & Framework modules and services & Vue components and composables \\
+        Study DTOs & Project DTOs and typed components & First-class TypeScript tooling & TypeScript with Vue tooling \\
+        MRI viewer & Existing Cornerstone3D integration & Requires a new Angular integration & Requires a new Vue integration \\
+        Case state & Local hooks and workspace state & Services or a store & Composables or a store \\
+        Client build & Existing Vite scripts & Angular CLI toolchain & Vite or Vue CLI tooling \\
+        \bottomrule
+    \end{tabularx}
+
+\par\vspace{\ReportGap}
+    \begin{minipage}{\linewidth}\linespread{1.22}\normalsize\selectfont
+    React and TypeScript let the worklist and reading station use the same definition of a study without sharing every transient viewer setting. Angular services can centralize state, but moving the viewer into that framework requires a new component lifecycle. Vue composables offer similar reuse with Vite, although the existing hooks would need translation. Local state introduces a risk when a delayed response arrives after the reader changes studies. The workspace must match each response to the selected study and mask version before displaying measurements or enabling sign-off.
+    \end{minipage}
+\end{table}

@@ -1,0 +1,17 @@
+\label{sec:design-architecture}
+UDA-StrokeSeg follows a study from the hospital image archive to a signed radiology report. A single study identity connects four independently timed activities: image transfer, automated analysis, clinical review and distribution. The web application requests actions through FastAPI, which checks the session, the actor's relationship to the study and its current state. Background workers process images independently of the browser session. Only the assigned radiologist can turn the resulting evidence into a signed report.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.67\textheight,keepaspectratio]{\detokenize{assets/diagrams/ch05-system-architecture.png}}
+\caption{Clinical services, asynchronous processing and storage boundaries in the target architecture.}\label{fig:target-architecture}
+\ReportAnalysis{Figure~\ref{fig:target-architecture} separates image transfer from event delivery. Web Application \& Services authenticates the clinician and authorizes access to the study. Event Backbone \& Distribution conveys task identifiers and state changes through the proposed hospital Kafka service. The AI Processing Pipeline reads authorized DWI, ADC and FLAIR objects and restores its mask to the DWI grid. Data \& Storage links object keys, checksums and clinical versions in PostgreSQL. A reconnecting client reads the committed state through the API, so a missed event cannot change the release shown to a physician.}
+\end{figure}
+
+\begin{itemize}
+\item The API serves worklists, image references, revisions and reports. A consultation channel distributes room events to authorized participants.
+\item Intake publishes \texttt{StudyValidated} after quality control. The worker claims an eligible task, verifies the checkpoint and publishes \texttt{InferenceCompleted} only when the mask, measurements and suggestion are available together.
+\item Queue age, execution time and failures feed the operations dashboard. A circuit breaker can suspend automated dispatch while the clinical service continues to serve readable studies.
+\end{itemize}
+
+This separation lets the API and inference workers scale independently. The publication policy checks the task attempt and study under a lock to protect a clinician revision or signed report from a delayed result. A storage failure leaves the affected result unavailable until its references can be verified. Section~\ref{sec:processing-design} defines the response to these failures, and Appendix~\ref{app:design-contracts} details the deployment and recovery boundaries.

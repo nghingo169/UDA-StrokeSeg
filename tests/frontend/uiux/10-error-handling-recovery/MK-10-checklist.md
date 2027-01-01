@@ -1,11 +1,9 @@
-﻿# MK-10 Checklist - Error Handling & Recovery
+# MK-10 Checklist - Error Handling & Recovery
 
-| ID | Kiểm tra | Kỳ vọng | P | Status |
-| :--- | :--- | :--- | :---: | :---: |
-| MK-10-01 | (điền theo Markdao §§10.1–10.3) | … | P? | TODO |
-| MK-10-02 | Clinical map: Auth errors, leave modal, Undo 10s | Không regression so audit | P1 | TODO |
+Use the [shared fixtures](../../../README.md) in the indicated workspace. Repeat applicable checks at desktop and mobile size. Attach redacted evidence per ID.
 
-## Ghi chú chạy
-* Ngày:
-* Tester:
-* Build:
+| ID | Source | Action | Expected | Priority | Status |
+|---|---|---|---|---|---|
+| MK-10-01 | §10.1 | Reject stale edit|Conflict message explains how to reload | P1 | Not run |
+| MK-10-02 | §10.2 | Drop connection on submit|Draft remains available for retry | P0 | Not run |
+| MK-10-03 | §10.3 | Cancel discard of an edited note|No changes lost | P1 | Not run |

@@ -1,0 +1,47 @@
+\label{sec:design-classes}
+The class model divides ownership at the points where a clinical decision changes what can be edited. \texttt{Study} identifies the examination, while \texttt{Series} and \texttt{StorageObject} describe the images available for review. \texttt{InferenceTask} associates a processing attempt with a \texttt{ModelVersion}, so later model activation cannot change the origin of an earlier prediction. Figure~\ref{fig:class-model} follows the evidence from these objects into the report.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=5.35cm,y=1.85cm,font=\small,
+ entity/.style={draw,rounded corners=2pt,align=center,text width=4.1cm,minimum height=1.12cm},
+ link/.style={-{Stealth},thin},lab/.style={font=\scriptsize,fill=white,inner sep=2pt}]
+\node[entity] (s) at (0,0) {\texttt{Study}};
+\node[entity] (t) at (1,0) {\texttt{InferenceTask}};
+\node[entity] (v) at (2,0) {\texttt{ModelVersion}};
+\node[entity] (m) at (0,-1) {\texttt{SegmentationMask}};
+\node[entity] (r) at (1,-1) {\texttt{MeasurementSet}};
+\node[entity] (g) at (2,-1) {\texttt{Diagnostic\allowbreak{}Suggestion}};
+\node[entity] (h) at (0,-2) {\texttt{MaskRevision}};
+\node[entity] (p) at (1,-2) {\texttt{Report}};
+\node[entity] (i) at (2,-2) {\texttt{ImplicitEvaluation}};
+\draw[link] (s)--(t);
+\draw[link] (t)--(v);
+\draw[link] (s)--node[lab]{owns} (m);
+\draw[link] (t)--node[lab]{produces} (m);
+\draw[link] (m)--(r);
+\draw[link] (r)--(g);
+\draw[link] (h)--node[lab]{has parent} (m);
+\draw[link] (p)--node[lab]{freezes} (r);
+\draw[link] (p)--node[lab]{cites baseline} (g);
+\draw[link] (p)--(i);
+\end{tikzpicture}
+\caption{Core class relationships for an assisted read with a revised mask.}\label{fig:class-model}
+\ReportAnalysis{A \texttt{MaskRevision} is a version of \texttt{SegmentationMask} with a parent, an author and a reason for the change. Each \texttt{MeasurementSet} belongs to one mask version and groups its lesion measurements. The \texttt{Diagnostic\allowbreak{}Suggestion\allowbreak{}Service} creates a distinct object for each successful measurement pass. Its identifier lets the report cite the text presented to the reader even when subsequent edits produce other suggestions.}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{How the eight class groups share responsibility for a study.}\label{tab:class-ownership}
+\begin{tabularx}{\linewidth}{@{}P{4cm}Y@{}}
+\toprule
+Class groups & Relationship across groups\\
+\midrule
+Identity and access, worklists & The access policy checks the user. An assignment links the reader to the study.\\
+Intake, inference & The study identifies the series. Each task links those images to a model version.\\
+Review, reporting & The report cites the approved mask revision and its measurements when available.\\
+Consultation, operations & The room records who confirmed the conclusion. The audit log preserves the event.\\
+\bottomrule
+\end{tabularx}
+\ReportAnalysis{Table~\ref{tab:class-ownership} separates three decisions about one study. Assignment permits editing, room membership permits discussion and sign-off fixes the released evidence. A later consultation can explain a correction without changing the original report. Figures~\ref{fig:class-supp-01}--\ref{fig:class-supp-08} detail the eight groups.}
+\end{table}

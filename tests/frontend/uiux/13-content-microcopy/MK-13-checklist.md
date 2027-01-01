@@ -1,11 +1,9 @@
-﻿# MK-13 Checklist - Content & Microcopy
+# MK-13 Checklist - Content & Microcopy
 
-| ID | Kiểm tra | Kỳ vọng | P | Status |
-| :--- | :--- | :--- | :---: | :---: |
-| MK-13-01 | (điền theo Markdao §§13.1–13.3) | … | P? | TODO |
-| MK-13-02 | Clinical map: TermTip NIHSS/Dice/τ*, Pause inference wording | Không regression so audit | P1 | TODO |
+Use the [shared fixtures](../../../README.md) in the indicated workspace. Repeat applicable checks at desktop and mobile size. Attach redacted evidence per ID.
 
-## Ghi chú chạy
-* Ngày:
-* Tester:
-* Build:
+| ID | Source | Action | Expected | Priority | Status |
+|---|---|---|---|---|---|
+| MK-13-01 | §13.1 | Read an inference error as a clinician|Plain recovery instruction without raw stack trace | P2 | Not run |
+| MK-13-02 | §13.2 | Scan a long report|Headings separate impression and measurements | P2 | Not run |
+| MK-13-03 | §13.3 | Compare sign-off labels across pages|Same operation has consistent terminology | P2 | Not run |

@@ -1,0 +1,72 @@
+\section{Segmentation evaluation}
+
+\subsection{Reference masks and independent evaluation}
+
+A reference mask records an expert interpretation of lesion extent under a particular annotation protocol~\cite{hernandez2022isles}. A faint peripheral voxel may plausibly receive different labels from two annotators. Agreement with the reference therefore measures how closely a prediction reproduces the annotated target. Evidence about effects on clinical decisions or reporting time requires a separate evaluation involving clinicians and the intended workflow~\cite{vasey2022decideai}.
+
+An inductive evaluation asks how well a method performs on previously unseen patients. All images from the same patient belong in the same partition to prevent information leakage. Target test images remain outside adaptation, model selection, and threshold tuning. Comparing methods on identical cases controls for variation in case difficulty. An ablation removes one component while holding the remaining conditions fixed, so the observed difference estimates its contribution in that particular combination.
+
+\subsection{Overlap, volume, detection, and boundary accuracy}
+
+Let \(R=\{v:y_v=1\}\) denote the reference foreground and \(P\) the predicted foreground after postprocessing on the same grid. The evaluation in Section~\ref{sec:evaluation-ai} thresholds \(p_v\) at \(0.40\) and removes predicted components smaller than \(0.05\,\mathrm{mL}\). The reference retains all annotated components on that grid. In Table~\ref{tab:ch2cover}, \(|M|\) counts foreground voxels and \(V(M)\) gives their total volume in \(\mathrm{mL}\) as defined in Equation~\eqref{eq:volume}. The measures capture different aspects of segmentation accuracy~\cite{hernandez2022isles,taha2015}.
+
+\begin{table}[H]
+    \centering
+    \caption{Complementary measures of lesion segmentation accuracy.}
+    \label{tab:ch2cover}
+\begin{tabularx}{\textwidth}{@{}P{4.0cm}Y@{}}
+        \toprule
+        \textbf{Measure} & \textbf{Definition} \\
+        \midrule
+        Dice similarity coefficient (DSC) &
+        \(2|P\cap R|/(|P|+|R|)\). A score of one indicates identical nonempty masks. \\
+        Absolute volume difference (AVD) &
+        \(|V(P)-V(R)|\) in milliliters. Equal volumes give zero error even for disjoint lesions. \\
+        Lesion-wise F1 score &
+        \(2pr/(p+r)\), where \(p\) is lesion-wise precision and \(r\) is lesion-wise recall. \\
+        95th-percentile Hausdorff distance (HD95) &
+        \(\max\{q(P,R),q(R,P)\}\) in \(\mathrm{mm}\), using the directional percentile \(q\) defined below. \\
+        \bottomrule
+    \end{tabularx}
+
+\ReportAnalysis{A lesion is a maximal 26-connected component. In three dimensions, voxels are neighbors if they share a face, edge, or corner. Precision \(p\) is the fraction of predicted components sharing at least one voxel with \(R\). Recall \(r\) is the fraction of reference components sharing at least one voxel with \(P\). Each component counts once in its own mask, so one merged prediction can detect two reference lesions. No additional overlap threshold or one-to-one assignment applies.}
+\end{table}
+
+For nonempty masks \(A\) and \(B\), let \(\partial A\) contain the foreground voxels removed by one erosion with a six-neighbor structuring element. Define \(q(A,B)\) as the 95th percentile of the distances \(d(v,B)\) over \(v\in\partial A\), using physical voxel coordinates. The evaluation measures distance to the nearest foreground voxel of \(B\), so a boundary voxel inside \(B\) contributes zero in that direction. This convention differs from measuring distance to \(\partial B\).
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[font=\small,>=Stealth,flow/.style={->,thick,blue!45!black},box/.style={draw=blue!45!black,fill=blue!6,minimum height=8mm,minimum width=24mm,align=center}]
+\foreach \x/\l in {0/Translation,4.7/Missed focus,9.4/Overextension}{
+\begin{scope}[xshift=\x cm]
+\node at (0,1.65) {\l};
+\draw[teal!75!black,very thick,fill=teal!12] (-.3,0) circle (1);
+\ifdim\x pt=0pt
+\draw[red!65!black,very thick,dashed] (.5,0) circle (1);
+\else
+\ifdim\x pt<6pt
+\draw[teal!75!black,very thick,fill=teal!12] (1.25,.5) circle (.27);
+\draw[red!65!black,very thick,dashed] (-.3,0) circle (1);
+\else
+\draw[red!65!black,very thick,dashed] (-.3,1) arc[start angle=90,end angle=270,radius=1cm] arc[start angle=-90,end angle=90,x radius=1.65cm,y radius=1cm] -- cycle;
+\fi\fi
+\end{scope}}
+\draw[teal!75!black,very thick] (1,-1.65)--(2,-1.65) node[right]{Reference};
+\draw[red!65!black,very thick,dashed] (6,-1.65)--(7,-1.65) node[right]{Prediction};
+\end{tikzpicture}%
+    }
+    \caption[Segmentation errors]{Segmentation errors~\cite{taha2015,hernandez2022isles}}
+    \label{fig:background-metrics}
+\ReportAnalysis{In Figure~\ref{fig:background-metrics}, translation reduces DSC while leaving AVD at zero. Missing the smaller of two lesions halves recall even when the larger lesion dominates DSC. Overextension increases the predicted volume. Its effect on HD95 depends on how much of the boundary extends beyond the reference.}
+\end{figure}
+
+If both masks are empty, the evaluation assigns DSC and F1 a value of one and HD95 a value of \(0\,\mathrm{mm}\). If exactly one mask is empty, DSC and F1 are zero and HD95 receives a fixed penalty of \(50\,\mathrm{mm}\). Disjoint nonempty masks also receive zero F1 because \(p=r=0\). AVD follows the same volume formula in all cases.
+
+\subsection{Paired statistical comparisons}
+
+For each metric, evaluating two methods on the same cases yields one paired difference per case. The Wilcoxon signed-rank test ranks the absolute nonzero differences and compares the rank sums for positive and negative differences. Under the assumption of independent, symmetrically distributed differences, it tests whether the distribution is centered at zero.
+
+When several comparisons form a family, the Holm--Bonferroni procedure controls the family-wise error rate. It compares the smallest \(p\)-value with the strictest threshold, then proceeds in ascending order with progressively less stringent thresholds. Testing stops at the first non-rejection or after the last comparison.
+
+Paired bootstrap confidence intervals quantify uncertainty in the estimated difference. Each replicate samples patients with replacement and retains both methods' results for each selected patient. Recomputing the statistic across replicates gives the bootstrap distribution used to construct the interval.

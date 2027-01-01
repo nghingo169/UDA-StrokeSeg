@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { noteActivity } from "../services/workspaceApi";
 
 const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 
@@ -20,7 +21,12 @@ export function useSessionTimeout({
     let timer = window.setTimeout(() => {
       if (!keepAlive) onIdleRef.current();
     }, IDLE_TIMEOUT_MS);
+    let lastWrite = 0;
     const bump = () => {
+      if (Date.now() - lastWrite > 5000) {
+        noteActivity();
+        lastWrite = Date.now();
+      }
       window.clearTimeout(timer);
       if (keepAlive) return;
       timer = window.setTimeout(() => onIdleRef.current(), IDLE_TIMEOUT_MS);

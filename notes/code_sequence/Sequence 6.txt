@@ -2,7 +2,7 @@
 config:
   theme: base
   themeVariables:
-    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontFamily: "'Be Vietnam Pro', sans-serif"
     fontSize: '15px'
     actorFontSize: '15px'
     messageFontSize: '14px'
@@ -31,78 +31,74 @@ config:
 sequenceDiagram
     actor Radiologist
     participant WebUI as Web UI
-    participant GatewayAuth as API Gateway / Auth and RBAC
+    participant Gateway as API Gateway
     participant Review as Mask Review & Revision
     participant DB as PostgreSQL
     participant Storage as Object Storage
-    participant EventBus as Event Bus
     participant Measurement as Lesion Measurement
+    participant EventBus as Event Bus
 
-    Note over Radiologist,Measurement: 06 - Adjust mask and recompute lesion measurements
+    Note over Radiologist,EventBus: 06 - Adjust mask and recompute lesion measurements
 
-    Radiologist->>+WebUI: 1: Open mask editor(studyId, baseMaskId)
-    WebUI->>+GatewayAuth: 2: Request mask edit session(sessionId, studyId, baseMaskId)
-    GatewayAuth->>+Review: 3: Validate assignment, unsigned report and base mask(userId, studyId, baseMaskId)
-    Review->>+DB: 4: Check Study assignment, Report status and Mask revision
-    DB-->>-Review: 5: Assignment scope, report status and current mask version
+    Radiologist->>WebUI: Open mask editor from assigned case(studyId, baseMaskId)
+    WebUI->>Gateway: Request mask editor(sessionId, studyId, baseMaskId)
+    Gateway->>Review: Load editor for the selected mask revision
+    Review->>DB: Read report state, base mask revision and object keys
+    DB-->>Review: Report state and mask metadata
 
-    alt Access denied or report already signed
-        Review-->>-GatewayAuth: 6a: 403/409 Reject edit - retain signed/approved result
-        GatewayAuth-->>-WebUI: 7a: Edit denied
-        WebUI-->>-Radiologist: 8a: Show read-only notice
-    else Mask editing is allowed
-        Review->>+Storage: 6b: Load base NIfTI mask and reference series(baseMaskId)
-        Storage-->>-Review: 7b: Editable mask array and reference volumes
-        Review-->>GatewayAuth: 8b: Authorized editor payload
-        deactivate Review
-        GatewayAuth-->>-WebUI: 9b: Load editor assets
-        WebUI-->>-Radiologist: 10b: Activate brush, eraser and threshold tools
+    alt Report is signed
+        Review-->>Gateway: 409 Report is already signed
+        Gateway-->>WebUI: Return read-only state
+        WebUI-->>Radiologist: Show signed mask as read-only
+    else Report is editable
+        Review->>Storage: Load base NIfTI mask and reference volumes
+        Storage-->>Review: Base mask and MRI volumes
+        Review-->>Gateway: Return editor payload
+        Gateway-->>WebUI: Load editor assets
+        WebUI-->>Radiologist: Display brush, eraser and threshold tools
 
         loop While radiologist edits lesion contours
-            Radiologist->>+WebUI: 11: Edit contours on slices or undo/redo locally
-            WebUI->>WebUI: 12: Update local preview (preserve original mask)
-            WebUI-->>-Radiologist: 13: Updated contour preview
+            Radiologist->>WebUI: Edit contours or undo/redo
+            WebUI->>WebUI: Update local preview and retain source mask
+            WebUI-->>Radiologist: Display contour preview
         end
 
-        Radiologist->>+WebUI: 14: Save revised mask()
-        WebUI->>+GatewayAuth: 15: Submit revised mask(sessionId, studyId, baseMaskId, maskNifti)
-        GatewayAuth->>+Review: 16: Authorize and submit mask revision(userId, studyId, baseMaskId)
-        Review->>+DB: 17: Check latest mask version for concurrent updates(studyId, baseMaskId)
-        DB-->>-Review: 18: Latest revision check result
+        Radiologist->>WebUI: Save revised mask
+        WebUI->>Gateway: Submit revised mask(sessionId, studyId, baseMaskId, maskNifti)
+        Gateway->>Review: Save revision and recompute metrics
+        Review->>DB: Read current revision, report state and voxel spacing
+        DB-->>Review: Current base revision, report state and measurement context
 
-        alt Base mask is outdated or concurrently modified
-            Review-->>-GatewayAuth: 19a: 409 Conflict - stale base mask revision
-            GatewayAuth-->>-WebUI: 20a: Conflict error
-            WebUI-->>-Radiologist: 21a: Prompt to reload latest revision and compare
-        else Base mask revision is current
-            Review->>+Storage: 19b.1: Store new NIfTI mask object (preserve source mask)
-            Storage-->>-Review: 19b.2: New mask object key and checksum
-            Review->>+DB: 19b.3: Create immutable SegmentationMask revision(revises = baseMaskId, pending measurements) and AuditLog
-            DB-->>-Review: 19b.4: New revision saved(newMaskId)
-            Review->>EventBus: 19b.5: Publish MaskRevised(studyId, baseMaskId, newMaskId)
-            Review-->>GatewayAuth: 19b.6: 202 Revision saved - recomputing measurements(newMaskId)
-            deactivate Review
-            GatewayAuth-->>-WebUI: 19b.7: Revision accepted
-            WebUI-->>-Radiologist: 19b.8: Display saved revision while metrics recompute
-
-            EventBus->>+Measurement: 20: Recompute lesion measurements in native space(studyId, newMaskId)
-            Measurement->>+Storage: 21: Load revised NIfTI mask and affine/voxel spacing(newMaskId)
-            Storage-->>-Measurement: 22: Mask volume and spacing metadata
-
-            alt Measurement computation fails
-                Measurement->>+DB: 23a: Record measurement error for revision(newMaskId, error)
-                DB-->>-Measurement: 24a: Error state saved
-                Measurement->>EventBus: 25a: Publish MeasurementFailed(studyId, newMaskId)
-                EventBus->>+WebUI: 26a: WebSocket push - measurement recomputation failed(newMaskId)
-                WebUI-->>-Radiologist: 27a: Show recomputation error and block sign-off until resolved
-            else Measurement computation succeeds
-                Measurement->>Measurement: 23b: Compute volume, clusters, laterality, arterial territory and draft suggestion text
-                Measurement->>+DB: 24b: Save LesionMeasurement, Dice/volume delta and draft suggestion(newMaskId, baseMaskId, suggestionId)
-                DB-->>-Measurement: 25b: Measurements and draft suggestion persisted(suggestionId)
-                Measurement->>EventBus: 26b: Publish MeasurementsReady(studyId, newMaskId, suggestionId)
-                EventBus->>+WebUI: 27b: WebSocket push - measurements and editable suggestion ready(studyId, newMaskId, suggestionId)
-                WebUI-->>-Radiologist: 28b: Update metrics and editable diagnostic suggestion text(suggestionId)
+        alt Base revision is stale or report was signed
+            Review-->>Gateway: 409 Conflict
+        else Revision is current and report is editable
+            Review->>Measurement: Recalculate from submitted mask and native spacing
+            Measurement-->>Review: Metrics, Dice/volume delta and draft suggestion, or error
+            alt Measurement fails
+                Review-->>Gateway: Return measurement error and retain prior revision
+            else Measurement succeeds
+                Review->>Storage: Write new immutable mask object
+                Storage-->>Review: Object key and checksum, or storage error
+                alt Object write fails
+                    Review-->>Gateway: Return save error and retain prior revision
+                else Object written
+                    Review->>DB: Atomically recheck edit state and commit mask metadata, measurements, suggestion and AuditLog
+                    DB-->>Review: Committed revision or rejected transaction
+                    alt Conflict or database commit fails
+                        Review->>Storage: Remove or queue cleanup of unreferenced object
+                        Review-->>Gateway: Return save error and retain prior revision
+                    else Commit succeeds
+                        Review-)EventBus: Publish MaskRevised for downstream consumers
+                        Review-->>Gateway: Return saved revision, measurements and regenerated suggestion
+                    end
+                end
             end
-            deactivate Measurement
+        end
+        Gateway-->>WebUI: Return one combined save result
+        alt Save succeeds
+            WebUI->>WebUI: Apply revision, overlay and measurements together, preserve edited impression
+            WebUI-->>Radiologist: Display saved revision, updated metrics and suggestion
+        else Save fails or has a conflict
+            WebUI-->>Radiologist: Preserve local edits and show error or reload guidance
         end
     end

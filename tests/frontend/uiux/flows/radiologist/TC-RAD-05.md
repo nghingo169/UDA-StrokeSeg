@@ -1,24 +1,17 @@
-﻿# TC-RAD-05: Voice Dictation STT
+# TC-RAD-05 — Thu âm Nhận định Lâm sàng bằng Giọng nói (Ambient Voice Dictation)
 
-* **Hệ thống:** frontend/uiux
-* **Phân hệ:** flows/radiologist
-* **Ưu tiên:** P0–P1 (xem testing_uiux)
-* **Nguồn:** `notes/UIUX/testing_uiux.md`
+P1 · UC · Not run · [TC-VOICE](../../../../frontend/spa/voice-dictation/README.md#tc-voice)
 
-## Mục tiêu
-Xác minh: **Voice Dictation STT**.
+Kịch bản UI theo testing_uiux.md §3. Dùng tài khoản thử nghiệm tương ứng. Đối chiếu tiêu chí báo cáo ở liên kết trên khi khác cấu hình.
 
-## Tiền điều kiện
-Theo spec gốc trong `testing_uiux.md` cho `TC-RAD-05`.
+* **Tiền điều kiện:** Mở ghi chú nháp với micro thử nghiệm và dữ liệu giả lập.
+* **Mục tiêu:** Kiểm tra tính năng chuyển đổi giọng nói thành văn bản thời gian thực.
+* **Các bước thực hiện:**
+  1. Bấm vào biểu tượng `[Microphone]` trong phân vùng Diagnostic Reporting Studio.
+  2. Bác sĩ đọc câu: *"Ghi nhận nhồi máu não cấp bán cầu trái vùng cấp máu động mạch não giữa MCA thể tích ba mươi tư mililit"*.
+  3. Nhấn `[Tự động điền số liệu]`.
+* **Kết quả mong đợi:**
+  * Khung text `Diagnostic Impression` hiển thị đúng văn bản được nhận dạng.
+  * Các số liệu định lượng từ `LesionMeasurement` tự động chèn vào trường văn bản chuẩn hóa.
 
-## Các bước
-1. Thực hiện theo kịch bản `TC-RAD-05` trong test plan.
-2. Ghi evidence (screenshot / toast / network nếu có).
-
-## Kết quả mong đợi
-Theo mục *Kết quả mong đợi* của `TC-RAD-05` trong `notes/UIUX/testing_uiux.md`.
-
-## Kết quả chạy
-* **Status:** TODO
-* **Ngày:**
-* **Ghi chú:**
+**Bằng chứng** — Ghi trạng thái trước và sau, ảnh đã che dữ liệu và mã yêu cầu vào [nhật ký](../../../../reports/execution-logs/README.md).

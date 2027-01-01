@@ -1,0 +1,39 @@
+.sketch-app :is(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sketch-app :is(.sequence-tabs, .viewport-layout-toggle, .hod-time-select, .filter-tabs) button:hover,
+  .sketch-app :is(.drawer-close-btn, .gcal-pill-btn, .gcal-event-pill, .study-link, .collapse-trigger):hover {
+    border-color: var(--ds-action-bg);
+  }
+
+  .sketch-app .study-link:hover {
+    color: var(--ds-action-bg);
+  }
+}
+
+.sketch-app :is(.sequence-tabs, .viewport-layout-toggle) button:is([aria-selected="true"], [aria-pressed="true"]) {
+  border-color: var(--ds-action-bg);
+}
+
+.sketch-app :is(.slice-feedback, .sequence-label) {
+  display: inline-block;
+}
+
+.sketch-app .gcal-detail-drawer:focus-visible {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 840px) {
+  .sketch-app :is(.drawer-close-btn, .gcal-pill-btn, .gcal-detail-drawer button) {
+    min-height: var(--ds-control-touch);
+  }
+
+  .sketch-app .drawer-close-btn {
+    min-width: var(--ds-control-touch);
+  }
+}
+

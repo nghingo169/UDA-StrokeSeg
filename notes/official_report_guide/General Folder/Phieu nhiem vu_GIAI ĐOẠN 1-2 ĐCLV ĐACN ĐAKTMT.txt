@@ -1,33 +1,33 @@
 GIAI ĐOẠN 1 (ĐCLV/ ĐACN/ ĐAKTMT):
-·      Tìm hiểu hệ thống/bài toán mục tiêu của đề tài và cơ sở lý thuyết liên quan hệ thống/bài toán mục tiêu của đề tài
-·       Tìm hiểu yêu cầu nghiệp vụ và các công trình liên quan bao gồm các bài báo khoa học, các hệ thống/phần mềm tương tự (mở nguồn mở và thương mại nếu có thể) trong và ngoài nước
-·       Thực hiện phân tích các khoảng trống nghiên cứu và phát triển cho hệ thống/bài toán mục tiêu của đề tài
-·       Nghiên cứu các công nghệ phù hợp để phát triển hệ thống
-·       Phân tích và thiết kế hệ thống, đề xuất giải pháp cho bài toán mục tiêu của đề tài
-·       Hiện thực và kiểm thử hệ thống/giải pháp cho bài toán mục tiêu của đề tài: thực hiện cho ít nhất 2n chức năng của hệ thống với n là số thành viên của nhóm, ít nhất 2 giải pháp cho bài toán mục tiêu của đề tài
-·       Đánh giá các đề xuất khác nhau cho hệ thống/giải pháp cho bài toán mục tiêu của đề tài: thực hiện cho các phần đạt được ở trên
+-      Tìm hiểu hệ thống/bài toán mục tiêu của đề tài và cơ sở lý thuyết liên quan hệ thống/bài toán mục tiêu của đề tài
+-       Tìm hiểu yêu cầu nghiệp vụ và các công trình liên quan bao gồm các bài báo khoa học, các hệ thống/phần mềm tương tự (mở nguồn mở và thương mại nếu có thể) trong và ngoài nước
+-       Thực hiện phân tích các khoảng trống nghiên cứu và phát triển cho hệ thống/bài toán mục tiêu của đề tài
+-       Nghiên cứu các công nghệ phù hợp để phát triển hệ thống
+-       Phân tích và thiết kế hệ thống, đề xuất giải pháp cho bài toán mục tiêu của đề tài
+-       Hiện thực và kiểm thử hệ thống/giải pháp cho bài toán mục tiêu của đề tài: thực hiện cho ít nhất 2n chức năng của hệ thống với n là số thành viên của nhóm, ít nhất 2 giải pháp cho bài toán mục tiêu của đề tài
+-       Đánh giá các đề xuất khác nhau cho hệ thống/giải pháp cho bài toán mục tiêu của đề tài: thực hiện cho các phần đạt được ở trên
 
 GIAI ĐOẠN 2 (LVTN/ ĐATN): 
-·       Hoàn thiện các đề xuất cho hệ thống/giải pháp cho bài toán mục tiêu của đề tài
-·       Hiện thực, kiểm thử và đánh giá các đề xuất khác nhau cho hệ thống/giải pháp cho bài toán mục tiêu của đề tài
-·       Hoàn thiện báo cáo của đề tài
+-       Hoàn thiện các đề xuất cho hệ thống/giải pháp cho bài toán mục tiêu của đề tài
+-       Hiện thực, kiểm thử và đánh giá các đề xuất khác nhau cho hệ thống/giải pháp cho bài toán mục tiêu của đề tài
+-       Hoàn thiện báo cáo của đề tài
 
 
 English:
 
 PHASE 1 (SPECIALIZED PROJECT):
-·      Study the targeted system/problem and the background knowledge of the project
-·       Study business requirements and the related works including scientific papers, similar systems/software (open-source and commercial if any) all over the world
-·       Analyze the research gaps focusing on developing the targeted system/problem of the project
-·       Study technologies appropriate for developing the targeted system/problem of the project
-·       Perform system analysis and design, propose different solutions to the targeted problem of the project
-·       Implement and test different proposed solutions to the targeted system and problem of the project: consider at least 2n features of the system where n is the number of members in the group and at least 2 solutions to the targeted problem of the project
-·       Evaluate the different proposed solutions to the targeted system and problem of the project: consider the parts done above
+-      Study the targeted system/problem and the background knowledge of the project
+-       Study business requirements and the related works including scientific papers, similar systems/software (open-source and commercial if any) all over the world
+-       Analyze the research gaps focusing on developing the targeted system/problem of the project
+-       Study technologies appropriate for developing the targeted system/problem of the project
+-       Perform system analysis and design, propose different solutions to the targeted problem of the project
+-       Implement and test different proposed solutions to the targeted system and problem of the project: consider at least 2n features of the system where n is the number of members in the group and at least 2 solutions to the targeted problem of the project
+-       Evaluate the different proposed solutions to the targeted system and problem of the project: consider the parts done above
 
 PHASE 2 (CAPSTONE PROJECT): 
-·       Complete the proposed solutions to the targeted system and problem of the project
-·       Implement, test, and evaluate different proposed solutions to the targeted system and problem of the project
-·       Complete the report of the project
+-       Complete the proposed solutions to the targeted system and problem of the project
+-       Implement, test, and evaluate different proposed solutions to the targeted system and problem of the project
+-       Complete the report of the project
 
 
 Tài liệu tham khảo

@@ -1,6 +1,9 @@
-import React, { lazy, Suspense } from "react";
+import React, { Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import "./styles/design-tokens.css";
+import "./index.css";
+import Page from "./App";
+import { LoadingScreen } from "./features/shared/LoadingScreen";
 
 const url = new URL(window.location.href);
 const route = url.pathname.replace(/\/$/, "");
@@ -14,14 +17,9 @@ if (url.pathname === "/" && url.hash === "#overview") {
   window.history.replaceState(window.history.state, "", url);
 }
 
-const Page = lazy(async () => {
-  const [workspace] = await Promise.all([import("./App"), import("./index.css")]);
-  return workspace;
-});
-
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <Suspense fallback={null}>
+    <Suspense fallback={<LoadingScreen message="Loading workspace…" />}>
       <Page />
     </Suspense>
   </React.StrictMode>,

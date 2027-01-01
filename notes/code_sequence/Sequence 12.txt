@@ -2,7 +2,7 @@
 config:
   theme: base
   themeVariables:
-    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontFamily: "'Be Vietnam Pro', sans-serif"
     fontSize: '15px'
     actorFontSize: '15px'
     messageFontSize: '14px'
@@ -38,9 +38,10 @@ sequenceDiagram
 
     Note over HoD,DB: 12 - Department dashboard and case details
 
+    Note over WebUI,WorklistReview: Requests use the department scope from the signed-in session
+
     HoD->>+WebUI: 1: Open department dashboard(timeRange)
     WebUI->>+APIGateway: 2: GET /department/dashboard(accessToken, timeRange)
-    APIGateway->>APIGateway: 3: Verify JWT, HoD role and resolve departmentId(accessToken)
     APIGateway->>+WorklistReview: 4: Get department dashboard summary(userId, departmentId, timeRange)
     WorklistReview->>+DB: 5: Aggregate Study counts by status and studies per responsible doctor via Responsible_for and User.Department filtered by Study.AcquiredAt(departmentId, timeRange)
     DB-->>-WorklistReview: 6: Study counts by status and study counts per responsible doctor
@@ -52,7 +53,6 @@ sequenceDiagram
 
     HoD->>+WebUI: 12: Open department cases list(responsibleDoctorId, status, timeRange, page)
     WebUI->>+APIGateway: 13: GET /department/cases(accessToken, responsibleDoctorId, status, timeRange, page)
-    APIGateway->>APIGateway: 14: Verify JWT, HoD role and department scope(accessToken)
     APIGateway->>+WorklistReview: 15: List department cases(userId, departmentId, responsibleDoctorId, status, timeRange, page)
     WorklistReview->>+DB: 16: Query Study via Responsible_for and User.Department filtered by Study.AcquiredAt(departmentId, responsibleDoctorId, status, timeRange, page)
     DB-->>-WorklistReview: 17: Matching Study rows and responsible doctor(s)
@@ -62,9 +62,8 @@ sequenceDiagram
 
     HoD->>+WebUI: 21: Select case to inspect details(studyId)
     WebUI->>+APIGateway: 22: GET /department/cases/{studyId}(accessToken, studyId)
-    APIGateway->>APIGateway: 23: Verify JWT, HoD role and department scope(accessToken)
     APIGateway->>+WorklistReview: 24: Load case details within department scope(userId, departmentId, studyId)
-    WorklistReview->>+DB: 25: Check Study exists and resolve department scope through Responsible_for to User.Department(studyId, departmentId)
+    WorklistReview->>+DB: 25: Find selected Study through Responsible_for in the session department(studyId, departmentId)
     DB-->>-WorklistReview: 26: Study existence and responsible doctor(s) department match
 
     alt Case not found or responsible doctor(s) outside department scope

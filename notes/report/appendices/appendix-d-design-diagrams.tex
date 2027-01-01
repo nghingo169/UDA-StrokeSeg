@@ -1,0 +1,143 @@
+The supporting diagrams specify target interactions, logical responsibilities, and role navigation. Hospital intake, scheduled HRM synchronization, model activation and recovery, and signed PDF delivery require the integration evidence identified in Chapter~\ref{ch:implementation}.
+
+\section{Sequence diagrams}
+The diagrams follow the order of the operational workflow from authentication and intake to clinical review, administration, and recovery. Figures~\ref{fig:sequence-intake}, \ref{fig:sequence-review-edit}, and \ref{fig:sequence-signoff} in the chapter show processing, mask adjustment, and sign-off.
+
+Figures~\ref{fig:seq-supp-01} and~\ref{fig:seq-supp-02} show session entry and exit. Figures~\ref{fig:seq-supp-03} and~\ref{fig:seq-supp-05} show intake validation and opening an assigned case. Figures~\ref{fig:seq-supp-08} and~\ref{fig:seq-supp-09} describe signed results and clinical follow-up. Consultation creation and consensus appear in Figures~\ref{fig:seq-supp-10} and~\ref{fig:seq-supp-11}. Department review, reassignment, and queue monitoring appear in Figures~\ref{fig:seq-supp-12}, \ref{fig:seq-supp-13}, and~\ref{fig:seq-supp-14}. Figures~\ref{fig:seq-supp-15}, \ref{fig:seq-supp-16}, \ref{fig:seq-supp-17}, and~\ref{fig:seq-supp-18} cover system operations, account synchronization, model lifecycle, quarantine, and backup.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-sequence-01-sign-in-and-access-control.png}
+    \caption{Sign-in and access control.}\label{fig:seq-supp-01}
+    \par\vspace{\ReportGap}\begin{minipage}{\linewidth}\normalsize\noindent The access check resolves credentials and the active role before opening a workspace. A denied sign-in leaves the user outside the clinical worklist. The API checks the account again on protected requests. L4 verifies denial after a role change.\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-sequence-02-sign-out-and-session-expiry.png}
+    \caption{Sign-out and session expiry.}\label{fig:seq-supp-02}
+    \par\vspace{\ReportGap}\begin{minipage}{\linewidth}\normalsize\noindent Sign-out and idle expiry have the same visible effect of returning the user to sign-in. Verification must also check that an ended session cannot reuse protected actions. The browser lock has a separate grace period. Unlocking requires renewed authentication.\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-sequence-03-study-intake-and-quality-validation.png}
+    \caption{Study intake and quality validation.}\label{fig:seq-supp-03}
+    \par\vspace{\ReportGap}\begin{minipage}{\linewidth}\normalsize\noindent Sequence completeness and image quality determine whether a study enters the automated queue. Validation failures retain a reason that operations can reconcile with the submission. A failed sequence check preserves its quarantine reason. L2 verifies that no task is claimed for the rejected input.\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-sequence-05-open-assigned-case-and-review-ai-output.png}
+    \caption{Open assigned case and review AI output.}\label{fig:seq-supp-05}
+    \par\vspace{\ReportGap}\begin{minipage}{\linewidth}\normalsize\noindent Opening the case depends on assignment. The reader can use the source series while the task is pending and must associate any available overlay with the displayed study. A late overlay can refer to a previously open case. The viewer checks the active study before drawing it.\end{minipage}
+\end{figure}
+
+\DesignLandscapeFigure{assets/diagrams/app-d-sequence-08-view-and-export-signed-off-results.png}{View and export signed-off results.}{fig:seq-supp-08}%
+    {The authorized recipient views the same signed release as the approved mask. The PDF export specification binds the rendered findings to this release. Chapter~\ref{ch:implementation} describes the evaluated endpoint. L4 compares an exported historical version after a correction.}
+
+\DesignLandscapeFigure{assets/diagrams/app-d-sequence-09-clinical-feedback-and-treatment-planning.png}{Clinical feedback and treatment planning.}{fig:seq-supp-09}%
+    {The physician opens the signed report and reviews the associated mask. The service validates the reference before recording the author, time and feedback. UC-14 routes a message to the radiologist. Only a treatment plan under UC-15 changes the case to handled.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-sequence-10-create-consultation-invite-doctors.png}
+    \caption{Create consultation and invite doctors.}\label{fig:seq-supp-10}
+    \par\vspace{\ReportGap}\begin{minipage}{\linewidth}\normalsize\noindent Once a clinician requests a discussion, the assigned chair invites the panel. Under UC-43, an invitee becomes a member only after accepting. TC-14 checks this distinction by comparing lobby access before and after each response. Even after admission, the room token grants no authority to sign a report.\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-sequence-11-contribute-opinions-finalize-consensus.png}
+    \caption{Contribute opinions and finalize consensus.}\label{fig:seq-supp-11}
+    \par\vspace{\ReportGap}\begin{minipage}{\linewidth}\normalsize\noindent Individual contributions remain identifiable when the chair confirms the conclusion. Finalizing minutes does not create a new version of the radiology report. A media disconnect cannot authorize that action. L3 reloads the stored conclusion after reconnection.\end{minipage}
+\end{figure}
+
+\DesignLandscapeFigure{assets/diagrams/app-d-sequence-12-department-dashboard-and-case-details.png}{Department dashboard and case details.}{fig:seq-supp-12}%
+    {Department scope must apply consistently to both counts and case details. Otherwise, an aggregate or drill-down could reveal a case from another department. The filter therefore precedes aggregation. L4 reconciles a count with its permitted records.}
+
+\DesignLandscapeFigure{assets/diagrams/app-d-sequence-13-reassign-case-doctor-directory.png}{Reassign case and doctor directory.}{fig:seq-supp-13}%
+    {Reassignment changes who can act on the working study. Signed findings remain attributable to their original signer. The previous reader may retain an open browser tab. The service checks the current assignment before saving.}
+
+\DesignLandscapeFigure{assets/diagrams/app-d-sequence-14-configure-reviewers-assignment-and-queue-monitoring.png}{Configure reviewers, assignment and queue monitoring.}{fig:seq-supp-14}%
+    {Reviewer and assignment policies govern future routing. Queue monitoring gives department staff a view of work that still requires action. An alert identifies a delayed job. Only an authorized assignment change moves it between readers.}
+
+\DesignLandscapeFigure{assets/diagrams/app-d-sequence-15-monitor-operations-ai-processing-and-audit-events.png}{Monitor operations, AI processing and audit events.}{fig:seq-supp-15}%
+    {Operational metrics point to affected jobs, and retained events support reconstruction of what happened. A dashboard status alone does not establish that fallback was executed. The attempt record supplies the actual outcome. L2 traces the transition to manual review.}
+
+\DesignLandscapeFigure{assets/diagrams/app-d-sequence-16-user-accounts-and-hrm-synchronization.png}{User accounts and HRM synchronization.}{fig:seq-supp-16}%
+    {HRM synchronization describes the personnel directory feed. Role assignment and access checks still apply to imported or updated accounts. An import failure preserves the last accepted mapping. L4 checks the audit entry for the affected account.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-sequence-17-model-lifecycle-versions-import-and-deployment.png}
+    \caption{Model lifecycle versions, import and deployment.}\label{fig:seq-supp-17}
+    \par\vspace{\ReportGap}\begin{minipage}{\linewidth}\normalsize\noindent Import registers a candidate. The IT administrator can enable it only after a successful readiness check. A failed check preserves the current dispatch state. L4 verifies the version recorded on the next task and on a historical report.\end{minipage}
+\end{figure}
+
+\DesignLandscapeFigure{assets/diagrams/app-d-sequence-18-infrastructure-quarantine-and-backup.png}{Infrastructure, quarantine and backup.}{fig:seq-supp-18}%
+    {Recovery must restore linked clinical rows and artifacts together. A quarantine event preserves the cause of a rejected transfer independently of backup status. Restoration checks the stored digest against each object. L4 then reopens the signed version.}
+
+\clearpage
+
+\section{Class diagrams}\label{sec:class-modules}
+
+Figures~\ref{fig:class-supp-01}, \ref{fig:class-supp-02}, \ref{fig:class-supp-03}, and~\ref{fig:class-supp-04} cover identity, intake, inference, and mask review. Figures~\ref{fig:class-supp-05}, \ref{fig:class-supp-06}, \ref{fig:class-supp-07}, and~\ref{fig:class-supp-08} cover reporting, consultation, assignment, and operations. Figure~\ref{fig:class-model} summarizes the review-to-release relationships in the main chapter.
+
+\DesignLandscapeFigure{assets/diagrams/app-d-class-01-identity-access.png}{Identity and access.}{fig:class-supp-01}%
+    {Role membership governs the actions a user may request. Study assignment separately determines whether that actor may act on a given case. Consultation membership narrows access to the invited room. It grants no authority to sign.}
+
+\DesignLandscapeFigure{assets/diagrams/app-d-class-02-study-intake-imaging.png}{Study intake and imaging.}{fig:class-supp-02}%
+    {A study groups its imaging series. Geometry and object references must stay associated with the individual acquisition used during review or inference. Matching dimensions alone cannot establish spatial correspondence. The intake check also compares orientation and the affine.}
+
+\DesignLandscapeFigure{assets/diagrams/app-d-class-03-ai-models-inference.png}{AI models and inference.}{fig:class-supp-03}%
+    {An inference task identifies the model version responsible for its output. The model lineage can therefore be reviewed separately from the current registry selection. Rollback changes the selection for new tasks. Historical measurements retain their original checkpoint reference.}
+
+\DesignLandscapeFigure{assets/diagrams/app-d-class-04-segmentation-review.png}{Segmentation and review.}{fig:class-supp-04}%
+    {The review workspace saves a revision against its parent mask. Measurements and suggestions follow the revised evidence, so both the contour and its derived findings can be traced through a review. A conflicting save must preserve the accepted child. L3 reopens the study to verify the displayed measurements.}
+
+\DesignLandscapeFigure{assets/diagrams/app-d-class-05-reporting-clinical-care.png}{Reporting and clinical care.}{fig:class-supp-05}%
+    {A signed report points to the evidence approved at release. A treatment plan or later comment adds to the clinical record without changing that evidence. A correction adds a release identifier. Existing follow-up records retain their earlier references.}
+
+\DesignLandscapeFigure{assets/diagrams/app-d-class-06-consultation-consensus.png}{Consultation and consensus.}{fig:class-supp-06}%
+    {Consultation membership determines participation. The conclusion and individual contributions remain attributable within the same consultation record. The chair confirms the conclusion separately. Ending a media session cannot create that confirmation.}
+
+\DesignLandscapeFigure{assets/diagrams/app-d-class-07-assignment-worklists.png}{Assignment and worklists.}{fig:class-supp-07}%
+    {The assigned reader and the ordering clinician have different responsibilities. A reassignment should change the worklist without changing the ordering relationship. The service checks those responsibilities before returning a worklist. L4 tests reassignment with both sessions open.}
+
+\DesignLandscapeFigure{assets/diagrams/app-d-class-08-operations-integration.png}{Operations and integration.}{fig:class-supp-08}%
+    {Audit and quarantine records retain operational events. Recovery procedures must preserve the clinical state and artifact linkage that those events reference. A restored database can point to missing objects. L4 checks the references before clinical access resumes.}
+
+\clearpage
+
+\section{Role-specific sitemaps}\label{sec:role-maps}
+
+Figures~\ref{fig:design-sitemap-1}, \ref{fig:design-sitemap-2}, \ref{fig:design-sitemap-3}, and~\ref{fig:design-sitemap-5} detail the role navigation introduced in Figure~\ref{fig:sitemap-design}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-hod-sitemap.png}
+    \caption{Head of department sitemap.}\label{fig:design-sitemap-1}
+    \par\vspace{\ReportGap}\begin{minipage}{\linewidth}\normalsize\noindent The department view groups oversight, reviewer configuration, and escalations. Its routes use departmental scope before showing individual studies. A count can include only eligible studies. The detail view must apply the same department restriction.\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-it-administrator-sitemap.png}
+    \caption{IT administrator sitemap.}\label{fig:design-sitemap-2}
+    \par\vspace{\ReportGap}\begin{minipage}{\linewidth}\normalsize\noindent The operations workspace links staff accounts, quarantine, audit, and the model registry. Access to these controls does not confer clinical signing permissions. Task references support incident review without copying images. Access to clinical text requires separate authorization.\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-radiologist-sitemap.png}
+    \caption{Radiologist sitemap.}\label{fig:design-sitemap-3}
+    \par\vspace{\ReportGap}\begin{minipage}{\linewidth}\normalsize\noindent The worklist is the entry point for assigned studies. Review tools act on the open study and its working mask, while signed reports retain their release state. A saved change gives the contour a new revision. L3 checks that its measurements follow that revision.\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-stroke-physician-sitemap.png}
+    \caption{Stroke physician sitemap.}\label{fig:design-sitemap-5}
+    \par\vspace{\ReportGap}\begin{minipage}{\linewidth}\normalsize\noindent The dashboard corresponds to \emph{Home} in the interface design. The worklist distinguishes pending studies from signed results. Sending feedback leaves the case open for follow-up. Recording a treatment plan marks it as handled.\end{minipage}
+\end{figure}

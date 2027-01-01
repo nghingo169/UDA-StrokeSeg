@@ -1,4 +1,8 @@
 {
   "npm.packageManager": "npm",
+  "terminal.integrated.env.windows": {
+    "POWERSHELL_TELEMETRY_OPTOUT": "1",
+    "DO_NOT_TRACK": "1"
+  },
   "python.terminal.useEnvFile": true
 }

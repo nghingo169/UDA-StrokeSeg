@@ -1,0 +1,641 @@
+This appendix contains 42 of the 44 use cases and supplements the representative specifications in Tables~\ref{tab:uc-mask-design} and~\ref{tab:uc-18}. These flows specify required behavior. Chapter~\ref{ch:implementation} identifies the functions verified during Phase~1.
+
+\section{Authentication}
+Tables~\ref{tab:uc-01} and~\ref{tab:uc-02} define session entry and termination. A valid sign-in establishes the account context that subsequent requests must check.
+
+\UseCaseTable[\label{tab:uc-01}]
+{UC-01 --- Log in}
+{All users.}
+{The user signs in to the system.}
+{The account has been synchronized from HRM and has a role.}
+{A session is open.}
+{\begin{enumerate}
+    \item The user enters a username and password.
+    \item The system verifies them and opens the home page of the user's role.
+\end{enumerate}}
+{\textbf{2a.} Wrong credentials: the system shows a generic error.\par
+\textbf{2b.} Inactive account or no role: login is denied with the same generic error.\par
+\textbf{*.} The baseline browser locks after 15 idle minutes outside active critical reading. L4 tests the configurable server expiry policy separately (FR-11).}
+{Checking the same error response across the failed login paths helps prevent account enumeration. The audit log distinguishes the causes internally. Only authorized staff can inspect that detail. L4 compares the visible responses for all denied accounts.}
+
+\UseCaseTable[\label{tab:uc-02}]
+{UC-02 --- Log out}
+{All users.}
+{The user ends their session.}
+{The user is logged in (UC-01).}
+{The session is closed.}
+{\begin{enumerate}
+    \item The user selects \emph{Log out}.
+    \item The system closes the session and returns to the login page.
+\end{enumerate}}
+{\textbf{1a.} Unsaved changes: the system asks for confirmation.}
+{Verification needs to cover the token after sign-out as well as the removal of protected data from the workspace. A cached view may outlive its session. The browser must clear the selected case. L4 also attempts retrieval with the previous session credential.}
+
+\section{Radiologist workflow}
+Tables~\ref{tab:uc-03} and~\ref{tab:uc-04} identify the assigned case. Tables~\ref{tab:uc-05} and~\ref{tab:uc-06} govern image display and inspection of the prediction. The reader can record feedback and findings separately (Tables~\ref{tab:uc-08} and~\ref{tab:uc-09}). Table~\ref{tab:uc-signoff-design} specifies which evidence the reader signs.
+
+\UseCaseTable[\label{tab:uc-03}]
+{UC-03 --- View assigned worklist}
+{Radiologist.}
+{The radiologist sees the studies assigned to them.}
+{The user has the Radiologist role.}
+{None.}
+{\begin{enumerate}
+    \item The radiologist opens the worklist.
+    \item The system lists the assigned studies with their status, QC status, AI status, and waiting time, and shows feedback from stroke physicians (UC-14).
+    \item The radiologist opens a study (UC-04).
+\end{enumerate}}
+{\textbf{2a.} No studies: the list is empty.\par
+\textbf{2b.} A study failed validation or processing: it is listed as \emph{failed} with its reason.}
+{The list query must apply assignment before ordering cases or computing worklist counts. Otherwise, the count can reveal another reader's caseload. A change of assignment affects the next query. L4 compares worklists for two readers before and after reassignment.}
+
+\UseCaseTable[\label{tab:uc-04}]
+{UC-04 --- Review a study}
+{Radiologist.}
+{The radiologist opens one study from the worklist to read it.}
+{The study is assigned to the radiologist.}
+{If the study was not signed off, its status is unchanged (\emph{awaiting review} or \emph{failed}).}
+{\begin{enumerate}
+    \item The radiologist selects a study in the worklist (UC-03).
+    \item The system shows the clinical context and the QC results.
+    \item The system shows the DWI, ADC, and FLAIR images.
+    \item The radiologist reads the study.
+\end{enumerate}}
+{\textbf{1a.} The study is signed off: it opens read-only; only UC-05, UC-06, and UC-16 are available.\par
+\textbf{2a.} The study failed validation or processing: the system shows a warning with the failure reason, including any failed QC check, and the study is read without AI. The radiologist decides whether to sign it off (UC-10) or to leave it unsigned until a corrected study is re-sent from PACS as a new case.}
+{Opening the source images and acquiring an AI result are independent checks. The reader may continue with readable images while the result is unavailable. The worklist retains the failure reason. L2 checks that a failed task cannot supply a zero measurement.}
+
+\UseCaseTable[\label{tab:uc-05}]
+{UC-05 --- Adjust image display}
+{Radiologist.}
+{The radiologist changes how the images are shown.}
+{The study is open (UC-04).}
+{None. Display settings are not saved with the study.}
+{\begin{enumerate}
+    \item The radiologist switches sequence, scrolls slices, zooms, pans, or changes window/level.
+    \item The system updates the view.
+\end{enumerate}}
+{\textbf{1a.} The radiologist resets the view to the default.}
+{Window and slice changes affect the display state. They do not create revisions of the underlying imaging data. This separation keeps display adjustments out of the mask history. L3 compares the revision identifier before and after navigation.}
+
+\UseCaseTable[\label{tab:uc-06}]
+{UC-06 --- View AI segmentation result}
+{Radiologist.}
+{The radiologist views the AI mask and measurements to evaluate them.}
+{The study is open (UC-04).}
+{None.}
+{\begin{enumerate}
+    \item The radiologist turns on the AI result.
+    \item The system overlays the AI mask on the images.
+    \item The system shows the lesion measurements and the model and mask versions.
+    \item The system shows the suggested impression as an editable draft.
+    \item The system states that the AI output is decision-support information and not an autonomous clinical diagnosis or treatment recommendation.
+\end{enumerate}}
+{\textbf{2a.} No AI result (AI disabled, validation failed, or processing failed): the system says so and the study is read without AI.}
+{The overlay and measurements need a common mask reference to avoid showing values from a superseded version. A save can change the measured volume. The old value must disappear during recalculation. L3 checks the displayed pair after reopening.}
+
+\UseCaseTable[\label{tab:uc-08}]
+{UC-08 --- Report an AI issue}
+{Radiologist.}
+{The radiologist reports a problem with the AI result.}
+{The AI result is shown (UC-06).}
+{The feedback is saved and visible to the IT administrator (UC-31).}
+{\begin{enumerate}
+    \item The radiologist selects the AI issue action for the displayed prediction.
+    \item The radiologist describes the problem.
+    \item The system saves the feedback.
+\end{enumerate}}
+{\textbf{2a.} Empty feedback: it is rejected.}
+{Feedback describes the reader's assessment of the AI output and leaves report release under the separate sign-off workflow. The assessment refers to a specific prediction. It preserves the initial contour for comparison. Model training requires a separate authorized dataset.}
+
+\UseCaseTable[\label{tab:uc-09}]
+{UC-09 --- Write findings}
+{Radiologist.}
+{The radiologist records the clinical findings and the impression of the study.}
+{The study is open (UC-04).}
+{The findings and the impression are saved as a draft.}
+{\begin{enumerate}
+    \item The radiologist types the findings.
+    \item The radiologist keeps, rewords, or rewrites the suggested impression.
+    \item The system saves the draft.
+\end{enumerate}}
+{\textbf{1a.} Images not readable: the radiologist states this in the impression.\par
+\textbf{2a.} No suggestion exists: the radiologist writes the impression.}
+{Persistence of clinician-authored text matters when a later mask revision triggers a new suggestion. A refreshed suggestion can change the measured volume. Replacing the entire note would erase the reader's interpretation. L3 checks both the updated measurement and the retained text.}
+
+\UseCaseTable[\label{tab:uc-signoff-design}]
+{UC-10 --- Sign off the report}
+{Radiologist.}
+{The radiologist confirms the findings and releases the result.}
+{The study is open (UC-04).}
+{The study is \emph{signed off} and locked; any failure reason is retained; the result is available to the stroke physician.}
+{\begin{enumerate}
+    \item The radiologist selects \emph{Sign off}.
+    \item The radiologist confirms the impression.
+    \item The radiologist re-enters the password.
+    \item The system locks the mask and the report.
+    \item The system derives the disposition and the edit level and creates a feedback record with the original AI mask, the final mask, the disposition, the adjustments with their reasons where given, the Dice similarity coefficient between the two masks (defined as 1 when both are empty), the suggested text, the final text, and the edit level.
+\end{enumerate}}
+{\textbf{1a.} No impression, a failed recalculation (UC-07), or a superseded mask revision: sign-off is rejected.\par
+\textbf{1b.} If inference fails but the source images remain readable, the radiologist may complete a manual review under 2b. Unusable source images require reconciliation before sign-off.\par
+\textbf{2a.} The radiologist marks the AI result as \emph{not used} (a reason is optional) or has never turned it on: the disposition is \emph{not used} and the edit level is \emph{not applicable}.\par
+\textbf{2b.} No AI result exists: the disposition is recorded as \emph{no AI result}, the edit level is \emph{not applicable}, and the mask and Dice-coefficient fields of the feedback record are left empty.\par
+\textbf{3a.} Wrong password: sign-off is rejected.}
+{Table~\ref{tab:uc-signoff-design} binds the impression, signer and reviewed evidence to a single release. The password check confirms identity at the time of signing. If automated processing fails, the reader may sign a manual interpretation from readable source images. The record distinguishes absent AI evidence from an empty predicted mask. A subsequent correction creates a linked version, so retrieval under L4 can reproduce the findings originally available to the physician.}
+
+\section{Stroke physician workflow}
+The physician follows a patient from the worklist to the released result (Tables~\ref{tab:uc-11} and~\ref{tab:uc-12}). Tables~\ref{tab:uc-13}, \ref{tab:uc-14} and~\ref{tab:uc-15} distinguish private comments, feedback to the reader and the treatment record.
+
+\UseCaseTable[\label{tab:uc-11}]
+{UC-11 --- View patient worklist}
+{Stroke physician.}
+{The physician follows the patients they ordered MRI for.}
+{The user has the Stroke physician role.}
+{None.}
+{\begin{enumerate}
+    \item From \emph{Home}, the physician opens \emph{Patient worklist}.
+    \item The system lists the studies, grouped by patient, with the status of each study: awaiting reading, result available, or handled.
+    \item The physician selects a study and opens the signed-off result (UC-12).
+\end{enumerate}}
+{\textbf{3a.} The case is not signed off: the system shows only the original DWI, ADC, and FLAIR series, without AI data, findings, or impression.}
+{Pre-release study visibility grants a different set of data from access to a signed result. The ordering physician can inspect source images. Release adds access to the approved interpretation. L4 checks both responses for the same study.}
+
+\UseCaseTable[\label{tab:uc-12}]
+{UC-12 --- View a signed-off result}
+{Stroke physician.}
+{The physician reads the final result.}
+{The study is signed off.}
+{None.}
+{\begin{enumerate}
+    \item The physician selects a signed-off study in the worklist (UC-11).
+    \item The system shows the images with the mask.
+    \item The system shows the measurements, the radiologist's findings, when written, and the impression.
+    \item The system states that the AI output is decision-support information and not an autonomous clinical diagnosis or treatment recommendation.
+\end{enumerate}}
+{\textbf{2a.} There is no AI result, or it was not used: no AI data are shown.}
+{The mask and findings must come from the same report version when the physician opens an older release. The latest working mask may differ. The request therefore identifies the release explicitly. L4 repeats retrieval after a correction.}
+
+\UseCaseTable[\label{tab:uc-13}]
+{UC-13 --- Add a comment}
+{Stroke physician.}
+{The physician adds a free-text note to the result.}
+{The result is open (UC-12).}
+{The comment is saved with the result and shown only to its author.}
+{\begin{enumerate}
+    \item The physician writes a comment.
+    \item The system saves it with the time and author and shows it only to that physician.
+\end{enumerate}}
+{\textbf{1a.} Empty comment: it is rejected.}
+{A private comment should remain distinguishable from feedback intentionally routed to the assigned reader. The recipient determines the permitted audience. A private entry stays in the author's view. A separate feedback action identifies the intended reader.}
+
+\UseCaseTable[\label{tab:uc-14}]
+{UC-14 --- Send feedback to the radiologist}
+{Stroke physician.}
+{The physician sends free-text feedback on the result to the radiologist.}
+{The result is open (UC-12).}
+{The feedback is saved and shown to the radiologist (UC-03).}
+{\begin{enumerate}
+    \item The physician enters a message under \emph{Feedback to the radiologist} and selects \emph{Send feedback}.
+    \item The system verifies the signed result and mask reference, then records the message, author and time.
+    \item The system confirms submission and delivers the message to the reader's worklist (UC-03).
+\end{enumerate}}
+{\textbf{1a.} An empty message cannot be sent.\par\textbf{2a.} If the release or reference is invalid, the system declines submission.}
+{UC-14 addresses the radiologist. UC-08 reports an AI issue to IT. The Phase~1 service saves feedback at study level. L3 must verify delivery against the selected release and confirm that the private comment stays with its author.}
+
+\UseCaseTable[\label{tab:uc-15}]
+{UC-15 --- Record clinical assessment and treatment plan}
+{Stroke physician.}
+{The physician records the assessment and the treatment plan.}
+{The result is open (UC-12).}
+{The record is saved. The study is \emph{handled} only if a treatment plan was recorded.}
+{\begin{enumerate}
+    \item The physician enters the clinical assessment.
+    \item The physician enters the treatment plan.
+    \item The system saves the record.
+\end{enumerate}}
+{\textbf{2a.} No treatment plan: the record is saved, but the study retains its previous handling state.}
+{The care record should preserve the report version used for the physician's assessment. A later correction can change the interpretation. Retaining the earlier link explains the original decision. The treatment entry has its own author and date.}
+
+\section{Reporting and consultation}
+Table~\ref{tab:uc-16} covers export of a released record. Tables~\ref{tab:uc-17}, \ref{tab:uc-18} and~\ref{tab:uc-19} define session discovery, creation and inspection. Invitations, opinions and the final decision have distinct permissions (Tables~\ref{tab:uc-20}, \ref{tab:uc-21} and~\ref{tab:uc-22}).
+
+\UseCaseTable[\label{tab:uc-16}]
+{UC-16 --- Export a report}
+{Radiologist; Stroke physician.}
+{The user downloads the signed report as a PDF.}
+{The study is signed off. Radiologist: they signed it (UC-10). Stroke physician: they ordered it (UC-11).}
+{A PDF is generated.}
+{\begin{enumerate}
+    \item The user selects \emph{Export PDF}.
+    \item The system generates the PDF.
+\end{enumerate}}
+{\textbf{1a.} The study is not signed off: export is not available.}
+{PDF generation remains incomplete. The endpoint returns HTTP status 501 without a file. L4 requires a download whose signer, findings and mask revision match the selected release. A denied request must disclose no document.}
+
+\UseCaseTable[\label{tab:uc-17}]
+{UC-17 --- View consultation sessions}
+{Radiologist; Stroke physician.}
+{The doctor sees the consultation sessions they created or were invited to.}
+{The user has the Radiologist or Stroke physician role.}
+{None.}
+{\begin{enumerate}
+    \item The doctor opens the consultation list.
+    \item The system lists the sessions with the case, chair, form, status, and scheduled time.
+    \item The doctor opens a session (UC-19) or creates one (UC-18).
+\end{enumerate}}
+{\textbf{2a.} No sessions: the list is empty.}
+{Room lists must follow membership without granting unrelated study access. A participant may belong to only one of several rooms. The list filters by membership first. L4 checks direct access using an unrelated room identifier.}
+
+\UseCaseTable[\label{tab:uc-19}]
+{UC-19 --- View consultation details}
+{Radiologist; Stroke physician.}
+{A member opens one session to see the case and the discussion.}
+{The user is a session member.}
+{None.}
+{\begin{enumerate}
+    \item The member selects a session in the list (UC-17).
+    \item The system shows the case summary (patient identification, admission time, department, room and bed, diagnosis, and current condition), the case images, the members, the opinions, and the status.
+\end{enumerate}}
+{\textbf{2a.} The session is finalized: it is shown read-only with the conclusion, the chair, the secretary, and the members with their units.}
+{The consultation details rely on the caller's role in the room. Study ownership elsewhere does not imply room membership. An invitation applies to a particular session. L4 verifies that it cannot authorize a different room.}
+
+\UseCaseTable[\label{tab:uc-20}]
+{UC-20 --- Invite doctors to a consultation}
+{Radiologist; Stroke physician (session chair only).}
+{The chair invites eligible clinicians to discuss the study.}
+{The session is open (UC-19).}
+{Each recipient receives a pending invitation. Membership requires acceptance under UC-43.}
+{\begin{enumerate}
+    \item The chair selects \emph{Invite}.
+    \item The chair selects one or more doctors of the hospital.
+    \item The system checks eligibility, records each invitation and notifies the recipient.
+\end{enumerate}}
+{\textbf{2a.} A stroke physician is selected and the case is not signed off: the invitation is rejected.\par
+\textbf{2b.} The doctor is already a member: no change.\par
+\textbf{2c.} A participant from another unit is added by name and unit and receives no access to the system.\par
+\textbf{3a.} The chair designates a secretary: one member is recorded as secretary.}
+{Recording a participant from another unit is distinct from provisioning a system account or access to a study. The service checks the recipient's identity and records the response. A pending or declined invitation grants no lobby access. A room token must remain restricted to the authorized consultation.}
+
+\UseCaseTable[\label{tab:uc-21}]
+{UC-21 --- Contribute an opinion}
+{Radiologist; Stroke physician.}
+{A member gives their opinion on the case.}
+{The session is open (UC-19) and the user is a member.}
+{The opinion is saved and visible to all members.}
+{\begin{enumerate}
+    \item The member reviews the images and the other opinions.
+    \item The member writes and submits an opinion.
+    \item The system saves it.
+\end{enumerate}}
+{\textbf{2a.} Empty opinion: it is rejected.\par
+\textbf{2b.} A participant is from another unit: the chair or secretary enters the opinion for that participant.\par
+\textbf{3a.} The session is finalized: no opinion can be added.}
+{The persisted opinion provides an attribution record even if the participant reconnects to the room. A reconnect can repeat the last screen update. The service record resolves the author's identity. L3 compares the displayed opinion with the saved entry.}
+
+\UseCaseTable[\label{tab:uc-22}]
+{UC-22 --- Finalize the consensus}
+{Radiologist; Stroke physician (session chair only).}
+{The chair records the conclusion and closes the session.}
+{The session is open (UC-19).}
+{The consensus is saved and the session is closed.}
+{\begin{enumerate}
+    \item The chair enters the conclusion.
+    \item The system saves it and closes the session.
+\end{enumerate}}
+{\textbf{1a.} Empty conclusion: it is rejected.}
+{Consultation completion preserves the chair's conclusion without reopening the signed radiology report. Ending a call alone cannot confirm agreement. The chair approves the conclusion separately. L3 checks the saved decision after all participants leave.}
+
+\section{Department operations}
+Tables~\ref{tab:uc-23}, \ref{tab:uc-24} and~\ref{tab:uc-25} narrow the department view to a single study. Reassignment in Table~\ref{tab:uc-26} depends on reviewer eligibility. Tables~\ref{tab:uc-27}, \ref{tab:uc-28} and~\ref{tab:uc-29} cover the directory, individual records and assignment policy.
+
+\UseCaseTable[\label{tab:uc-23}]
+{UC-23 --- View department dashboard}
+{Head of Department.}
+{The Head of Department sees the overall activity of the department.}
+{The user has the Head of Department role.}
+{None.}
+{\begin{enumerate}
+    \item The Head of Department opens the dashboard.
+    \item The Head of Department selects a period.
+    \item The system shows the number of cases, MRI studies per staff member, turnaround time, and cases per service for that period.
+\end{enumerate}}
+{\textbf{3a.} No data in the period: zero values are shown.}
+{Department counts and individual study results require the same department scope. Otherwise, a summary could reveal studies hidden from the list. The same filter applies before aggregation. L4 compares each count with its eligible cases.}
+
+\UseCaseTable[\label{tab:uc-24}]
+{UC-24 --- View department case list}
+{Head of Department.}
+{The Head of Department follows all cases in the department.}
+{The user has the Head of Department role.}
+{None.}
+{\begin{enumerate}
+    \item The Head of Department opens the case list.
+    \item The system lists the cases with their status, assigned radiologist, and waiting time, and highlights overdue cases.
+    \item The Head of Department opens a case (UC-25) or reassigns it (UC-26).
+\end{enumerate}}
+{\textbf{2a.} No cases: the list is empty.}
+{Filtering and sorting the departmental list must respect the eligible studies before applying pagination. Sorting can change the visible order. It must preserve the set of permitted cases. L4 checks the first and last pages under each filter.}
+
+\UseCaseTable[\label{tab:uc-25}]
+{UC-25 --- View case details}
+{Head of Department.}
+{The Head of Department views one case read-only to follow its progress.}
+{The case list is open (UC-24).}
+{None.}
+{\begin{enumerate}
+    \item The Head of Department selects a case.
+    \item The system shows only the patient and study information, the assigned radiologist, the status, and the time of each step.
+\end{enumerate}}
+{\textbf{2a.} The case is overdue: the system shows how long it has exceeded the escalation threshold (UC-29).}
+{Access to a departmental case view supports oversight. It does not grant the right to revise the mask or sign the report. The assigned radiologist retains those actions. L4 tests that restriction through direct API requests.}
+
+\UseCaseTable[\label{tab:uc-26}]
+{UC-26 --- Reassign a case}
+{Head of Department.}
+{The Head of Department moves a case to another radiologist, for example when it is overdue or the radiologist is absent.}
+{The case list is open (UC-24) and the case is not signed off.}
+{The case is assigned to the new radiologist and appears in their worklist (UC-03); the change is logged.}
+{\begin{enumerate}
+    \item The Head of Department selects \emph{Reassign} on a case.
+    \item The system lists the available radiologists with their current workload.
+    \item The Head of Department selects a radiologist and enters a reason.
+    \item The system reassigns the case and notifies both radiologists.
+\end{enumerate}}
+{\textbf{1a.} The case is signed off: reassignment is not available.\par
+\textbf{3a.} No reason: it is rejected.\par
+\textbf{4a.} The previous radiologist has saved draft findings or mask revisions: they stay with the case.}
+{The reassignment event provides the history needed to explain why the study later appears in a different worklist. The previous reader loses authority to save a new edit. The receiving reader inherits the accepted revision. L3 checks a save attempted from the earlier session.}
+
+\UseCaseTable[\label{tab:uc-27}]
+{UC-27 --- View doctor list}
+{Head of Department.}
+{The Head of Department sees the doctors of the department.}
+{The user has the Head of Department role.}
+{None.}
+{\begin{enumerate}
+    \item The Head of Department opens the doctor list.
+    \item The system lists the doctors with their role, specialty, and current workload.
+    \item The Head of Department opens a doctor (UC-28) or the assignment policy (UC-29).
+\end{enumerate}}
+{\textbf{2a.} No doctors: the list is empty.}
+{The staff list is scoped for case assignment and should expose only fields needed for that use. A staff record can support routing without exposing study content. Availability and assignment remain distinct. The department scope applies to both search and selection.}
+
+\UseCaseTable[\label{tab:uc-28}]
+{UC-28 --- View doctor details}
+{Head of Department.}
+{The Head of Department views the information and workload of one doctor.}
+{The doctor list is open (UC-27).}
+{None.}
+{\begin{enumerate}
+    \item The Head of Department selects a doctor.
+    \item The system shows the profile, assigned cases, and turnaround time.
+\end{enumerate}}
+{None.}
+{Doctor details support an assignment decision. Editing the account belongs to system administration. The same distinction applies during reassignment. L4 verifies that routing permissions cannot modify credentials.}
+
+\UseCaseTable[\label{tab:uc-29}]
+{UC-29 --- Configure assignment policy}
+{Head of Department.}
+{The Head of Department sets how studies are assigned to doctors and when overdue studies are escalated.}
+{The doctor list is open (UC-27).}
+{The new policy is active.}
+{\begin{enumerate}
+    \item The system shows the current assignment method and escalation threshold.
+    \item The Head of Department selects the assignment method.
+    \item The Head of Department sets the escalation threshold.
+    \item The system validates and saves the policy.
+\end{enumerate}}
+{\textbf{4a.} Invalid policy: it is rejected and the old one stays active.}
+{An assignment policy affects routing decisions. It does not transfer authority over reports that have already been signed. The effective policy determines which new cases are eligible. An existing assignment changes through a recorded reassignment.}
+
+\section{System administration}
+Tables~\ref{tab:uc-30}, \ref{tab:uc-31} and~\ref{tab:uc-32} separate service health, inference status and user activity. Tables~\ref{tab:uc-33}, \ref{tab:uc-34} and~\ref{tab:uc-35} define account inspection and synchronization. Administrators inspect the registry and a specific version (Tables~\ref{tab:uc-36} and~\ref{tab:uc-37}) before import, activation or deactivation (Tables~\ref{tab:uc-38}, \ref{tab:uc-39} and~\ref{tab:uc-40}).
+
+\UseCaseTable[\label{tab:uc-30}]
+{UC-30 --- Monitor system performance}
+{IT administrator.}
+{The administrator checks the health of the servers and services.}
+{The user has the IT administrator role.}
+{None.}
+{\begin{enumerate}
+    \item The administrator opens the performance page.
+    \item The system shows resource use, service status, and response times.
+\end{enumerate}}
+{\textbf{2a.} A value over its threshold raises an alert.}
+{The operations view supports triage. Acceptance requires timed runs and recorded failures in the specified environment. Task counts alone cannot explain a delay. L2 compares receipt, claim and completion times for the affected study.}
+
+\UseCaseTable[\label{tab:uc-31}]
+{UC-31 --- Monitor the AI service}
+{IT administrator.}
+{The administrator follows the AI processing and the problems reported on it.}
+{The user has the IT administrator role.}
+{None.}
+{\begin{enumerate}
+    \item The administrator opens the AI service page.
+    \item The system shows the active model version, the processing queue, failed jobs, and radiologist feedback (UC-08), without showing patient images.
+    \item The system shows aggregate suggestion statistics by edit level, template version, and model version.
+\end{enumerate}}
+{\textbf{2a.} A job exceeds 180 seconds: the system raises an alert.\par
+\textbf{2b.} A job has failed: the administrator records its cause.}
+{A failed task and a completed empty result require different operational responses. Failure preserves the cause and routes the case to manual review. An empty result retains a measurable volume of zero. L2 exercises both paths.}
+
+\UseCaseTable[\label{tab:uc-32}]
+{UC-32 --- View user activity log}
+{IT administrator.}
+{The administrator reviews the audit log.}
+{The user has the IT administrator role.}
+{None.}
+{\begin{enumerate}
+    \item The administrator opens the audit log.
+    \item The system lists the events with their time, user, and action.
+    \item The administrator filters by user, event, or time.
+\end{enumerate}}
+{\textbf{3a.} No match: the list is empty.\par
+\textbf{3b.} The administrator opens the history of a case: the system shows it read-only.}
+{The audit record should correlate events without carrying image content in routine logs. An opaque study reference links related actions. Actor and time identify the transition. L4 checks access to the log separately from access to images.}
+
+\UseCaseTable[\label{tab:uc-33}]
+{UC-33 --- View user account list}
+{IT administrator.}
+{The administrator sees all user accounts.}
+{The user has the IT administrator role.}
+{None.}
+{\begin{enumerate}
+    \item The administrator opens the account list.
+    \item The system lists the accounts with their role, status, and last synchronization, and highlights accounts without a role.
+    \item The administrator opens an account (UC-35) or synchronizes (UC-34).
+\end{enumerate}}
+{None.}
+{Listing users supports administration. A displayed account is still subject to its active status and assigned roles when it signs in. Directory synchronization can change those permissions. L4 checks a disabled account after import.}
+
+\UseCaseTable[\label{tab:uc-34}]
+{UC-34 --- Synchronize accounts from HRM}
+{IT administrator.}
+{The system updates accounts and roles from HRM. It also runs automatically on a schedule.}
+{The HRM connection is configured.}
+{Accounts and roles match HRM.}
+{\begin{enumerate}
+    \item The administrator selects \emph{Synchronize} in the account list (UC-33).
+    \item The system creates, updates, or deactivates accounts.
+    \item The system sets each role from the job title.
+    \item The system shows a summary of the changes.
+\end{enumerate}}
+{\textbf{2a.} HRM is unavailable: nothing changes.\par
+\textbf{2b.} An employee has left: the account is deactivated.\par
+\textbf{3a.} Unknown job title: the account gets no role.}
+{The HRM synchronization service reconciles personnel records and retains a trace of its changes. The acceptance test reconciles imported identities with the directory and checks role assignments. A failed import must preserve the last accepted mapping. The operator can then investigate the recorded cause.}
+
+\UseCaseTable[\label{tab:uc-35}]
+{UC-35 --- View account details}
+{IT administrator.}
+{The administrator views one account.}
+{The account list is open (UC-33).}
+{None.}
+{\begin{enumerate}
+    \item The administrator selects an account.
+    \item The system shows the HRM data, role, status, and recent activity.
+\end{enumerate}}
+{None.}
+{Account details identify the role grants relevant to access without exposing credential material. The operator can inspect a role without reading the password hash. Clinical access requires a separate decision. L4 checks both restrictions.}
+
+\UseCaseTable[\label{tab:uc-36}]
+{UC-36 --- View model versions}
+{IT administrator.}
+{The administrator sees all registered model versions.}
+{The user has the IT administrator role.}
+{None.}
+{\begin{enumerate}
+    \item The administrator opens the model version list.
+    \item The system lists the versions with their status (active or inactive) and import date.
+    \item The administrator opens a version (UC-37) or imports one (UC-38).
+\end{enumerate}}
+{\textbf{2a.} No versions: the list is empty and the AI service is off.}
+{Registry visibility and eligibility for inference are separate conditions. A version can be listed before activation. The readiness check identifies the eligible digest. Dispatch must resolve that same digest.}
+
+\UseCaseTable[\label{tab:uc-37}]
+{UC-37 --- View model version details}
+{IT administrator.}
+{The administrator views one model version.}
+{The version list is open (UC-36).}
+{None.}
+{\begin{enumerate}
+    \item The administrator selects a version.
+    \item The system shows its metadata, validation metrics, and enable/disable history.
+\end{enumerate}}
+{None.}
+{The version detail is the place to reconcile lineage and checkpoint identity before an activation decision. A version tag alone cannot identify changed weights. The recorded digest identifies the package. L4 compares it with the package checked at activation.}
+
+\UseCaseTable[\label{tab:uc-38}]
+{UC-38 --- Import a model version}
+{IT administrator.}
+{The administrator adds a model trained offline.}
+{The version list is open (UC-36).}
+{The version is registered as inactive.}
+{\begin{enumerate}
+    \item The administrator uploads the model package.
+    \item The system checks the package and registers the version.
+\end{enumerate}}
+{\textbf{2a.} Invalid package: it is rejected.}
+{An imported checkpoint can be inspected before activation. Acceptance requires consistent model identifiers across activation, rollback and historical records. A failed digest check blocks activation. Earlier tasks retain their original evidence.}
+
+\UseCaseTable[\label{tab:uc-39}]
+{UC-39 --- Enable a model version}
+{IT administrator.}
+{The administrator puts a version into service. Enabling an older version is a rollback.}
+{The IT administrator has selected an imported version from the registry (UC-36).}
+{The version is active and the AI service is on.}
+{\begin{enumerate}
+    \item The administrator selects \emph{Enable}.
+    \item The system runs a readiness check on the selected package and inference runtime.
+    \item The system enables the version for new tasks and records the version, administrator and time (FR-76).
+\end{enumerate}}
+{\textbf{2a.} If the readiness check fails, the system reports the reason and preserves the previous dispatch state.}
+{New tasks must use the enabled version selected at dispatch. Prior outputs keep their original version identifiers. Rollback changes the selection for subsequent tasks. L4 reopens a historical report after that change.}
+
+\UseCaseTable[\label{tab:uc-40}]
+{UC-40 --- Disable a model version}
+{IT administrator.}
+{The administrator turns the AI service off.}
+{The active version is selected in the list (UC-36).}
+{The AI service is off; studies are read without AI.}
+{\begin{enumerate}
+    \item The administrator selects \emph{Disable} and enters a reason.
+    \item The system stops AI processing.
+\end{enumerate}}
+{\textbf{1a.} No reason: it is rejected.}
+{Disabling a version affects future queueing and preserves the provenance of earlier results. The worklist retains readable source images. A late completion must respect the accepted revision. L2 checks the transition to manual review.}
+
+\section{Quarantine and backup operations}
+
+The IT administrator investigates a rejected transfer in UC-41 and checks whether stored evidence can be recovered in UC-42. These operations have different success criteria. A corrected study must pass intake validation, whereas a restored study must reproduce its recorded history.
+
+\UseCaseTable[\label{tab:uc-41}]
+{UC-41 --- Reprocess a quarantined study}
+{IT administrator. The intake service performs validation.}
+{Retry a failed transfer after the source of the failure has been addressed (FR-15, FR-16, FR-88 and NFR-01).}
+{The administrator has opened a quarantine entry with a study identifier, a failure reason and the reference to the original transfer.}
+{The original rejection remains traceable. Only a validated attempt can enter the inference queue.}
+{\begin{enumerate}
+\item The administrator reviews the failed check and identifies the affected series without opening patient images.
+\item The sender supplies a corrected series if necessary. The administrator selects the entry and requests reprocessing.
+\item The service records the attempt and repeats the completeness and geometry checks against the same examination.
+\item On success, the service records the resolution and dispatches the eligible study once.
+\end{enumerate}}
+{\textbf{2a.} A duplicate request for an active attempt returns its status without creating a second job.\par
+\textbf{3a.} A failed check retains the quarantine state and records the new reason. No inference task is created.}
+{TC-QC first resubmits an unreadable ADC series, then supplies a valid replacement. The original hash and rejection history must survive both attempts. The job history should show one dispatch for the corrected study.}
+
+\UseCaseTable[\label{tab:uc-42}]
+{UC-42 --- Monitor backups}
+{IT administrator.}
+{Assess the latest backup and determine whether recovery verification is required (FR-79 and NFR-04).}
+{The administrator has access to the operations dashboard and the backup schedule.}
+{The administrator can identify the last successful backup and any unresolved failure. Recovery evidence remains separate from the job status.}
+{\begin{enumerate}
+\item The administrator opens the backup history and checks the last successful completion against the schedule.
+\item The administrator inspects a selected run and checks its status, timestamp and any recorded failure.
+\item For a recovery exercise, the administrator restores the selected backup to an isolated database and object store.
+\item The administrator verifies references, checksums and revision history, then records recovery time and the age of the latest recovered write.
+\end{enumerate}}
+{\textbf{1a.} If no successful run exists, the system indicates that no recovery point is available.\par
+\textbf{2a.} A failed run raises an alert and preserves the previous successful timestamp.\par
+\textbf{4a.} A missing object or checksum mismatch leaves recovery unverified.}
+{TC-RESTORE compares a signed study and a revised draft before and after recovery. The recovery point must be at most 24 hours old, and verified recovery must take at most four hours. A successful backup job alone establishes neither condition.}
+
+\section{Consultation invitations and meeting closure}
+
+UC-43 records the invited clinician's response to an invitation issued under UC-20. UC-44 distinguishes the end of live participation from the chair's confirmation of the conclusion under UC-22.
+
+\UseCaseTable[\label{tab:uc-43}]
+{UC-43 --- Respond to a consultation invitation}
+{Invited clinician.}
+{Accept or decline a pending invitation for a specific consultation (FR-61--66).}
+{The authenticated clinician is the intended recipient. The consultation is open and the invitation is pending.}
+{The service records the response. An accepted invitation permits entry subject to the room access check. A declined invitation grants no access.}
+{\begin{enumerate}
+\item The clinician opens the notification and reviews the consultation details.
+\item The service verifies the recipient, session state and eligibility. An invitation to a stroke physician requires a signed study.
+\item The clinician accepts the invitation. The service records the response and updates the participant list.
+\item The clinician opens the lobby. The service checks membership again before sharing case information.
+\end{enumerate}}
+{\textbf{2a.} A forwarded, withdrawn or expired invitation cannot grant access.\par
+\textbf{3a.} If the clinician declines, the service records the refusal and informs the chair.\par
+\textbf{3b.} Repeating an accepted response creates no duplicate membership.}
+{TC-INVITE compares acceptance and refusal on different invitations. A notification confirms delivery of the request. The membership check determines whether the recipient can open the room and inspect the study.}
+
+\UseCaseTable[\label{tab:uc-44}]
+{UC-44 --- Close a consultation meeting}
+{Consultation chair. Members contribute opinions under UC-21.}
+{End live participation and preserve the chair's decision in the consultation minutes (FR-67--69).}
+{The chair has opened a live meeting or a session awaiting a conclusion. The service retains the member list and submitted opinions.}
+{A finalized consultation is read-only and retains the conclusion, chair, secretary and participants with their units. The radiology report keeps its existing release status.}
+{\begin{enumerate}
+\item The chair reviews the submitted opinions and the participant list.
+\item The chair enters a nonempty conclusion and confirms identity.
+\item The service validates the chair and session state, records the conclusion and closes live participation.
+\item Members reopen the completed minutes in read-only mode.
+\end{enumerate}}
+{\textbf{2a.} Ending the live meeting without a conclusion leaves the session awaiting a decision. The chair may resume at step 1.\par
+\textbf{3a.} The service rejects an empty conclusion or a request from an ordinary member.\par
+\textbf{4a.} An attempt to add an opinion after completion leaves the minutes unchanged.}
+{TC-CLOSE checks that only the chair can finalize the record with a valid conclusion. Leaving a room ends one connection. Ending a live meeting stops participation, while finalization fixes the minutes and prevents subsequent edits.}

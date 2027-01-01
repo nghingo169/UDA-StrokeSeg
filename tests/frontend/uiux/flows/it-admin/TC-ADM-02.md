@@ -1,24 +1,17 @@
-﻿# TC-ADM-02: Quarantine Log Inspection
+# TC-ADM-02 — Xử lý Ca chụp Lỗi Cách ly (Quarantine Log Inspection)
 
-* **Hệ thống:** frontend/uiux
-* **Phân hệ:** flows/it-admin
-* **Ưu tiên:** P0–P1 (xem testing_uiux)
-* **Nguồn:** `notes/UIUX/testing_uiux.md`
+P0 · UC · Not run · [TC-QC](../../../../integration/quarantine/README.md#tc-qc)
 
-## Mục tiêu
-Xác minh: **Quarantine Log Inspection**.
+Kịch bản UI theo testing_uiux.md §3. Dùng tài khoản thử nghiệm tương ứng. Đối chiếu tiêu chí báo cáo ở liên kết trên khi khác cấu hình.
 
-## Tiền điều kiện
-Theo spec gốc trong `testing_uiux.md` cho `TC-ADM-02`.
+* **Mục tiêu:** Kiểm tra kho lưu trữ các ca chụp bị từ chối từ cổng tiếp nhận PACS.
+* **Tiền điều kiện:** PACS gửi một ca chụp thiếu chuỗi xung FLAIR.
+* **Các bước thực hiện:**
+  1. IT Admin truy cập `/admin/telemetry-events/quarantine-logs`.
+  2. Bấm xem chi tiết ca chụp bị cách ly mới nhất.
+* **Kết quả mong đợi:**
+  * Hiển thị mã lỗi `Reason = 'Missing mandatory sequence: FLAIR'`.
+  * Xem được chi tiết siêu dữ liệu DICOM Header và thời điểm nhận file.
+  * Nút `[Yêu cầu KTV Chụp lại]` gửi thông báo phản hồi mã lỗi DICOM `0xC000` về trạm làm việc PACS.
 
-## Các bước
-1. Thực hiện theo kịch bản `TC-ADM-02` trong test plan.
-2. Ghi evidence (screenshot / toast / network nếu có).
-
-## Kết quả mong đợi
-Theo mục *Kết quả mong đợi* của `TC-ADM-02` trong `notes/UIUX/testing_uiux.md`.
-
-## Kết quả chạy
-* **Status:** TODO
-* **Ngày:**
-* **Ghi chú:**
+**Bằng chứng** — Ghi trạng thái trước và sau, ảnh đã che dữ liệu và mã yêu cầu vào [nhật ký](../../../../reports/execution-logs/README.md).

@@ -1,9 +1,11 @@
+import { applyMaskDelta, collectMaskChanges } from "./roomMask";
 import {
   forwardRef,
   useEffect,
   useImperativeHandle,
   useRef,
   useState,
+  type ReactNode,
   type Ref,
 } from "react";
 import {
@@ -22,42 +24,75 @@ import {
 } from "@cornerstonejs/core";
 import {
   addTool,
+  annotation,
+  AngleTool,
+  ArrowAnnotateTool,
+  BidirectionalTool,
   BrushTool,
+  CircleROITool,
+  CircleScissorsTool,
+  CobbAngleTool,
+  DragProbeTool,
+  EllipticalROITool,
   Enums as toolEnums,
+  HeightTool,
   init as toolsInit,
+  KeyImageTool,
+  LengthTool,
+  LivewireContourTool,
+  MagnifyTool,
+  OrientationMarkerTool,
+  PaintFillTool,
   PanTool,
+  PlanarFreehandROITool,
+  PlanarRotateTool,
+  ProbeTool,
+  RectangleROITool,
+  RectangleROIThresholdTool,
+  RectangleScissorsTool,
+  ReferenceCursors,
+  ScaleOverlayTool,
   segmentation,
+  SphereScissorsTool,
+  SplineROITool,
   StackScrollTool,
   synchronizers,
   ToolGroupManager,
   utilities as toolUtilities,
+  WindowLevelRegionTool,
   WindowLevelTool,
   ZoomTool,
 } from "@cornerstonejs/tools";
-import {
-  computeMaskVolumeMl,
-  computeSliceVolumeMl,
-  loadAlignedIslesSeries,
-} from "@/services/niftiDataset";
+import { ANNOTATION_TOOLS, MASK_EDIT_TOOLS, type ViewerTool } from "./viewerToolCatalog";
+import { loadAlignedIslesSeries } from "@/services/niftiDataset";
+import { measureMask, measureMaskSlice } from "@/services/maskMeasurements";
+import { MASK_BRUSH_RADIUS_MM, type DwiGrid } from "@/types/mask.types";
 
-export type MaskTool = "Select" | "Brush" | "Eraser" | "Thresh" | "Compare" | "Measure";
+export type MaskTool = ViewerTool;
 
+export type RoomPoint = { world: [number, number, number]; sequence: number };
 export type RemoteMaskStroke = {
   indices: number[];
   value: 0 | 1;
+};
+
+type ViewerMaskSnapshots = {
+  initialMask: Uint8Array;
+  finalMask: Uint8Array;
+  dimensions: [number, number, number];
+  voxelSpacingMm: [number, number, number];
+  dwiGrid: DwiGrid | null;
 };
 
 export type MaskViewerHandle = {
   undo: () => void;
   redo: () => void;
   reset: () => void;
-  commitBaseline: () => void;
-  getMaskSnapshots: () => {
-    initialMask: Uint8Array;
-    finalMask: Uint8Array;
-    dimensions: [number, number, number];
-    voxelSpacingMm: [number, number, number];
-  } | null;
+  commitBaseline: (savedMask: Uint8Array) => void;
+  lesionSlice: () => number | null;
+  getMaskSnapshots: () => ViewerMaskSnapshots | null;
+  pickPoint: (x: number, y: number) => RoomPoint | undefined;
+  projectPoint: (point: RoomPoint) => [number, number] | undefined;
   applyRemoteStroke: (stroke: RemoteMaskStroke) => void;
 };
 
@@ -70,9 +105,15 @@ export function fingerprint(data: ArrayLike<number>): number {
   return hash >>> 0;
 }
 
+type SharedCamera = { zoom: number; pan_x: number; pan_y: number };
+
 type Props = {
+  remoteCamera?: SharedCamera;
+  onCameraChange?: (camera: SharedCamera) => void;
   studyId: string;
   signed?: boolean;
+  originalsOnly?: boolean;
+  reportVersion?: number;
   consultationId?: string;
   referenceWorkingCopy?: boolean;
   volumeMl: number;
@@ -83,15 +124,23 @@ type Props = {
   showMask: boolean;
   showHeatmap: boolean;
   overlayOpacity: number;
+  showScaleOverlay?: boolean;
+  showOrientationMarker?: boolean;
+  showReferenceCursors?: boolean;
+  syncZoomPan?: boolean;
   layout: "triple" | "single";
   activeSequence: number;
+  brushRadiusMm?: number;
+  thresholdRange?: [number, number];
+  companion?: ReactNode;
   slice: number;
   initialMaskOverrides?: Array<{ index: number; value: 0 | 1 }>;
+  onSequenceClick?: (index: number) => void;
   onSliceChange: (index: number) => void;
   onDepthChange?: (depth: number) => void;
   onReady?: () => void;
   onMaskSource?: (source: import("../../types/mask.types").MaskSource | null) => void;
-  onMaskChange: (change: { volumeMl: number; dirty: boolean }) => void;
+  onMaskChange: (change: { volumeMl: number; clusters: number; dirty: boolean }) => void;
   onStrokeCommit?: (stroke: RemoteMaskStroke) => void;
   onHistoryChange: (history: { undo: boolean; redo: boolean }) => void;
 };
@@ -100,7 +149,8 @@ const SEQUENCES = ["DWI", "ADC", "FLAIR"] as const;
 
 function overlayColor(token: string, fallback: string): [number, number, number, number] {
   const cssColor = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
-  const hex = /^#[0-9a-f]{6}$/i.test(cssColor) ? cssColor : fallback;
+  const hex = /^#[0-9a-f]{6}$/i.test(cssColor) ? cssColor : getComputedStyle(document.documentElement).getPropertyValue(fallback).trim();
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error("Missing overlay token " + fallback);
   const rgb = Number.parseInt(hex.slice(1), 16);
   return [(rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, 255];
 }
@@ -111,9 +161,54 @@ const DEFAULT_VOI: Array<[number, number]> = [
   [20, 230],
 ];
 const BRUSH = "CircularBrush";
+const SPHERE_ERASER = "SphereEraser";
 const ERASER = "CircularEraser";
 const THRESHOLD = "CircularThreshold";
+const SPHERE_BRUSH = "SphereBrush";
 const Labelmap = toolEnums.SegmentationRepresentations.Labelmap;
+
+const PRIMARY_TOOLS = {
+  Select: WindowLevelTool,
+  Pan: PanTool,
+  Zoom: ZoomTool,
+  StackScroll: StackScrollTool,
+  PlanarRotate: PlanarRotateTool,
+  WindowLevelRegion: WindowLevelRegionTool,
+  Magnify: MagnifyTool,
+  Length: LengthTool,
+  Height: HeightTool,
+  Bidirectional: BidirectionalTool,
+  Angle: AngleTool,
+  CobbAngle: CobbAngleTool,
+  RectangleROI: RectangleROITool,
+  EllipticalROI: EllipticalROITool,
+  CircleROI: CircleROITool,
+  PlanarFreehandROI: PlanarFreehandROITool,
+  SplineROI: SplineROITool,
+  LivewireContour: LivewireContourTool,
+  Probe: ProbeTool,
+  DragProbe: DragProbeTool,
+  ArrowAnnotate: ArrowAnnotateTool,
+  KeyImage: KeyImageTool,
+  RectangleScissors: RectangleScissorsTool,
+  CircleScissors: CircleScissorsTool,
+  SphereScissors: SphereScissorsTool,
+  RectangleROIThreshold: RectangleROIThresholdTool,
+  PaintFill: PaintFillTool,
+} as const;
+
+const OVERLAY_TOOLS = [ScaleOverlayTool, OrientationMarkerTool, ReferenceCursors] as const;
+
+const TOOL_NAMES: Partial<Record<ViewerTool, string>> = Object.fromEntries(
+  Object.entries(PRIMARY_TOOLS).map(([mode, tool]) => [mode, tool.toolName]),
+);
+Object.assign(TOOL_NAMES, {
+  Brush: BRUSH,
+  SphereBrush: SPHERE_BRUSH,
+  Eraser: ERASER,
+  SphereEraser: SPHERE_ERASER,
+  Thresh: THRESHOLD,
+});
 
 let cornerstoneReady: Promise<void> | null = null;
 
@@ -130,10 +225,8 @@ function ensureCornerstone() {
       });
       toolsInit();
       addTool(BrushTool);
-      addTool(PanTool);
-      addTool(ZoomTool);
-      addTool(WindowLevelTool);
-      addTool(StackScrollTool);
+      for (const tool of Object.values(PRIMARY_TOOLS)) addTool(tool);
+      for (const tool of OVERLAY_TOOLS) addTool(tool);
     });
   }
   return cornerstoneReady;
@@ -142,23 +235,23 @@ function ensureCornerstone() {
 type LiveProps = Props & { brushMm: number };
 
 type Session = {
+  followCamera: () => void;
   setTool: (tool: MaskTool) => void;
+  setSyncZoomPan: (enabled: boolean) => void;
   present: () => void;
-  syncLayout: () => Promise<void>;
   jumpTo: (slice: number) => Promise<void>;
   setBrush: (mm: number) => void;
+  setThreshold: (range: [number, number]) => void;
   undo: () => void;
   redo: () => void;
   reset: () => void;
-  commitBaseline: () => void;
-  getMaskSnapshots: () => {
-    initialMask: Uint8Array;
-    finalMask: Uint8Array;
-    dimensions: [number, number, number];
-    voxelSpacingMm: [number, number, number];
-  } | null;
+  commitBaseline: (savedMask: Uint8Array) => void;
+  lesionSlice: () => number | null;
+  getMaskSnapshots: () => ViewerMaskSnapshots | null;
   applyRemoteStroke: (stroke: RemoteMaskStroke) => void;
   refresh: () => void;
+  pickPoint: MaskViewerHandle["pickPoint"];
+  projectPoint: MaskViewerHandle["projectPoint"];
   readPointer: (clientX: number, clientY: number) => void;
   destroy: () => void;
 };
@@ -167,8 +260,10 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [maskAvailable, setMaskAvailable] = useState(false);
+  const [signedMaskEmpty, setSignedMaskEmpty] = useState(false);
   const [signedMaskError, setSignedMaskError] = useState<string>();
-  const [brushMm, setBrushMm] = useState(8);
+  const [localBrushMm, setLocalBrushMm] = useState<number>(MASK_BRUSH_RADIUS_MM.initial);
+  const brushMm = props.brushRadiusMm ?? localBrushMm;
   const [windows, setWindows] = useState(() =>
     DEFAULT_VOI.map(([lower, upper]) => ({
       ww: Math.round(upper - lower),
@@ -186,8 +281,11 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
     undo: () => sessionRef.current?.undo(),
     redo: () => sessionRef.current?.redo(),
     reset: () => sessionRef.current?.reset(),
-    commitBaseline: () => sessionRef.current?.commitBaseline(),
+    commitBaseline: (savedMask) => sessionRef.current?.commitBaseline(savedMask),
+    lesionSlice: () => sessionRef.current?.lesionSlice() ?? null,
     getMaskSnapshots: () => sessionRef.current?.getMaskSnapshots() ?? null,
+    pickPoint: (x, y) => sessionRef.current?.pickPoint(x, y),
+    projectPoint: (point) => sessionRef.current?.projectPoint(point),
     applyRemoteStroke: (stroke) => sessionRef.current?.applyRemoteStroke(stroke),
   }));
 
@@ -196,12 +294,16 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
       engineId: "",
       toolGroupId: "",
       syncId: "",
+      frameOfReference: "",
       volumeIds: [] as string[],
       segmentationIds: [] as string[],
     };
     let disposed = false;
     let session: Session | null = null;
     let sync: ReturnType<typeof synchronizers.createImageSliceSynchronizer> | null = null;
+    let zoomPanSync: ReturnType<typeof synchronizers.createZoomPanSynchronizer> | null = null;
+    let resizeObserver: ResizeObserver | undefined;
+    const viewportListeners = new Map<number, AbortController>();
 
     const fail = (cause: unknown) => {
       if (disposed) return;
@@ -211,8 +313,11 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
     setError("");
     void (async () => {
       try {
-        await ensureCornerstone();
-        const series = await loadAlignedIslesSeries(props.studyId, props.signed, props.consultationId);
+        // Let the series request run while the imaging engine initializes.
+        const [series] = await Promise.all([
+          loadAlignedIslesSeries(props.studyId, props.signed, props.consultationId, props.reportVersion, props.originalsOnly),
+          ensureCornerstone(),
+        ]);
         if (disposed) return;
         const source = series.maskSource;
         propsRef.current.onMaskSource?.(source);
@@ -226,6 +331,7 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
 
         const stamp = `${props.studyId}-${Math.random().toString(36).slice(2, 8)}`;
         const frameOfReference = `frame-${stamp}`;
+        owned.frameOfReference = frameOfReference;
         const imageIds = SEQUENCES.map((name) => `local:${stamp}:${name}`);
         const maskId = `seg:${stamp}:mask`;
         const baselineId = `seg:${stamp}:baseline`;
@@ -270,7 +376,7 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
         });
 
         const startingMask = new Uint8Array(series.mask);
-        if (canEditMask() && propsRef.current.initialMaskOverrides?.length) {
+        if (propsRef.current.consultationId && propsRef.current.initialMaskOverrides?.length) {
           for (const item of propsRef.current.initialMaskOverrides) {
             if (item.index >= 0 && item.index < startingMask.length) {
               startingMask[item.index] = item.value;
@@ -323,16 +429,22 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
 
         const toolGroup = ToolGroupManager.createToolGroup(toolGroupId);
         if (!toolGroup) throw new Error("Tool group was not created");
-        toolGroup.addTool(WindowLevelTool.toolName);
-        toolGroup.addTool(PanTool.toolName);
-        toolGroup.addTool(ZoomTool.toolName);
-        toolGroup.addTool(StackScrollTool.toolName);
+        for (const tool of Object.values(PRIMARY_TOOLS)) toolGroup.addTool(tool.toolName);
+        for (const tool of OVERLAY_TOOLS) toolGroup.addTool(tool.toolName);
         toolGroup.addToolInstance(BRUSH, BrushTool.toolName, {
           activeStrategy: "FILL_INSIDE_CIRCLE",
           brushSize: propsRef.current.brushMm,
         });
+        toolGroup.addToolInstance(SPHERE_BRUSH, BrushTool.toolName, {
+          activeStrategy: "FILL_INSIDE_SPHERE",
+          brushSize: propsRef.current.brushMm,
+        });
         toolGroup.addToolInstance(ERASER, BrushTool.toolName, {
           activeStrategy: "ERASE_INSIDE_CIRCLE",
+          brushSize: propsRef.current.brushMm,
+        });
+        toolGroup.addToolInstance(SPHERE_ERASER, BrushTool.toolName, {
+          activeStrategy: "ERASE_INSIDE_SPHERE",
           brushSize: propsRef.current.brushMm,
         });
         toolGroup.addToolInstance(THRESHOLD, BrushTool.toolName, {
@@ -340,7 +452,7 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
           brushSize: propsRef.current.brushMm,
         });
         toolUtilities.segmentation.setBrushThresholdForToolGroup(toolGroupId, {
-          range: [140, 255],
+          range: propsRef.current.thresholdRange ?? [140, 255],
           isDynamic: true,
           dynamicRadius: 4,
         });
@@ -353,34 +465,71 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
 
         const engine = new RenderingEngine(engineId);
         const sliceSync = synchronizers.createImageSliceSynchronizer(`slice-${stamp}`);
+        zoomPanSync = synchronizers.createZoomPanSynchronizer(`zoom-pan-${stamp}`);
         sync = sliceSync;
         owned.syncId = sliceSync.id;
 
-        const paintNames = [BRUSH, ERASER, THRESHOLD];
+        const paintNames = [BRUSH, SPHERE_BRUSH, ERASER, SPHERE_ERASER, THRESHOLD];
         const activate = (toolName: string, button: toolEnums.MouseBindings) => {
           toolGroup.setToolPassive(toolName, { removeAllBindings: true });
           toolGroup.setToolActive(toolName, { bindings: [{ mouseButton: button }] });
         };
         const setTool = (tool: MaskTool) => {
-          for (const name of [WindowLevelTool.toolName, ZoomTool.toolName, ...paintNames]) {
-            toolGroup.setToolPassive(name, { removeAllBindings: true });
+          for (const [mode, name] of Object.entries(TOOL_NAMES)) {
+            if (!name) continue;
+            const currentMode = toolGroup.getToolOptions(name)?.mode;
+            if (ANNOTATION_TOOLS.has(mode as ViewerTool)) {
+              if (currentMode !== toolEnums.ToolModes.Passive) {
+                toolGroup.setToolPassive(name, { removeAllBindings: true });
+              }
+            } else if (currentMode !== toolEnums.ToolModes.Disabled) {
+              toolGroup.setToolDisabled(name);
+            }
           }
-          const painting = tool === "Brush" || tool === "Eraser" || tool === "Thresh";
-          if (painting && canEditMask()) {
-            const name = tool === "Brush" ? BRUSH : tool === "Eraser" ? ERASER : THRESHOLD;
-            activate(name, toolEnums.MouseBindings.Primary);
-            activate(WindowLevelTool.toolName, toolEnums.MouseBindings.Secondary);
+          activate(PanTool.toolName, toolEnums.MouseBindings.Auxiliary);
+          activate(ZoomTool.toolName, toolEnums.MouseBindings.Secondary);
+          toolGroup.setToolActive(StackScrollTool.toolName, {
+            bindings: [{ mouseButton: toolEnums.MouseBindings.Wheel }],
+          });
+          const requested = MASK_EDIT_TOOLS.has(tool) && !canEditMask() ? "Select" : tool;
+          const name = TOOL_NAMES[requested] ?? WindowLevelTool.toolName;
+          if (name === ZoomTool.toolName) {
+            toolGroup.setToolActive(name, { bindings: [
+              { mouseButton: toolEnums.MouseBindings.Primary },
+              { mouseButton: toolEnums.MouseBindings.Secondary },
+            ] });
+          } else if (name === PanTool.toolName) {
+            toolGroup.setToolActive(name, { bindings: [
+              { mouseButton: toolEnums.MouseBindings.Primary },
+              { mouseButton: toolEnums.MouseBindings.Auxiliary },
+            ] });
+          } else if (name === StackScrollTool.toolName) {
+            toolGroup.setToolActive(name, { bindings: [
+              { mouseButton: toolEnums.MouseBindings.Primary },
+              { mouseButton: toolEnums.MouseBindings.Wheel },
+            ] });
           } else {
-            activate(WindowLevelTool.toolName, toolEnums.MouseBindings.Primary);
-            activate(ZoomTool.toolName, toolEnums.MouseBindings.Secondary);
+            activate(name, toolEnums.MouseBindings.Primary);
           }
         };
 
-        const contourColor = overlayColor("--mask-contour", "#61b8be");
-        const rimColor = overlayColor("--mask-rim", "#57969b");
-        const previousMaskColor = overlayColor("--muted", "#a8b1b7");
+        const contourColor = overlayColor("--mask-contour", "--ds-mask-contour");
+        const rimColor = overlayColor("--mask-rim", "--ds-mask-rim");
+        const previousMaskColor = overlayColor("--muted", "--ds-text-secondary");
+        const overlayModes = new Map<string, boolean>();
         const applyPresentation = () => {
           const { showMask, showHeatmap, overlayOpacity, tool } = propsRef.current;
+          for (const [name, enabled] of [
+            [ScaleOverlayTool.toolName, propsRef.current.showScaleOverlay],
+            [OrientationMarkerTool.toolName, propsRef.current.showOrientationMarker],
+            [ReferenceCursors.toolName, propsRef.current.showReferenceCursors],
+          ] as const) {
+            if (overlayModes.get(name) === Boolean(enabled)) continue;
+            if (enabled && name === ReferenceCursors.toolName) toolGroup.setToolActive(name);
+            else if (enabled) toolGroup.setToolEnabled(name);
+            else toolGroup.setToolDisabled(name);
+            overlayModes.set(name, Boolean(enabled));
+          }
           const alpha = Math.min(1, Math.max(0, overlayOpacity / 100));
           for (const viewportId of viewportIds) {
             if (!engine.getViewport(viewportId)) continue;
@@ -433,20 +582,30 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
         };
 
         let lastVolume = Number.NaN;
+        let lastClusters = -1;
+        let measuredMark: number | undefined;
+        const signedMeasurements = series.signedMeasurements;
+        let measurements = { volumeMl: signedMeasurements?.volume_ml ?? 0, clusters: signedMeasurements?.clusters ?? 0 };
         let lastDirty: boolean | null = null;
         let lastUndo = false;
         let lastRedo = false;
         const publish = () => {
           const scalars = maskVolume.voxelManager?.getCompleteScalarDataArray?.() ?? startingMask;
-          const volumeMl = computeMaskVolumeMl(scalars, spacing);
+          const mark = fingerprint(scalars);
+          if (!props.signed && mark !== measuredMark) {
+            measurements = measureMask(scalars, cols, rows, depth, series.voxelMl);
+            measuredMark = mark;
+          }
+          const { volumeMl, clusters } = measurements;
           const sliceIndex = Math.min(depth - 1, Math.max(0, propsRef.current.slice));
-          const sliceMl = computeSliceVolumeMl(scalars, sliceIndex, cols, rows, spacing);
-          const dirty = fingerprint(scalars) !== cleanMark;
+          const sliceMl = props.signed ? 0 : measureMaskSlice(scalars, sliceIndex, cols * rows, series.voxelMl);
+          const dirty = mark !== cleanMark;
           setReadout({ totalMl: volumeMl, sliceMl });
-          if (volumeMl !== lastVolume || dirty !== lastDirty) {
+          if (volumeMl !== lastVolume || clusters !== lastClusters || dirty !== lastDirty) {
             lastVolume = volumeMl;
+            lastClusters = clusters;
             lastDirty = dirty;
-            propsRef.current.onMaskChange({ volumeMl, dirty });
+            propsRef.current.onMaskChange({ volumeMl, clusters, dirty });
           }
           const memo = utilities.HistoryMemo.DefaultHistoryMemo;
           if (memo.canUndo !== lastUndo || memo.canRedo !== lastRedo) {
@@ -456,49 +615,106 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
           }
         };
 
-        const flushStrokeDiff = () => {
-          if (!strokeBeforeSnapshot) return;
+        const captureRoomMask = () => {
+          if (!propsRef.current.consultationId || strokeBeforeSnapshot) return;
+          const data = maskVolume.voxelManager?.getCompleteScalarDataArray?.();
+          if (data) strokeBeforeSnapshot = new Uint8Array(data);
+        };
+        let streamTimer: number | undefined;
+        const flushStrokeDiff = (finish = true) => {
+          window.clearTimeout(streamTimer);
+          streamTimer = undefined;
           const before = strokeBeforeSnapshot;
-          strokeBeforeSnapshot = null;
+          if (!before) return;
+          if (finish) strokeBeforeSnapshot = null;
           const current = maskVolume.voxelManager?.getCompleteScalarDataArray?.();
-          if (!current) return;
+          if (current && propsRef.current.consultationId)
+            collectMaskChanges(before, current, (delta) => propsRef.current.onStrokeCommit?.(delta));
+        };
 
-          const added: number[] = [];
-          const removed: number[] = [];
-          const len = Math.min(before.length, current.length);
-          for (let i = 0; i < len; i++) {
-            const prevVal = before[i] > 0 ? 1 : 0;
-            const nextVal = current[i] > 0 ? 1 : 0;
-            if (prevVal === 0 && nextVal === 1) added.push(i);
-            else if (prevVal === 1 && nextVal === 0) removed.push(i);
-          }
-          if (added.length > 0) {
-            propsRef.current.onStrokeCommit?.({ indices: added, value: 1 });
-          }
-          if (removed.length > 0) {
-            propsRef.current.onStrokeCommit?.({ indices: removed, value: 0 });
-          }
+        const scheduleStroke = () => {
+          if (propsRef.current.consultationId && strokeBeforeSnapshot && streamTimer === undefined)
+            streamTimer = window.setTimeout(() => flushStrokeDiff(false), 75);
         };
 
         let sliceLock = false;
+        let jumpVersion = 0;
+        let applyingCamera = false;
+        let resizing = false;
         const jumpTo = async (slice: number) => {
           const clamped = Math.min(depth - 1, Math.max(0, slice));
           const indices =
             propsRef.current.layout === "single" ? [propsRef.current.activeSequence] : [0, 1, 2];
 
+          const version = ++jumpVersion;
           sliceLock = true;
           try {
             for (const index of indices) {
+              if (version !== jumpVersion || disposed) return;
               const element = elements.current[index];
               const viewport = engine.getViewport<Types.IVolumeViewport>(viewportIds[index]);
               if (!element || !viewport || viewport.getSliceIndex() === clamped) continue;
               await utilities.jumpToSlice(element, { imageIndex: clamped, volumeId: imageIds[index] });
             }
           } finally {
-            sliceLock = false;
+            if (version === jumpVersion) sliceLock = false;
           }
         };
 
+        // Pan travels as a fraction of the fitted canvas so different screen sizes can follow.
+        const applyRoomCamera = () => {
+          const camera = propsRef.current.remoteCamera;
+          if (!camera || resizing || disposed) return;
+          const { zoom, pan_x, pan_y } = camera;
+          if (![zoom, pan_x, pan_y].every(Number.isFinite) || zoom <= 0) return;
+          for (const index of viewportListeners.keys()) {
+            const vp = engine.getViewport<Types.IVolumeViewport>(viewportIds[index]);
+            const scale = Math.min(vp.element.clientWidth, vp.element.clientHeight);
+            if (!scale) continue;
+            vp.setZoom(zoom);
+            // setPan ignores moves below one pixel. Preserve the shared subpixel
+            // center after zooming without changing this sequence's slice plane.
+            const [x, y] = vp.getPan();
+            const origin = vp.canvasToWorld([0, 0]);
+            const target = vp.canvasToWorld([pan_x * scale - x, pan_y * scale - y]);
+            const { position, focalPoint } = vp.getCamera();
+            if (!position || !focalPoint) continue;
+            const translate = (point: Types.Point3): Types.Point3 => [
+              point[0] + origin[0] - target[0],
+              point[1] + origin[1] - target[1],
+              point[2] + origin[2] - target[2],
+            ];
+            vp.setCamera({ position: translate(position), focalPoint: translate(focalPoint) });
+            vp.render();
+          }
+        };
+        let cameraTimer: number | undefined;
+        const followCamera = () => {
+          if (!propsRef.current.remoteCamera) return;
+          window.clearTimeout(cameraTimer);
+          cameraTimer = undefined;
+          applyingCamera = true;
+          try {
+            applyRoomCamera();
+          } finally {
+            applyingCamera = false;
+          }
+        };
+        const publishCamera = (index: number) => {
+          if (!propsRef.current.onCameraChange || cameraTimer != null) return;
+          cameraTimer = window.setTimeout(() => {
+            cameraTimer = undefined;
+            if (disposed || resizing || !viewportListeners.has(index)) return;
+            const vp = engine.getViewport<Types.IVolumeViewport>(viewportIds[index]);
+            const scale = Math.min(vp.element.clientWidth, vp.element.clientHeight);
+            if (!scale) return;
+            const [x, y] = vp.getPan();
+            const shared = propsRef.current.remoteCamera;
+            if (shared && Math.abs(shared.zoom - vp.getZoom()) < 1e-6 &&
+                Math.abs(shared.pan_x * scale - x) < 0.5 && Math.abs(shared.pan_y * scale - y) < 0.5) return;
+            propsRef.current.onCameraChange?.({ zoom: vp.getZoom(), pan_x: x / scale, pan_y: y / scale });
+          }, 80);
+        };
         const attach = async (index: number) => {
           const element = elements.current[index];
           if (!element || element.clientWidth === 0 || engine.getViewport(viewportIds[index])) return;
@@ -512,7 +728,9 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
             },
           });
           toolGroup.addViewport(viewportIds[index], engineId);
+          overlayModes.clear();
           sliceSync.add({ renderingEngineId: engineId, viewportId: viewportIds[index] });
+          if (propsRef.current.syncZoomPan) zoomPanSync?.add({ renderingEngineId: engineId, viewportId: viewportIds[index] });
           await setVolumesForViewports(
             engine,
             [
@@ -526,6 +744,7 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
             ],
             [viewportIds[index]],
           );
+          if (disposed) return;
           const viewport = engine.getViewport<Types.IVolumeViewport>(viewportIds[index]);
           viewport.setProperties({ voiRange: { lower: voiRanges[index][0], upper: voiRanges[index][1] } });
           segmentation.addLabelmapRepresentationToViewport(viewportIds[index], [
@@ -534,25 +753,48 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
             { segmentationId: heatId },
           ]);
           segmentation.activeSegmentation.setActiveSegmentation(viewportIds[index], maskId);
-          element.addEventListener(toolEnums.Events.MOUSE_DOWN, () => {
+          const listeners = new AbortController();
+          viewportListeners.set(index, listeners);
+          const { signal } = listeners;
+          const beginStroke = () => {
             const t = propsRef.current.tool;
-            if (canEditMask() && (t === "Brush" || t === "Eraser" || t === "Thresh")) {
+            if (canEditMask() && MASK_EDIT_TOOLS.has(t)) {
               const cur = maskVolume.voxelManager?.getCompleteScalarDataArray?.();
-              if (cur) strokeBeforeSnapshot = new Uint8Array(cur);
+              if (cur && !strokeBeforeSnapshot) strokeBeforeSnapshot = new Uint8Array(cur);
             }
-          });
-          element.addEventListener(toolEnums.Events.MOUSE_UP, () => {
+          };
+          const endStroke = () => {
             requestAnimationFrame(() => {
+              if (disposed || signal.aborted) return;
               flushStrokeDiff();
               publish();
             });
-          });
+          };
+          // Capture before Cornerstone paints the first dab, including single clicks.
+          element.addEventListener("pointerdown", beginStroke, { capture: true, signal });
+          element.addEventListener("pointermove", scheduleStroke, { capture: true, signal });
+          element.addEventListener("pointercancel", endStroke, { capture: true, signal });
+          element.addEventListener("pointerup", endStroke, { capture: true, signal });
+          element.addEventListener(toolEnums.Events.MOUSE_DOWN, beginStroke, { signal });
+          element.addEventListener(toolEnums.Events.TOUCH_START, beginStroke, { signal });
+          element.addEventListener(toolEnums.Events.MOUSE_UP, endStroke, { signal });
+          element.addEventListener(toolEnums.Events.TOUCH_END, endStroke, { signal });
+          element.addEventListener(toolEnums.Events.TOUCH_TAP, endStroke, { signal });
+          let cameraPending = false;
           element.addEventListener(Enums.Events.CAMERA_MODIFIED, () => {
-            if (sliceLock) return;
-            const current = engine.getViewport<Types.IVolumeViewport>(viewportIds[index]);
-            const next = current?.getSliceIndex?.();
-            if (typeof next === "number" && next !== propsRef.current.slice) propsRef.current.onSliceChange(next);
-          });
+            if (applyingCamera || sliceLock || resizing || cameraPending) return;
+            // Adding a labelmap resets then restores the camera in the same turn.
+            // Publish only the restored slice, never the intermediate center slice.
+            cameraPending = true;
+            queueMicrotask(() => {
+              cameraPending = false;
+              if (disposed || signal.aborted || sliceLock || resizing) return;
+              const current = engine.getViewport<Types.IVolumeViewport>(viewportIds[index]);
+              publishCamera(index);
+              const next = current?.getSliceIndex?.();
+              if (typeof next === "number" && next !== propsRef.current.slice) propsRef.current.onSliceChange(next);
+            });
+          }, { signal });
           element.addEventListener(Enums.Events.VOI_MODIFIED, () => {
             const range = engine.getViewport(viewportIds[index])?.getProperties().voiRange;
             if (!range) return;
@@ -564,14 +806,18 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
               };
               return next;
             });
-          });
+          }, { signal });
         };
 
         const detach = (index: number) => {
           const viewportId = viewportIds[index];
           if (!engine.getViewport(viewportId)) return;
+          viewportListeners.get(index)?.abort();
+          viewportListeners.delete(index);
           sliceSync.remove({ renderingEngineId: engineId, viewportId });
+          zoomPanSync?.remove({ renderingEngineId: engineId, viewportId });
           toolGroup.removeViewports(engineId, viewportId);
+          overlayModes.clear();
           for (const segmentationId of [maskId, baselineId, heatId]) {
             segmentation.removeLabelmapRepresentation(viewportId, segmentationId);
           }
@@ -579,21 +825,49 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
         };
 
         const syncLayout = async () => {
-          const { layout, activeSequence } = propsRef.current;
-          for (let index = 0; index < SEQUENCES.length; index++) {
-            const visible = layout === "triple" || index === activeSequence;
-            if (visible) await attach(index);
-            else detach(index);
+          resizing = true;
+          zoomPanSync?.setEnabled(false);
+          sliceSync.setEnabled(false);
+          const presentations = new Map([...viewportListeners.keys()].map(index => {
+            const vp = engine.getViewport<Types.IVolumeViewport>(viewportIds[index]);
+            return [index, { zoom: vp.getZoom(), pan: vp.getPan() }] as const;
+          }));
+          try {
+            for (let index = 0; index < SEQUENCES.length; index++) {
+              if (disposed) return;
+              const element = elements.current[index];
+              if (element?.clientWidth && element.clientHeight) await attach(index);
+              else detach(index);
+            }
+            if (disposed || !viewportListeners.size) return;
+            engine.resize(true, true);
+            for (const index of viewportListeners.keys()) {
+              const vp = engine.getViewport<Types.IVolumeViewport>(viewportIds[index]);
+              const previous = presentations.get(index);
+              if (previous) {
+                // Refit to the new canvas before restoring the reader's relative zoom.
+                vp.resetCamera({ resetRotation: false, resetOrientation: false, suppressEvents: true });
+                vp.setZoom(previous.zoom);
+                vp.setPan(previous.pan);
+              }
+            }
+            const targetSlice =
+              propsRef.current.slice >= depth ? Math.floor(depth / 2) : propsRef.current.slice;
+            await jumpTo(targetSlice);
+            if (disposed) return;
+            if (propsRef.current.slice >= depth) {
+              propsRef.current.onSliceChange(Math.floor(depth / 2));
+            } else if (targetSlice !== propsRef.current.slice) {
+              await jumpTo(propsRef.current.slice);
+            }
+            setTool(propsRef.current.tool);
+            applyPresentation();
+          } finally {
+            sliceSync.setEnabled(true);
+            zoomPanSync?.setEnabled(Boolean(propsRef.current.syncZoomPan));
+            resizing = false;
+            followCamera();
           }
-          engine.resize(true);
-          const targetSlice =
-            propsRef.current.slice >= depth ? Math.floor(depth / 2) : propsRef.current.slice;
-          await jumpTo(targetSlice);
-          if (targetSlice !== propsRef.current.slice) {
-            propsRef.current.onSliceChange(targetSlice);
-          }
-          setTool(propsRef.current.tool);
-          applyPresentation();
         };
 
         const writeMask = (data: ArrayLike<number>) => {
@@ -603,20 +877,37 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
         };
 
         session = {
+          followCamera,
           setTool,
+          setSyncZoomPan: (enabled) => {
+            for (const viewportId of viewportIds) {
+              if (!engine.getViewport(viewportId)) continue;
+              const info = { renderingEngineId: engineId, viewportId };
+              if (enabled) zoomPanSync?.add(info);
+              else zoomPanSync?.remove(info);
+            }
+          },
           present: applyPresentation,
-          syncLayout,
           jumpTo,
           setBrush: (mm: number) => {
             for (const name of paintNames) toolUtilities.segmentation.setBrushSizeForToolGroup(toolGroupId, mm, name);
           },
+          setThreshold: (range) => {
+            toolUtilities.segmentation.setBrushThresholdForToolGroup(toolGroupId, {
+              range,
+              isDynamic: true,
+              dynamicRadius: 4,
+            });
+          },
           refresh: () => publish(),
           undo: () => {
+            captureRoomMask();
             utilities.HistoryMemo.DefaultHistoryMemo.undo();
             flushStrokeDiff();
             publish();
           },
           redo: () => {
+            captureRoomMask();
             utilities.HistoryMemo.DefaultHistoryMemo.redo();
             flushStrokeDiff();
             publish();
@@ -626,7 +917,9 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
             const before = current ? new Uint8Array(current) : new Uint8Array(initialMask);
             const markedClean = cleanMark;
             cleanMark = initialMark;
+            if (propsRef.current.consultationId) strokeBeforeSnapshot = before;
             writeMask(initialMask);
+            if (propsRef.current.consultationId) flushStrokeDiff();
             utilities.HistoryMemo.DefaultHistoryMemo.push({
               id: `reset-${stamp}-${Date.now()}`,
               operationType: "segmentation",
@@ -638,15 +931,37 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
             });
             publish();
           },
-          commitBaseline: () => {
-            const current = maskVolume.voxelManager?.getCompleteScalarDataArray?.();
-            if (!current) return;
-            baselineVolume.voxelManager?.setCompleteScalarDataArray?.(current);
+          commitBaseline: (savedMask) => {
+            baselineVolume.voxelManager?.setCompleteScalarDataArray?.(savedMask);
             baselineVolume.modified();
             segmentation.triggerSegmentationEvents.triggerSegmentationDataModified(baselineId);
-            cleanMark = fingerprint(current);
+            cleanMark = fingerprint(savedMask);
             applyPresentation();
             publish();
+          },
+          lesionSlice: () => {
+            const data = maskVolume.voxelManager?.getCompleteScalarDataArray?.();
+            const index = propsRef.current.layout === "single" ? propsRef.current.activeSequence : 0;
+            const viewport = engine.getViewport<Types.IVolumeViewport>(viewportIds[index]);
+            if (!data || !viewport) return null;
+            let largest = 0;
+            let plane = -1;
+            const stride = cols * rows;
+            for (let z = 0; z < depth; z++) {
+              let count = 0;
+              for (let i = z * stride; i < (z + 1) * stride; i++) {
+                if (data[i] > 0) count++;
+              }
+              if (count > largest) {
+                largest = count;
+                plane = z;
+              }
+            }
+            if (plane < 0) return null;
+            // Local volumes share an identity direction. Scroll indices follow the camera normal.
+            const normal = viewport.getCamera().viewPlaneNormal;
+            if (!normal) return null;
+            return normal[2] < 0 ? depth - 1 - plane : plane;
           },
           getMaskSnapshots: () => {
             const current = maskVolume.voxelManager?.getCompleteScalarDataArray?.();
@@ -656,22 +971,38 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
               finalMask: new Uint8Array(current),
               dimensions: [cols, rows, depth],
               voxelSpacingMm: [...spacing],
+              dwiGrid: series.dwiGrid,
             };
           },
-          applyRemoteStroke: ({ indices, value }) => {
-            if (!canEditMask()) return;
-            const current = maskVolume.voxelManager?.getCompleteScalarDataArray?.();
-            if (!current || indices.length === 0) return;
-            const next = new Uint8Array(current);
-            for (let i = 0; i < indices.length; i++) {
-              const idx = indices[i];
-              if (idx >= 0 && idx < next.length) {
-                next[idx] = value;
-              }
-            }
-            writeMask(next);
+          applyRemoteStroke: (stroke) => {
+            if (!propsRef.current.consultationId || propsRef.current.signed) return;
+            const manager = maskVolume.voxelManager;
+            if (!manager) return;
+            if (strokeBeforeSnapshot) flushStrokeDiff(false);
+            const slices = applyMaskDelta(manager, stroke, cols * rows, depth, strokeBeforeSnapshot);
+            if (!slices.length) return;
+            maskVolume.modified();
+            segmentation.triggerSegmentationEvents.triggerSegmentationDataModified(maskId, slices);
             engine.render();
-            publish();
+          },
+          pickPoint: (x, y) => {
+            for (const [sequence, element] of elements.current.entries()) {
+              const rect = element?.getBoundingClientRect();
+              if (!rect?.width || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) continue;
+              const viewport = engine.getViewport(viewportIds[sequence]);
+              if (viewport) return { sequence, world: viewport.canvasToWorld([x - rect.left, y - rect.top]) };
+            }
+          },
+          projectPoint: ({ sequence, world }) => {
+            const index = elements.current[sequence]?.clientWidth
+              ? sequence : elements.current.findIndex((element) => element?.clientWidth);
+            if (index < 0) return;
+            const rect = elements.current[index]?.getBoundingClientRect();
+            const viewport = engine.getViewport(viewportIds[index]);
+            if (!rect || !viewport) return;
+            const [x, y] = viewport.worldToCanvas(world);
+            if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height)
+              return [rect.left + x, rect.top + y];
           },
           readPointer: (clientX: number, clientY: number) => {
             for (let index = 0; index < SEQUENCES.length; index++) {
@@ -691,23 +1022,85 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
         const onEdited = (event: Event) => {
           const detail = (event as CustomEvent<{ segmentationId?: string }>).detail;
           if (detail?.segmentationId && detail.segmentationId !== maskId) return;
+          scheduleStroke();
+          publish();
+        };
+        const onThresholdROICompleted = (event: Event) => {
+          const annotation = (event as CustomEvent<{
+            annotation?: {
+              metadata?: { toolName?: string; enabledElement?: { viewportId?: string } };
+              data?: { handles?: { points?: Array<[number, number, number]> } };
+            };
+          }>).detail?.annotation;
+          if (annotation?.metadata?.toolName !== RectangleROIThresholdTool.toolName ||
+              propsRef.current.tool !== "RectangleROIThreshold" || !canEditMask()) return;
+          const sourceIndex = viewportIds.indexOf(annotation?.metadata?.enabledElement?.viewportId ?? "");
+          const points = annotation?.data?.handles?.points;
+          const current = maskVolume.voxelManager?.getCompleteScalarDataArray?.();
+          if (sourceIndex < 0 || !points?.length || !current) return;
+          const x0 = Math.max(0, Math.floor(Math.min(...points.map((point) => point[0])) / spacing[0]));
+          const x1 = Math.min(cols - 1, Math.ceil(Math.max(...points.map((point) => point[0])) / spacing[0]));
+          const y0 = Math.max(0, Math.floor(Math.min(...points.map((point) => point[1])) / spacing[1]));
+          const y1 = Math.min(rows - 1, Math.ceil(Math.max(...points.map((point) => point[1])) / spacing[1]));
+          const z = Math.round(points[0][2] / spacing[2]);
+          if (z < 0 || z >= depth || x0 > x1 || y0 > y1) return;
+          const next = new Uint8Array(current);
+          const source = pixels[sourceIndex];
+          const [thresholdMin, thresholdMax] = propsRef.current.thresholdRange ?? [140, 255];
+          let changed = false;
+          for (let y = y0; y <= y1; y++) {
+            for (let x = x0; x <= x1; x++) {
+              const index = z * cols * rows + y * cols + x;
+              if (source[index] >= thresholdMin && source[index] <= thresholdMax && next[index] !== 1) {
+                next[index] = 1;
+                changed = true;
+              }
+            }
+          }
+          if (!changed) return;
+          const before = new Uint8Array(current);
+          strokeBeforeSnapshot ??= before;
+          writeMask(next);
+          utilities.HistoryMemo.DefaultHistoryMemo.push({
+            id: `threshold-roi-${stamp}-${Date.now()}`,
+            operationType: "segmentation",
+            restoreMemo: (isUndo?: boolean) => {
+              writeMask(isUndo ? before : next);
+              publish();
+            },
+          });
+          flushStrokeDiff();
           publish();
         };
         eventTarget.addEventListener(toolEnums.Events.SEGMENTATION_DATA_MODIFIED, onEdited);
+        eventTarget.addEventListener(toolEnums.Events.ANNOTATION_COMPLETED, onThresholdROICompleted);
         eventTarget.addEventListener("CORNERSTONE_TOOLS_HISTORY_UNDO", onEdited);
         eventTarget.addEventListener("CORNERSTONE_TOOLS_HISTORY_REDO", onEdited);
 
         session.destroy = () => {
+          window.clearTimeout(streamTimer);
           eventTarget.removeEventListener(toolEnums.Events.SEGMENTATION_DATA_MODIFIED, onEdited);
+          eventTarget.removeEventListener(toolEnums.Events.ANNOTATION_COMPLETED, onThresholdROICompleted);
           eventTarget.removeEventListener("CORNERSTONE_TOOLS_HISTORY_UNDO", onEdited);
           eventTarget.removeEventListener("CORNERSTONE_TOOLS_HISTORY_REDO", onEdited);
         };
 
         await syncLayout();
         if (disposed) return;
+        let pendingResize = Promise.resolve();
+        resizeObserver = new ResizeObserver(() => {
+          pendingResize = pendingResize.then(() => {
+            if (!disposed) return syncLayout();
+          }).catch(fail);
+        });
+        elements.current.forEach((element) => {
+          if (element) resizeObserver?.observe(element);
+        });
         sessionRef.current = session;
-        setBrushMm(propsRef.current.brushMm);
+        session.setBrush(propsRef.current.brushMm);
+        session.setThreshold(propsRef.current.thresholdRange ?? [140, 255]);
         setMaskAvailable(series.maskAvailable);
+        setSignedMaskEmpty(series.signedMeasurements?.foreground_voxels === 0);
         setSignedMaskError(series.signedMaskError);
         publish();
         setReady(true);
@@ -719,10 +1112,13 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
 
     return () => {
       disposed = true;
+      resizeObserver?.disconnect();
+      viewportListeners.forEach((controller) => controller.abort());
       session?.destroy();
       sessionRef.current = null;
       try {
         sync?.destroy();
+        zoomPanSync?.destroy();
       } catch {
         /* synchronizer may already be gone */
       }
@@ -731,7 +1127,11 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
       utilities.HistoryMemo.DefaultHistoryMemo.size = 50;
       setReady(false);
     };
-  }, [props.studyId, props.signed, props.consultationId]);
+  }, [props.studyId, props.signed, props.consultationId, props.reportVersion, props.originalsOnly]);
+
+  useEffect(() => {
+    sessionRef.current?.followCamera();
+  }, [props.remoteCamera?.zoom, props.remoteCamera?.pan_x, props.remoteCamera?.pan_y]);
 
   useEffect(() => {
     sessionRef.current?.setTool(props.tool);
@@ -740,11 +1140,7 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
 
   useEffect(() => {
     sessionRef.current?.present();
-  }, [props.showMask, props.showHeatmap, props.overlayOpacity]);
-
-  useEffect(() => {
-    void sessionRef.current?.syncLayout();
-  }, [props.layout, props.activeSequence]);
+  }, [props.showMask, props.showHeatmap, props.overlayOpacity, props.showScaleOverlay, props.showOrientationMarker, props.showReferenceCursors]);
 
   useEffect(() => {
     void sessionRef.current?.jumpTo(props.slice).then(() => sessionRef.current?.refresh());
@@ -754,14 +1150,26 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
     sessionRef.current?.setBrush(brushMm);
   }, [brushMm]);
 
-  const painting = props.tool === "Brush" || props.tool === "Eraser" || props.tool === "Thresh";
-  const gridClass = `scan-grid sequence-${props.activeSequence}${props.layout === "single" ? " layout-single" : ""}`;
+  useEffect(() => {
+    sessionRef.current?.setThreshold(props.thresholdRange ?? [140, 255]);
+  }, [props.thresholdRange?.[0], props.thresholdRange?.[1]]);
+
+  useEffect(() => {
+    sessionRef.current?.setSyncZoomPan(Boolean(props.syncZoomPan));
+  }, [props.syncZoomPan]);
+
+  const painting = MASK_EDIT_TOOLS.has(props.tool);
+  const gridClass = `scan-grid sequence-${props.activeSequence}${props.layout === "single" ? " layout-single" : ""}${props.companion ? " with-companion" : ""}`;
 
   return (
     <div className={gridClass} onMouseMove={(event) => sessionRef.current?.readPointer(event.clientX, event.clientY)}>
       {SEQUENCES.map((sequence, index) => (
         <div className={`scan scan-${index + 1}`} key={sequence}>
-          <span className="sequence-label">{sequence}</span>
+          {props.onSequenceClick ? (
+            <button type="button" className="sequence-label"
+              title={props.layout === "single" ? "Show all sequences" : `Enlarge ${sequence}`}
+              onClick={() => props.onSequenceClick?.(index)}>{sequence}</button>
+          ) : <span className="sequence-label">{sequence}</span>}
           <span className="scan-side left">R</span>
           <span className="scan-side right">L</span>
           <div
@@ -770,7 +1178,7 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
             }}
             className="cs-viewport"
             role="application"
-            aria-label={`${sequence} axial series with the lesion mask`}
+            aria-label={props.originalsOnly ? `${sequence} original axial series` : `${sequence} axial series with the lesion mask`}
           />
           <div className="scan-hud" aria-hidden="true">
             <span>
@@ -782,36 +1190,37 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
           </div>
         </div>
       ))}
+      {props.companion}
       {!ready && !error && <p className="cs-viewer-status" role="status">Loading MRI series…</p>}
       {error && (
         <p className="cs-viewer-status" role="alert">
           {error}
         </p>
       )}
-      {ready && props.signed && !maskAvailable && (
+      {ready && props.signed && !props.originalsOnly && !maskAvailable && (
         <p className="scan-empty-mask" role="status">
-          {signedMaskError || "This report has no saved mask overlay."}
+          {signedMaskError || "This report has no saved lesion outline."}
         </p>
       )}
-      {ready && maskAvailable && readout.totalMl < 0.05 && (
-        <p className="scan-empty-mask">Empty mask. Not a negative study.</p>
+      {ready && maskAvailable && (props.signed ? signedMaskEmpty : readout.totalMl === 0) && (
+        <p className="scan-empty-mask">An empty outline does not rule out a lesion.</p>
       )}
-      {ready && painting && (
+      {ready && painting && props.brushRadiusMm === undefined && (
         <label className="cs-brush-overlay">
           Radius <span className="data-figure">{brushMm} mm</span>
           <input
             type="range"
-            min={2}
-            max={18}
+            min={MASK_BRUSH_RADIUS_MM.min}
+            max={MASK_BRUSH_RADIUS_MM.max}
             value={brushMm}
             aria-label="Brush radius in millimeters"
-            onChange={(event) => setBrushMm(Number(event.target.value))}
+            onChange={(event) => setLocalBrushMm(Number(event.target.value))}
           />
         </label>
       )}
-      {ready && props.tool === "Measure" && (
+      {ready && !props.signed && props.tool === "Measure" && (
         <p className="cs-brush-overlay">
-          This slice <span className="data-figure">{readout.sliceMl.toFixed(2)} mL</span> · Total mask <span className="data-figure">{readout.totalMl.toFixed(1)} mL</span>
+          This slice <span className="data-figure">{readout.sliceMl.toFixed(2)} mL</span> - Total lesion volume <span className="data-figure">{readout.totalMl.toFixed(1)} mL</span>
         </p>
       )}
     </div>
@@ -819,9 +1228,14 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
 }
 
 function teardown(
-  owned: { engineId: string; toolGroupId: string; volumeIds: string[]; segmentationIds: string[] },
+  owned: { engineId: string; toolGroupId: string; frameOfReference: string; volumeIds: string[]; segmentationIds: string[] },
   engine: RenderingEngine | undefined,
 ) {
+  for (const item of annotation.state.getAllAnnotations()) {
+    if (item.metadata?.FrameOfReferenceUID === owned.frameOfReference && item.annotationUID) {
+      annotation.state.removeAnnotation(item.annotationUID);
+    }
+  }
   for (const segmentationId of owned.segmentationIds) {
     try {
       segmentation.removeSegmentation(segmentationId);

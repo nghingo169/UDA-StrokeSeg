@@ -1,0 +1,527 @@
+.cx-minutes-panel {
+  display: grid;
+  min-width: 0;
+  gap: var(--ds-space-16);
+  align-content: start;
+}
+.cx-page .cx-summary .cx-minutes-panel {
+  grid-row: auto;
+}
+.cx-page .cx-summary article.cx-record {
+  grid-row: auto;
+}
+.consult-desk .desk-grid .desk-list .desk-invitation .desk-chip {
+  white-space: normal;
+}
+.cx-panel-dialog,
+.consult-desk dialog.desk-drawer {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  width: min(580px, 100% - 2 * var(--ds-space-16));
+  max-height: calc(100dvh - 2 * var(--ds-space-16));
+  overflow: auto;
+  border: 1px solid var(--ds-control-border);
+  border-radius: var(--ds-radius-panel);
+  padding: var(--ds-space-16);
+  background: var(--ds-surface);
+  color: var(--ds-text);
+  color-scheme: dark;
+  box-shadow: none;
+  font: var(--ds-type-body);
+}
+.cx-panel-dialog::backdrop {
+  background: color-mix(in srgb,var(--ds-scan) 67%,transparent);
+}
+.cx-panel-dialog h2 {
+  font: var(--ds-type-section);
+  margin: 0 0 var(--ds-space-16);
+}
+.cx-panel-buttons,
+.cx-panel-pair,
+.consult-desk .desk-head-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ds-space-8);
+}
+html:has(.cx-panel-dialog:modal, .desk-drawer:modal, .radiologist-portal [role="dialog"][aria-modal="true"]) {
+  overflow: hidden;
+}
+.radiologist-portal .modal-backdrop:has(> .consensus-finalize-modal) {
+  background: transparent;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--ds-scan);
+    opacity: 0.68;
+    pointer-events: none;
+  }
+}
+
+/* Consensus confirmation is rendered outside the meeting workspace. */
+.radiologist-portal .consensus-finalize-modal {
+  & .cx-finalize-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ds-space-12);
+    margin: 0;
+    padding-block: var(--ds-space-12);
+    border-block: 1px solid var(--ds-divider);
+  }
+
+  & .cx-finalize-stats > div {
+    display: grid;
+    gap: var(--ds-space-4);
+    min-width: 0;
+  }
+
+  & .cx-finalize-stats dt {
+    color: var(--ds-text-secondary);
+    font: var(--ds-type-label);
+  }
+
+  & .cx-finalize-stats dd {
+    margin: 0;
+    font: var(--ds-type-section);
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  & .cx-panel-record h3 {
+    margin-block: 0;
+  }
+
+  & > .cx-panel-record {
+    padding-block-end: var(--ds-space-12);
+  }
+
+  & .modal-actions {
+    flex-wrap: wrap;
+    gap: var(--ds-space-8);
+  }
+
+  & .modal-actions > button.ghost-button {
+    padding-inline: var(--ds-space-16);
+  }
+
+}
+
+@media (max-width: 600px) {
+  .radiologist-portal .consensus-finalize-modal .cx-finalize-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .radiologist-portal .consensus-finalize-modal .cx-finalize-stats > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ds-space-12);
+  }
+}
+
+.cx-panel-dialog .cx-panel-buttons {
+  position: sticky;
+  bottom: 0;
+  background: var(--ds-surface);
+  padding-block: var(--ds-space-8);
+  justify-content: flex-end;
+  margin-block-start: var(--ds-space-12);
+}
+.cx-panel-dialog .cx-panel-fields > .cx-panel-buttons {
+  margin-block-start: 0;
+}
+.cx-panel-dialog .cx-panel-buttons button {
+  font: var(--ds-type-label);
+  border-radius: var(--ds-radius-control);
+  min-height: var(--ds-control-min);
+  margin: 0;
+  padding-block: var(--ds-space-8);
+}
+/* The native label forwards clicks in the caption gap and bottom padding. */
+.radiologist-portal :is(.cx-panel-dialog, .consensus-finalize-modal) label.cx-dialog-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-4);
+  padding-block-end: calc(var(--ds-control-touch) - var(--workspace-control));
+}
+.radiologist-portal :is(.cx-panel-dialog, .consensus-finalize-modal) label.cx-dialog-field > input,
+.radiologist-portal .cx-room .cx-panel-dialog .cx-invite-search > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--workspace-control);
+  min-height: var(--workspace-control);
+  padding-block: var(--ds-space-4);
+}
+@media (min-width: 391px) and (pointer: fine) {
+  .radiologist-portal .cx-room .cx-panel-fields label:has(> select) {
+    padding-block-end: var(--ds-space-4);
+  }
+  .radiologist-portal .cx-panel-dialog .cx-invite-search {
+    padding-block: var(--ds-space-4);
+  }
+  .radiologist-portal .consensus-finalize-modal .modal-actions > button,
+  .radiologist-portal > .cx-panel-dialog .cx-panel-buttons button {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: calc(-1 * var(--ds-border-width));
+      inset-block: calc((var(--ds-control-min) - var(--ds-control-touch)) / 2 - var(--ds-border-width));
+      pointer-events: auto;
+    }
+  }
+}
+@media (pointer: coarse) {
+  .cx-panel-dialog .cx-panel-buttons button {
+    min-height: var(--ds-control-touch);
+  }
+}
+.cx-panel-pair label {
+  flex: 1 1 180px;
+}
+.cx-panel-fields,
+.cx-panel-record,
+.cx-panel-fields label,
+.cx-panel-candidates {
+  display: grid;
+  min-width: 0;
+  gap: var(--ds-space-12);
+  overflow-wrap: anywhere;
+}
+.cx-panel-fields label {
+  gap: var(--ds-space-4);
+}
+.cx-panel-fields label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  min-height: var(--ds-control-min);
+}
+.cx-panel-fields input[type="checkbox"] {
+  accent-color: var(--ds-action-bg);
+}
+.cx-panel-fields :is(input:not([type="checkbox"]), select, textarea),
+.cx-panel-dialog button,
+.cx-panel-record button {
+  color: inherit;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-control-border);
+  border-radius: var(--ds-radius-control);
+  padding: var(--ds-space-8) var(--ds-space-12);
+  font: inherit;
+  min-height: var(--ds-control-min);
+  min-width: 0;
+}
+.cx-panel-fields :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  box-sizing: border-box;
+}
+.cx-panel-fields textarea {
+  resize: vertical;
+}
+.cx-panel-fields button,
+.cx-panel-record button,
+.cx-panel-dialog button {
+  cursor: pointer;
+}
+.cx-panel-record button {
+  margin-block: var(--ds-space-4);
+  font: var(--ds-type-compact);
+}
+.cx-panel-dialog button.primary-button,
+.cx-panel-fields button.primary-button {
+  background: var(--ds-action-bg);
+  color: var(--ds-action-ink);
+  border-color: transparent;
+}
+.cx-panel-dialog button:disabled,
+.cx-panel-fields button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.cx-panel-fields small,
+.cx-panel-record small {
+  display: block;
+  color: var(--ds-text-secondary);
+  font: var(--ds-type-label);
+}
+.cx-panel-record p {
+  white-space: pre-wrap;
+  margin: var(--ds-space-4) 0;
+}
+.cx-panel-record h3,
+.cx-panel-fields h3 {
+  font-size: 16px;
+  margin: var(--ds-space-8) 0;
+}
+.cx-panel-record article,
+.cx-summary .cx-panel-record article {
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--ds-divider);
+  border-radius: 0;
+  padding: var(--ds-space-12) 0;
+}
+.cx-panel-candidates {
+  max-height: 40vh;
+  overflow: auto;
+  gap: var(--ds-space-4);
+}
+.cx-panel-candidates label {
+  border-bottom: 1px solid var(--ds-divider);
+}
+.cx-panel-alerts {
+  display:grid;
+  min-width:0;
+  max-width:100%;
+  gap:var(--ds-space-8);
+}
+.cx-panel-alerts > div {
+  max-height: min(35dvh, 20rem);
+  overflow:auto;
+  display: grid;
+  gap: var(--ds-space-4);
+  padding: var(--ds-space-12);
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-control-border);
+  border-radius: var(--ds-radius-panel);
+  min-width: min(210px, 100%);
+}
+.consult-desk dl.cx-session-facts,
+dl.cx-session-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  overflow-wrap: anywhere;
+}
+.cx-session-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-space-12);
+  padding: var(--ds-space-8) 0;
+  border-bottom: 1px solid var(--ds-divider);
+}
+.cx-session-facts dt {
+  color: var(--ds-text-secondary);
+  flex-shrink: 0;
+}
+.cx-session-facts dd {
+  text-align: right;
+  margin: 0;
+}
+.consult-desk .desk-grid .desk-list {
+  display: grid;
+  gap: var(--ds-space-12);
+  background: none;
+  border: 0;
+}
+.consult-desk .desk-list .desk-invitation {
+  border: 1px solid var(--ds-divider);
+  border-radius: var(--ds-radius-panel);
+  background: var(--ds-surface);
+}
+.consult-desk .desk-grid .desk-panel {
+  background: var(--ds-surface);
+  gap: var(--ds-space-16);
+}
+.consult-desk .desk-invitation .desk-info > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.consult-desk dialog.desk-drawer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--ds-space-12);
+}
+.consult-desk dialog.desk-drawer form:not(.cx-request-form) {
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  gap: var(--ds-space-12);
+  margin: 0;
+}
+.consult-desk .desk-drawer summary,
+.cx-page summary,
+.cx-panel-fields summary {
+  cursor: pointer;
+}
+.cx-panel-fields .cx-panel-pair {
+  align-items: end;
+}
+.consult-desk .desk-list .desk-chip:first-letter {
+  text-transform: uppercase;
+}
+.meeting .consult-rail-scroll .cx-panel-record,
+.meeting .consult-rail-scroll .cx-panel-fields {
+  margin-bottom: var(--ds-space-16);
+}
+.dark-glass .cx-room .member-poll-panel .poll-meta-row {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: var(--ds-space-4) var(--ds-space-12);
+}
+.cx-page .cx-summary .cx-record > h2:first-child {
+  font-size: 18px;
+  color: var(--ds-action-bg);
+  font-weight: 600;
+}
+.cx-summary .cx-record > p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.modal-card.consensus-finalize-modal {
+  max-height: 90dvh;
+  overflow: auto;
+}
+.modal-card.consensus-finalize-modal > .cx-panel-record {
+  max-height: none;
+  overflow: visible;
+  flex-shrink: 0;
+}
+@media (min-width: 1050px) {
+  .consult-desk .desk-grid .desk-panel {
+    max-height: calc(100dvh - 120px);
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+}
+@media (max-width: 760px) {
+
+  .consult-desk .desk-head {
+    flex-wrap: wrap;
+  }
+  .consult-desk .desk-list .desk-invitation {
+    padding: var(--ds-space-12);
+    gap: var(--ds-space-8);
+  }
+  .consult-desk .desk-grid .desk-panel {
+    position: static;
+  }
+}
+
+.dark-glass .cx-room.meeting {
+  & .member-poll-panel .poll-meta-row p {margin: 0; overflow-wrap:anywhere;}
+  & .member-poll-panel .poll-meta-row .review-note {grid-column: 1 / span 2;}
+  & .member-poll-panel .clinical-composer {padding:0; border:0; background:transparent; box-shadow:none;}
+  & .consult-rail-scroll .clinical-section {padding:0; border:0; background:transparent; box-shadow:none;}
+  & .consult-rail-scroll .section-title {margin:0; padding:0;}
+  & .consult-rail {container-type:inline-size;}
+  & .consult-rail-scroll .cx-panel-fields:has(> textarea) {
+    gap: var(--ds-space-8);
+    margin-bottom: 0;
+  }
+  & .consult-rail-scroll .cx-panel-fields > textarea {
+    height: 6.5em;
+    min-height: 4em;
+    resize: vertical;
+  }
+  & .consult-rail-scroll .cx-panel-fields > h3 {margin:var(--ds-space-8) 0 0;}
+  & .consult-rail-scroll > [role="tabpanel"] > .cx-panel-record {
+    margin-block: 0;
+    align-content: start;
+    gap: var(--ds-space-16);
+    & > h3, & > section > h3, & > .cx-panel-buttons > button {
+      margin-block: 0;
+    }
+  }
+  @container (width < 340px) {
+    & .consult-rail-nav {grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+}
+.cx-panel-dialog :focus-visible, .consult-desk dialog.desk-drawer :focus-visible {
+  outline:2px solid var(--ds-focus-ring);
+  outline-offset:2px;
+}
+@media(max-width: 760px) {
+}
+
+/* The desk, request dialog and pre/post meeting views share control geometry. */
+@media screen {
+  body :is(.consult-desk, .cx-page) {
+    --session-control: var(--ds-control-min);
+  }
+
+  body :is(.consult-desk, .cx-page) :is(button, label, strong) {
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  body .consult-desk :is(.desk-grid, .desk-drawer, .desk-head, .desk-modal-host, .desk-tools) button:not(:where(.clinical-table *)),
+  body .consult-desk dialog:is(.desk-drawer, .cx-panel-dialog) label :is(input:not([type="checkbox"]), select),
+  body .cx-page .cx-top button,
+  body .cx-page .cx-buttons :is(.primary-button, .secondary-button) {
+    box-sizing: border-box;
+    height: var(--session-control);
+    min-height: var(--session-control);
+    min-width: var(--ds-control-touch);
+    border-width: var(--ds-border-width);
+    border-style: solid;
+    border-radius: var(--ds-radius-control);
+    box-shadow: none;
+    padding-block: 0;
+  }
+
+  body .cx-page .cx-top button {
+    padding-inline: var(--ds-space-12);
+    border-color: var(--ds-control-border);
+  }
+
+  .consult-desk dialog label:has(> :is(select, input:not([type="checkbox"]))) {
+    display: grid;
+    gap: var(--ds-space-8);
+    align-content: start;
+    padding-block-end: calc((var(--ds-control-touch) - var(--session-control)) / 2);
+  }
+
+  .consult-desk dialog input[type="checkbox"] {
+    flex: none;
+    width: var(--ds-control-touch);
+    height: var(--ds-control-touch);
+    margin: 0;
+    accent-color: var(--ds-action-bg);
+  }
+
+  .consult-desk .desk-assign-form fieldset legend {
+    margin-block-end: var(--ds-space-8);
+  }
+
+  .consult-desk .cx-panel-dialog .cx-panel-record > :is(p, .cx-panel-buttons) {
+    margin-block: 0;
+  }
+
+  .consult-desk .desk-drawer .composer-toolbar-actions {
+    margin-inline-start: 0;
+  }
+
+  .consult-desk dialog.desk-drawer summary {
+    min-height: var(--ds-control-touch);
+    align-content: center;
+  }
+
+  .consult-desk .desk-drawer .composer-toolbar {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--ds-space-8);
+  }
+}
+
+@media (pointer: coarse), (max-width: 390px) {
+  body :is(.consult-desk, .cx-page) {
+    --session-control: var(--ds-control-touch);
+  }
+}
+
+@media (min-width: 391px) and (pointer: fine) {
+  body :is(.consult-desk, .cx-page) button {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: calc(-1 * var(--ds-border-width));
+      inset-block: calc((var(--ds-control-min) - var(--ds-control-touch)) / 2 - var(--ds-border-width));
+      pointer-events: auto;
+    }
+  }
+}

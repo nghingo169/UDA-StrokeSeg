@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { saveClinicalNote } from "../../services/workspaceApi";
+import { readPrivateDraft, writePrivateDraft } from "../../services/workspaceApi";
 
 type DictationMode = "append" | "replace";
 type SpeechResultLike = ArrayLike<{ transcript: string }>;
@@ -18,14 +18,6 @@ type SpeechWindow = Window & {
   SpeechRecognition?: new () => SpeechRecognitionLike;
   webkitSpeechRecognition?: new () => SpeechRecognitionLike;
 };
-
-export function clearClinicalDraft(draftKey: string) {
-  try {
-    window.localStorage.removeItem(`clinical-note:${draftKey}`);
-  } catch {
-    /* draft clear is best-effort */
-  }
-}
 
 type NoteSaveStatus = "idle" | "dirty" | "saving" | "saved";
 
@@ -73,7 +65,6 @@ export function ClinicalComposer({
   metricText,
   draftKey,
   onInsertDraft,
-  syncStudyNote = true,
   disabled = false,
   helper,
   error,
@@ -90,8 +81,6 @@ export function ClinicalComposer({
   metricText?: string;
   draftKey?: string;
   onInsertDraft?: () => void;
-  /** Review notes sync to the study record. Other notes stay in the local draft. */
-  syncStudyNote?: boolean;
   disabled?: boolean;
   helper?: string;
   error?: string;
@@ -115,75 +104,66 @@ export function ClinicalComposer({
   const saveTimer = useRef<number | null>(null);
 
   useEffect(() => {
+    if (disabled && saveTimer.current) {
+      window.clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
+  }, [disabled]);
+
+  useEffect(() => {
     latestValue.current = value;
     if (internalChange.current) {
       internalChange.current = false;
       return;
     }
-    if (!value.trim() && !lastSavedAt) return;
-    queueAutoSave(value);
+    if (value.trim() || lastSavedAt) queueAutoSave(value);
   }, [value]);
 
   useEffect(() => {
     if (!draftKey) return;
-    try {
-      const stored = window.localStorage.getItem(`clinical-note:${draftKey}`);
-      if (stored && !value.trim()) {
-        onChange(stored);
+    let active = true;
+    setSaveStatus("idle");
+    setLastSavedAt(null);
+    readPrivateDraft(draftKey).then(({ note }) => {
+      if (active && note && !latestValue.current && !saveTimer.current) {
+        internalChange.current = true;
+        onChange(note);
         setSaveStatus("saved");
-        setLastSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
       }
-    } catch {
-      /* draft restore is best-effort */
-    }
+    }).catch(() => { if (active) notify("Could not restore private draft."); });
+    return () => {
+      active = false;
+      if (saveTimer.current) window.clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    };
   }, [draftKey]);
 
-  const persistNote = async (source: "auto" | "manual", nextValue = latestValue.current) => {
+  const persistNote = async (source: "manual" | "auto", nextValue = latestValue.current) => {
+    if (!draftKey) return;
     setSaveStatus("saving");
-    if (draftKey) {
-      try {
-        if (nextValue.trim()) {
-          window.localStorage.setItem(`clinical-note:${draftKey}`, nextValue);
-        } else {
-          window.localStorage.removeItem(`clinical-note:${draftKey}`);
-        }
-      } catch {
-        /* local draft persistence is best-effort */
-      }
-      const studyId = draftKey.split(":")[0];
-      if (syncStudyNote && draftKey.endsWith(":radiologist-note")) {
-        try {
-          await saveClinicalNote(studyId, nextValue, source);
-        } catch {
-          setSaveStatus("dirty");
-          if (source === "manual") notify("Could not save the note to the database.");
-          return;
-        }
-      }
-    }
-    if (latestValue.current === nextValue) {
-      const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      setLastSavedAt(stamp);
+    try {
+      await writePrivateDraft(draftKey, nextValue);
+      if (latestValue.current !== nextValue) return;
+      setLastSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
       setSaveStatus("saved");
-      if (source === "manual") notify(syncStudyNote ? "Clinical note saved" : "Draft saved in this browser");
+      if (source === "manual") notify("Private draft saved");
+    } catch {
+      setSaveStatus("dirty");
+      notify("Could not save private draft.");
     }
   };
 
   const queueAutoSave = (nextValue: string) => {
-    setSaveStatus(nextValue.trim() || lastSavedAt ? "dirty" : "idle");
+    if (!draftKey) return;
+    setSaveStatus("dirty");
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(() => {
-      if (!nextValue.trim() && !lastSavedAt) {
-        setSaveStatus("idle");
-        return;
-      }
-      persistNote("auto", nextValue);
-    }, 1400);
+    saveTimer.current = window.setTimeout(() => void persistNote("auto", nextValue), 650);
   };
 
   useEffect(() => {
     return () => {
       if (saveTimer.current) window.clearTimeout(saveTimer.current);
+      discardTranscript.current = true;
       recognitionRef.current?.stop();
     };
   }, []);
@@ -264,10 +244,10 @@ export function ClinicalComposer({
       : saveStatus === "saving"
         ? "Saving…"
         : saveStatus === "saved" && lastSavedAt
-          ? `Saved · ${lastSavedAt}`
+          ? `Saved - ${lastSavedAt}`
           : saveStatus === "dirty"
             ? "Unsaved changes"
-            : "Auto-save on";
+            : saveStatus === "saved" ? "Restored" : "Auto-save on";
 
   return (
     <div className="composer-field">
@@ -275,9 +255,9 @@ export function ClinicalComposer({
       {!hideLabel && (
         <div className="composer-heading">
           <label>{label}</label>
-          {chrome === "full" && (
+          {chrome === "full" && draftKey && (
             <span className={`composer-save-status ${saveStatus}`} role="status" aria-live="polite">
-              {saveLabel}
+              {draftKey ? saveLabel : ""}
             </span>
           )}
         </div>
@@ -304,7 +284,7 @@ export function ClinicalComposer({
           </span>
           <div aria-hidden="true">
             {[7, 14, 10, 20, 12, 17, 8, 15, 6, 11, 18, 9].map((height, index) => (
-              <i key={index} style={{ height: `${height}px` }} />
+              <i key={index} className="dictation-level" style={{ "--level": `${height}px` } as React.CSSProperties} />
             ))}
           </div>
           <small>{transcript || "Listening for dictation…"}</small>
@@ -313,7 +293,7 @@ export function ClinicalComposer({
       <div className={`composer-toolbar ${chrome === "minimal" ? "composer-toolbar-minimal" : ""}`}>
         {chrome === "minimal" ? (
           <span className={`composer-save-status ${saveStatus}`} role="status" aria-live="polite">
-            {saveLabel}
+            {draftKey ? saveLabel : ""}
           </span>
         ) : (
           <span>
@@ -336,7 +316,7 @@ export function ClinicalComposer({
               ))}
             </div>
           )}
-          {chrome === "full" && (
+          {chrome === "full" && draftKey && (
             <>
           {onInsertDraft && (
             <button type="button" className="autofill-button" disabled={disabled} onClick={onInsertDraft}>
@@ -361,7 +341,7 @@ export function ClinicalComposer({
           )}
             </>
           )}
-          {chrome === "full" && (
+          {chrome === "full" && draftKey && (
           <select aria-label="Dictation language" defaultValue="en-US" disabled={disabled}>
             <option value="en-US">English (US)</option>
             <option value="en-GB">English (UK)</option>
@@ -377,7 +357,7 @@ export function ClinicalComposer({
           >
             <ComposerIcon name={recording ? "pause" : "mic"} size={16} />
           </button>
-          {chrome === "full" && (
+          {chrome === "full" && draftKey && (
           <button
             type="button"
             className="composer-save-button"

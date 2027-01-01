@@ -1,0 +1,45 @@
+\label{sec:design-interface}
+
+Table~\ref{tab:role-navigation-checks} compares the actions available to each role after sign-in. The same study can appear in several workspaces. The interface must make clear which evidence each person can change and which decisions belong to another role.
+
+\begin{table}[H]
+\centering\small
+\caption{Workspace entry points and the limits of each role.}\label{tab:role-navigation-checks}
+\begin{tabularx}{\linewidth}{@{}P{3.1cm}YY@{}}
+\toprule
+Role & Route from the home page & Decision boundary\\
+\midrule
+Radiologist & Worklist to reading station & Edit the assigned mask and confirm the version for release.\\
+Stroke physician & Worklist to images or signed result & View original series before release. Record follow-up after sign-off.\\
+Department head & Department cases to assignment controls & Reassign an eligible study without acquiring signing rights.\\
+IT administrator & Operations dashboard to failed jobs & Inspect service state without opening the clinical report.\\
+Consultation member & Accepted invitation to the room & Record an opinion. Only the chair can confirm the conclusion.\\
+\bottomrule
+\end{tabularx}
+\ReportAnalysis{Consultation membership applies to a particular room. A department head who joins a discussion can inspect the shared study in that context. Returning to the departmental queue restores the assignment controls. The service checks the study and room on every protected request, including requests made through a saved link.}
+\end{table}
+The shared login directs staff to a home page tailored to their responsibilities. The radiologist follows a study from the worklist into the reading station, while the ordering physician retrieves the released findings. When a case requires additional expertise, the consultation room brings the participants to the same examination. The screens below use illustrative identifiers and measurements. Figure~\ref{fig:station-capture} shows the corresponding image panels during a measured run with public MRI data. Appendix~\ref{app:user-interfaces} contains the remaining interface designs.
+
+\InterfaceScreen{Shared login}{login}{Login page for hospital staff}{
+The login page introduces the purpose of the system and provides a common entry point for hospital staff. Users can sign in through the hospital's human resource management (HRM) system or enter their username and password. The account determines which workspace opens after authentication. Staff therefore use the same sign-in page regardless of their responsibilities.}
+
+\InterfaceScreen{Radiologist home}{radiologist-home}{Radiologist home page showing priority studies and pending drafts}{
+The radiologist starts a shift with an overview of unread studies, critical cases and unfinished reports. The priority list identifies examinations awaiting review and shows how much reading time remains. A separate list lets the reader resume a draft without searching the full worklist. Consultation requests and physician feedback appear alongside these reading tasks.}
+
+\InterfaceScreen{Physician home}{physician-home}{Stroke physician home page showing results and pending treatment plans}{
+The \emph{Home} screen groups results ready for review, studies awaiting interpretation and plans still to record. \emph{Open result} leads to the signed findings, where the physician can select \emph{Send feedback}. The feedback panel on \emph{Home} summarizes replies. A separate action records the treatment plan.}
+
+\InterfaceScreen{HoD home}{hod-home}{Head of department home page showing overdue cases and reviewer workload}{
+The head of department (HoD) monitors the reading queue across the department. The home page lists overdue studies beside the workload of individual reviewers. The HoD can use these figures to identify a reader with capacity before reassigning a case. Pending leave requests and upcoming consultations provide additional context for decisions about staffing during the shift.}
+
+\InterfaceScreen{IT administrator home}{it-home}{IT administrator home page showing failed jobs and account issues}{
+The IT administrator's home page summarizes system activity over the preceding 24 hours. Failed segmentation jobs appear with the time of failure and a link to the job details. A separate list identifies accounts with missing roles or restricted access. The administrator can also check when the last backup ran and whether the segmentation service is running.}
+
+\InterfaceScreen{Radiologist worklist}{radiologist-worklist}{Radiologist worklist with a preview of the selected study}{
+The worklist brings together the studies assigned to the radiologist. Each row identifies a study and shows its priority, estimated lesion volume and remaining reading time. Selecting a row displays an MRI preview and the available sequences beside the queue. The radiologist can check the study identifier and acquisition details before opening the examination in the reading station.}
+
+\InterfaceScreen{Radiologist reading station}{reading-layout}{Reading station with linked DWI, ADC and FLAIR views}{
+The reading station places corresponding DWI, ADC and FLAIR slices side by side. The radiologist can compare the proposed lesion outline with the source images and revise it during review. The diagnostic note remains visible alongside the images so the reader can check the written findings against the study. Signing the report releases the reviewed interpretation to the stroke physician.}
+
+\InterfaceScreen{Shared consultation room}{consultation-room}{Shared consultation room for multidisciplinary MRI review}{
+The HoD, radiologist and stroke physician use the same consultation room to discuss a study. Participants can follow the presenter's slice selection and compare the shared outline across the three MRI sequences. The discussion remains visible beside the images, so participants can refer to the same region when explaining their observations. The chair records the consultation decision separately from the signed radiology report.}

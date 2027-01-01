@@ -2,7 +2,7 @@
 config:
   theme: base
   themeVariables:
-    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontFamily: "'Be Vietnam Pro', sans-serif"
     fontSize: '15px'
     actorFontSize: '15px'
     messageFontSize: '14px'
@@ -32,7 +32,6 @@ sequenceDiagram
     actor Admin as IT Administrator
     participant WebUI as Web UI
     participant APIGateway as API Gateway
-    participant AuthRBAC as Auth & RBAC
     participant OpsDash as Ops Dashboard
     participant Queue as Automated Processing Queue
     participant EventBus as Event Bus (Pub/Sub)
@@ -41,34 +40,28 @@ sequenceDiagram
     participant CaseStateAudit as Case State & Event Logger
     participant AuditStore as Audit Log Store
 
-    Note over Admin,AuditStore: 23 - Monitor operations, AI processing and audit events
+    Note over Admin,AuditStore: 15 - Monitor operations, AI processing and audit events
+    Note over Admin,APIGateway: Monitor and audit views use their respective signed-in scopes
 
     Admin->>+WebUI: 1: Open system and AI monitor
     WebUI->>+APIGateway: 2: GET /api/v1/ops/monitor(accessToken)
-    APIGateway->>+AuthRBAC: 3: Verify JWT and authorize IT operations permission(accessToken)
-    AuthRBAC-->>-APIGateway: 4: Authorized IT operations context
 
-    alt Caller lacks IT operations permission
-        APIGateway-->>WebUI: 5a: 403 Forbidden - IT operations permission required
-        WebUI-->>Admin: 6a: Show 403 access denied notice
-    else Caller holds IT operations permission
-        APIGateway->>+OpsDash: 5b.1: Load queue metrics, SLA alerts and AI inference status
-        OpsDash->>+Queue: 5b.2: Read queue depth and worker backlog
-        Queue-->>-OpsDash: 5b.3: Queue depth and backlog telemetry
-        OpsDash->>+BreakerTel: 5b.4: Read circuit breaker state, errors and 180s SLA metrics
-        BreakerTel-->>-OpsDash: 5b.5: Breaker state, error rates and 180s SLA telemetry
-        OpsDash->>+DB: 5b.6: Query InferenceTask status, timestamps, ExecutionTime and ErrorMessage
-        DB-->>-OpsDash: 5b.7: InferenceTask records and related model versions
-        OpsDash-->>-APIGateway: 5b.8: System and AI service monitor payload
-        APIGateway-->>-WebUI: 5b.9: Return monitor metrics, alerts and task states
-        WebUI-->>Admin: 6b: Display system and AI service dashboard
+    APIGateway->>+OpsDash: 5b.1: Load queue metrics, SLA alerts and AI inference status
+    OpsDash->>+Queue: 5b.2: Read queue depth and worker backlog
+    Queue-->>-OpsDash: 5b.3: Queue depth and backlog telemetry
+    OpsDash->>+BreakerTel: 5b.4: Read circuit breaker state, errors and 180s SLA metrics
+    BreakerTel-->>-OpsDash: 5b.5: Breaker state, error rates and 180s SLA telemetry
+    OpsDash->>+DB: 5b.6: Query InferenceTask status, timestamps, ExecutionTime and ErrorMessage
+    DB-->>-OpsDash: 5b.7: InferenceTask records and related model versions
+    OpsDash-->>-APIGateway: 5b.8: System and AI service monitor payload
+    APIGateway-->>-WebUI: 5b.9: Return monitor metrics, alerts and task states
+    WebUI-->>Admin: 6b: Display system and AI service dashboard
 
-        loop While the operations dashboard is open
-            EventBus-->>OpsDash: 6b.1: Publish InferenceCompleted, SLATimeout or queue event(eventPayload)
-            BreakerTel-->>OpsDash: 6b.2: Emit breaker or SLA telemetry update(telemetry)
-            OpsDash-->>APIGateway: 6b.3: Push authenticated WebSocketPush update(metrics, alerts)
-            APIGateway-->>WebUI: 6b.4: Deliver real-time monitor update(metrics, alerts)
-        end
+    loop While the operations dashboard is open
+        EventBus-->>OpsDash: 6b.1: Publish InferenceCompleted, SLATimeout or queue event(eventPayload)
+        BreakerTel-->>OpsDash: 6b.2: Emit breaker or SLA telemetry update(telemetry)
+        OpsDash-->>APIGateway: 6b.3: Push authenticated WebSocketPush update(metrics, alerts)
+        APIGateway-->>WebUI: 6b.4: Deliver real-time monitor update(metrics, alerts)
     end
     WebUI-->>-Admin: 7: Complete monitor session
 
@@ -79,31 +72,22 @@ sequenceDiagram
 
     Admin->>+WebUI: 10: Open activity log(userFilter, timeRange, actionFilter, studyFilter, page)
     WebUI->>+APIGateway: 11: GET /api/v1/ops/audit-logs(accessToken, userFilter, timeRange, actionFilter, studyFilter, page)
-    APIGateway->>+AuthRBAC: 12: Verify JWT and authorize audit read permission and scope(accessToken)
-    AuthRBAC-->>-APIGateway: 13: Audit read authorization result
 
-    alt Caller lacks audit read permission
-        APIGateway-->>WebUI: 14a: 403 Forbidden - audit read permission required
-        WebUI-->>Admin: 15a: Show 403 access denied notice
-    else Caller holds audit read permission
-        APIGateway->>+OpsDash: 14b.1: Query immutable audit trail(userFilter, timeRange, actionFilter, studyFilter, page)
-        OpsDash->>+AuditStore: 14b.2: Query immutable AuditLog records from Audit Log Store(userFilter, timeRange, actionFilter, studyFilter, page)
-        AuditStore-->>-OpsDash: 14b.3: Matching audit entries(logId, UserID, StudyID, Action, Timestamp)
-        OpsDash-->>-APIGateway: 14b.4: Authorized paginated audit event list
-        APIGateway-->>-WebUI: 14b.5: Return audit event list
-        WebUI-->>Admin: 15b: Display filtered read-only audit activity log
+    APIGateway->>+OpsDash: 14b.1: Query immutable audit trail in session scope(userFilter, timeRange, actionFilter, studyFilter, page)
+    OpsDash->>+AuditStore: 14b.2: Query immutable AuditLog records from Audit Log Store(userFilter, timeRange, actionFilter, studyFilter, page)
+    AuditStore-->>-OpsDash: 14b.3: Matching audit entries(logId, UserID, StudyID, Action, Timestamp)
+    OpsDash-->>-APIGateway: 14b.4: Authorized paginated audit event list
+    APIGateway-->>-WebUI: 14b.5: Return audit event list
+    WebUI-->>Admin: 15b: Display filtered read-only audit activity log
 
-        opt Inspect specific audit event details
-            Admin->>WebUI: 15b.1: Select audit event to inspect details(logId)
-            WebUI->>APIGateway: 15b.2: GET /api/v1/ops/audit-logs/{logId}(accessToken, logId)
-            APIGateway->>+AuthRBAC: 15b.3: Verify JWT and event access scope(accessToken, logId)
-            AuthRBAC-->>-APIGateway: 15b.4: Verified event access scope
-            APIGateway->>+OpsDash: 15b.5: Load immutable audit event details(logId)
-            OpsDash->>+AuditStore: 15b.6: Read immutable AuditLog entry and resolve User/Study context(logId)
-            AuditStore-->>-OpsDash: 15b.7: UserID, StudyID, Action, Timestamp, IP, PayloadSnapshot and joined User/Study display context
-            OpsDash-->>-APIGateway: 15b.8: Read-only audit event details
-            APIGateway-->>WebUI: 15b.9: Return read-only audit event details
-            WebUI-->>Admin: 15b.10: Read-only event details, updates and deletes disallowed
-        end
+    opt Inspect specific audit event details
+        Admin->>WebUI: 15b.1: Select audit event to inspect details(logId)
+        WebUI->>APIGateway: 15b.2: GET /api/v1/ops/audit-logs/{logId}(accessToken, logId)
+        APIGateway->>+OpsDash: 15b.5: Load selected event within session audit scope(logId)
+        OpsDash->>+AuditStore: 15b.6: Read immutable AuditLog entry and resolve User/Study context(logId)
+        AuditStore-->>-OpsDash: 15b.7: UserID, StudyID, Action, Timestamp, IP, PayloadSnapshot and joined User/Study display context
+        OpsDash-->>-APIGateway: 15b.8: Read-only audit event details
+        APIGateway-->>WebUI: 15b.9: Return read-only audit event details
+        WebUI-->>Admin: 15b.10: Read-only event details, updates and deletes disallowed
     end
     WebUI-->>-Admin: 16: Complete audit log inspection

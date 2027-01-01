@@ -240,7 +240,7 @@ fills the panel instead.
 **At 1024 to 1279.** Two cards, then the third across the row. **At 768 and 390.** One column.
 
 **Copy.** Title: who did what. Stat: what was counted (at most 28 characters), whole numbers, the
-change chip, "Before x · After y".
+change chip, "Before x - After y".
 
 **Motion.** Tech: the first card's stat loops; the other two hold still.
 
@@ -451,7 +451,7 @@ product, service or place.
 | Booking, scheduling | `window`: bookings | `calendar` |
 
 The `window`'s rows: `.ui-win__who` the person (author, customer, owner), `.ui-win__sub` the item
-and its detail ("Retry settle jobs · +4 −3"), the status chip the product's own states (`data-open`,
+and its detail ("Retry settle jobs - +4 −3"), the status chip the product's own states (`data-open`,
 `data-work`, `data-done`), sidebar labels one word each. Write 9 or more rows and enough lines in
 the open item (24 or more for a diff) that both panes run past the frame's bottom: the frame cuts
 them under its fade, never an empty strip of pane under the last row.
@@ -574,7 +574,7 @@ buyer can choose (8 of 15 good product sites show the range early).
 **At 1440.** `.section-head.section-head--row` (h2 "Three sizes", `.link` "Compare sizes"), then
 `.grid` with three `a.tile.span-4` (four `span-3` for four), each a card: the cut-out on `--g-alt`
 (`object-fit: contain`, 32px in) or a photograph from one angle at the top, then inside the card's
-padding the name in `h3`, "from €1,290" and one facts line ("Top 140 x 70 cm · 65 to 130 cm").
+padding the name in `h3`, "from €1,290" and one facts line ("Top 140 x 70 cm - 65 to 130 cm").
 
 **At 390.** One column, or two-up at 165.
 
@@ -708,7 +708,7 @@ next column, an 8px still dot, the newest in `--accent`), the date in `.t-label`
 
 **Job and use.** A menu or price list in readable type beside a photograph. On a place it is
 `sections.md` section 4 (Menu or prices: open groups, no tabs). A product sold by weight or size
-reads the same way ("250 g · €14").
+reads the same way ("250 g - €14").
 
 **Mistakes.** Ragged prices or two currency formats; each dish in its own card; the menu only as a
 PDF or an image; tabs or an accordion.

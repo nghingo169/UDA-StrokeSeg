@@ -4,10 +4,26 @@ from __future__ import annotations
 
 import json
 from typing import Any
+from uuid import UUID, uuid4
 
+from fastapi import HTTPException
 from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from app.db.session import SessionLocal
+from app.services.governance import assign_intake, serialize
+from app.services.imaging_sources import MRI_MODALITIES, imaging_url
+from app.services.retained_measurements import attach_measurements
+from app.db.signed_reports import (
+    ReportCorrectionForbidden,
+    ReportReleaseConflict,
+    current_mask,
+    get_signed_report,
+    registered_dwi_grid,
+    save_signed_report,
+    signed_snapshot_fields,
+)
+from app.db.study_lookup import resolve_study_uuid
 
 _USER_COLUMNS = """
     u.user_id, u.username, u.email, u.full_name, u.department,
@@ -81,6 +97,34 @@ def find_user(username: str, role: str | None = None) -> dict[str, Any] | None:
     return _directory_user(row) if row else None
 
 
+def session_user(username: str, role: str, digest: str, sid: str, legacy: bool):
+    """Check revocation, expiry and the current directory role in one round trip."""
+    with SessionLocal() as db:
+        row = db.execute(text(f"""
+            SELECT {_USER_COLUMNS}
+            FROM app_user u
+            JOIN user_role ur ON ur.user_id = u.user_id
+            JOIN role r ON r.role_id = ur.role_id
+            LEFT JOIN user_session us ON us.token_hash = :digest
+            WHERE u.username = :username AND u.is_active = true
+              AND COALESCE(NULLIF(r.role_name, ''), r.role_code) = :role
+              AND ((us.user_id = u.user_id AND us.status = 'ACTIVE' AND us.expires_at > now()
+                    AND us.session_id::text = :sid)
+                   OR (:legacy AND us.token_hash IS NULL))
+            ORDER BY r.access_level DESC LIMIT 1
+        """), {"username": username, "role": role, "digest": digest,
+               "sid": sid, "legacy": legacy}).mappings().first()
+        return _directory_user(row) if row else None
+
+
+def password_hash_for(username: str) -> str | None:
+    with SessionLocal() as db:
+        return db.execute(text("""
+            SELECT password_hash FROM app_user
+            WHERE username = :username AND is_active = true
+        """), {"username": username}).scalar_one_or_none()
+
+
 def get_directory_user(user_id: str) -> dict[str, Any] | None:
     """Resolve a production HRM user by UUID, username, or employee id."""
     key = str(user_id or "").strip()
@@ -104,14 +148,15 @@ def get_directory_user(user_id: str) -> dict[str, Any] | None:
     return _directory_user(row) if row else None
 
 
-def write_audit(action: str, actor: str, resource: str, result: str = "OK") -> None:
+def write_audit(action: str, actor: str, resource: str, result: str = "OK", *, reason: str | None = None) -> None:
     with SessionLocal.begin() as db:
         user_id = db.execute(text("SELECT user_id FROM app_user WHERE username = :username"), {"username": actor}).scalar_one_or_none()
         db.execute(text("""
-            INSERT INTO audit_log(user_id, action, entity_type, payload_snapshot)
-            VALUES (:user_id, :action, :entity_type, CAST(:payload AS jsonb))
+            INSERT INTO audit_log(user_id, study_id, action, entity_type, payload_snapshot)
+            VALUES (:user_id, (SELECT study_id FROM study WHERE external_id = :entity_type),
+                    :action, :entity_type, CAST(:payload AS jsonb))
         """), {"user_id": user_id, "action": action, "entity_type": resource,
-               "payload": json.dumps({"result": result})})
+               "payload": json.dumps({"result": result, "reason": reason} if reason else {"result": result})})
 
 
 def list_audit(limit: int = 50) -> list[dict[str, Any]]:
@@ -138,10 +183,14 @@ _STUDY_SELECT = """
         s.qc_status,
         s.clinical_data,
         s.created_at,
+        s.updated_at,
         p.external_patient_ref AS patient_ref,
         u.full_name AS assignee_name,
         NULLIF(concat_ws(' ', scanner.vendor, scanner.model_name), '') AS scanner_name,
         sm.mask_id,
+        sm.task_id = job.task_id AS current_inference_mask,
+        job.output_metadata->>'artifact_sha256' AS artifact_digest,
+        job.output_metadata->'input_sha256' AS inference_inputs,
         sm.mask_type,
         sm.approval_status AS mask_approval_status,
         sm.version_no AS mask_version_no,
@@ -152,46 +201,64 @@ _STUDY_SELECT = """
         lm.vascular_territory AS db_territory,
         lm.diameter AS db_diameter,
         lm.surface_area AS db_surface_area,
+        lm.suggested_text AS db_suggestion,
+        job.status AS inference_status, job.version_id::text AS inference_version_id,
+        job.output_metadata->>'checkpoint_sha256' AS inference_checkpoint,
+        COALESCE(job.output_metadata->>'mode',CASE WHEN job.task_id IS NOT NULL THEN 'primary' END) AS inference_mode,
+        CASE WHEN job.output_metadata->>'mode'='comparison' AND job.status='COMPLETED'
+             THEN jsonb_build_object('volume_ml',job.output_metadata->'lesion_volume_ml',
+                                     'clusters',job.output_metadata->'cluster_count') END AS inference_comparison,
         latest_report.content AS report_content,
         latest_report.signed_at AS report_signed_at,
         latest_report.report_version AS report_version,
+        latest_report.signed_mask_measurements,
+        latest_report.signoff_request_sha256,
         COALESCE(latest_report.has_signed_mask, false) AS has_signed_mask,
-        COALESCE(sr.series_urls, '{}'::jsonb) AS series_urls,
-        sr.series_depth AS series_depth
+        COALESCE(sr.sources, '[]'::jsonb) AS series_sources
     FROM study s
     JOIN patient p ON p.patient_id = s.patient_id
     LEFT JOIN app_user u ON u.user_id = s.assigned_user_id
     LEFT JOIN scanner ON scanner.scanner_id = s.scanner_id
     LEFT JOIN LATERAL (
-        SELECT content, signed_at, report_version, final_mask_data IS NOT NULL AS has_signed_mask
+        SELECT status,version_id,task_id,output_metadata FROM inference_task
+        WHERE study_id=s.study_id AND execution_queue='scientific-strokeseg'
+        ORDER BY created_at DESC,task_id DESC LIMIT 1
+    ) job ON true
+    LEFT JOIN LATERAL (
+        SELECT content, signed_at, report_version, signed_mask_measurements, signoff_request_sha256,
+               final_mask_data IS NOT NULL AS has_signed_mask
         FROM report
         WHERE study_id = s.study_id AND status = 'SIGNED'
-        ORDER BY signed_at DESC NULLS LAST, report_version DESC
+        ORDER BY report_version DESC
         LIMIT 1
     ) latest_report ON true
     LEFT JOIN LATERAL (
-        SELECT mask_id, mask_type, approval_status, version_no, dice_score
+        SELECT mask_id, mask_type, approval_status, version_no, dice_score, task_id
         FROM segmentation_mask
         WHERE study_id = s.study_id AND object_key IS NOT NULL
           AND mask_type IN ('DATASET_REFERENCE', 'AI_DRAFT', 'HUMAN_REVISION')
         ORDER BY (mask_type = 'DATASET_REFERENCE'), version_no DESC, created_at DESC, mask_id
         LIMIT 1
-    ) sm ON true
+    ) sm ON latest_report.report_version IS NULL
     LEFT JOIN LATERAL (
-        SELECT lesion_volume, cluster_count, laterality, vascular_territory, diameter, surface_area
-        FROM lesion_measurement
-        WHERE mask_id = sm.mask_id
-        ORDER BY measured_at DESC NULLS LAST
+        SELECT m.lesion_volume, m.cluster_count, m.laterality, m.vascular_territory, m.diameter, m.surface_area,
+               d.suggested_text
+        FROM lesion_measurement m
+        LEFT JOIN diagnostic_suggestion d ON d.mask_id=m.mask_id
+            AND d.measurement_no=m.measurement_no AND d.study_id=s.study_id
+        WHERE m.mask_id = sm.mask_id
+        ORDER BY m.measured_at DESC NULLS LAST, m.measurement_no DESC, d.generated_at DESC NULLS LAST
         LIMIT 1
     ) lm ON true
     LEFT JOIN LATERAL (
         SELECT
-            jsonb_object_agg(LOWER(ser.sequence_type), so.file_url) AS series_urls,
-            MAX(ser.file_count) FILTER (WHERE UPPER(ser.sequence_type) = 'DWI') AS series_depth
+            jsonb_agg(jsonb_build_object(
+                'modality', upper(btrim(COALESCE(NULLIF(btrim(ser.sequence_type), ''), ser.modality))),
+                'storage_id', so.storage_object_id, 'file_url', so.file_url, 'object_key', so.object_key, 'bucket', so.bucket, 'depth', ser.file_count
+            ) ORDER BY ser.series_number NULLS LAST, ser.series_id, so.storage_object_id) AS sources
         FROM series ser
         JOIN storage_object so ON so.series_id = ser.series_id
         WHERE ser.study_id = s.study_id
-          AND ser.sequence_type IS NOT NULL
     ) sr ON true
 """
 
@@ -199,9 +266,17 @@ _STUDY_SELECT = """
 def _study(row: Any) -> dict[str, Any]:
     data = dict(row._mapping)
     clinical = data.pop("clinical_data", {}) or {}
-    series_urls = data.pop("series_urls", None) or {}
-    series_depth_value = data.pop("series_depth", None)
-    series_depth = int(series_depth_value) if series_depth_value is not None else None
+    series_urls = {}
+    series_depth = None
+    for source in data.pop("series_sources"):
+        modality = source["modality"]
+        if modality not in MRI_MODALITIES or modality.lower() in series_urls:
+            continue
+        url = imaging_url(source["file_url"], source["bucket"], source["object_key"], source["storage_id"])
+        if url:
+            series_urls[modality.lower()] = url
+            if modality == "DWI":
+                series_depth = source["depth"]
 
     db_volume = data.pop("db_volume", None)
     db_clusters = data.pop("db_clusters", None)
@@ -217,23 +292,27 @@ def _study(row: Any) -> dict[str, Any]:
     qc_status = data.pop("qc_status", None)
     accession_no = data.pop("accession_no", None)
     created_at = data.pop("created_at", None)
+    updated_at = data.pop("updated_at", None)
     report_content = data.pop("report_content", None) or {}
     report_signed_at = data.pop("report_signed_at", None)
     report_version = data.pop("report_version", None)
 
-    ordered_series = [seq for seq in ("DWI", "ADC", "FLAIR") if seq.lower() in series_urls]
+    ordered_series = [seq for seq in MRI_MODALITIES if seq.lower() in series_urls]
 
-    return {
+    result = {
         **clinical,
         "id": data.pop("external_id"),
         "accession_no": accession_no or clinical.get("accession_no"),
+        "suggested_note": data.pop("db_suggestion", None) or clinical.get("suggested_note"),
+        **{k: data.get(k) for k in ("inference_status","inference_version_id","inference_checkpoint",
+                                   "inference_mode","inference_comparison")},
         "status": data.pop("status"),
         "patient": clinical.get("patient", data.pop("patient_ref", "")),
         "nihss": baseline_nihss if baseline_nihss is not None else clinical.get("nihss", 0),
         "qc_status": qc_status or clinical.get("qc_status"),
         "scanner": scanner_name or clinical.get("scanner"),
         "assignee": assignee_name or clinical.get("assignee", "Unassigned"),
-        "volume": round(float(db_volume), 2) if db_volume is not None else clinical.get("volume", 0),
+        "volume": float(db_volume) if db_volume is not None else clinical.get("volume", 0),
         "clusters": int(db_clusters) if db_clusters is not None else clinical.get("clusters", 0),
         "side": db_laterality or clinical.get("side", "Undetermined"),
         "territory": db_territory or clinical.get("territory", "-"),
@@ -259,8 +338,43 @@ def _study(row: Any) -> dict[str, Any]:
         "has_signed_mask": data.pop("has_signed_mask", False),
         "treatment": clinical.get("treatment"),
         "created_at": created_at.isoformat() if created_at else None,
+        "updated_at": updated_at.isoformat() if updated_at else None,
         "_db_id": str(data.pop("study_id")),
     }
+    if report_version is not None or "SignedOff" in (result["status"], result["case_state"]):
+        result.update(signed_snapshot_fields({
+            **data, "content": report_content, "has_signed_mask": result["has_signed_mask"],
+        }))
+        result["clinical_note"] = report_content.get("clinical_note", "")
+        result["case_state"] = "SignedOff"
+    else:
+        attach_measurements(result, data)
+    return result
+
+
+def physician_worklist(user_id, priority=None, query=None):
+    # Physicians only receive identifiers, status and their own order flag.
+    conditions = ["(sr.user_id IS NOT NULL OR s.status = 'Critical')"]
+    params = {"actor": user_id}
+    if priority and priority != "All":
+        conditions.append("s.status = :priority")
+        params["priority"] = priority
+    if query:
+        conditions.append("(lower(s.external_id) LIKE lower(:q) OR lower(p.external_patient_ref) LIKE lower(:q))")
+        params["q"] = f"%{query}%"
+    with SessionLocal() as db:
+        rows = db.execute(text(f"""
+            SELECT s.external_id, s.status, sr.user_id IS NOT NULL AS ordered
+            FROM study s JOIN patient p ON p.patient_id = s.patient_id
+            LEFT JOIN (SELECT DISTINCT study_id, user_id FROM study_responsibility
+                       WHERE user_id = :actor AND responsibility = 'ORDERING_PHYSICIAN') sr
+              ON sr.study_id = s.study_id
+            WHERE {' AND '.join(conditions)}
+            ORDER BY (s.clinical_data->>'sla')::int ASC NULLS LAST, s.created_at DESC
+        """), params)
+        return [{"id": row.external_id, "status": row.status,
+                 **({"originals_available": True} if row.ordered else {})} for row in rows]
+
 
 def list_studies(priority: str | None = None, query: str | None = None) -> list[dict[str, Any]]:
     conditions = ["1 = 1"]
@@ -285,36 +399,35 @@ def list_studies(priority: str | None = None, query: str | None = None) -> list[
 
 def get_study(study_id: str) -> dict[str, Any] | None:
     with SessionLocal() as db:
-        row = db.execute(
-            text(f"""
-                {_STUDY_SELECT}
-                WHERE s.external_id = :study_id
-                   OR s.accession_no = :study_id
-                   OR s.study_id::text = :study_id
-                LIMIT 1
-            """),
-            {"study_id": study_id},
-        ).first()
+        study_uuid = resolve_study_uuid(db, study_id)
+        row = db.execute(text(f"{_STUDY_SELECT} WHERE s.study_id = :study_id"),
+                         {"study_id": study_uuid}).first() if study_uuid else None
+    return _study(row) if row else None
+
+
+def get_study_by_uuid(db: Session, study_uuid: UUID) -> dict[str, Any] | None:
+    row = db.execute(text(f"{_STUDY_SELECT} WHERE s.study_id = :study_id"),
+                     {"study_id": study_uuid}).first()
     return _study(row) if row else None
 
 
 def reassign_study(study_id: str, assignee: str) -> dict[str, Any] | None:
     key = str(assignee or "").strip()
     with SessionLocal.begin() as db:
-        study = db.execute(
-            text("""
-                SELECT study_id, clinical_data
-                FROM study
-                WHERE external_id = :study_id
-                   OR accession_no = :study_id
-                   OR study_id::text = :study_id
-                FOR UPDATE
-            """),
-            {"study_id": study_id},
-        ).first()
+        study_uuid = resolve_study_uuid(db, study_id)
+        study = db.execute(text("""
+            SELECT study_id, assigned_user_id, clinical_data
+            FROM study WHERE study_id = :study_id FOR UPDATE
+        """), {"study_id": study_uuid}).first() if study_uuid else None
         if not study:
             return None
 
+        if db.execute(text("""
+            SELECT EXISTS (SELECT 1 FROM report WHERE study_id = :id AND status = 'SIGNED')
+        """), {"id": study.study_id}).scalar_one():
+            raise ValueError("Signed studies cannot be reassigned")
+
+        serialize(db)
         assignee_id = None
         assignee_name = "Unassigned"
         if key and key.lower() != "unassigned":
@@ -325,6 +438,8 @@ def reassign_study(study_id: str, assignee: str) -> dict[str, Any] | None:
                     JOIN user_role ur ON ur.user_id = u.user_id
                     JOIN role r ON r.role_id = ur.role_id
                     WHERE u.is_active = true
+                      AND NOT EXISTS (SELECT FROM hod_leave l WHERE l.staff_id=u.user_id
+                        AND l.status='Approved' AND (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN l.starts AND l.ends)
                       AND lower(COALESCE(NULLIF(r.role_name, ''), r.role_code)) LIKE '%radiolog%'
                       AND (
                         lower(u.user_id::text) = lower(:key)
@@ -357,13 +472,37 @@ def reassign_study(study_id: str, assignee: str) -> dict[str, Any] | None:
                 "study_id": study.study_id,
             },
         )
+        if study.assigned_user_id != assignee_id:
+            recipients = db.scalars(text("""
+                SELECT username FROM app_user WHERE user_id IN (:previous, :current)
+            """), {"previous": study.assigned_user_id, "current": assignee_id})
+            notices = [
+                {"id": str(uuid4()), "recipient": username, "title": "Case reassigned",
+                 "body": f"{study_id} · {assignee_name}", "read": False, "study_id": study_id}
+                for username in recipients if username
+            ]
+            if notices:
+                db.execute(text("""
+                    INSERT INTO app_state (state_key, state)
+                    VALUES ('workspace', jsonb_build_object('notifications', CAST(:items AS jsonb)))
+                    ON CONFLICT (state_key) DO UPDATE SET
+                        state = jsonb_set(app_state.state, '{notifications}',
+                            CAST(:items AS jsonb) || COALESCE(app_state.state->'notifications', '[]'::jsonb)),
+                        updated_at = now()
+                """), {"items": json.dumps(notices)})
     return get_study(study_id)
 
 
-def create_study(accession: str, series: list[str], actor: str) -> dict[str, Any]:
-    """Create the minimum normalized Study aggregate produced by PACS intake."""
+def create_study(accession: str, series: list[str], actor: str, priority: str | None = None,
+                 *, ordering_physician_id=None, scanner_id=None, acquired_at=None) -> bool:
+    """Return whether the atomic intake upsert inserted a new study."""
+    candidate_id = uuid4()
     with SessionLocal.begin() as db:
         patient_ref = f"PATIENT:{accession}"
+        if scanner_id is not None and not db.scalar(
+            text("SELECT 1 FROM scanner WHERE scanner_id=:id"), {"id": scanner_id}
+        ):
+            raise HTTPException(422, "Unknown scanner")
         patient = db.execute(
             text("""
                 INSERT INTO patient(external_patient_ref)
@@ -393,21 +532,27 @@ def create_study(accession: str, series: list[str], actor: str) -> dict[str, Any
         study_id = db.execute(
             text("""
                 INSERT INTO study(
-                    external_id, patient_id, accession_number, accession_no,
-                    status, assigned_user_id, clinical_data
+                    study_id, external_id, patient_id, accession_number, accession_no,
+                    status, assigned_user_id, clinical_data, scanner_id, acquired_at, qc_status
                 )
                 VALUES (
-                    :external_id, :patient_id, :accession, :accession,
-                    'Validated', :assigned_user_id, CAST(:clinical AS jsonb)
+                    :candidate_id, :external_id, :patient_id, :accession, :accession,
+                    'Validated', :assigned_user_id, CAST(:clinical AS jsonb), :scanner, :acquired, 'VALIDATED'
                 )
                 ON CONFLICT (external_id) DO UPDATE SET
-                    status = 'Validated',
+                    status = study.status,
+                    scanner_id = coalesce(study.scanner_id, excluded.scanner_id),
+                    acquired_at = coalesce(study.acquired_at, excluded.acquired_at),
+                    qc_status = coalesce(study.qc_status, excluded.qc_status),
                     accession_no = COALESCE(study.accession_no, EXCLUDED.accession_no),
-                    clinical_data = EXCLUDED.clinical_data,
+                    clinical_data = EXCLUDED.clinical_data || study.clinical_data,
                     updated_at = now()
                 RETURNING study_id
             """),
             {
+                "candidate_id": candidate_id,
+                "scanner": scanner_id,
+                "acquired": acquired_at,
                 "external_id": accession,
                 "patient_id": patient,
                 "accession": accession,
@@ -416,18 +561,43 @@ def create_study(accession: str, series: list[str], actor: str) -> dict[str, Any
             },
         ).scalar_one()
 
+        if ordering_physician_id is not None:
+            # The upsert holds the study row lock. A retry must never transfer access.
+            params = {"study": study_id, "actor": ordering_physician_id}
+            if study_id != candidate_id:
+                if not db.execute(text("""
+                    SELECT 1 FROM study_responsibility WHERE study_id=:study
+                    AND user_id=:actor AND responsibility='ORDERING_PHYSICIAN'
+                """), params).scalar():
+                    raise HTTPException(409, "Intake cannot change the ordering physician")
+            elif not db.execute(text("""
+                INSERT INTO study_responsibility (study_id, user_id, responsibility)
+                SELECT :study, u.user_id, 'ORDERING_PHYSICIAN' FROM app_user u
+                JOIN user_role ur ON ur.user_id=u.user_id JOIN role r ON r.role_id=ur.role_id
+                WHERE u.user_id=:actor AND u.is_active AND r.role_name='physician'
+                RETURNING user_id
+            """), params).scalar():
+                raise HTTPException(422, "An active ordering physician is required")
+
+        if study_id == candidate_id:
+            if priority:
+                db.execute(text("UPDATE study SET status=:priority WHERE study_id=:id"),
+                           {"priority": priority, "id": study_id})
+            assign_intake(db, study_id)
+
         for idx, modality in enumerate(series, start=1):
             seq = modality.strip().upper()
             db.execute(
                 text("""
                     INSERT INTO series(study_id, modality, sequence_type, series_number)
-                    VALUES (:study_id, 'MR', :sequence_type, :series_number)
+                    SELECT :study_id, 'MR', CAST(:sequence_type AS text), :series_number
+                    WHERE NOT EXISTS (SELECT FROM series WHERE study_id=:study_id AND sequence_type=:sequence_type)
                     ON CONFLICT DO NOTHING
                 """),
                 {"study_id": study_id, "sequence_type": seq, "series_number": idx},
             )
 
-    return get_study(accession) or {"id": accession, "status": "Validated", "series": series}
+    return study_id == candidate_id
 
 
 def update_study(
@@ -437,17 +607,11 @@ def update_study(
     clinical: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
     with SessionLocal.begin() as db:
-        row = db.execute(
-            text("""
-                SELECT study_id, clinical_data
-                FROM study
-                WHERE external_id = :study_id
-                   OR accession_no = :study_id
-                   OR study_id::text = :study_id
-                FOR UPDATE
-            """),
-            {"study_id": study_id},
-        ).first()
+        study_uuid = resolve_study_uuid(db, study_id)
+        row = db.execute(text("""
+            SELECT study_id, clinical_data
+            FROM study WHERE study_id = :study_id FOR UPDATE
+        """), {"study_id": study_uuid}).first() if study_uuid else None
         if not row:
             return None
 
@@ -526,208 +690,7 @@ def update_study(
                 )
 
     return get_study(study_id)
-def save_report(study_id: str, *, status: str, content: dict[str, Any], signer: str | None = None) -> None:
-    with SessionLocal.begin() as db:
-        row = db.execute(
-            text("""
-                SELECT study_id FROM study
-                WHERE external_id = :study_id
-                   OR accession_no = :study_id
-                   OR study_id::text = :study_id
-                LIMIT 1
-            """),
-            {"study_id": study_id},
-        ).first()
-        if not row:
-            return
-        db.execute(
-            text("""
-                INSERT INTO report(study_id, report_version, status, content, generated_at)
-                VALUES (:study_id, 1, :status, CAST(:content AS jsonb), now())
-                ON CONFLICT (study_id, report_version) DO UPDATE SET
-                    status = EXCLUDED.status,
-                    content = EXCLUDED.content,
-                    generated_at = now(),
-                    signed_at = CASE WHEN :status = 'SIGNED' THEN now() ELSE report.signed_at END
-            """),
-            {"study_id": row.study_id, "status": status, "content": json.dumps({**content, "signer": signer})},
-        )
-
-
-def save_signed_report(
-    study_id: str,
-    *,
-    actor: str,
-    content: dict[str, Any],
-    evaluation: dict[str, Any],
-    expected_mask_id: str | None = None,
-) -> bool:
-    """Persist the signed study and its implicit evaluation in one transaction."""
-    with SessionLocal.begin() as db:
-        row = db.execute(
-            text("""
-                SELECT study_id, clinical_data
-                FROM study
-                WHERE external_id = :study_id
-                   OR accession_no = :study_id
-                   OR study_id::text = :study_id
-                FOR UPDATE
-            """),
-            {"study_id": study_id},
-        ).first()
-        if not row:
-            return False
-        if expected_mask_id is not None:
-            current_mask_id = db.execute(text("""
-                SELECT mask_id::text FROM segmentation_mask
-                WHERE study_id = :study AND object_key IS NOT NULL
-                    AND mask_type IN ('DATASET_REFERENCE', 'AI_DRAFT', 'HUMAN_REVISION')
-                ORDER BY (mask_type = 'DATASET_REFERENCE'), version_no DESC, created_at DESC, mask_id
-                LIMIT 1
-            """), {"study": row.study_id}).scalar_one_or_none()
-            if current_mask_id != expected_mask_id:
-                raise MaskSourceChanged
-
-        clinical = dict(row.clinical_data or {})
-        clinical.update({
-            key: content[key]
-            for key in (
-                "case_state",
-                "signed",
-                "signer",
-                "treatment",
-                "clinical_note",
-                "initial_suggested_text",
-                "final_clinical_note",
-                "implicit_evaluation",
-                "report_version",
-            )
-            if key in content
-        })
-        db.execute(
-            text("""
-                UPDATE study
-                SET status = 'SignedOff',
-                    clinical_data = CAST(:clinical AS jsonb),
-                    updated_at = now()
-                WHERE study_id = :study_uuid
-            """),
-            {"clinical": json.dumps(clinical), "study_uuid": row.study_id},
-        )
-        signer_id = db.execute(
-            text("SELECT user_id FROM app_user WHERE username = :username"),
-            {"username": actor},
-        ).scalar_one_or_none()
-        db.execute(
-            text("""
-                INSERT INTO report(
-                    study_id, report_version, status, content, generated_at, signed_by, signed_at,
-                    initial_suggested_text, final_clinical_note, implicit_text_classification,
-                    initial_mask_data, final_mask_data, mask_dimensions, mask_voxel_spacing_mm,
-                    mask_dice_score, mask_volume_delta_ml
-                )
-                VALUES (
-                    :study_uuid, 1, 'SIGNED', CAST(:content AS jsonb), now(), :signer_id, now(),
-                    :initial_text, :final_text, :text_classification,
-                    :initial_mask, :final_mask, :dimensions, :spacing,
-                    :dice_score, :volume_delta
-                )
-                ON CONFLICT (study_id, report_version) DO UPDATE SET
-                    status = EXCLUDED.status,
-                    content = EXCLUDED.content,
-                    generated_at = now(),
-                    signed_by = EXCLUDED.signed_by,
-                    signed_at = now(),
-                    initial_suggested_text = EXCLUDED.initial_suggested_text,
-                    final_clinical_note = EXCLUDED.final_clinical_note,
-                    implicit_text_classification = EXCLUDED.implicit_text_classification,
-                    initial_mask_data = EXCLUDED.initial_mask_data,
-                    final_mask_data = EXCLUDED.final_mask_data,
-                    mask_dimensions = EXCLUDED.mask_dimensions,
-                    mask_voxel_spacing_mm = EXCLUDED.mask_voxel_spacing_mm,
-                    mask_dice_score = EXCLUDED.mask_dice_score,
-                    mask_volume_delta_ml = EXCLUDED.mask_volume_delta_ml
-            """),
-            {
-                "study_uuid": row.study_id,
-                "content": json.dumps(content),
-                "signer_id": signer_id,
-                "initial_text": evaluation["initial_suggested_text"],
-                "final_text": evaluation["final_clinical_note"],
-                "text_classification": evaluation["implicit_text_classification"],
-                "initial_mask": evaluation["initial_mask_data"],
-                "final_mask": evaluation["final_mask_data"],
-                "dimensions": list(evaluation["mask_dimensions"]) if evaluation["mask_dimensions"] else None,
-                "spacing": list(evaluation["mask_voxel_spacing_mm"]) if evaluation["mask_voxel_spacing_mm"] else None,
-                "dice_score": evaluation["mask_dice_score"],
-                "volume_delta": evaluation["mask_volume_delta_ml"],
-            },
-        )
-    return True
-
-
-class MaskSourceChanged(Exception):
-    pass
-
-
-def get_signed_mask(study_id: str) -> dict[str, Any] | None:
-    with SessionLocal() as db:
-        snapshot = db.execute(
-            text("""
-                SELECT r.final_mask_data, r.mask_dimensions, r.mask_voxel_spacing_mm
-                FROM report r
-                JOIN study s ON s.study_id = r.study_id
-                WHERE r.status = 'SIGNED'
-                  AND (:study_id IN (s.external_id, s.accession_no, s.accession_number, s.study_id::text))
-                ORDER BY r.signed_at DESC NULLS LAST, r.report_version DESC
-                LIMIT 1
-            """),
-            {"study_id": study_id},
-        ).mappings().first()
-    return dict(snapshot) if snapshot else None
-
-
-def get_mask_ancestor_type(study_uuid: str, current_mask_id: str, baseline_mask_id: str) -> str | None:
-    with SessionLocal() as db:
-        return db.execute(text("""
-            WITH RECURSIVE lineage AS (
-                SELECT mask_id, parent_mask_id, mask_type FROM segmentation_mask
-                WHERE study_id = :study AND mask_id = :current
-                UNION
-                SELECT parent.mask_id, parent.parent_mask_id, parent.mask_type
-                FROM segmentation_mask parent
-                JOIN lineage child ON child.parent_mask_id = parent.mask_id
-                WHERE parent.study_id = :study
-            )
-            SELECT mask_type FROM lineage WHERE mask_id = :baseline
-        """), {"study": study_uuid, "current": current_mask_id, "baseline": baseline_mask_id}).scalar_one_or_none()
-
-
-def get_report(study_id: str, status: str | None = None) -> dict[str, Any] | None:
-    status_filter = "AND r.status = :status" if status else ""
-    params: dict[str, Any] = {"study_id": study_id}
-    if status:
-        params["status"] = status
-    with SessionLocal() as db:
-        row = db.execute(
-            text(f"""
-                SELECT r.content, r.status, r.report_version
-                FROM report r
-                JOIN study s ON s.study_id = r.study_id
-                WHERE (s.external_id = :study_id OR s.accession_no = :study_id OR s.study_id::text = :study_id)
-                  {status_filter}
-                ORDER BY r.report_version DESC
-                LIMIT 1
-            """),
-            params,
-        ).first()
-    if not row:
-        return None
-    return {**(row.content or {}), "status": row.status, "report_version": row.report_version}
-
 def load_consultations(db: Any) -> list[dict[str, Any]]:
-    from app.models.consultation import empty_member, empty_session
-
     sessions = db.execute(text("""
         SELECT c.*, COALESCE(c.external_id, c.consultation_id::text) AS public_id,
             s.external_id AS study_code, s.status AS study_priority, chair.username AS chair_username
@@ -742,6 +705,50 @@ def load_consultations(db: Any) -> list[dict[str, Any]]:
         LEFT JOIN app_user u ON u.user_id = cm.user_id
         ORDER BY cm.consultation_id, cm.external_user_id
     """)).mappings().all()
+    return _assemble_rooms(sessions, members)
+
+
+def consultation_summaries(db, state_key):
+    # A saved room wins over its normalized row. Drop large viewer-only data
+    # inside PostgreSQL, and hydrate members only for rooms without a snapshot.
+    sessions = db.execute(text("""
+        WITH saved AS (
+            SELECT DISTINCT ON (room->>'id') room->>'id' AS id,
+                   room - 'mask_overrides' - 'discussion' AS summary
+            FROM app_state a CROSS JOIN LATERAL jsonb_array_elements(a.state->'Consultation')
+                WITH ORDINALITY AS rooms(room, pos)
+            WHERE a.state_key = :key
+            ORDER BY room->>'id', pos DESC
+        )
+        SELECT saved.summary, c.consultation_id,
+               COALESCE(c.external_id, c.consultation_id::text) AS public_id,
+               s.external_id AS study_code, s.status AS study_priority, chair.username AS chair_username,
+               c.trigger_reason, c.requested_by, c.lead_chair_id, c.status, c.consensus_notes,
+               c.digital_signature, c.created_at, c.started_at, c.ended_at,
+               CASE WHEN saved.id IS NULL THEN c.provider_metadata - 'discussion' - 'mask_overrides' END
+                   AS provider_metadata
+        FROM consultation_session c
+        JOIN study s ON s.study_id = c.study_id
+        LEFT JOIN app_user chair ON chair.user_id = c.lead_chair_id
+        LEFT JOIN saved ON saved.id = COALESCE(c.external_id, c.consultation_id::text)
+        ORDER BY c.created_at DESC, c.consultation_id
+    """), {"key": state_key}).mappings().all()
+    missing = [row["consultation_id"] for row in sessions if row["summary"] is None]
+    members = []
+    if missing:
+        members = db.execute(text("""
+            SELECT cm.consultation_id, cm.user_id, cm.external_user_id, cm.member_metadata,
+                   cm.role_in_session, u.username, u.full_name, u.employee_id
+            FROM consultation_member cm LEFT JOIN app_user u ON u.user_id = cm.user_id
+            WHERE cm.consultation_id = ANY(:ids)
+            ORDER BY cm.consultation_id, cm.external_user_id
+        """), {"ids": missing}).mappings().all()
+    return _assemble_rooms(sessions, members)
+
+
+def _assemble_rooms(sessions, members):
+    from app.models.consultation import empty_member, empty_session
+
     members_by_session: dict[Any, list[dict[str, Any]]] = {}
     for row in members:
         metadata = row["member_metadata"]
@@ -759,6 +766,9 @@ def load_consultations(db: Any) -> list[dict[str, Any]]:
         })
     result = []
     for row in sessions:
+        if row.get("summary") is not None:
+            result.append(row["summary"])
+            continue
         session = empty_session(
             consultation_id=row["public_id"], study_id=row["study_code"],
             trigger_reason=row["trigger_reason"] or "", requested_by_id=str(row["requested_by"] or ""),
@@ -778,7 +788,6 @@ def load_consultations(db: Any) -> list[dict[str, Any]]:
             study_priority=row["study_priority"],
             consensus_notes=row["consensus_notes"] or "", digital_signature=row["digital_signature"],
             signed_by=row["chair_username"] if row["digital_signature"] else None,
-            zoom_meeting_number=row["provider_meeting_id"],
         )
         for field in ("created_at", "started_at", "ended_at"):
             session[field] = row[field].isoformat() if row[field] else None
@@ -793,8 +802,10 @@ def sync_consultations(db: Any, sessions: list[dict[str, Any]]) -> None:
         if not study:
             continue
         metadata = {key: session[key] for key in (
-            "zoom_join_url", "assigned_by", "assigned_at", "attendance", "discussion",
-            "viewport", "scheduled_at", "scheduled_end_at",
+            "assigned_by", "assigned_at", "attendance", "discussion", "invitations",
+            "viewport", "viewport_revision", "scheduled_at", "scheduled_end_at", "signed_at",
+            "issues", "consultation_form", "meeting_method", "venue", "case_summary",
+            "secretary_id", "external", "opinions",
         ) if key in session}
         session_row = db.execute(text("""
             INSERT INTO consultation_session (
@@ -819,20 +830,45 @@ def sync_consultations(db: Any, sessions: list[dict[str, Any]]) -> None:
         """), {
             "external_id": session["id"], "study_id": study, "status": session["status"],
             "requester": session.get("requested_by_id"), "chair": session.get("lead_chair_id"),
-            "reason": session.get("trigger_reason"), "meeting_id": session.get("zoom_meeting_number"),
+            "reason": session.get("trigger_reason"), "meeting_id": None,
             "metadata": json.dumps(metadata), "notes": session.get("consensus_notes"),
             "signature": session.get("digital_signature"), "started_at": session.get("started_at"),
             "ended_at": session.get("ended_at"),
         }).scalar_one()
-        db.execute(text("DELETE FROM consultation_member WHERE consultation_id = :id"), {"id": session_row})
-        for member in session.get("members", []):
+        members = session.get("members", [])
+        db.execute(text("""
+            DELETE FROM consultation_member
+            WHERE consultation_id = :id AND signed_at IS NULL
+              AND NOT (external_user_id = ANY(CAST(:members AS text[])))
+        """), {"id": session_row, "members": [str(m["user_id"]) for m in members]})
+        if members:
             db.execute(text("""
                 INSERT INTO consultation_member (consultation_id, external_user_id, user_id, role_in_session, member_metadata)
                 VALUES (:consultation_id, :external_user_id,
                     (SELECT user_id FROM app_user WHERE username = :username),
                     :role, CAST(:metadata AS jsonb))
-            """), {
+                ON CONFLICT (consultation_id, external_user_id) DO UPDATE SET
+                    user_id = excluded.user_id, role_in_session = excluded.role_in_session,
+                    member_metadata = excluded.member_metadata
+                WHERE consultation_member.signed_at IS NULL
+            """), [{
                 "consultation_id": session_row, "external_user_id": str(member["user_id"]),
                 "username": member.get("username"), "role": member.get("role_in_session", "Member").upper(),
                 "metadata": json.dumps(member),
-            })
+            } for member in members])
+        if session.get("consensus_mask_id") and session.get("signed_at"):
+            selected = db.execute(text("""
+                UPDATE consultation_session c
+                SET consensus_mask_id = m.mask_id, finalized_at = :signed_at
+                FROM segmentation_mask m
+                WHERE c.consultation_id = :id AND c.study_id = m.study_id
+                  AND m.mask_id = :mask AND c.finalized_at IS NULL
+                RETURNING c.consultation_id
+            """), {"id": session_row, "mask": session["consensus_mask_id"],
+                   "signed_at": session["signed_at"]}).scalar_one_or_none()
+            if selected is None:
+                raise HTTPException(409, "Consensus requires a mask from this study and an open session")
+            db.execute(text("""
+                INSERT INTO consultation_minutes(consultation_id, mode, discussion_summary)
+                VALUES (:id, 'Virtual', :notes)
+            """), {"id": session_row, "notes": session["consensus_notes"]})

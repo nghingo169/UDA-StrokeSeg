@@ -1,0 +1,16 @@
+% Speaker note: Distinguish study responsibility from permission to edit. One study can have several responsible clinicians.
+\begin{frame}[label=detail67]{Database Design}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.62\linewidth}\centering
+\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{figures/fig32}
+\end{column}
+\begin{column}{.35\linewidth}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item A stable study ID links the patient, MRI series and clinical records in PostgreSQL.
+\item The assigned reader controls edits. Department membership alone gives no signing rights.
+\item A signed report references one mask version, even after another correction.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}

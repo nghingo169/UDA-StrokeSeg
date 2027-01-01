@@ -1,0 +1,41 @@
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+\begingroup
+\raggedright
+\setlength{\bibhang}{0.5in}
+\setcounter{biburllcpenalty}{500}
+\setcounter{biburlucpenalty}{500}
+\setcounter{biburlnumpenalty}{500}
+% Alternate access points keyed by BibLaTeX entry, independent of citation order.
+\csdef{altref@guan2022survey}{\href{https://pubmed.ncbi.nlm.nih.gov/34606445/}{\mbox{[PubMed]}}}
+\csdef{altref@perone2019selfensembling}{\href{https://pubmed.ncbi.nlm.nih.gov/30898655/}{\mbox{[PubMed]}}}
+\csdef{altref@xie2024dlast}{\href{https://pubmed.ncbi.nlm.nih.gov/35853072/}{\mbox{[PubMed]}}}
+\csdef{altref@thomalla2018wakeup}{\href{https://pubmed.ncbi.nlm.nih.gov/29766770/}{\mbox{[PubMed]}}}
+\csdef{altref@albers2018defuse3}{\href{https://pubmed.ncbi.nlm.nih.gov/29364767/}{\mbox{[PubMed]}}}
+\csdef{altref@nogueira2018dawn}{\href{https://pubmed.ncbi.nlm.nih.gov/29129157/}{\mbox{[PubMed]}}}
+\csdef{altref@thomalla2011preflair}{\href{https://pubmed.ncbi.nlm.nih.gov/21978972/}{\mbox{[PubMed]}}}
+\csdef{altref@kamnitsas_2017_deepmedic}{\href{https://pubmed.ncbi.nlm.nih.gov/27865153/}{\mbox{[PubMed]}}}
+\csdef{altref@lin2017focal}{\href{https://openaccess.thecvf.com/content_ICCV_2017/papers/Lin_Focal_Loss_for_ICCV_2017_paper.pdf}{\mbox{[CVF PDF]}}}
+\csdef{altref@xue2020sdm}{\href{https://arxiv.org/abs/1912.03849}{\mbox{[arXiv preprint]}}}
+\csdef{altref@kervadec2021}{\href{https://pubmed.ncbi.nlm.nih.gov/33080507/}{\mbox{[PubMed]}}}
+\csdef{altref@maurer2003edt}{\href{https://openalex.org/works/W2134560790}{\mbox{[OpenAlex]}}}
+\csdef{altref@zhang2020bigaug}{\href{https://pubmed.ncbi.nlm.nih.gov/32070947/}{\mbox{[PubMed]}}}
+\csdef{altref@yang2020fda}{\href{https://openaccess.thecvf.com/content_CVPR_2020/html/Yang_FDA_Fourier_Domain_Adaptation_for_Semantic_Segmentation_CVPR_2020_paper.html}{\mbox{[CVF]}}}
+\csdef{altref@celerydocs}{\href{https://docs.celeryq.dev/en/stable/index.html}{\mbox{[Documentation]}}}
+\csdef{altref@lekadir2025futureai}{\href{https://pubmed.ncbi.nlm.nih.gov/39909534/}{\mbox{[PubMed]}}}
+\csdef{altref@deep_yu_2020}{\href{https://pubmed.ncbi.nlm.nih.gov/32163165/}{\mbox{[PubMed]}}}
+\csdef{altref@maier2017isles2015}{\href{https://pubmed.ncbi.nlm.nih.gov/27475911/}{\mbox{[PubMed]}}}
+\csdef{altref@moon_2022_multimodal}{\href{https://pubmed.ncbi.nlm.nih.gov/35688400/}{\mbox{[PubMed]}}}
+\csdef{altref@yu_2023_fannet}{\href{https://arxiv.org/abs/2304.11557}{\mbox{[arXiv preprint]}}}
+\csdef{altref@yu_2023_sannet}{\href{https://pubmed.ncbi.nlm.nih.gov/36878125/}{\mbox{[PubMed]}}}
+\csdef{altref@zhang_2024_bacon}{\href{https://dblp.org/rec/conf/icmcs/ZhangHDHLY024.html}{\mbox{[DBLP]}}}
+\csdef{altref@hu2018senet}{\href{https://openaccess.thecvf.com/content_cvpr_2018/html/Hu_Squeeze-and-Excitation_Networks_CVPR_2018_paper.html}{\mbox{[CVF]}}}
+\csdef{altref@purushotham2015}{\href{https://pubmed.ncbi.nlm.nih.gov/23802548/}{\mbox{[PubMed]}}}
+\csdef{altref@rahman_2025_multichannel}{\href{https://arxiv.org/abs/2501.02287}{\mbox{[arXiv preprint]}}}
+\csdef{altref@wilcoxon1945}{\href{https://openalex.org/works/W4252684946}{\mbox{[OpenAlex]}}}
+\renewbibmacro*{finentry}{%
+  \iffieldundef{usera}{}{\setunit{\addspace}\printtext{\href{https://api.openalex.org/works/\thefield{usera}}{[OpenAlex record]}}}%
+  \ifcsdef{altref@\thefield{entrykey}}%
+    {\setunit{\addspace}\printtext{\csuse{altref@\thefield{entrykey}}}}{}%
+  \finentry}
+\printbibliography[heading=none]\endgroup

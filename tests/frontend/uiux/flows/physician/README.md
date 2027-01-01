@@ -1,13 +1,4 @@
-﻿# FLOW 2 - Stroke Physician Portal
+# Physician · Workflow tests
 
-* **Nguồn:** `notes/UIUX/testing_uiux.md`
-* **Layer:** Frontend UI/UX flows (task-level)
-
-## Test cases
-
-| Mã | Tên | Status |
-| :--- | :--- | :---: |
-| `TC-PHY-01` | Draft Access Guardrail | TODO |
-| `TC-PHY-02` | Treatment Plan Decision | TODO |
-
-Chi tiết từng TC nằm trong file `TC-*.md` cùng thư mục.
+- [TC-PHY-01 — Ngăn chặn Truy cập Ca bệnh Chưa Ký duyệt (Draft Access Guardrail)](TC-PHY-01.md)
+- [TC-PHY-02 — Xem Kết quả Hình ảnh Ký duyệt & Đánh giá Phác đồ Can thiệp (r-tPA / EVT)](TC-PHY-02.md)

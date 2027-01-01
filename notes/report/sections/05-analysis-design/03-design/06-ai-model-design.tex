@@ -1,0 +1,80 @@
+\label{sec:model-design}
+\textit{UDA-StrokeSeg} estimates a 3D binary ischemic lesion mask from three co-registered MRI sequences: diffusion-weighted imaging (DWI, $b=1000\,\mathrm{s/mm}^2$) defines the physical reference grid, the apparent diffusion coefficient (ADC) map supplies quantitative cytotoxic diffusion values in $10^{-3}\,\mathrm{mm}^2/\mathrm{s}$, and FLAIR supplies complementary structural contrast. To eliminate cross-center coordinate drift and skull-boundary truncation observed in naive array interpolation, the preprocessing engine performs SimpleITK LPS+ physical co-registration~\cite{simpleitkdocs2026} and boundary-safe brain masking (\texttt{pad=6, mode='edge'}) prior to brain-centered cropping. Across all 246 valid ISLES-2022 studies, this boundary-safe masking preserves $100.00\%$ mean ($99.91\%$ minimum) intracranial volume while maintaining an exact inverse mapping to the native DWI grid. Figure~\ref{fig:design-ai-flow} separates offline cross-center adaptation from the deterministic single-study inference path executed in clinical operations.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\linespread{1}\fontsize{11pt}{12.5pt}\selectfont,box/.style={draw,rounded corners=2pt,text width=4.35cm,align=center,minimum height=1.55cm},flow/.style={-{Stealth},thick}]
+\node[box] (a) at (0,0) {Labeled source scans ($D_1$)\\Unlabeled target scans ($D_3$)};
+\node[box] (b) at (5.35,0) {Selective 3D-FDA ($\beta=0.05$)\\Student, EMA teacher \& SupCon};
+\node[box] (c) at (10.7,0) {Versioned checkpoint\\Threshold $0.40$ \& SHA-256};
+\node[box] (d) at (0,-2.7) {DWI, ADC, and FLAIR\\LPS+ alignment \& $112{\times}112{\times}72$};
+\node[box] (e) at (5.35,-2.7) {Dual-Task 3D ResUNet\\(SE + Attention Gates)};
+\node[box] (f) at (10.7,-2.7) {Native DWI binary mask\\Volume, clusters \& Stage 7};
+\draw[flow] (a)--(b);
+\draw[flow] (b)--(c);
+\draw[flow] (d)--(e);
+\draw[flow] (e)--(f);
+\draw[flow] (c.south) -- ++(0,-.48) -| (e.north);
+\end{tikzpicture}
+\caption{Offline unsupervised domain adaptation and single-study clinical inference linked by a versioned checkpoint.}\label{fig:design-ai-flow}
+\ReportAnalysis{The versioned checkpoint bridges offline adaptation and clinical execution in Figure~\ref{fig:design-ai-flow}. During offline training, Selective 3D-FDA transfers low-frequency amplitude ($\beta=0.05$) from unlabeled target scans ($D_3$) to labeled source scans ($D_1$) strictly on DWI and FLAIR while keeping the quantitative ADC scale untouched~\cite{yang2020fda}. Source annotations supervise both asymmetric focal-Dice segmentation and signed distance field (SDF) boundary regression~\cite{xue2020sdm}, whereas an exponential moving average (EMA) teacher ($\alpha=0.99$) provides brain-masked consistency targets~\cite{tarvainen2017} and anchors diffusion-gated bidirectional contrastive alignment. Held-out target test annotations remain sealed in \texttt{TargetMaskVault} throughout training and checkpoint selection.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \input{assets/diagrams/ch05-uda-training-design.tex}
+    \caption{Multi-branch supervision and adaptation signals for the proposed Physics-Gated Dual-Task UDA model.}\label{fig:uda-architecture}
+\ReportAnalysis{Figure~\ref{fig:uda-architecture} illustrates the dual supervision streams entering the shared 3D Residual U-Net encoder--decoder. On labeled source studies ($D_1$), the segmentation head optimizes an asymmetric unified loss ($\mathcal{L}_{\mathrm{Dice}} + \mathcal{L}_{\mathrm{focal}}$ with $\gamma=2.0, \delta=0.65$)~\cite{lin2017focal,sudre2017gdl} while the auxiliary SDF head regresses clipped Euclidean surface distances ($\lambda_{\mathrm{SDF}}=0.25$)~\cite{maurer2003edt,xue2020sdm}. On unlabeled target studies ($D_3$), an eroded intracranial mask (\texttt{MinPool3D}) suppresses skull-base susceptibility artifacts before applying the cytotoxic diffusion gate ($0.20 \le \mathrm{ADC} \le 0.62 \times 10^{-3}\,\mathrm{mm}^2/\mathrm{s}$, $z_{\mathrm{DWI}} > 0.5$)~\cite{purushotham2015} and Gaussian core prior ($\mu=0.45$). Crucially, arterial territory atlases are decoupled from the training loss to avoid the homologous lesion fallacy and are applied exclusively in post-inference Stage~7 localization~\cite{liu2023arterial}.}
+\end{figure}
+
+Table~\ref{tab:model-decisions} summarizes the six architectural and algorithmic choices that define the v8 model design, contrasting each choice with competing alternatives and its corresponding empirical verification check in Chapter~\ref{ch:evaluation}.
+
+\begin{table}[H]
+\centering\footnotesize\linespread{1.04}\selectfont
+\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.02}
+\caption{Key AI model design decisions, alternatives, and verification checks for cross-center transfer.}\label{tab:model-decisions}
+\begin{tabularx}{\linewidth}{@{}P{.195\linewidth}YY@{}}
+\toprule
+\textbf{Design decision} & \textbf{Alternatives and selection rationale} & \textbf{Trade-off and verification} \\
+\midrule
+3D ResUNet with SE \& Attention Gates &
+A 2D slice-wise U-Net omits through-plane $Z$-axis context, while auto-configuring nnU-Net varies architecture across domains~\cite{unet2015,isensee2021nnunet}. A fixed 3D residual backbone with Squeeze-and-Excitation~\cite{hu2018senet} and Attention Gates~\cite{oktay_2018_attention} ensures fair multi-condition ablation. &
+Volumetric 3D feature maps increase GPU memory footprint. Controlled via fixed $112\times112\times72$ brain-centered patches ($224\times224\times144\,\mathrm{mm}^3$) and batch size 2. \\
+\addlinespace[2pt]
+Multi-sequence DWI, ADC, and FLAIR &
+DWI alone omits quantitative diffusivity~\cite{optimizing_kamel_2024}, and DWI--ADC omits FLAIR tissue-age contrast. The three-channel input preserves complementary diffusion and structural cues~\cite{rahman_2025_multichannel}. &
+Requires physical LPS+ co-registration and complete 3-sequence transfer. Incomplete studies are routed to quarantine prior to inference dispatch. \\
+\addlinespace[2pt]
+Selective 3D-FDA ($\beta=0.05$) &
+Applying standard FDA or CycleGAN across all channels distorts quantitative ADC thresholds. Restricting low-frequency amplitude exchange to DWI and FLAIR harmonizes scanner appearance while keeping ADC physically invariant~\cite{yang2020fda}. &
+Excessive frequency swapping could blur small lesions. Isolated via the \texttt{proposed\_no\_fda} ablation across all volume strata on $D_3$ and $D_2$. \\
+\addlinespace[2pt]
+Brain-masked EMA Mean Teacher &
+Fixed pseudo-labels lock in early errors, while adversarial discriminators add training instability~\cite{kamnitsas2017uda}. An EMA teacher ($\alpha=0.99$) updates smoothly without adversarial min--max competition~\cite{tarvainen2017,perone2019selfensembling}. &
+Consistency can still reinforce systematic errors under thick-slice shift. Mitigated by linear ramp-up ($\lambda_e \to 0.40$ over 8 epochs) and evaluated against \texttt{mean\_teacher\_thick\_aug}. \\
+\addlinespace[2pt]
+Dual-Task SDF boundary head &
+Region-overlap losses penalize surface displacement indirectly, whereas boundary weighting relies on fragile contour approximations~\cite{kervadec2021}. Regressing signed distance throughout the brain provides dense geometric gradients~\cite{xue2020sdm}. &
+Distant background voxels can dominate regression loss. Mitigated by clipping distances to $[-20, +20]\,\mathrm{mm}$, scaling to $[-1,1]$, and using smooth $\ell_1$ loss ($\lambda_{\mathrm{SDF}}=0.25$). \\
+\addlinespace[2pt]
+Physics gate \& hard-negative SupCon &
+Unrestricted target sampling captures skull-base artifacts, and random negatives miss ambiguous lesion margins. Combining eroded cytotoxic gating ($0.20\text{--}0.62$) with peri-lesional hard negatives ($0<\Phi\le 6\,\mathrm{mm}$) sharpens decision boundaries~\cite{khosla2020supcon,robinson2021hardnegative,zhang_2024_bacon}. &
+Tighter boundary penalties can reduce volumetric overlap slightly in exchange for lower HD95. Quantified explicitly via the \texttt{proposed\_no\_contrastive} ablation in Section~\ref{sec:evaluation-ai}. \\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{The seven experimental conditions evaluated in Section~\ref{sec:evaluation-ai} systematically test these design decisions on identical held-out target studies ($D_{3,\mathrm{test}}$, $n=17$) and FLAIR-shift studies ($D_2$, $n=45$). Specifically, \texttt{proposed\_no\_fda} isolates Selective 3D-FDA, whereas \texttt{proposed\_no\_contrastive} isolates the combined physics-gated contrastive objective and boundary hard-negative sampling. Keeping the 3D ResUNet backbone, optimizer (AdamW, learning rate $10^{-3}$, cosine schedule over 70 epochs), and postprocessing threshold ($0.40$) invariant guarantees that observed differences arise solely from the domain adaptation strategy.}
+\end{table}
+
+At deployment time, the clinical inference worker executes the following three sequential stages for each validated MRI study:
+\begin{enumerate}
+    \item \textbf{Physical alignment and preprocessing:} Co-register FLAIR to DWI in SimpleITK LPS+ space, resample all three channels to $2.0\,\mathrm{mm}$ isotropic resolution, extract the boundary-safe brain mask (\texttt{pad=6, mode='edge'}), and crop or pad around the anatomical brain centroid to $112\times112\times72$ voxels. Normalize DWI and FLAIR intensities within the brain mask while preserving physical ADC units ($10^{-3}\,\mathrm{mm}^2/\mathrm{s}$).
+    \item \textbf{Checkpoint verification and volumetric inference:} Load the registered \texttt{Scientific\allowbreak{}Stroke\allowbreak{}Net3D} checkpoint after verifying its SHA-256 digest, run single-pass forward inference through the segmentation head, apply the sigmoid function and checkpoint decision threshold ($0.40$), and discard connected components smaller than $0.05\,\mathrm{mL}$.
+    \item \textbf{Inverse grid restoration and native measurement:} Reverse cropping, resampling, and orientation transforms via nearest-neighbor interpolation onto the original native DWI grid. Compute total foreground voxel count, 26-connected lesion cluster count, and physical lesion volume directly on the restored grid, then persist the resulting \texttt{AI\_DRAFT} mask and measurements linked to the originating task and model version.
+\end{enumerate}
+
+For $N$ predicted foreground voxels and the spatial $3\times3$ upper-left block $A$ of the native DWI affine matrix expressed in millimetres, the reported lesion volume is computed as:
+\begin{equation}
+    V = \frac{N \, |\det A|}{1000}\;\mathrm{mL},
+\end{equation}
+where $|\det A|$ denotes the physical volume of a single native voxel in $\mathrm{mm}^3$ and dividing by $1000$ converts $\mathrm{mm}^3$ to millilitres. Computing volume directly on the restored native DWI grid guarantees full geometric agreement with the slices displayed in Cornerstone3D and avoids attributing the isotropic network grid spacing to anisotropic hospital scans. A valid empty prediction yields $V = 0.00\,\mathrm{mL}$ and zero components, whereas a failed run produces no clinical measurement and routes the study to manual review. Optional offline arterial territory mapping (Stage~7) registers the DWI crop to the MNI152 template and maps the predicted lesion against a 3D arterial territory atlas~\cite{liu2023arterial} with independent registration provenance; complete mathematical equations for all training losses, sampling rules, and Stage~7 localization are specified in Appendix~\ref{app:design-contracts}, Section~\ref{sec:model-spec}.

@@ -1,0 +1,47 @@
+\section{Graduation Project Plan}
+
+% Speaker note: The Lunar New Year break occupies weeks 4 and 5. Preserve the reference checkpoint across the break. The final package must reproduce a signed case.
+\begin{frame}{Graduation project schedule for 2027}
+\centering\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.34}
+\scriptsize
+\begin{tabular}{@{}p{0.250\linewidth}p{0.195\linewidth}p{0.479\linewidth}@{}}\toprule
+\rowcolor{BKTemplate!13}\textbf{Period} & \textbf{Coordinators} & \textbf{Deliverable and acceptance check} \\\midrule
+W1--3, Jan 11--31 & Nghi, Thien & Freeze case lists and reproduce one prediction on the original grid. \\
+W6--7, Feb 15--28 & Thien & Rerun seven conditions on identical cases and export paired scores. \\
+W8--12, Mar 1--Apr 4 & Nghi, Ngan & Test intake, timeout, export and feedback across two sessions. \\
+W13--15, Apr 5--25 & Ngan, Nghi & Time the viewer, restore signed records and test with at least five users. \\
+W16--17, Apr 26--May 9 & All three members & Map all 44 use cases to evidence or gaps and deliver a reproducible release. \\
+\bottomrule\end{tabular}\par\medskip\raggedright\small 15 working weeks, with a Lunar New Year break on February 1--14. Dates from week 13 onward are provisional.
+\end{frame}
+\begin{frame}{How will we test whether the result holds?}
+\small
+\begin{itemize}\setlength{\itemsep}{7pt}
+\item \textbf{Weeks 1--3, Nghi and Thien.} Freeze the split and verify zero overlap. Reproduce a native-grid mask voxel by voxel and record cold and warm timings.
+\item \textbf{Weeks 6--7, Thien.} Rerun all seven conditions on the same cases. Report paired differences with uncertainty and identify inconclusive comparisons.
+\item \textbf{Proposed extension.} Use three folds across 54 D3 studies. Exclude each test fold from adaptation and checkpoint selection. Add an eighth condition with uniform sampling and the same contrastive loss.
+\end{itemize}
+\end{frame}
+\begin{frame}{Can a correction survive a delayed prediction?}
+\small
+\begin{itemize}\setlength{\itemsep}{7pt}
+\item \textbf{Week 8, Nghi.} Dispatch each complete study once. Quarantine incomplete transfers and check that duplicates do not create extra jobs.
+\item \textbf{Week 9, Nghi.} Delay inference for 180 seconds. The reader must be able to continue manually. Release the late result and reopen the saved revision to check its volume.
+\item \textbf{Weeks 10--12, Nghi and Ngan.} Export the earlier signed version after a correction. Match its signer, findings and mask. Confirm feedback reaches the right reader in a second session without changing treatment status.
+\end{itemize}
+\end{frame}
+\begin{frame}{What would count as a successful workflow test?}
+\small
+\begin{itemize}\setlength{\itemsep}{7pt}
+\item \textbf{Week 13, Ngan and Nghi.} Measure the 95th percentile for study opening (3 s), viewer actions (200 ms) and revision updates (5 s). A failed readiness check must leave the current model active.
+\item \textbf{Week 14, Nghi and Ngan.} Run 50 studies over a day with 10 concurrent users. Target a receipt-to-draft p95 of at most 180 s. Restore a signed release and compare file digests.
+\item \textbf{Week 15, Ngan.} Give at least five representative users up to 15 minutes of orientation. Target at least 90\% unaided task completion. Record where help was needed.
+\end{itemize}
+\end{frame}
+\begin{frame}{What will the team deliver in May?}
+\small
+\begin{itemize}\setlength{\itemsep}{7pt}
+\item \textbf{Week 16, all members.} Map all 44 use cases and four research questions to evidence. Distinguish failed tests from unmeasured criteria and assign each open issue to an owner.
+\item \textbf{Week 17, all members.} Deliver a versioned package with setup instructions, test records and operating procedures. Replay a de-identified case and retrieve the exact mask behind the signed report.
+\item \textbf{Beyond handover.} Review missed foci and distant false positives in cases 0197 and 0241. Seek independent data from additional vendors, including 1.5 T scans, before making broader claims.
+\end{itemize}
+\end{frame}

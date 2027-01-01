@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class SuspendRequest(BaseModel):
@@ -9,3 +9,4 @@ class SuspendRequest(BaseModel):
 class ReassignRequest(BaseModel):
     study_id: str
     assignee: str
+    reason: str | None = Field(default=None, max_length=500)

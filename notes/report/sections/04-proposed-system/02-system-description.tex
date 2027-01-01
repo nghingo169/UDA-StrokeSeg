@@ -1,0 +1,64 @@
+\section{Governance and compliance policies}\label{sec:model-governance}
+
+The offline evaluation uses the de-identified public ISLES-2022 dataset~\cite{islesData,hernandez2022isles} and synthetic test fixtures. It excludes live hospital records and prospective recruitment. For clinical deployment or a prospective reader study, the governance framework aligns with Vietnamese legal instruments for medical record confidentiality (Law No.~15/2023/QH15~\cite{vn2023medical}), personal and sensitive health data protection (Law No.~91/2025/QH15~\cite{vn2025pdpl} and Decree No.~356/2025/ND-CP~\cite{vn2025decree356}), and human-oversight requirements for AI systems (Law No.~134/2025/QH15~\cite{vn2025ai}), alongside DICOM PS3.15 Annex~E de-identification of metadata, filenames, and identifying image content~\cite{dicomprofile}. Any transition to hospital data or clinical evaluation requires formal institutional review board (IRB) authorization, approved retention and research-reuse procedures, and DECIDE-AI-aligned reporting~\cite{vasey2022decideai}.
+
+The proposed clinical deployment keeps source DICOM studies, identity mappings, signed findings and consultation media within the hospital network. Study Intake \& Validation assigns the pseudonymous reference \texttt{patient\_pseudo\_id} before passing an image set to the processing service. The restricted mapping supports authorized clinical retrieval and stays separate from the model inputs. Pseudonymous records remain subject to access controls. Research export requires a separate de-identification review under the policy in Appendix~\ref{app:design-contracts}.
+
+For each model developed offline, the registry records the data partitions, preprocessing configuration, weight checksum, evaluation results and known failure modes. Once the IT administrator selects a version, the service checks whether it can process new jobs (UC-39). If this check fails, the current version continues to receive jobs. If the administrator suspends inference instead, new studies go directly to manual review. A rollback affects future jobs while preserving the model references in previously signed reports. To keep model selection independent of system verification, the team stores corrections from those sessions separately.
+
+The hospital data contract names the custodian and owner of each asset, permitted clinical and research purposes, authorized recipients, retention periods and revocation procedures. Before secondary use, the custodian minimizes the extract, checks identifiers in metadata and pixels, and keeps the linkage key separate. Revocation closes access and triggers a review of retained copies. Backups must recover source images, versioned masks and signed findings together. A restore drill checks the references and digests before access resumes.
+
+The segmentation pipeline runs locally. Sending case content to an external AI API, including a future chatbot, requires a separate security review and hospital approval.
+
+\section{Operational and validation rules}\label{sec:business-rules}\label{sec:feature-oversight}
+
+Cases ordinarily progress from \emph{received} to \emph{processing}, \emph{awaiting review}, and \emph{signed-off}. A validation or processing failure is recorded as \emph{failed} with its cause. Table~\ref{tab:process-exceptions} summarizes the handling of failures and other exceptions.
+
+\begin{table}[H]
+    \centering
+    \small\linespread{1.1}\selectfont
+    \renewcommand{\arraystretch}{1.2}
+    \caption{Workflow exceptions and recovery actions.}\label{tab:process-exceptions}
+\begin{tabularx}{\textwidth}{P{4.0cm}Y}
+        \toprule
+        \textbf{Situation} & \textbf{Handling} \\
+        \midrule
+        Study fails validation & Record the failed check. The radiologist may proceed without AI when the available images are suitable for reading. \\
+        Inference fails or times out & Record the processing failure and make the case available for manual reading. \\
+        AI service is disabled & Route a valid study to \emph{awaiting review} for manual reading. \\
+        Model returns an empty mask & Keep the case in the usual review pathway and record the prediction as a valid inference result. \\
+        Suggestion is unavailable or changes & Allow manual authoring. When the radiologist has already edited the impression, show the updated suggestion alongside the saved text. \\
+        Mask revision is superseded & Reject the sign-off attempt and require review of the current revision. \\
+        Review is overdue & Highlight the case to the Head of Department, who can reassign it before sign-off. \\
+        Signed report requires correction & Append a new signed report version linked to the prior release after signer reauthentication (or require PACS resubmission if source images must be replaced). \\
+        Service is unavailable & Continue through the existing hospital pathway. \\
+        \bottomrule
+    \end{tabularx}
+
+\ReportAnalysis{An inference failure leaves readable source images available for manual review. A study with unusable originals requires replacement or reconciliation before the radiologist can sign from those images. The workflow calls for retaining the original failure reason in either case. Chapter~\ref{ch:implementation} describes the implemented validation and dispatch paths.}
+\end{table}
+
+
+The assigned radiologist provides human-in-the-loop (HITL) oversight by reviewing each case before release. The rules below specify the work and release policies aligned with the functional requirements (FR-37, FR-45 in Appendix~\ref{app:requirements-catalog}), class and sequence diagrams (Appendix~\ref{app:design-diagrams}), and API contracts in Chapter~\ref{ch:implementation} and Appendix~\ref{app:design-contracts}.
+
+\begin{description}
+    \item[BR-01] PACS submits studies through a dedicated service account restricted to intake.
+    \item[BR-02] A study must pass validation before the system runs inference.
+    \item[BR-03] Manual reading remains available when validation or processing fails or the AI service is disabled, subject to the availability of readable images.
+    \item[BR-04] Only the assigned radiologist can edit and sign off the case.
+    \item[BR-05] Sign-off requires a confirmed diagnostic impression and password re-entry. The system records whether the AI result was used and whether its mask was adjusted.
+    \item[BR-06] A signed-off report version is read-only and cannot be edited in place or returned to an unsigned state. Amending a signed report appends a new signed version linked to the prior release (\texttt{supersedes\_report\_id}) after signer reauthentication, whereas replacing the source images themselves requires a new study transfer from PACS.
+    \item[BR-07] Before sign-off, the ordering stroke physician can view only the original DWI, ADC, and FLAIR series outside a consultation (without AI overlays, measurements, or draft text). Access to a working mask before sign-off is restricted to active consultation members (\texttt{ConsultationSession}); after sign-off, the ordering physician views the released report version and its bound mask snapshot.
+    \item[BR-08] Only the signing radiologist or the ordering stroke physician may export the signed report.
+    \item[BR-09] The Head of Department configures assignment and may reassign cases before sign-off. The role accesses department management information.
+    \item[BR-10] The IT administrator manages system operation and model versions. Sign-off authority belongs to the assigned radiologist.
+    \item[BR-11] Account and role provisioning follow the human resource management (HRM) system's employment records.
+    \item[BR-12] The system denies access by default and audits denied attempts and case-state transitions.
+    \item[BR-13] Each AI result displays its model and mask versions and is identified as decision-support information.
+    \item[BR-14] The generated impression remains a draft until the radiologist confirms the final impression. The system records the suggested text, final text, and extent of editing, where applicable.
+    \item[BR-15] If no draft is available 180 seconds after complete receipt, alert the reader and offer manual review. A late prediction must preserve the reader's saved work.
+    \item[BR-16] Hold incomplete input for reconciliation. Flag an unsupported vendor or slice thickness for quality review before automatic use.
+    \item[BR-17] Each correction or remeasurement creates a revision with its parent, operator and model version where applicable. Only reviewed findings may inform treatment.
+    \item[BR-18] Retain append-only audit events for views, changes, exports and rejections. Application users must have no update or deletion rights over these events.
+\end{description}
+

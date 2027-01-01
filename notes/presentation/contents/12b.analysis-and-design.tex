@@ -1,0 +1,14 @@
+% \subsection{Analysis and Design}
+% Speaker note: Explain the cost of each choice. A queued job requires timeout handling and retained versions consume storage.
+\begin{frame}{Design Alternatives}
+\centering\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.34}
+\footnotesize
+\begin{tabular}{@{}p{0.195\linewidth}p{0.279\linewidth}p{0.450\linewidth}@{}}\toprule
+\rowcolor{BKTemplate!13}\textbf{Decision} & \textbf{Alternative} & \textbf{Selected approach and rationale} \\\midrule
+Target labels & Train on target annotations. & Use unlabeled target scans for adaptation. Keep supervised target training as a reference. \\
+Inference & Wait for the model inside the request. & Queue a worker job so the reader can proceed manually after a timeout. \\
+Mask edits & Overwrite the current file. & Keep revisions so a later edit cannot change the evidence behind a signed report. \\
+Report text & Regenerate the entire note. & Update suggested measurements and preserve the passages the reader wrote. \\
+\bottomrule\end{tabular}\par\medskip\raggedright\small The design adds queue monitoring and storage costs to preserve access and review history.
+\end{frame}
+

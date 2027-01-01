@@ -1,0 +1,58 @@
+\section{Software foundations and clinical AI governance}
+\label{sec:oversight}
+
+\subsection{Image archiving and the radiology worklist}
+
+To verify a measurement, the reader must be able to retrieve the examination from which it was derived. In a hospital, a picture archiving and communication system (PACS) stores these examinations and makes them available for review. DICOM organizes an examination into a study containing one or more series. A series groups related instances, each of which may contain one or more image frames~\cite{dicom_ps31,dicomRetrieve}. For example, a single brain MRI study may contain separate DWI and FLAIR series. Study and series identifiers distinguish the examination under review from an earlier examination of the same patient.
+
+A radiology reading worklist organizes studies awaiting interpretation by attributes such as urgency, assignment, and review status. Opening a study brings its images and relevant clinical context together. The radiologist assesses the findings and documents an interpretation for the referring team. A study can be available for reading while an automated analysis is still pending. Image availability, processing completion, and clinical approval therefore describe different events.
+
+\subsection{Medical-image processing and review technologies}
+
+Medical image processing requires a consistent mapping between array indices and patient anatomy. NiBabel exposes NIfTI arrays and their voxel-to-world affines. SimpleITK represents physical geometry through origin, spacing, and direction and supports resampling between grids~\cite{nibabeldocs2026,simpleitkdocs2026}. Conversion between right-anterior-superior and left-posterior-superior coordinates reverses the first two physical axes. An inconsistent conversion can misplace an overlay even when the array dimensions agree.
+
+PyTorch provides tensor operations, automatic differentiation, and three-dimensional convolution~\cite{pytorchdocs2026}. Tensor dimensions alone cannot identify the anatomical location of a prediction. Spatial metadata must therefore accompany any change in axis order, resolution, or field of view. WebGL provides graphics acceleration in the browser, and Cornerstone3D supports medical image display and segmentation overlays~\cite{cornerstonedocs2026}. A shared physical frame allows a reviewer to compare a contour with the corresponding tissue across views.
+
+\subsection{Asynchronous inference and result provenance}
+
+Model serving makes a trained model available to process new examinations. In a synchronous exchange, the caller waits for the prediction. In an asynchronous exchange, a queue holds a request until a worker can process it, and a job identifier links the request to its eventual outcome~\cite{celerydocs}. This separation allows a radiologist to inspect the original images while inference proceeds. A failed job and a successful prediction with an empty mask must remain distinguishable because only the latter represents a completed assessment.
+
+Provenance describes how a result was derived and which inputs contributed to it~\cite{lekadir2025futureai}. An automated mask derives from a particular image series and model version. A corrected mask derives from an earlier mask and a documented edit. If a radiologist removes a false positive, the original volume no longer describes the revised contour. Linking each measurement and signed report to the exact revision preserves the meaning of the reported value after subsequent edits.
+
+\subsection{Specialist consultation and clinical documentation}
+
+A specialist consultation brings imaging evidence and clinical history into a common discussion. In synchronous consultation, participants exchange observations in real time through audio, video, or a shared image view~\cite{livekitdocs}. In asynchronous consultation, a clinician records a question or annotation for later review. A reference to the study, anatomical location, and mask revision helps the consulting specialist identify the disputed finding. The consultation note records the advice given, while the diagnostic report communicates the responsible clinician's interpretation.
+
+Automatic speech recognition converts spoken observations into editable text. A transcription preserves the sequence of spoken words, whereas structured documentation groups content by purpose, such as findings and impression. These transformations introduce different opportunities for error. For example, omitting a negation can reverse a finding even if the remaining words are correct~\cite{radiologyTextErrors}. Reviewing the draft against the images and intended meaning is therefore distinct from checking its formatting or exporting the report.
+
+\subsection{Role-based access control and clinical sign-off}
+
+Authentication establishes the identity of a user. Authorization determines which actions that identity may perform. Role-based access control (RBAC) groups permissions by professional responsibility and assigns users to roles~\cite{nistRbac}. A case assignment can further restrict the studies accessible to a particular radiologist. Permission to contribute a consultation note need not imply permission to release a diagnostic report.
+
+Clinical sign-off records who approved a specific interpretation and when. A signed report retains its link to the reviewed evidence even if a later revision changes the contour. An amendment can document a subsequent correction without overwriting the original interpretation. An audit trail records the actor, action, time, and affected record, allowing reviewers to reconstruct the sequence of decisions~\cite{lekadir2025futureai}. Together, these records distinguish responsibility for an interpretation from responsibility for operating the software.
+
+\subsection{Human oversight in clinical AI}
+
+The European Commission's High-Level Expert Group on Artificial Intelligence (EU HLEG) distinguishes forms of human oversight according to when and how people can intervene~\cite{euhleg2019}. In clinical imaging, two complementary levels concern individual findings and service performance. FUTURE-AI emphasizes traceability and monitoring throughout the AI lifecycle~\cite{lekadir2025futureai}. The US Food and Drug Administration (FDA) and its partners highlight transparency about intended use, limitations, and human--AI team performance~\cite{fdatransparency2024}.
+
+\begin{itemize}
+    \item In human-in-the-loop (HITL) review, a qualified clinician examines the source images and proposed contours, considers the clinical context, and can accept, revise, or reject an individual finding before release.
+    \item In human-on-the-loop (HOTL) supervision, designated personnel monitor performance across examinations, investigate emerging patterns of error, and can intervene by restricting or suspending use.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\small,>=Stealth,flow/.style={->,thick,blue!45!black},box/.style={draw=blue!45!black,fill=blue!6,minimum height=8mm,minimum width=24mm,align=center}]
+\foreach \y/\l/\a/\b/\c in {0/HITL/Draft mask/Clinical review/Case decision,-1.55/HOTL/Review records/Trend analysis/Service action}{
+\node[anchor=east] at (0,\y) {\textbf{\l}};
+\node[box] (a) at (2,\y) {\a};
+\node[box] (b) at (6,\y) {\b};
+\node[box] (c) at (10,\y) {\c};
+\draw[flow] (a)--(b);\draw[flow] (b)--(c);}
+\end{tikzpicture}
+    \caption[HITL and HOTL]{HITL and HOTL~\cite{euhleg2019,lekadir2025futureai,fdatransparency2024}}
+    \label{fig:background-oversight}
+\ReportAnalysis{Figure~\ref{fig:background-oversight} links case review to service monitoring. A radiologist can correct a contour before sign-off. If similar corrections recur on scans from one scanner, reviewers can use the model version recorded with each draft to investigate whether the pattern follows a deployment change or an acquisition setting.}
+\end{figure}
+
+The exception path for processing to review in Table~\ref{tab:design-handoffs} illustrates how supervision affects the worklist. Disabling AI processing acts as a circuit breaker for new inference requests. Validated studies remain available for manual review, and the assigned radiologist retains responsibility for sign-off.

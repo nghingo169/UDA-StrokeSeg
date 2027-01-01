@@ -1,0 +1,67 @@
+\section{User requirements}\label{sec:Requirements}\label{sec:Requirements-stakeholders}\label{sec:Requirements-scales}
+
+Radiologists need to see which studies they are responsible for, how long each has been waiting, and whether the images and AI results are available for review. The ordering physician needs the original images before sign-off and the signed findings for follow-up. To verify this handoff, the physician first opens the images and checks that the draft remains private. After the radiologist signs, the physician reopens the study. The test checks that the physician sees the version the radiologist signed and that the follow-up entry belongs to the same study.
+
+If the handoff stalls, the head of department needs to identify the backlog and reassign studies. The appearance of a reassigned case on the new reader's worklist confirms that the assignment has taken effect. When a technical failure causes the delay, IT administrators investigate account synchronization, failed jobs and model changes. For a failed job, an inspector can compare the recorded status and model version with the job submitted for processing. Table~\ref{tab:catalog-user-stories} maps the user stories to their use cases.
+
+Appendix~\ref{app:requirements-catalog} records the priority and verification method for each applicable specification. Requirements use \emph{shall} for mandatory behavior, \emph{should} for a recommended target, and \emph{may} for a permission~\cite{isoiecdirectives2}. Verification uses inspection of records or configuration, demonstration of behavior, and tests with defined inputs and expected outcomes~\cite{iso29148,nasa2016seh}.
+
+\section{System requirements}\label{sec:system-requirements}
+
+The 29 user stories identify the tasks that each participant needs to complete. Appendix~\ref{app:requirements-catalog} specifies 94 functional requirements, 12 non-functional requirements and five data requirements. Each entry identifies a verification method. The system requirements specify which actions UDA-StrokeSeg must support, how well it should perform under a defined workload, and which records it must preserve across handoffs.
+
+\subsection{Functional requirements}\label{sec:Requirements-fr}
+
+Table~\ref{tab:fr-analysis} groups the required functions by responsibility. The final column links each group to its detailed specifications in Appendix~\ref{app:requirements-catalog}.
+
+\begin{table}[H]
+    \centering
+    \small\linespread{1.1}\selectfont
+    \renewcommand{\arraystretch}{1.2}
+    \caption{Summary of functional requirements.}\label{tab:fr-analysis}
+\begin{tabularx}{\textwidth}{P{3.8cm}YP{2.0cm}}
+        \toprule
+        \textbf{Group} & \textbf{Required outcome} & \textbf{Details} \\
+        \midrule
+        Access control and audit & Authenticate individual accounts, enforce role and case permissions at the service boundary, and preserve an audit history. & Table~\ref{tab:catalog-fr-auth} \\
+        Intake and AI processing & Validate each examination before inference and distinguish processing failure from a technically valid empty prediction. & Table~\ref{tab:catalog-fr-intake} \\
+        Review and sign-off & Allow the assigned radiologist to review the images, revise the mask, confirm the impression, and sign the current version. & Table~\ref{tab:catalog-fr-review} \\
+        Reporting and follow-up & Release reviewed findings to the ordering physician, restrict report export, and record clinical follow-up. & Table~\ref{tab:catalog-fr-followup} \\
+        Consultation & Restrict session access to participants and reserve finalization for the chair. & Table~\ref{tab:catalog-fr-consultation} \\
+        Administration & Support assignment policy, operational monitoring, version management, and recovery under designated roles. & Table~\ref{tab:catalog-fr-admin} \\
+        \bottomrule
+    \end{tabularx}
+
+\ReportAnalysis{A failed inference and a valid prediction with an empty mask can look identical in the viewer. The intake service must distinguish these outcomes so that the radiologist knows when to proceed with manual review. In either case, the ordering physician receives the findings only after the radiologist signs the current report.}
+\end{table}
+
+\subsection{Non-functional requirements}\label{sec:Requirements-nfr}
+
+Table~\ref{tab:nfr-analysis} distinguishes mandatory safeguards from performance and usability targets. Table~\ref{tab:catalog-nfr} in Appendix~\ref{app:requirements-catalog} gives the full criteria, affected roles, and verification methods.
+
+\begin{table}[H]
+    \centering
+    \small\linespread{1.1}\selectfont
+    \renewcommand{\arraystretch}{1.2}
+    \caption{Non-functional requirements across the study workflow.}\label{tab:nfr-analysis}
+    \begin{tabularx}{\textwidth}{P{3.1cm}YP{2.6cm}}
+        \toprule
+        \textbf{Quality attribute} & \textbf{Safeguard or acceptance target} & \textbf{IDs} \\
+        \midrule
+        Reliability and recovery & Preserve the study and its status after a processing failure. Restore service within 4 hours from a recovery point no more than 24 hours old. & NFR-01, NFR-04 \\
+        Privacy and security & Exclude direct identifiers from routine logs and exports except case reports. Protect communications with TLS 1.2 or later and store only salted password hashes. & NFR-02, NFR-03 \\
+        Processing time & Make the overlay and measurements available within 180 seconds of complete study receipt at the 95th percentile. & NFR-05 \\
+        Viewer response & At the 95th percentile, display all three series within 3 seconds, respond to controls within 200 milliseconds, and refresh results within 5 seconds of saving a mask. & NFR-06--08 \\
+        Workload & Meet the timing targets on the documented workstation with at least 10 concurrent users and at least 50 studies per day. & NFR-09 \\
+        Usability & Open the next study in one interaction and reach a signed result from the physician worklist in at most two. Aim for at least 90\% unassisted completion across core task attempts. & NFR-10--12 \\
+        \bottomrule
+    \end{tabularx}
+
+\ReportAnalysis{Even when processing finishes within 180 seconds, a radiologist may still encounter delays while scrolling through slices. Verification therefore measures these delays separately under the same workload. Recording queue time alongside model execution time also helps explain why a study misses the 180-second target.}
+\end{table}
+
+\subsection{Data requirements}\label{sec:Requirements-dr}
+
+The proposed intake accepts DWI, ADC, and FLAIR as Digital Imaging and Communications in Medicine (DICOM) series from PACS or as Neuroimaging Informatics Technology Initiative (NIfTI) volumes supplied by the simulator. The input must identify each modality unambiguously and preserve the geometry needed to relate a prediction to the source images. An ambiguous modality assignment fails validation.
+
+For example, if a radiologist revises a mask twice before signing, the signed report must remain traceable to the revision used for review. Each stored mask revision is represented on the native image grid with a checksum. The case record preserves the version references needed to trace the reviewed report to the received study and the selected model. Table~\ref{tab:catalog-dr} in Appendix~\ref{app:requirements-catalog} details the intake, storage, and retention rules.

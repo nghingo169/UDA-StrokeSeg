@@ -1,0 +1,227 @@
+---
+title: "02 - Study intake & imaging"
+config:
+  theme: base
+  fontFamily: "'Be Vietnam Pro', sans-serif"
+  themeCSS: |
+    text, .nodeLabel, .edgeLabel { font-family: "Be Vietnam Pro", sans-serif; }
+    g.node.service g.label-container path:first-child { fill: #F3F4F6; }
+    g.node.external g.label-container path:not(:first-child) { stroke-dasharray: 5 5; }
+    /* Fixed grid from the matching PNG. The class definitions below remain the source of truth. */
+    g.nodes g[id^="classId-Scanner-"] { transform: translate(159.617px, 158.5px); }
+    g.nodes g[id^="classId-SiteSource-"] { transform: translate(588.371px, 148px); }
+    g.nodes g[id^="classId-Study-"] { transform: translate(1272.449px, 179.5px); }
+    g.nodes g[id^="classId-Series-"] { transform: translate(1984.098px, 169px); }
+    g.nodes g[id^="classId-StorageObject-"] { transform: translate(2835.566px, 169px); }
+    g.nodes g[id^="classId-SiteDicomGateway-"] { transform: translate(697.523px, 532.5px); }
+    g.nodes g[id^="classId-SharedPlatform-"] { transform: translate(1391.289px, 564px); }
+    g.nodes g[id^="classId-StudyIntakeService-"] { transform: translate(2173.84px, 606px); }
+    g.nodes g[id^="classId-ValidationResult-"] { transform: translate(2807.059px, 540px); }
+    g.nodes g[id^="classId-SharedPlatformClient-"] { transform: translate(1392.848px, 1023px); }
+    g.nodes g[id^="classId-NiftiSeries-"] { transform: translate(1985.258px, 1002px); }
+    g.nodes g[id^="classId-QCResult-"] { transform: translate(2798.246px, 1002px); }
+    g.nodes g[id^="classId-RemoteStudyRef-"] { transform: translate(614.043px, 1380px); }
+    g.nodes g[id^="classId-DicomStudyPayload-"] { transform: translate(1246.953px, 1369.5px); }
+    g.nodes g[id^="classId-DicomSeriesPayload-"] { transform: translate(1994.793px, 1380px); }
+    g.nodes g[id="note0"] { transform: translate(2914.594px, 1339.5px); }
+    path[data-id="edgeNote1"] { d: path("M 2716 1316 L 2436 1316 L 2436 750"); }
+    path[data-id="id_SiteSource_Scanner_1"] { d: path("M 504 154 L 249.234 154"); }
+    path[data-id="id_SiteSource_Study_2"] { d: path("M 672.742 154 L 1148 154"); }
+    path[data-id="id_SiteSource_SiteDicomGateway_3"] { d: path("M 616 226 L 616 462"); }
+    path[data-id="id_Study_Series_4"] { d: path("M 1396.898 182 L 1890 182"); }
+    path[data-id="id_Series_StorageObject_5"] { d: path("M 2078.195 168 L 2716 168"); }
+    path[data-id="id_SiteDicomGateway_SharedPlatform_6"] { d: path("M 891.047 560 L 1148 560"); }
+    path[data-id="id_SharedPlatformClient_SharedPlatform_7"] { d: path("M 1386 924 L 1386 666"); }
+    path[data-id="id_StudyIntakeService_SharedPlatformClient_8"] { d: path("M 1890 728 L 1610 728 L 1610 924"); }
+    path[data-id="id_StudyIntakeService_Study_9"] { d: path("M 1890 490 L 1666 490 L 1666 266 L 1396.898 266"); }
+    path[data-id="id_StudyIntakeService_NiftiSeries_10"] { d: path("M 2058 750 L 2058 924"); }
+    path[data-id="id_StudyIntakeService_ValidationResult_11"] { d: path("M 2457.68 588 L 2716 588"); }
+    path[data-id="id_StudyIntakeService_QCResult_12"] { d: path("M 2457.68 728 L 2744 728 L 2744 924"); }
+    path[data-id="id_SharedPlatformClient_RemoteStudyRef_13"] { d: path("M 1148 1106 L 700 1106 L 700 1302"); }
+    path[data-id="id_SharedPlatformClient_DicomStudyPayload_14"] { d: path("M 1274 1122 L 1274 1302"); }
+    path[data-id="id_DicomStudyPayload_DicomSeriesPayload_15"] { d: path("M 1345.906 1372 L 1890 1372"); }
+    g.edgeLabel:has(g[data-id="id_SiteDicomGateway_SharedPlatform_6"]) { transform: translate(1022px, 531px); }
+    g.edgeLabel:has(g[data-id="id_StudyIntakeService_ValidationResult_11"]) { transform: translate(2590px, 569.5px); }
+    g.edgeLabel:has(g[data-id="id_SiteSource_Scanner_1"]) { transform: translate(378px, 172.5px); }
+    g.edgeLabels g.edgeTerminals:nth-child(17) { transform: translate(461.7px, 162px); }
+    g.edgeLabels g.edgeTerminals:nth-child(23) { transform: translate(271.8px, 162px); }
+    g.edgeLabel:has(g[data-id="id_SiteSource_Study_2"]) { transform: translate(917px, 135.5px); }
+    g.edgeLabels g.edgeTerminals:nth-child(18) { transform: translate(750.8px, 134px); }
+    g.edgeLabels g.edgeTerminals:nth-child(24) { transform: translate(1060.7px, 134px); }
+    g.edgeLabel:has(g[data-id="id_SiteSource_SiteDicomGateway_3"]) { transform: translate(673.805px, 350px); }
+    g.edgeLabels g.edgeTerminals:nth-child(19) { transform: translate(624px, 265.6px); }
+    g.edgeLabels g.edgeTerminals:nth-child(25) { transform: translate(624px, 422.4px); }
+    g.edgeLabel:has(g[data-id="id_Study_Series_4"]) { transform: translate(1645px, 163.5px); }
+    g.edgeLabels g.edgeTerminals:nth-child(20) { transform: translate(1469px, 162px); }
+    g.edgeLabels g.edgeTerminals:nth-child(26) { transform: translate(1798.5px, 162px); }
+    g.edgeLabel:has(g[data-id="id_Series_StorageObject_5"]) { transform: translate(2401px, 149.5px); }
+    g.edgeLabels g.edgeTerminals:nth-child(21) { transform: translate(2603.5px, 148px); }
+    g.edgeLabel:has(g[data-id="id_SharedPlatformClient_SharedPlatform_7"]) { transform: translate(1298.914px, 798px); }
+    g.edgeLabel:has(g[data-id="id_StudyIntakeService_NiftiSeries_10"]) { transform: translate(2100.242px, 840px); }
+    g.edgeLabel:has(g[data-id="id_SharedPlatformClient_DicomStudyPayload_14"]) { transform: translate(1308.844px, 1218px); }
+    g.edgeLabel:has(g[data-id="id_DicomStudyPayload_DicomSeriesPayload_15"]) { transform: translate(1624px, 1353.5px); }
+    g.edgeLabels g.edgeTerminals:nth-child(22) { transform: translate(1433.3px, 1352px); }
+    g.edgeLabels g.edgeTerminals:nth-child(27) { transform: translate(1792.2px, 1352px); }
+    g.edgeLabel:has(g[data-id="id_StudyIntakeService_SharedPlatformClient_8"]) { transform: translate(1652px, 709.5px); }
+    g.edgeLabel:has(g[data-id="id_StudyIntakeService_QCResult_12"]) { transform: translate(2702px, 709.5px); }
+    g.edgeLabel:has(g[data-id="id_SharedPlatformClient_RemoteStudyRef_13"]) { transform: translate(820.96px, 1124.5px); }
+    g.edgeLabel:has(g[data-id="id_StudyIntakeService_Study_9"]) { transform: translate(1584.461px, 351.12px); }
+  flowchart:
+    curve: linear
+    nodeSpacing: 60
+    rankSpacing: 70
+  themeVariables:
+    fontFamily: "'Be Vietnam Pro', sans-serif"
+    fontSize: "14px"
+    background: "#FFFFFF"
+    primaryColor: "#FFFFFF"
+    primaryTextColor: "#111827"
+    primaryBorderColor: "#111827"
+    lineColor: "#111827"
+    secondaryColor: "#FFFFFF"
+    tertiaryColor: "#FFFFFF"
+    classText: "#111827"
+    classBorder: "#111827"
+    classBkg: "#FFFFFF"
+    classTitleColor: "#111827"
+    edgeLabelBackground: "#FFFFFF"
+    noteBkgColor: "#FFFFFF"
+    noteTextColor: "#111827"
+    noteBorderColor: "#111827"
+---
+classDiagram
+    direction LR
+
+    class SiteSource {
+        -UUID siteId
+        -String name
+        -Boolean isActive
+    }
+
+    class Scanner {
+        -UUID scannerId
+        -String manufacturer
+        -String model
+        -String fieldStrength
+    }
+
+    class SiteDicomGateway {
+        <<external>>
+        +pushStudy(DicomStudyPayload payload) void
+    }
+
+    class SharedPlatform {
+        <<external>>
+        +acceptStudy(DicomStudyPayload payload) void
+        +queryStudies(StudyQuery criteria) List~RemoteStudyRef~
+        +retrieveStudy(RemoteStudyRef ref) DicomStudyPayload
+        +retrieveSeries(RemoteStudyRef ref) List~DicomSeriesPayload~
+    }
+
+    class SharedPlatformClient {
+        -URI endpoint
+        +pollStudies(StudyQuery criteria) List~RemoteStudyRef~
+        +fetchStudy(RemoteStudyRef ref) DicomStudyPayload
+        +fetchSeries(RemoteStudyRef ref) List~DicomSeriesPayload~
+        +receiveSyncEvent(StudySyncEvent event) RemoteStudyRef
+    }
+
+    class StudyIntakeService {
+        +ingest(RemoteStudyRef ref) Study
+        -sanitizeMetadata(DicomStudyPayload payload) DicomStudyPayload
+        -validateSeriesAndGeometry(DicomStudyPayload payload) ValidationResult
+        -convertToNifti(DicomSeriesPayload series) NiftiSeries
+        -storeSeries(NiftiSeries series) StorageObject
+        -verifyChecksum(StorageObject object) Boolean
+        -runQC(Study study) QCResult
+        -publishValidated(Study study) void
+        -quarantine(Study study, String reason) void
+    }
+
+    class Study {
+        -UUID studyId
+        -String pseudonymousPatientRef
+        -Instant acquiredAt
+        -CaseState caseState
+        -QCStatus qcStatus
+        -String qcDetails
+    }
+
+    class Series {
+        -UUID seriesId
+        -Modality modality
+        -String seriesType
+        -Geometry geometry
+        -String geometryStatus
+    }
+
+    class StorageObject {
+        -UUID storageObjectId
+        -String objectKey
+        -String format
+        -String checksum
+        -String checksumAlgorithm
+    }
+
+    class RemoteStudyRef {
+        <<value object>>
+        +String remoteStudyId
+        +UUID sourceSiteId
+    }
+
+    class DicomStudyPayload {
+        <<data>>
+        +String studyUID
+    }
+
+    class DicomSeriesPayload {
+        <<data>>
+        +String seriesUID
+        +Modality modality
+    }
+
+    class NiftiSeries {
+        <<data>>
+        +String fileName
+        +Geometry geometry
+    }
+
+    class ValidationResult {
+        <<data>>
+        +Boolean isValid
+        +String details
+    }
+
+    class QCResult {
+        <<data>>
+        +Boolean passed
+        +String details
+    }
+
+    SiteSource "1" -- "0..*" Scanner : operates
+    SiteSource "1" -- "0..*" Study : provides
+    SiteSource "1" -- "0..*" SiteDicomGateway : submits through
+    Study "1" *-- "1..*" Series : contains
+    Series --> "0..1" StorageObject : stored as
+    SiteDicomGateway ..> SharedPlatform : pushes via C-STORE or STOW-RS
+    SharedPlatformClient ..> SharedPlatform : QIDO-RS and WADO-RS
+    StudyIntakeService ..> SharedPlatformClient : fetches staged study
+    StudyIntakeService ..> Study : registers or quarantines
+    StudyIntakeService ..> NiftiSeries : converts to
+    StudyIntakeService ..> ValidationResult : validates input
+    StudyIntakeService ..> QCResult : checks stored study
+    SharedPlatformClient ..> RemoteStudyRef : discovers
+    SharedPlatformClient ..> DicomStudyPayload : retrieves
+    DicomStudyPayload "1" *-- "1..*" DicomSeriesPayload : contains
+
+    note for StudyIntakeService "Fetch, sanitize and validate DWI, ADC, FLAIR and geometry.<br/>Convert to NIfTI, store, verify checksum and run QC.<br/>Publish after QC passes. Quarantine validation or QC failures."
+
+    classDef entity fill:#FFFFFF,stroke:#111827,color:#111827
+    classDef service fill:#F3F4F6,stroke:#111827,color:#111827
+    classDef external fill:#FFFFFF,stroke:#111827,stroke-dasharray:5 5,color:#111827
+    classDef data fill:#FFFFFF,stroke:#111827,color:#111827
+
+    cssClass "SiteSource,Scanner,Study,Series,StorageObject" entity
+    cssClass "SharedPlatformClient,StudyIntakeService" service
+    cssClass "SiteDicomGateway,SharedPlatform" external
+    cssClass "RemoteStudyRef,DicomStudyPayload,DicomSeriesPayload,NiftiSeries,ValidationResult,QCResult" data

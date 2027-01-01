@@ -1,6 +1,9 @@
 import * as nifti from "nifti-reader-js";
-import type { MaskApproval, MaskSource, MaskType } from "../types/mask.types";
-import { getAccessToken, getAuthSessionVersion, getLatestMaskRevision, getSignedMask } from "./workspaceApi";
+import type { DwiGrid, MaskApproval, MaskSource, MaskType, SignedMaskMeasurements } from "../types/mask.types";
+import { missingMriModalities, type MriModality } from "./mriModalities";
+import { voxelVolumeMl } from "./maskMeasurements";
+import { readMaskSnapshot } from "./maskSnapshot";
+import { API_BASE_URL as API_ORIGIN, getAccessToken, getAuthSessionVersion, getLatestMaskRevision, getSignedMask } from "./workspaceApi";
 
 export type Mat4 = [
   number, number, number, number,
@@ -9,14 +12,7 @@ export type Mat4 = [
   number, number, number, number,
 ];
 
-type ModalityKind = "dwi" | "adc" | "flair" | "mask";
-
-export type DerivedLesionMetrics = {
-  volumeMl: number;
-  clusters: number;
-  side: "Left hemisphere" | "Right hemisphere" | "Bilateral" | "Undetermined";
-  territory: string;
-};
+type ModalityKind = MriModality | "mask";
 
 export type RawNiftiVolume = {
   cols: number;
@@ -40,14 +36,17 @@ export type AlignedIslesSeries = {
   mask: Uint8Array;
   maskAvailable: boolean;
   maskSource: MaskSource | null;
+  dwiGrid: DwiGrid | null;
+  signedMeasurements: SignedMaskMeasurements | null;
   signedMaskError?: string;
   heatmap: Uint8Array;
-  metrics: DerivedLesionMetrics;
+  voxelMl: number;
   voiRanges: Array<[number, number]>;
 };
 
 export type StudySeriesPaths = {
   dwi: string;
+  dwiIdentity: Omit<DwiGrid, "affine"> | null;
   adc: string;
   flair: string;
   mask: string | null;
@@ -60,6 +59,8 @@ type SeriesApiItem = {
   modality: string;
   file_url?: string | null;
   file_type?: string | null;
+  storage_object_id?: string | null;
+  file_hash?: string | null;
   mask_id?: string | null;
   version_no?: number | null;
   mask_type?: MaskType | null;
@@ -73,10 +74,8 @@ type SeriesApiResponse = {
   series: SeriesApiItem[];
 };
 
-const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
 const pathsCache = new Map<string, Promise<StudySeriesPaths>>();
 const seriesCache = new Map<string, Promise<AlignedIslesSeries>>();
-const maskMetricsCache = new Map<string, Promise<DerivedLesionMetrics & { depth: number }>>();
 let cachedSessionVersion = -1;
 
 function studyCacheKey(studyId: string, consultationId?: string) {
@@ -84,7 +83,6 @@ function studyCacheKey(studyId: string, consultationId?: string) {
   if (cachedSessionVersion !== sessionVersion) {
     pathsCache.clear();
     seriesCache.clear();
-    maskMetricsCache.clear();
     cachedSessionVersion = sessionVersion;
   }
   if (!getAccessToken()) throw new Error("Sign in to load imaging.");
@@ -119,9 +117,11 @@ function fetchNiftiFile(url: string, consultationId?: string): Promise<Response>
 }
 
 /** Gọi GET /api/v1/series/{study_id} để lấy file_url của DWI, ADC, FLAIR và MASK từ Supabase */
-export async function fetchStudySeriesPaths(studyId: string, consultationId?: string): Promise<StudySeriesPaths> {
+export async function fetchStudySeriesPaths(
+  studyId: string, consultationId?: string, fresh = false,
+): Promise<StudySeriesPaths> {
   const cacheKey = studyCacheKey(studyId, consultationId);
-  const cached = pathsCache.get(cacheKey);
+  const cached = fresh ? undefined : pathsCache.get(cacheKey);
   if (cached) return cached;
 
   const task = (async (): Promise<StudySeriesPaths> => {
@@ -139,6 +139,7 @@ export async function fetchStudySeriesPaths(studyId: string, consultationId?: st
 
     const payload = (await res.json()) as SeriesApiResponse;
     let dwiUrl = "";
+    let dwiIdentity: StudySeriesPaths["dwiIdentity"] = null;
     let adcUrl = "";
     let flairUrl = "";
     let maskUrl: string | null = null;
@@ -158,20 +159,26 @@ export async function fetchStudySeriesPaths(studyId: string, consultationId?: st
       if (!item.file_url) continue;
       const resolved = resolveStorageUrl(item.file_url);
 
-      if (mod === "DWI" && !dwiUrl) dwiUrl = resolved;
+      if (mod === "DWI" && !dwiUrl) {
+        dwiUrl = resolved;
+        const fileHash = item.file_hash?.toLowerCase();
+        if (item.storage_object_id && fileHash && /^[a-f0-9]{64}$/.test(fileHash)) {
+          dwiIdentity = { series_id: item.series_id, storage_object_id: item.storage_object_id, file_hash: fileHash };
+        }
+      }
       else if (mod === "ADC" && !adcUrl) adcUrl = resolved;
       else if (mod === "FLAIR" && !flairUrl) flairUrl = resolved;
       else if ((mod === "MASK" || mod === "MSK" || mod === "SEG") && !maskUrl) maskUrl = resolved;
     }
 
-    if (!dwiUrl || !adcUrl || !flairUrl) {
-      throw new Error(
-        `Incomplete series URLs in Supabase for ${studyId} (DWI=${Boolean(dwiUrl)}, ADC=${Boolean(adcUrl)}, FLAIR=${Boolean(flairUrl)})`,
-      );
+    const missing = missingMriModalities({ dwi: dwiUrl, adc: adcUrl, flair: flairUrl });
+    if (missing.length) {
+      throw new Error(`Missing MRI series for ${studyId}: ${missing.join(", ").toUpperCase()}.`);
     }
 
     return {
       dwi: dwiUrl,
+      dwiIdentity,
       adc: adcUrl,
       flair: flairUrl,
       mask: maskUrl,
@@ -182,7 +189,7 @@ export async function fetchStudySeriesPaths(studyId: string, consultationId?: st
     throw error;
   });
 
-  pathsCache.set(cacheKey, task);
+  if (!fresh) pathsCache.set(cacheKey, task);
   return task;
 }
 
@@ -444,7 +451,7 @@ function readVoxelAt(
 
 async function fetchRawNifti(url: string, modality: ModalityKind, consultationId?: string): Promise<RawNiftiVolume> {
   const res = await fetchNiftiFile(url, consultationId);
-  if (!res.ok) throw new Error(`Failed to fetch NIfTI (${res.status}): ${url}`);
+  if (!res.ok) throw new Error(`Could not load ${modality.toUpperCase()} imaging data (HTTP ${res.status}).`);
 
   let buffer: ArrayBuffer = await res.arrayBuffer();
   if (nifti.isCompressed(buffer)) {
@@ -489,62 +496,6 @@ async function fetchRawNifti(url: string, modality: ModalityKind, consultationId
   };
 }
 
-/** Đọc nhanh binary mask trực tiếp vào Uint8Array (lật trục Y hiển thị) mà không cấp phát Float32Array */
-async function fetchBinaryMaskFast(url: string): Promise<{
-  cols: number;
-  rows: number;
-  depth: number;
-  spacing: [number, number, number];
-  mask: Uint8Array;
-}> {
-  const res = await fetchNiftiFile(url);
-  if (!res.ok) throw new Error(`Failed to fetch mask (${res.status}): ${url}`);
-
-  let buffer: ArrayBuffer = await res.arrayBuffer();
-  if (nifti.isCompressed(buffer)) {
-    buffer = ensureArrayBuffer(nifti.decompress(buffer));
-  }
-  if (!nifti.isNIFTI(buffer)) {
-    throw new Error(`Invalid NIfTI mask format: ${url}`);
-  }
-
-  const header = nifti.readHeader(buffer);
-  if (!header) {
-    throw new Error(`Failed to parse NIfTI mask header: ${url}`);
-  }
-  const raw = ensureArrayBuffer(nifti.readImage(header, buffer));
-  const view = new DataView(raw);
-  const le = Boolean(header.littleEndian);
-
-  const cols = header.dims[1];
-  const rows = header.dims[2];
-  const depth = header.dims[3];
-  const sliceLen = cols * rows;
-  const mask = new Uint8Array(sliceLen * depth);
-
-  for (let z = 0; z < depth; z++) {
-    const zBase = z * sliceLen;
-    for (let y = 0; y < rows; y++) {
-      const srcRow = zBase + y * cols;
-      const dstRow = zBase + (rows - 1 - y) * cols;
-      for (let x = 0; x < cols; x++) {
-        if (readVoxelAt(view, header.datatypeCode, srcRow + x, le) > 0) {
-          mask[dstRow + x] = 1;
-        }
-      }
-    }
-  }
-
-  return {
-    cols,
-    rows,
-    depth,
-    spacing: [header.pixDims[1] || 1, header.pixDims[2] || 1, header.pixDims[3] || 1],
-    mask,
-  };
-}
-
-/** Nội suy tam tuyến tính (trilinear) tại tọa độ liên tục (sx, sy, sz) trong không gian voxel nguồn */
 function sampleTrilinear(vol: RawNiftiVolume, sx: number, sy: number, sz: number): number {
   if (
     sx < 0 || sx > vol.cols - 1 ||
@@ -671,168 +622,16 @@ function buildMaskExtent(mask: Uint8Array, cols: number, rows: number, depth: nu
   return heat;
 }
 
-/**
- * Tự động suy luận thể tích (mL), số cụm 3D, bán cầu (side) và vùng cấp máu (territory) từ mask.
- * Chỉ cấp phát visited & queue trên tight bounding box của tổn thương để tiết kiệm RAM.
- */
-export function deriveLesionMetricsFromMask(
-  mask: Uint8Array,
-  cols: number,
-  rows: number,
-  depth: number,
-  spacing: [number, number, number],
-): DerivedLesionMetrics {
-  const sliceLen = cols * rows;
-  let totalVoxels = 0;
-  let sumX = 0;
-  let sumY = 0;
-  let leftVoxels = 0;
-  let rightVoxels = 0;
-  const midX = cols / 2;
-
-  let minX = cols;
-  let maxX = -1;
-  let minY = rows;
-  let maxY = -1;
-  let minZ = depth;
-  let maxZ = -1;
-
-  for (let z = 0; z < depth; z++) {
-    const zOff = z * sliceLen;
-    for (let y = 0; y < rows; y++) {
-      const rowOff = zOff + y * cols;
-      for (let x = 0; x < cols; x++) {
-        if (mask[rowOff + x] === 0) continue;
-        totalVoxels++;
-        sumX += x;
-        sumY += y;
-        if (x > midX + 1) leftVoxels++;
-        else if (x < midX - 1) rightVoxels++;
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-        if (z < minZ) minZ = z;
-        if (z > maxZ) maxZ = z;
-      }
-    }
-  }
-
-  const voxelVolMm3 = spacing[0] * spacing[1] * spacing[2];
-  const volumeMl = Number(((totalVoxels * voxelVolMm3) / 1000).toFixed(2));
-
-  if (totalVoxels === 0) {
-    return { volumeMl: 0, clusters: 0, side: "Undetermined", territory: "-" };
-  }
-
-  const boxW = maxX - minX + 1;
-  const boxH = maxY - minY + 1;
-  const boxD = maxZ - minZ + 1;
-  const boxSlice = boxW * boxH;
-  const boxTotal = boxSlice * boxD;
-
-  const visited = new Uint8Array(boxTotal);
-  const queue = new Int32Array(boxTotal);
-  let clusters = 0;
-
-  for (let bz = 0; bz < boxD; bz++) {
-    for (let by = 0; by < boxH; by++) {
-      for (let bx = 0; bx < boxW; bx++) {
-        const bIdx = bz * boxSlice + by * boxW + bx;
-        if (visited[bIdx]) continue;
-        const gIdx = (minZ + bz) * sliceLen + (minY + by) * cols + (minX + bx);
-        if (mask[gIdx] === 0) continue;
-
-        let head = 0;
-        let tail = 0;
-        queue[tail++] = bIdx;
-        visited[bIdx] = 1;
-        let compSize = 0;
-
-        while (head < tail) {
-          const cur = queue[head++];
-          compSize++;
-          const cz = Math.floor(cur / boxSlice);
-          const rem = cur % boxSlice;
-          const cy = Math.floor(rem / boxW);
-          const cx = rem % boxW;
-
-          const tryPush = (nx: number, ny: number, nz: number) => {
-            const nb = nz * boxSlice + ny * boxW + nx;
-            if (visited[nb]) return;
-            const ng = (minZ + nz) * sliceLen + (minY + ny) * cols + (minX + nx);
-            if (mask[ng] > 0) {
-              visited[nb] = 1;
-              queue[tail++] = nb;
-            }
-          };
-
-          if (cx > 0) tryPush(cx - 1, cy, cz);
-          if (cx + 1 < boxW) tryPush(cx + 1, cy, cz);
-          if (cy > 0) tryPush(cx, cy - 1, cz);
-          if (cy + 1 < boxH) tryPush(cx, cy + 1, cz);
-          if (cz > 0) tryPush(cx, cy, cz - 1);
-          if (cz + 1 < boxD) tryPush(cx, cy, cz + 1);
-        }
-
-        if (compSize >= 3) clusters++;
-      }
-    }
-  }
-
-  let side: DerivedLesionMetrics["side"] = "Undetermined";
-  if (leftVoxels > 0 && rightVoxels > 0 && Math.min(leftVoxels, rightVoxels) / totalVoxels > 0.2) {
-    side = "Bilateral";
-  } else if (leftVoxels >= rightVoxels) {
-    side = "Left hemisphere";
-  } else {
-    side = "Right hemisphere";
-  }
-
-  const normX = Math.abs(sumX / totalVoxels - midX) / midX;
-  const normY = sumY / totalVoxels / rows;
-  const territory = normY > 0.65 ? "PCA" : normX < 0.28 && normY < 0.45 ? "ACA" : "MCA";
-
-  return {
-    volumeMl,
-    clusters: Math.max(1, clusters),
-    side,
-    territory,
-  };
-}
-
-/** Lấy URL mask từ GET /api/v1/series/{studyId} và chỉ tải file *_msk.nii.gz (~10 KB) cho Worklist */
-export async function loadMaskMetricsOnly(
-  studyId: string,
-): Promise<DerivedLesionMetrics & { depth: number }> {
-  const cacheKey = studyCacheKey(studyId);
-  const cached = maskMetricsCache.get(cacheKey);
-  if (cached) return cached;
-
-  const task = (async () => {
-    const paths = await fetchStudySeriesPaths(studyId);
-    if (!paths.mask) {
-      return { volumeMl: 0, clusters: 0, side: "Undetermined" as const, territory: "-", depth: 72 };
-    }
-    const { cols, rows, depth, spacing, mask } = await fetchBinaryMaskFast(paths.mask);
-    const metrics = deriveLesionMetricsFromMask(mask, cols, rows, depth, spacing);
-    return { ...metrics, depth };
-  })();
-
-  maskMetricsCache.set(cacheKey, task);
-  return task;
-}
-
 /** Lấy các URL NIfTI từ Supabase qua GET /api/v1/series/{studyId}, tải và căn chỉnh không gian */
 export async function loadAlignedIslesSeries(
-  studyId: string, signed = false, consultationId?: string,
+  studyId: string, signed = false, consultationId?: string, reportVersion?: number, originalsOnly = false,
 ): Promise<AlignedIslesSeries> {
   const cacheKey = studyCacheKey(studyId, consultationId);
   const cached = signed ? undefined : seriesCache.get(cacheKey);
   if (cached) return cached;
 
   const task = (async (): Promise<AlignedIslesSeries> => {
-    const paths = await fetchStudySeriesPaths(studyId, consultationId);
+    const paths = await fetchStudySeriesPaths(studyId, consultationId, signed);
     const [dwiRaw, adcRaw, flairRaw, maskRaw] = await Promise.all([
       fetchRawNifti(paths.dwi, "dwi", consultationId),
       fetchRawNifti(paths.adc, "adc", consultationId),
@@ -843,48 +642,37 @@ export async function loadAlignedIslesSeries(
     const cols = dwiRaw.cols;
     const rows = dwiRaw.rows;
     const depth = dwiRaw.depth;
+    const dwiGrid = paths.dwiIdentity ? { ...paths.dwiIdentity, affine: dwiRaw.affine } : null;
+    const referenceGrid = {
+      dimensions: [cols, rows, depth] as [number, number, number],
+      spacing: dwiRaw.spacing,
+      grid: dwiGrid,
+    };
 
     const dwi = resampleToReferenceGrid(dwiRaw, dwiRaw, false);
     const adc = resampleToReferenceGrid(adcRaw, dwiRaw, false);
     const flair = resampleToReferenceGrid(flairRaw, dwiRaw, false);
     let maskData = maskRaw ? resampleToReferenceGrid(maskRaw, dwiRaw, true) : null;
     let signedMaskError: string | undefined;
+    let signedMeasurements: SignedMaskMeasurements | null = null;
     let maskSource = !signed && maskRaw ? paths.maskSource : null;
-    if (signed) {
+    if (signed && !originalsOnly) {
       try {
-        const { mask: snapshot } = await getSignedMask(studyId);
+        const { mask: snapshot } = await getSignedMask(studyId, reportVersion);
         if (snapshot) {
-          const dimensions = [cols, rows, depth];
-          if (snapshot.dimensions.some((dimension, axis) => dimension !== dimensions[axis]) ||
-              snapshot.voxel_spacing_mm.some((spacing, axis) => Math.abs(spacing - dwiRaw.spacing[axis]) > 1e-3)) {
-            throw new Error("The signed mask does not match the current DWI geometry.");
+          if (reportVersion !== undefined && snapshot.report_version !== reportVersion) {
+            throw new Error("The overlay belongs to a different signed report version.");
           }
-          const compressed = Uint8Array.from(atob(snapshot.gzip_base64), (byte) => byte.charCodeAt(0));
-          const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
-          const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-          if (bytes.length !== cols * rows * depth) throw new Error("The signed mask data is incomplete.");
-          maskData = bytes;
+          maskData = await readMaskSnapshot(snapshot, referenceGrid);
+          signedMeasurements = snapshot.measurements;
         }
       } catch (cause) {
         signedMaskError = cause instanceof Error ? cause.message : "Could not load the signed mask.";
       }
     } else if (paths.maskSource?.type === "HUMAN_REVISION") {
       const { revision } = await getLatestMaskRevision(studyId, consultationId);
-      if (revision) {
-        const dimensions = [cols, rows, depth];
-        if (
-          revision.dimensions.some((dimension, axis) => dimension !== dimensions[axis]) ||
-          revision.voxel_spacing_mm.some((spacing, axis) => Math.abs(spacing - dwiRaw.spacing[axis]) > 1e-3)
-        ) {
-          throw new Error("The saved mask revision does not match the current DWI geometry.");
-        }
-        const compressed = Uint8Array.from(atob(revision.gzip_base64), (byte) => byte.charCodeAt(0));
-        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
-        const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-        if (bytes.length !== cols * rows * depth) {
-          throw new Error("The saved mask revision data is incomplete.");
-        }
-        maskData = bytes;
+      if (revision && revision.mask_id === paths.maskSource.maskId && revision.version_no === paths.maskSource.versionNo) {
+        maskData = await readMaskSnapshot(revision, referenceGrid);
         maskSource = {
           maskId: revision.mask_id,
           versionNo: revision.version_no,
@@ -893,12 +681,12 @@ export async function loadAlignedIslesSeries(
           parentType: revision.parent_mask_type,
         };
       } else {
-        throw new Error("The saved mask revision is unavailable.");
+        invalidateStudySeriesCache(studyId);
+        throw new Error("The mask revision changed. Reload the study.");
       }
     }
     const mask = maskData ?? new Uint8Array(cols * rows * depth);
     const heatmap = buildMaskExtent(mask, cols, rows, depth);
-    const metrics = deriveLesionMetricsFromMask(mask, cols, rows, depth, dwiRaw.spacing);
 
     return {
       cols,
@@ -911,9 +699,11 @@ export async function loadAlignedIslesSeries(
       mask,
       maskAvailable: maskData !== null,
       maskSource,
+      dwiGrid,
+      signedMeasurements,
       signedMaskError,
       heatmap,
-      metrics,
+      voxelMl: voxelVolumeMl(dwiRaw.affine),
       voiRanges: [
         [25, 235], // DWI
         [15, 220], // ADC
@@ -933,34 +723,7 @@ export async function loadAlignedIslesSeries(
 
 export function invalidateStudySeriesCache(studyId: string) {
   const prefix = `${JSON.stringify(studyId)}:`;
-  for (const cache of [pathsCache, seriesCache, maskMetricsCache]) {
+  for (const cache of [pathsCache, seriesCache]) {
     for (const key of cache.keys()) if (key.startsWith(prefix)) cache.delete(key);
   }
-}
-
-export function computeMaskVolumeMl(scalars: ArrayLike<number>, spacing: [number, number, number]): number {
-  let voxels = 0;
-  for (let i = 0; i < scalars.length; i++) {
-    if (scalars[i] > 0) voxels++;
-  }
-  const voxelVolMm3 = spacing[0] * spacing[1] * spacing[2];
-  return Number(((voxels * voxelVolMm3) / 1000).toFixed(2));
-}
-
-export function computeSliceVolumeMl(
-  scalars: ArrayLike<number>,
-  sliceIndex: number,
-  cols: number,
-  rows: number,
-  spacing: [number, number, number],
-): number {
-  const sliceLen = cols * rows;
-  const start = sliceIndex * sliceLen;
-  const end = Math.min(scalars.length, start + sliceLen);
-  let voxels = 0;
-  for (let i = start; i < end; i++) {
-    if (scalars[i] > 0) voxels++;
-  }
-  const voxelVolMm3 = spacing[0] * spacing[1] * spacing[2];
-  return Number(((voxels * voxelVolMm3) / 1000).toFixed(2));
 }

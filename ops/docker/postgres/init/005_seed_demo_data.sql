@@ -170,14 +170,121 @@ INSERT INTO consultation_session (consultation_id, external_id, study_id, reques
 VALUES
  ('50000000-0000-0000-0000-000000000018', 'CON-0913-018', '20000000-0000-0000-0000-000000000084', '00000000-0000-0000-0000-000000000011', NULL, 'PENDING_ASSIGNMENT', 'Acute complex MCA stroke - multidisciplinary review requested', NULL, NULL, NULL, NULL),
  ('50000000-0000-0000-0000-000000000012', 'CON-0913-012', '20000000-0000-0000-0000-000000000058', '00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000003', 'WAITING', 'Clinical-imaging mismatch, high hemorrhagic transformation risk', NULL, NULL, NULL, NULL),
+ ('50000000-0000-0000-0000-000000000013', 'CON-0913-013', '20000000-0000-0000-0000-000000000063', '00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000003', 'ASSIGNED', 'Review the signed study with the referring clinical team', NULL, NULL, NULL, NULL),
+ ('50000000-0000-0000-0000-000000000014', 'CON-0913-014', '20000000-0000-0000-0000-000000000079', '00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000003', 'LIVE', 'Compare the imaging boundary with the current clinical findings', NULL, NULL, now() - interval '35 minutes', NULL),
+ ('50000000-0000-0000-0000-000000000015', 'CON-0913-015', '20000000-0000-0000-0000-000000000077', '00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000003', 'AWAITING_CONCLUSION', 'Document the panel conclusion after review of the proposed boundary', NULL, NULL, now() - interval '90 minutes', now() - interval '25 minutes'),
  ('50000000-0000-0000-0000-000000000009', 'CON-0913-009', '20000000-0000-0000-0000-000000000041', '00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000003', 'FINALIZED', 'Wide lesion - panel consensus requested', 'Panel agrees with adjusted findings.', 'sig-v1:seed', now() - interval '2 hours', now() - interval '90 minutes')
-ON CONFLICT (consultation_id) DO UPDATE SET status = EXCLUDED.status, lead_chair_id = EXCLUDED.lead_chair_id, consensus_notes = EXCLUDED.consensus_notes;
+ON CONFLICT (consultation_id) DO UPDATE SET
+ status = EXCLUDED.status,
+ lead_chair_id = EXCLUDED.lead_chair_id,
+ consensus_notes = EXCLUDED.consensus_notes,
+ started_at = EXCLUDED.started_at,
+ ended_at = EXCLUDED.ended_at;
 
 UPDATE consultation_session
 SET provider_metadata = provider_metadata || jsonb_build_object(
     'scheduled_at', date_trunc('day', now()) + interval '10 hours',
     'scheduled_end_at', date_trunc('day', now()) + interval '10 hours 45 minutes')
 WHERE external_id = 'CON-0913-012' AND NOT (provider_metadata ? 'scheduled_at');
+
+UPDATE consultation_session
+SET provider_metadata = provider_metadata || jsonb_build_object(
+ 'consultation_form', 'Inter-department',
+ 'meeting_method', 'Remote',
+ 'venue', 'UDA Stroke Service',
+ 'issues', 'Review the imaging summary, clinical context, and documented next steps.',
+ 'scheduled_at', date_trunc('day', now()) + interval '10 hours',
+ 'scheduled_end_at', date_trunc('day', now()) + interval '10 hours 45 minutes',
+ 'case_summary', jsonb_build_object(
+     'patient', 'BN-1E74', 'age', 61, 'sex', 'Male', 'department', 'Neurology',
+     'room', '304', 'bed', '12', 'nihss', 12, 'territory', 'MCA',
+     'volume', 12.4, 'side', 'Left hemisphere', 'synthetic', true))
+WHERE external_id = 'CON-0913-013';
+
+UPDATE consultation_session
+SET provider_metadata = provider_metadata || jsonb_build_object(
+ 'consultation_form', 'Inter-department',
+ 'meeting_method', 'Remote',
+ 'venue', 'UDA Stroke Service',
+ 'issues', 'Compare the DWI edge with the ADC series and record panel observations.',
+ 'scheduled_at', now() - interval '35 minutes',
+ 'scheduled_end_at', now() + interval '10 minutes',
+ 'case_summary', jsonb_build_object(
+     'patient', 'BN-3C91', 'age', 58, 'sex', 'Female', 'department', 'Neurology',
+     'room', '304', 'bed', '12', 'nihss', 9, 'territory', 'PCA',
+     'volume', 7.2, 'side', 'Right hemisphere', 'synthetic', true),
+ 'discussion', jsonb_build_array(
+     jsonb_build_object('id', 'CON-0913-014-M1', 'author', 'Dr. Thomas Nguyen',
+         'username', 'thomas.nguyen', 'role_in_session', 'Chair',
+         'text', 'Please compare the DWI boundary with ADC before we close.',
+         'sent_at', now() - interval '20 minutes'),
+     jsonb_build_object('id', 'CON-0913-014-M2', 'author', 'Dr. Maya Harris',
+         'username', 'maya.harris', 'role_in_session', 'Member',
+         'text', 'Clinical context is documented; my assessment is submitted.',
+         'sent_at', now() - interval '15 minutes')),
+ 'opinions', jsonb_build_array(
+     jsonb_build_object('id', 'CON-0913-014-O1', 'author', 'Dr. Lena Morgan',
+         'role', 'Requester', 'unit', 'Radiology', 'sent_at', now() - interval '18 minutes',
+         'text', 'The reviewed boundary is consistent across the available slices.'),
+     jsonb_build_object('id', 'CON-0913-014-O2', 'author', 'Dr. Maya Harris',
+         'role', 'Member', 'unit', 'Stroke Medicine', 'sent_at', now() - interval '15 minutes',
+         'text', 'Clinical context supports documenting the proposed territory.')),
+ 'external', jsonb_build_array(
+     jsonb_build_object('id', 'CON-0913-014-EXT1', 'name', 'Dr. Mai Tran',
+         'unit', 'UDA Referral Center')),
+ 'invited', jsonb_build_array(
+     jsonb_build_object('user_id', '00000000-0000-0000-0000-000000000031',
+         'display_name', 'Dr. Noah Williams')),
+ 'mask_revision', 1,
+ 'mask_pending', false)
+WHERE external_id = 'CON-0913-014';
+
+UPDATE consultation_session
+SET consensus_notes = COALESCE(consensus_notes, ''),
+ provider_metadata = provider_metadata || jsonb_build_object(
+     'consultation_form', 'Hospital-wide',
+     'meeting_method', 'In person',
+     'venue', 'Neuro conference room',
+     'issues', 'Record the panel conclusion and any follow-up items.',
+     'scheduled_at', now() - interval '90 minutes',
+     'scheduled_end_at', now() - interval '25 minutes',
+     'case_summary', jsonb_build_object(
+         'patient', 'BN-8D16', 'age', 72, 'sex', 'Female', 'department', 'Neurology',
+         'room', '304', 'bed', '12', 'nihss', 6, 'territory', 'ACA',
+         'volume', 3.8, 'side', 'Left hemisphere', 'synthetic', true),
+     'opinions', jsonb_build_array(
+         jsonb_build_object('id', 'CON-0913-015-O1', 'author', 'Dr. Lena Morgan',
+             'role', 'Requester', 'unit', 'Radiology', 'sent_at', now() - interval '35 minutes',
+             'text', 'The small boundary remains visible on the reviewed series.'),
+         jsonb_build_object('id', 'CON-0913-015-O2', 'author', 'Dr. Maya Harris',
+             'role', 'Member', 'unit', 'Stroke Medicine', 'sent_at', now() - interval '30 minutes',
+             'text', 'Document the clinical context with the panel conclusion.')),
+     'external', jsonb_build_array(
+         jsonb_build_object('id', 'CON-0913-015-EXT1', 'name', 'Dr. Mai Tran',
+             'unit', 'UDA Referral Center')))
+WHERE external_id = 'CON-0913-015';
+
+UPDATE consultation_session
+SET provider_metadata = provider_metadata || jsonb_build_object(
+    'consultation_form', 'Hospital-wide',
+    'meeting_method', 'In person',
+    'venue', 'Neuro conference room',
+    'issues', 'Review the documented findings and panel conclusion.',
+    'scheduled_at', now() - interval '2 hours',
+    'scheduled_end_at', now() - interval '90 minutes',
+    'signed_at', now() - interval '85 minutes',
+    'case_summary', jsonb_build_object(
+        'patient', 'BN-9C04', 'age', 70, 'sex', 'Female', 'department', 'Neurology',
+        'room', '304', 'bed', '12', 'nihss', 5, 'territory', 'ACA',
+        'volume', 2.1, 'side', 'Left hemisphere', 'synthetic', true),
+    'opinions', jsonb_build_array(
+        jsonb_build_object('id', 'CON-0913-009-O1', 'author', 'Dr. Lena Morgan',
+            'role', 'Requester', 'unit', 'Radiology', 'sent_at', now() - interval '100 minutes',
+            'text', 'The reviewed boundary is consistent with the submitted findings.'),
+        jsonb_build_object('id', 'CON-0913-009-O2', 'author', 'Dr. Maya Harris',
+            'role', 'Member', 'unit', 'Stroke Medicine', 'sent_at', now() - interval '95 minutes',
+            'text', 'The panel conclusion records the agreed follow-up review.')))
+WHERE external_id = 'CON-0913-009';
 
 INSERT INTO consultation_member (consultation_id, user_id, external_user_id, member_metadata, role_in_session)
 VALUES
@@ -186,6 +293,23 @@ VALUES
  ('50000000-0000-0000-0000-000000000012', '00000000-0000-0000-0000-000000000011', 'u-rad-011', '{"username": "lena.morgan", "role_in_session": "Member", "presence": "INVITED"}'::jsonb, 'MEMBER'),
  ('50000000-0000-0000-0000-000000000012', '00000000-0000-0000-0000-000000000024', 'u-phy-024', '{"username": "maya.harris", "role_in_session": "Member", "presence": "INVITED"}'::jsonb, 'MEMBER'),
  ('50000000-0000-0000-0000-000000000012', '00000000-0000-0000-0000-000000000014', 'u-rad-014', '{"username": "priya.shah", "role_in_session": "Member", "presence": "INVITED"}'::jsonb, 'MEMBER')
+ON CONFLICT (consultation_id, external_user_id) DO UPDATE SET member_metadata = EXCLUDED.member_metadata;
+
+INSERT INTO consultation_member (consultation_id, user_id, external_user_id, member_metadata, role_in_session)
+VALUES
+ ('50000000-0000-0000-0000-000000000013', '00000000-0000-0000-0000-000000000003', 'u-hod-003', jsonb_build_object('username', 'thomas.nguyen', 'role_in_session', 'Chair', 'presence', 'INVITED'), 'CHAIR'),
+ ('50000000-0000-0000-0000-000000000013', '00000000-0000-0000-0000-000000000011', 'u-rad-011', jsonb_build_object('username', 'lena.morgan', 'role_in_session', 'Requester', 'presence', 'INVITED'), 'REQUESTER'),
+ ('50000000-0000-0000-0000-000000000013', '00000000-0000-0000-0000-000000000024', 'u-phy-024', jsonb_build_object('username', 'maya.harris', 'role_in_session', 'Member', 'presence', 'INVITED'), 'MEMBER'),
+ ('50000000-0000-0000-0000-000000000014', '00000000-0000-0000-0000-000000000003', 'u-hod-003', jsonb_build_object('username', 'thomas.nguyen', 'role_in_session', 'Chair', 'presence', 'IN_ROOM', 'joined_at', (now() - interval '35 minutes')::text), 'CHAIR'),
+ ('50000000-0000-0000-0000-000000000014', '00000000-0000-0000-0000-000000000011', 'u-rad-011', jsonb_build_object('username', 'lena.morgan', 'role_in_session', 'Requester', 'presence', 'IN_ROOM', 'joined_at', (now() - interval '34 minutes')::text), 'REQUESTER'),
+ ('50000000-0000-0000-0000-000000000014', '00000000-0000-0000-0000-000000000024', 'u-phy-024', jsonb_build_object('username', 'maya.harris', 'role_in_session', 'Member', 'presence', 'IN_ROOM', 'joined_at', (now() - interval '33 minutes')::text, 'agreement_with_ai', 'Agree', 'agreement_note', 'Clinical context is documented.'), 'MEMBER'),
+ ('50000000-0000-0000-0000-000000000014', '00000000-0000-0000-0000-000000000014', 'u-rad-014', jsonb_build_object('username', 'priya.shah', 'role_in_session', 'Member', 'presence', 'IN_ROOM', 'joined_at', (now() - interval '32 minutes')::text, 'agreement_with_ai', 'Partial', 'agreement_note', 'Review the posterior margin.'), 'MEMBER'),
+ ('50000000-0000-0000-0000-000000000015', '00000000-0000-0000-0000-000000000003', 'u-hod-003', jsonb_build_object('username', 'thomas.nguyen', 'role_in_session', 'Chair', 'presence', 'LEFT', 'joined_at', (now() - interval '90 minutes')::text), 'CHAIR'),
+ ('50000000-0000-0000-0000-000000000015', '00000000-0000-0000-0000-000000000011', 'u-rad-011', jsonb_build_object('username', 'lena.morgan', 'role_in_session', 'Requester', 'presence', 'LEFT', 'joined_at', (now() - interval '89 minutes')::text, 'agreement_with_ai', 'Agree with AI mask'), 'REQUESTER'),
+ ('50000000-0000-0000-0000-000000000015', '00000000-0000-0000-0000-000000000024', 'u-phy-024', jsonb_build_object('username', 'maya.harris', 'role_in_session', 'Member', 'presence', 'LEFT', 'joined_at', (now() - interval '87 minutes')::text, 'agreement_with_ai', 'Adjust mask'), 'MEMBER'),
+ ('50000000-0000-0000-0000-000000000009', '00000000-0000-0000-0000-000000000003', 'u-hod-003', jsonb_build_object('username', 'thomas.nguyen', 'role_in_session', 'Chair', 'presence', 'LEFT', 'joined_at', (now() - interval '2 hours')::text), 'CHAIR'),
+ ('50000000-0000-0000-0000-000000000009', '00000000-0000-0000-0000-000000000011', 'u-rad-011', jsonb_build_object('username', 'lena.morgan', 'role_in_session', 'Requester', 'presence', 'LEFT', 'joined_at', (now() - interval '118 minutes')::text, 'agreement_with_ai', 'Agree'), 'REQUESTER'),
+ ('50000000-0000-0000-0000-000000000009', '00000000-0000-0000-0000-000000000024', 'u-phy-024', jsonb_build_object('username', 'maya.harris', 'role_in_session', 'Member', 'presence', 'LEFT', 'joined_at', (now() - interval '116 minutes')::text, 'agreement_with_ai', 'Partial'), 'MEMBER')
 ON CONFLICT (consultation_id, external_user_id) DO UPDATE SET member_metadata = EXCLUDED.member_metadata;
 
 -- The DBML has a 1:1 consultation minutes entity. The normalized schema used

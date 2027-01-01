@@ -1,0 +1,23 @@
+\section{Scope}
+
+Phase~1 defines the proposed hospital workflow and evaluates the components that support it. Chapters~\ref{ch:proposed-solution} and~\ref{ch:analysis-design} specify the intended behavior, including services that require hospital integration. Chapters~\ref{ch:implementation} and~\ref{ch:evaluation} distinguish the functions exercised with public or simulated data from the conditions that require a deployment trial. The acceptance plan sets out how the team will test those conditions in the next phase.
+
+\subsection{Data and segmentation task}
+
+The project addresses binary segmentation of ischemic lesions in three-dimensional DWI, ADC, and FLAIR volumes. The reference mask in ISLES-2022 defines a single ischemic lesion class~\cite{hernandez2022isles}, and the model produces a draft lesion mask from which quantitative lesion burden is measured.
+
+The model estimates diffusion-defined lesion extent for radiologist review. Clinicians can inspect the synchronized DWI and FLAIR images for a visual mismatch, an imaging feature studied in patients with an unknown time of stroke onset~\cite{thomalla2018wakeup}. Automated mismatch assessment, perfusion-based penumbra estimation, and treatment eligibility are outside the project scope.
+
+\subsection{Experimental scope}
+
+The evaluation protocol defines a labeled Center~1 source domain, a Center~1 FLAIR-shift evaluation domain, and a thick-slice Center~2 target domain. Primary adaptation uses unlabeled target adaptation images, whereas a separate supervised comparator incorporates adaptation labels.
+
+The held-out target subset is reserved for evaluation and excluded from training and checkpoint selection. Appendix~\ref{app:research-protocol} details dataset partitioning, label access, and reuse of cached outputs.
+
+\subsection{System and clinical workflow scope}
+
+Figure~\ref{fig:review-workflow} traces the intended workflow from intake through the picture archiving and communication system (PACS) to review by the stroke physician. \textit{UDA-StrokeSeg} validates incoming studies and displays the draft mask alongside synchronized DWI, ADC, and FLAIR images. Role-based permissions govern study access, mask revision, and report sign-off, with each saved revision retaining a link to its predecessor and report release tied to radiologist sign-off.
+
+The workspace supports consultation and editable diagnostic notes. Dictation uses browser speech recognition where supported, and manual entry remains available. The design limits transcript-based drafting to authorized consultations. The intake design covers Digital Imaging and Communications in Medicine (DICOM) studies and Neuroimaging Informatics Technology Initiative (NIfTI) volumes. The checkpoint test uses NIfTI volumes. The PACS acceptance scenario covers transfer from the archive through validation and dispatch.
+
+The baseline release verifies mask validation, selected access rules and the association between a signed report and its reviewed mask. The acceptance plan for 15 working weeks separates model generalization (L1) from processing availability and the 180-second timeout (L2). L3 covers review consistency and consultation across sessions. L4 covers controlled access, export and restoration of signed evidence. L5 covers workload and usability measurements. These engineering criteria exclude prospective clinical validation and regulatory assessment (Table~\ref{tab:capstone-plan}).

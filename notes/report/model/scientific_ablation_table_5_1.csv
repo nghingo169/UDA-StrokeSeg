@@ -1,0 +1,8 @@
+Condition,D3_Test_DSC (Mean),D3_Test_DSC (Std),D3_Test_DSC (Med),D3_Test_HD95_mm (↓),D3_Test_AVD_mL (↓),D3_Test_Lesion_F1 (↑),D2_Eval_DSC (Mean),D2_Eval_HD95_mm (↓)
+source_only_baseline,0.7841,0.1008,0.7761,19.51,1.876,0.6316,0.6305,19.7
+source_only_thick_aug,0.7895,0.1111,0.7967,13.17,2.029,0.6871,0.6789,20.11
+mean_teacher_thick_aug,0.7855,0.1131,0.7898,14.21,2.022,0.6664,0.6795,23.1
+proposed_no_fda,0.7786,0.1203,0.7841,12.9,2.769,0.6626,0.6851,18.7
+proposed_no_contrastive,0.8005,0.1096,0.8083,11.25,1.414,0.7273,0.6956,17.43
+proposed_uda_strokeseg,0.7883,0.1113,0.7994,8.74,2.361,0.7375,0.7011,17.34
+target_oracle_supervised,0.7886,0.107,0.799,13.87,1.59,0.6477,0.5325,38.73

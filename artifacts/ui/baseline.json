@@ -1,0 +1,6688 @@
+{
+  "generatedAt": "2026-12-30T15:14:20.088Z",
+  "commit": "b79eaa41d0207bec5099a4406a790535b26d86c3",
+  "totals": {
+    "error": 5532,
+    "warn": 952
+  },
+  "routes": {
+    "hod-assign-chair|1024x768|default": {
+      "error": 17,
+      "warn": 1,
+      "byRule": {
+        "layout-shift": 3,
+        "target": 5,
+        "edge": 1,
+        "control": 3,
+        "uneven-Y": 2,
+        "scale-Y": 1,
+        "inverted-Y": 1,
+        "backdrop": 1,
+        "focus-return": 1
+      }
+    },
+    "hod-assign-chair|1280x720|default": {
+      "error": 15,
+      "warn": 3,
+      "byRule": {
+        "layout-shift": 1,
+        "target": 5,
+        "edge": 1,
+        "control": 3,
+        "uneven-Y": 2,
+        "scale-Y": 1,
+        "inverted-Y": 3,
+        "backdrop": 1,
+        "focus-return": 1
+      }
+    },
+    "hod-assign-chair|1440x900|default": {
+      "error": 15,
+      "warn": 3,
+      "byRule": {
+        "layout-shift": 1,
+        "target": 5,
+        "edge": 1,
+        "control": 3,
+        "uneven-Y": 2,
+        "scale-Y": 1,
+        "inverted-Y": 3,
+        "backdrop": 1,
+        "focus-return": 1
+      }
+    },
+    "hod-assign-chair|390x844|default": {
+      "error": 44,
+      "warn": 1,
+      "byRule": {
+        "layout-shift": 3,
+        "viewport": 32,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 2,
+        "target": 2,
+        "scale-Y": 1,
+        "inverted-Y": 1,
+        "backdrop": 1,
+        "focus-return": 1
+      }
+    },
+    "hod-assignment|1024x768|default": {
+      "error": 8,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4,
+        "target": 3
+      }
+    },
+    "hod-assignment|1024x768|empty": {
+      "error": 8,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4,
+        "target": 3
+      }
+    },
+    "hod-assignment|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-assignment|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-assignment|1024x768|long": {
+      "error": 8,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4,
+        "target": 3
+      }
+    },
+    "hod-assignment|1024x768|many": {
+      "error": 8,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4,
+        "target": 3
+      }
+    },
+    "hod-assignment|1024x768|one": {
+      "error": 8,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4,
+        "target": 3
+      }
+    },
+    "hod-assignment|1280x720|default": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-assignment|1280x720|empty": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-assignment|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-assignment|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-assignment|1280x720|long": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-assignment|1280x720|many": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-assignment|1280x720|one": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-assignment|1440x900|default": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-assignment|1440x900|empty": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-assignment|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-assignment|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-assignment|1440x900|long": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-assignment|1440x900|many": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-assignment|1440x900|one": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-assignment|390x844|default": {
+      "error": 5,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4
+      }
+    },
+    "hod-assignment|390x844|empty": {
+      "error": 5,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4
+      }
+    },
+    "hod-assignment|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-assignment|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-assignment|390x844|long": {
+      "error": 5,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4
+      }
+    },
+    "hod-assignment|390x844|many": {
+      "error": 5,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4
+      }
+    },
+    "hod-assignment|390x844|one": {
+      "error": 5,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 4
+      }
+    },
+    "hod-awaiting|1024x768|default": {
+      "error": 16,
+      "warn": 3,
+      "byRule": {
+        "uneven-X": 1,
+        "scale-X": 3,
+        "control": 5,
+        "target": 4,
+        "uneven-Y": 1,
+        "scale-Y": 2,
+        "inverted-X": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-awaiting|1280x720|default": {
+      "error": 14,
+      "warn": 2,
+      "byRule": {
+        "uneven-X": 1,
+        "scale-X": 1,
+        "control": 5,
+        "target": 4,
+        "uneven-Y": 1,
+        "scale-Y": 2,
+        "inverted-X": 1,
+        "inverted-Y": 1
+      }
+    },
+    "hod-awaiting|1440x900|default": {
+      "error": 18,
+      "warn": 2,
+      "byRule": {
+        "uneven-X": 1,
+        "scale-X": 4,
+        "control": 5,
+        "scale-Y": 3,
+        "target": 4,
+        "uneven-Y": 1,
+        "inverted-X": 1,
+        "inverted-Y": 1
+      }
+    },
+    "hod-awaiting|390x844|default": {
+      "error": 12,
+      "warn": 2,
+      "byRule": {
+        "control": 5,
+        "target": 4,
+        "uneven-Y": 1,
+        "scale-Y": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-cases|1024x768|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-cases|1024x768|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-cases|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-cases|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-cases|1024x768|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-cases|1024x768|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-cases|1024x768|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-cases|1280x720|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-cases|1280x720|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-cases|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-cases|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-cases|1280x720|long": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-cases|1280x720|many": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-cases|1280x720|one": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-cases|1440x900|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-cases|1440x900|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-cases|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-cases|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-cases|1440x900|long": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-cases|1440x900|many": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-cases|1440x900|one": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-cases|390x844|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-cases|390x844|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-cases|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-cases|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-cases|390x844|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-cases|390x844|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-cases|390x844|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-consultation|1024x768|default": {
+      "error": 8,
+      "warn": 0,
+      "byRule": {
+        "target": 4,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "hod-consultation|1024x768|empty": {
+      "error": 3,
+      "warn": 0,
+      "byRule": {
+        "target": 2,
+        "edge": 1
+      }
+    },
+    "hod-consultation|1024x768|error": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "target": 1,
+        "edge": 1
+      }
+    },
+    "hod-consultation|1024x768|loading": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "target": 1,
+        "edge": 1
+      }
+    },
+    "hod-consultation|1024x768|long": {
+      "error": 8,
+      "warn": 0,
+      "byRule": {
+        "target": 4,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "hod-consultation|1024x768|many": {
+      "error": 25,
+      "warn": 0,
+      "byRule": {
+        "target": 4,
+        "edge": 1,
+        "control": 18,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "hod-consultation|1024x768|one": {
+      "error": 8,
+      "warn": 0,
+      "byRule": {
+        "target": 4,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "hod-consultation|1280x720|default": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-consultation|1280x720|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-consultation|1280x720|error": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-consultation|1280x720|loading": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-consultation|1280x720|long": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-consultation|1280x720|many": {
+      "error": 25,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "edge": 1,
+        "control": 18,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-consultation|1280x720|one": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-consultation|1440x900|default": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-consultation|1440x900|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-consultation|1440x900|error": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-consultation|1440x900|loading": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-consultation|1440x900|long": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-consultation|1440x900|many": {
+      "error": 25,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "edge": 1,
+        "control": 18,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-consultation|1440x900|one": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-consultation|390x844|default": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "hod-consultation|390x844|empty": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "edge": 1
+      }
+    },
+    "hod-consultation|390x844|error": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "edge": 1
+      }
+    },
+    "hod-consultation|390x844|loading": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "edge": 1
+      }
+    },
+    "hod-consultation|390x844|long": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "hod-consultation|390x844|many": {
+      "error": 21,
+      "warn": 0,
+      "byRule": {
+        "edge": 1,
+        "control": 18,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "hod-consultation|390x844|one": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "hod-dashboard|1024x768|default": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 3
+      }
+    },
+    "hod-dashboard|1024x768|empty": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 3
+      }
+    },
+    "hod-dashboard|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-dashboard|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-dashboard|1024x768|long": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 3
+      }
+    },
+    "hod-dashboard|1024x768|many": {
+      "error": 6,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 5
+      }
+    },
+    "hod-dashboard|1024x768|one": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 3
+      }
+    },
+    "hod-dashboard|1280x720|default": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-dashboard|1280x720|empty": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-dashboard|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-dashboard|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-dashboard|1280x720|long": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-dashboard|1280x720|many": {
+      "error": 6,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 5,
+        "inverted-Y": 2
+      }
+    },
+    "hod-dashboard|1280x720|one": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-dashboard|1440x900|default": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-dashboard|1440x900|empty": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-dashboard|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-dashboard|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-dashboard|1440x900|long": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-dashboard|1440x900|many": {
+      "error": 6,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 5,
+        "inverted-Y": 2
+      }
+    },
+    "hod-dashboard|1440x900|one": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-dashboard|390x844|default": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "hod-dashboard|390x844|empty": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 1
+      }
+    },
+    "hod-dashboard|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-dashboard|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-dashboard|390x844|long": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "hod-dashboard|390x844|many": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "hod-dashboard|390x844|one": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "hod-decision|1024x768|default": {
+      "error": 48,
+      "warn": 2,
+      "byRule": {
+        "target": 40,
+        "edge": 1,
+        "control": 4,
+        "scale-X": 2,
+        "grid-width": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-decision|1280x720|default": {
+      "error": 48,
+      "warn": 2,
+      "byRule": {
+        "target": 40,
+        "edge": 1,
+        "control": 4,
+        "scale-X": 2,
+        "grid-width": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-decision|1440x900|default": {
+      "error": 48,
+      "warn": 2,
+      "byRule": {
+        "target": 40,
+        "edge": 1,
+        "control": 4,
+        "scale-X": 2,
+        "grid-width": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-decision|390x844|default": {
+      "error": 26,
+      "warn": 7,
+      "byRule": {
+        "edge": 1,
+        "control": 10,
+        "target": 12,
+        "grid-width": 2,
+        "scale-X": 1,
+        "inverted-Y": 6,
+        "inverted-X": 1
+      }
+    },
+    "hod-details|1024x768|default": {
+      "error": 8,
+      "warn": 0,
+      "byRule": {
+        "target": 4,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "hod-details|1280x720|default": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-details|1440x900|default": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-details|390x844|default": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "hod-doctors|1024x768|default": {
+      "error": 12,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 8,
+        "control": 3
+      }
+    },
+    "hod-doctors|1024x768|empty": {
+      "error": 11,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 7,
+        "control": 3
+      }
+    },
+    "hod-doctors|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-doctors|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-doctors|1024x768|long": {
+      "error": 12,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 8,
+        "control": 3
+      }
+    },
+    "hod-doctors|1024x768|many": {
+      "error": 12,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 8,
+        "control": 3
+      }
+    },
+    "hod-doctors|1024x768|one": {
+      "error": 12,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 8,
+        "control": 3
+      }
+    },
+    "hod-doctors|1280x720|default": {
+      "error": 12,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 8,
+        "control": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-doctors|1280x720|empty": {
+      "error": 11,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 7,
+        "control": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-doctors|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-doctors|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-doctors|1280x720|long": {
+      "error": 12,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 8,
+        "control": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-doctors|1280x720|many": {
+      "error": 12,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 8,
+        "control": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-doctors|1280x720|one": {
+      "error": 12,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 8,
+        "control": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-doctors|1440x900|default": {
+      "error": 12,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 8,
+        "control": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-doctors|1440x900|empty": {
+      "error": 11,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 7,
+        "control": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-doctors|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-doctors|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-doctors|1440x900|long": {
+      "error": 12,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 8,
+        "control": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-doctors|1440x900|many": {
+      "error": 12,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 8,
+        "control": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-doctors|1440x900|one": {
+      "error": 12,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 8,
+        "control": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-doctors|390x844|default": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 3
+      }
+    },
+    "hod-doctors|390x844|empty": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 3
+      }
+    },
+    "hod-doctors|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-doctors|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-doctors|390x844|long": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 3
+      }
+    },
+    "hod-doctors|390x844|many": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 3
+      }
+    },
+    "hod-doctors|390x844|one": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "control": 3
+      }
+    },
+    "hod-end|1024x768|default": {
+      "error": 40,
+      "warn": 0,
+      "byRule": {
+        "target": 33,
+        "edge": 1,
+        "control": 5,
+        "scale-X": 1
+      }
+    },
+    "hod-end|1280x720|default": {
+      "error": 40,
+      "warn": 0,
+      "byRule": {
+        "target": 33,
+        "edge": 1,
+        "control": 5,
+        "scale-X": 1
+      }
+    },
+    "hod-end|1440x900|default": {
+      "error": 40,
+      "warn": 0,
+      "byRule": {
+        "target": 33,
+        "edge": 1,
+        "control": 5,
+        "scale-X": 1
+      }
+    },
+    "hod-end|390x844|default": {
+      "error": 24,
+      "warn": 5,
+      "byRule": {
+        "edge": 1,
+        "control": 11,
+        "target": 11,
+        "grid-width": 1,
+        "inverted-Y": 4,
+        "inverted-X": 1
+      }
+    },
+    "hod-external|1024x768|default": {
+      "error": 47,
+      "warn": 0,
+      "byRule": {
+        "target": 38,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "scale-X": 1,
+        "backdrop": 1
+      }
+    },
+    "hod-external|1280x720|default": {
+      "error": 47,
+      "warn": 0,
+      "byRule": {
+        "target": 38,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "scale-X": 1,
+        "backdrop": 1
+      }
+    },
+    "hod-external|1440x900|default": {
+      "error": 47,
+      "warn": 0,
+      "byRule": {
+        "target": 38,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "scale-X": 1,
+        "backdrop": 1
+      }
+    },
+    "hod-external|390x844|default": {
+      "error": 26,
+      "warn": 5,
+      "byRule": {
+        "edge": 1,
+        "control": 10,
+        "target": 11,
+        "grid-width": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 4,
+        "inverted-X": 1,
+        "backdrop": 1
+      }
+    },
+    "hod-finalize|1024x768|default": {
+      "error": 55,
+      "warn": 3,
+      "byRule": {
+        "target": 43,
+        "edge": 1,
+        "control": 4,
+        "scale-X": 2,
+        "grid-width": 1,
+        "token-backgroundColor": 1,
+        "uneven-Y": 1,
+        "scale-Y": 2,
+        "inverted-Y": 3
+      }
+    },
+    "hod-finalize|1280x720|default": {
+      "error": 55,
+      "warn": 3,
+      "byRule": {
+        "target": 43,
+        "edge": 1,
+        "control": 4,
+        "scale-X": 2,
+        "grid-width": 1,
+        "token-backgroundColor": 1,
+        "uneven-Y": 1,
+        "scale-Y": 2,
+        "inverted-Y": 3
+      }
+    },
+    "hod-finalize|1440x900|default": {
+      "error": 55,
+      "warn": 3,
+      "byRule": {
+        "target": 43,
+        "edge": 1,
+        "control": 4,
+        "scale-X": 2,
+        "grid-width": 1,
+        "token-backgroundColor": 1,
+        "uneven-Y": 1,
+        "scale-Y": 2,
+        "inverted-Y": 3
+      }
+    },
+    "hod-finalize|390x844|default": {
+      "error": 30,
+      "warn": 8,
+      "byRule": {
+        "edge": 1,
+        "control": 10,
+        "target": 12,
+        "grid-width": 2,
+        "scale-X": 1,
+        "token-backgroundColor": 1,
+        "uneven-Y": 1,
+        "scale-Y": 2,
+        "inverted-Y": 7,
+        "inverted-X": 1
+      }
+    },
+    "hod-home|1024x768|default": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1024x768|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-home|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-home|1024x768|long": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1024x768|many": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1024x768|one": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1280x720|default": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1280x720|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1280x720|long": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1280x720|many": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1280x720|one": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1440x900|default": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1440x900|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1440x900|long": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1440x900|many": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|1440x900|one": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-home|390x844|default": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "hod-home|390x844|empty": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "hod-home|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-home|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-home|390x844|long": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "hod-home|390x844|many": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "hod-home|390x844|one": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "hod-invite|1024x768|default": {
+      "error": 46,
+      "warn": 0,
+      "byRule": {
+        "target": 36,
+        "edge": 1,
+        "control": 5,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "scale-X": 1,
+        "backdrop": 1
+      }
+    },
+    "hod-invite|1280x720|default": {
+      "error": 46,
+      "warn": 0,
+      "byRule": {
+        "target": 36,
+        "edge": 1,
+        "control": 5,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "scale-X": 1,
+        "backdrop": 1
+      }
+    },
+    "hod-invite|1440x900|default": {
+      "error": 46,
+      "warn": 0,
+      "byRule": {
+        "target": 36,
+        "edge": 1,
+        "control": 5,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "scale-X": 1,
+        "backdrop": 1
+      }
+    },
+    "hod-invite|390x844|default": {
+      "error": 26,
+      "warn": 5,
+      "byRule": {
+        "edge": 1,
+        "control": 10,
+        "target": 11,
+        "grid-width": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 4,
+        "inverted-X": 1,
+        "backdrop": 1
+      }
+    },
+    "hod-join|1024x768|default": {
+      "error": 18,
+      "warn": 0,
+      "byRule": {
+        "alignment-Y": 1,
+        "scale-Y": 2,
+        "uneven-X": 1,
+        "scale-X": 3,
+        "control": 5,
+        "target": 5,
+        "uneven-Y": 1
+      }
+    },
+    "hod-join|1280x720|default": {
+      "error": 16,
+      "warn": 0,
+      "byRule": {
+        "alignment-Y": 1,
+        "scale-Y": 2,
+        "uneven-X": 1,
+        "scale-X": 1,
+        "control": 5,
+        "target": 5,
+        "uneven-Y": 1
+      }
+    },
+    "hod-join|1440x900|default": {
+      "error": 18,
+      "warn": 0,
+      "byRule": {
+        "alignment-Y": 1,
+        "scale-Y": 2,
+        "uneven-X": 1,
+        "scale-X": 3,
+        "control": 5,
+        "target": 5,
+        "uneven-Y": 1
+      }
+    },
+    "hod-join|390x844|default": {
+      "error": 9,
+      "warn": 3,
+      "byRule": {
+        "alignment-Y": 1,
+        "control": 5,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "target": 1,
+        "inverted-Y": 3
+      }
+    },
+    "hod-leave|1024x768|default": {
+      "error": 12,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 8,
+        "control": 3
+      }
+    },
+    "hod-leave|1280x720|default": {
+      "error": 13,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 8,
+        "control": 3,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-leave|1440x900|default": {
+      "error": 12,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "target": 8,
+        "control": 3,
+        "inverted-Y": 2
+      }
+    },
+    "hod-leave|390x844|default": {
+      "error": 5,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 2,
+        "control": 3
+      }
+    },
+    "hod-minutes|1024x768|default": {
+      "error": 10,
+      "warn": 3,
+      "byRule": {
+        "uneven-X": 1,
+        "scale-X": 1,
+        "control": 3,
+        "target": 2,
+        "uneven-Y": 1,
+        "scale-Y": 2,
+        "inverted-X": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-minutes|1280x720|default": {
+      "error": 10,
+      "warn": 2,
+      "byRule": {
+        "uneven-X": 1,
+        "scale-X": 1,
+        "control": 3,
+        "target": 2,
+        "uneven-Y": 1,
+        "scale-Y": 2,
+        "inverted-X": 1,
+        "inverted-Y": 1
+      }
+    },
+    "hod-minutes|1440x900|default": {
+      "error": 12,
+      "warn": 2,
+      "byRule": {
+        "uneven-X": 1,
+        "scale-X": 2,
+        "control": 3,
+        "scale-Y": 3,
+        "target": 2,
+        "uneven-Y": 1,
+        "inverted-X": 1,
+        "inverted-Y": 1
+      }
+    },
+    "hod-minutes|390x844|default": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "control": 3,
+        "target": 2,
+        "uneven-Y": 1,
+        "scale-Y": 2,
+        "inverted-Y": 2
+      }
+    },
+    "hod-opinions|1024x768|default": {
+      "error": 43,
+      "warn": 2,
+      "byRule": {
+        "target": 34,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 2,
+        "scale-Y": 1,
+        "scale-X": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-opinions|1280x720|default": {
+      "error": 43,
+      "warn": 2,
+      "byRule": {
+        "target": 34,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 2,
+        "scale-Y": 1,
+        "scale-X": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-opinions|1440x900|default": {
+      "error": 43,
+      "warn": 2,
+      "byRule": {
+        "target": 34,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 2,
+        "scale-Y": 1,
+        "scale-X": 1,
+        "inverted-Y": 2
+      }
+    },
+    "hod-opinions|390x844|default": {
+      "error": 27,
+      "warn": 7,
+      "byRule": {
+        "edge": 1,
+        "control": 10,
+        "target": 12,
+        "grid-width": 1,
+        "uneven-Y": 2,
+        "scale-Y": 1,
+        "inverted-Y": 6,
+        "inverted-X": 1
+      }
+    },
+    "hod-org-chart|1024x768|default": {
+      "error": 9,
+      "warn": 0,
+      "byRule": {
+        "target": 5,
+        "control": 4
+      }
+    },
+    "hod-org-chart|1280x720|default": {
+      "error": 9,
+      "warn": 2,
+      "byRule": {
+        "target": 5,
+        "control": 4,
+        "inverted-Y": 2
+      }
+    },
+    "hod-org-chart|1440x900|default": {
+      "error": 9,
+      "warn": 2,
+      "byRule": {
+        "target": 5,
+        "control": 4,
+        "inverted-Y": 2
+      }
+    },
+    "hod-org-chart|390x844|default": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "control": 4
+      }
+    },
+    "hod-people|1024x768|default": {
+      "error": 42,
+      "warn": 0,
+      "byRule": {
+        "target": 34,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "scale-X": 1
+      }
+    },
+    "hod-people|1280x720|default": {
+      "error": 42,
+      "warn": 0,
+      "byRule": {
+        "target": 34,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "scale-X": 1
+      }
+    },
+    "hod-people|1440x900|default": {
+      "error": 42,
+      "warn": 0,
+      "byRule": {
+        "target": 34,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "scale-X": 1
+      }
+    },
+    "hod-people|390x844|default": {
+      "error": 25,
+      "warn": 5,
+      "byRule": {
+        "edge": 1,
+        "control": 10,
+        "target": 11,
+        "grid-width": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 4,
+        "inverted-X": 1
+      }
+    },
+    "hod-reassign|1024x768|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-reassign|1280x720|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-reassign|1440x900|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-reassign|390x844|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-room|1024x768|default": {
+      "error": 38,
+      "warn": 0,
+      "byRule": {
+        "target": 31,
+        "edge": 1,
+        "control": 5,
+        "scale-X": 1
+      }
+    },
+    "hod-room|1280x720|default": {
+      "error": 38,
+      "warn": 0,
+      "byRule": {
+        "target": 31,
+        "edge": 1,
+        "control": 5,
+        "scale-X": 1
+      }
+    },
+    "hod-room|1440x900|default": {
+      "error": 38,
+      "warn": 0,
+      "byRule": {
+        "target": 31,
+        "edge": 1,
+        "control": 5,
+        "scale-X": 1
+      }
+    },
+    "hod-room|390x844|default": {
+      "error": 24,
+      "warn": 5,
+      "byRule": {
+        "edge": 1,
+        "control": 11,
+        "target": 11,
+        "grid-width": 1,
+        "inverted-Y": 4,
+        "inverted-X": 1
+      }
+    },
+    "hod-schedule|1024x768|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-schedule|1024x768|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-schedule|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-schedule|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-schedule|1024x768|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-schedule|1024x768|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-schedule|1024x768|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-schedule|1280x720|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-schedule|1280x720|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-schedule|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-schedule|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-schedule|1280x720|long": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-schedule|1280x720|many": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-schedule|1280x720|one": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-schedule|1440x900|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-schedule|1440x900|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-schedule|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-schedule|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-schedule|1440x900|long": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-schedule|1440x900|many": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-schedule|1440x900|one": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "hod-schedule|390x844|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-schedule|390x844|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-schedule|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-schedule|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-schedule|390x844|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-schedule|390x844|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-schedule|390x844|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "hod-secretary|1024x768|default": {
+      "error": 46,
+      "warn": 0,
+      "byRule": {
+        "target": 37,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "scale-X": 1,
+        "backdrop": 1
+      }
+    },
+    "hod-secretary|1280x720|default": {
+      "error": 46,
+      "warn": 0,
+      "byRule": {
+        "target": 37,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "scale-X": 1,
+        "backdrop": 1
+      }
+    },
+    "hod-secretary|1440x900|default": {
+      "error": 46,
+      "warn": 0,
+      "byRule": {
+        "target": 37,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "scale-X": 1,
+        "backdrop": 1
+      }
+    },
+    "hod-secretary|390x844|default": {
+      "error": 29,
+      "warn": 5,
+      "byRule": {
+        "layout-shift": 3,
+        "edge": 1,
+        "control": 10,
+        "target": 11,
+        "grid-width": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 4,
+        "inverted-X": 1,
+        "backdrop": 1
+      }
+    },
+    "it-accounts|1024x768|default": {
+      "error": 3,
+      "warn": 0,
+      "byRule": {
+        "target": 3
+      }
+    },
+    "it-accounts|1024x768|empty": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "target": 2
+      }
+    },
+    "it-accounts|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-accounts|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-accounts|1024x768|long": {
+      "error": 3,
+      "warn": 0,
+      "byRule": {
+        "target": 3
+      }
+    },
+    "it-accounts|1024x768|many": {
+      "error": 3,
+      "warn": 0,
+      "byRule": {
+        "target": 3
+      }
+    },
+    "it-accounts|1024x768|one": {
+      "error": 3,
+      "warn": 0,
+      "byRule": {
+        "target": 3
+      }
+    },
+    "it-accounts|1280x720|default": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-accounts|1280x720|empty": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "it-accounts|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-accounts|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-accounts|1280x720|long": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-accounts|1280x720|many": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-accounts|1280x720|one": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-accounts|1440x900|default": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-accounts|1440x900|empty": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "it-accounts|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-accounts|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-accounts|1440x900|long": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-accounts|1440x900|many": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-accounts|1440x900|one": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-accounts|390x844|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-accounts|390x844|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-accounts|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-accounts|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-accounts|390x844|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-accounts|390x844|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-accounts|390x844|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-audit|1024x768|default": {
+      "error": 3,
+      "warn": 0,
+      "byRule": {
+        "target": 3
+      }
+    },
+    "it-audit|1024x768|empty": {
+      "error": 3,
+      "warn": 0,
+      "byRule": {
+        "target": 3
+      }
+    },
+    "it-audit|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-audit|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-audit|1024x768|long": {
+      "error": 3,
+      "warn": 0,
+      "byRule": {
+        "target": 3
+      }
+    },
+    "it-audit|1024x768|many": {
+      "error": 3,
+      "warn": 0,
+      "byRule": {
+        "target": 3
+      }
+    },
+    "it-audit|1024x768|one": {
+      "error": 3,
+      "warn": 0,
+      "byRule": {
+        "target": 3
+      }
+    },
+    "it-audit|1280x720|default": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-audit|1280x720|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-audit|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-audit|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-audit|1280x720|long": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-audit|1280x720|many": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-audit|1280x720|one": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-audit|1440x900|default": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-audit|1440x900|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-audit|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-audit|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-audit|1440x900|long": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-audit|1440x900|many": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-audit|1440x900|one": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-audit|390x844|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-audit|390x844|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-audit|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-audit|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-audit|390x844|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-audit|390x844|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-audit|390x844|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-enable|1024x768|default": {
+      "error": 37,
+      "warn": 0,
+      "byRule": {
+        "layout-shift": 1,
+        "viewport": 33,
+        "scroll-lock": 1,
+        "backdrop": 1,
+        "focus-trap": 1
+      }
+    },
+    "it-enable|1280x720|default": {
+      "error": 36,
+      "warn": 2,
+      "byRule": {
+        "layout-shift": 2,
+        "viewport": 30,
+        "alignment-X": 1,
+        "inverted-Y": 2,
+        "scroll-lock": 1,
+        "backdrop": 1,
+        "focus-trap": 1
+      }
+    },
+    "it-enable|1440x900|default": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2,
+        "scroll-lock": 1,
+        "backdrop": 1,
+        "focus-trap": 1
+      }
+    },
+    "it-enable|390x844|default": {
+      "error": 35,
+      "warn": 0,
+      "byRule": {
+        "layout-shift": 1,
+        "viewport": 31,
+        "scroll-lock": 1,
+        "backdrop": 1,
+        "focus-trap": 1
+      }
+    },
+    "it-home|1024x768|default": {
+      "error": 5,
+      "warn": 0,
+      "byRule": {
+        "target": 5
+      }
+    },
+    "it-home|1024x768|empty": {
+      "error": 3,
+      "warn": 0,
+      "byRule": {
+        "target": 3
+      }
+    },
+    "it-home|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-home|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-home|1024x768|long": {
+      "error": 5,
+      "warn": 0,
+      "byRule": {
+        "control": 1,
+        "target": 4
+      }
+    },
+    "it-home|1024x768|many": {
+      "error": 9,
+      "warn": 0,
+      "byRule": {
+        "target": 9
+      }
+    },
+    "it-home|1024x768|one": {
+      "error": 5,
+      "warn": 0,
+      "byRule": {
+        "target": 5
+      }
+    },
+    "it-home|1280x720|default": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "control": 2,
+        "inverted-Y": 2
+      }
+    },
+    "it-home|1280x720|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "control": 2,
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-home|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-home|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-home|1280x720|long": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "control": 4,
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-home|1280x720|many": {
+      "error": 9,
+      "warn": 2,
+      "byRule": {
+        "target": 7,
+        "control": 2,
+        "inverted-Y": 2
+      }
+    },
+    "it-home|1280x720|one": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "control": 2,
+        "inverted-Y": 2
+      }
+    },
+    "it-home|1440x900|default": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 5,
+        "inverted-Y": 2
+      }
+    },
+    "it-home|1440x900|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "it-home|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-home|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-home|1440x900|long": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "control": 1,
+        "target": 4,
+        "inverted-Y": 2
+      }
+    },
+    "it-home|1440x900|many": {
+      "error": 9,
+      "warn": 2,
+      "byRule": {
+        "target": 9,
+        "inverted-Y": 2
+      }
+    },
+    "it-home|1440x900|one": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 5,
+        "inverted-Y": 2
+      }
+    },
+    "it-home|390x844|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-home|390x844|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-home|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-home|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-home|390x844|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-home|390x844|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-home|390x844|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-models|1024x768|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-models|1024x768|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-models|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-models|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-models|1024x768|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-models|1024x768|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-models|1024x768|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-models|1280x720|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-models|1280x720|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-models|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-models|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-models|1280x720|long": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-models|1280x720|many": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-models|1280x720|one": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-models|1440x900|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-models|1440x900|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-models|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-models|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-models|1440x900|long": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-models|1440x900|many": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-models|1440x900|one": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-models|390x844|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-models|390x844|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-models|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-models|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-models|390x844|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-models|390x844|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-models|390x844|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-ops|1024x768|default": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "it-ops|1024x768|empty": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "it-ops|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-ops|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-ops|1024x768|long": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "it-ops|1024x768|many": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "it-ops|1024x768|one": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "it-ops|1280x720|default": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-ops|1280x720|empty": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-ops|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-ops|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-ops|1280x720|long": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-ops|1280x720|many": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-ops|1280x720|one": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-ops|1440x900|default": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-ops|1440x900|empty": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-ops|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-ops|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-ops|1440x900|long": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-ops|1440x900|many": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-ops|1440x900|one": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "uneven-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-ops|390x844|default": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "it-ops|390x844|empty": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "it-ops|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-ops|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-ops|390x844|long": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "it-ops|390x844|many": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "it-ops|390x844|one": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "uneven-Y": 1
+      }
+    },
+    "it-quarantine|1024x768|default": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "numerals": 1,
+        "target": 1
+      }
+    },
+    "it-quarantine|1024x768|empty": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "target": 2
+      }
+    },
+    "it-quarantine|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-quarantine|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-quarantine|1024x768|long": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "numerals": 1,
+        "target": 1
+      }
+    },
+    "it-quarantine|1024x768|many": {
+      "error": 36,
+      "warn": 0,
+      "byRule": {
+        "numerals": 18,
+        "target": 18
+      }
+    },
+    "it-quarantine|1024x768|one": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "numerals": 1,
+        "target": 1
+      }
+    },
+    "it-quarantine|1280x720|default": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "numerals": 1,
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-quarantine|1280x720|empty": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "it-quarantine|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-quarantine|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-quarantine|1280x720|long": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "numerals": 1,
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-quarantine|1280x720|many": {
+      "error": 36,
+      "warn": 2,
+      "byRule": {
+        "numerals": 18,
+        "target": 18,
+        "inverted-Y": 2
+      }
+    },
+    "it-quarantine|1280x720|one": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "numerals": 1,
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-quarantine|1440x900|default": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "numerals": 1,
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-quarantine|1440x900|empty": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "it-quarantine|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-quarantine|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-quarantine|1440x900|long": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "numerals": 1,
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-quarantine|1440x900|many": {
+      "error": 36,
+      "warn": 2,
+      "byRule": {
+        "numerals": 18,
+        "target": 18,
+        "inverted-Y": 2
+      }
+    },
+    "it-quarantine|1440x900|one": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "numerals": 1,
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "it-quarantine|390x844|default": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "numerals": 1
+      }
+    },
+    "it-quarantine|390x844|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-quarantine|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-quarantine|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-quarantine|390x844|long": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "numerals": 1
+      }
+    },
+    "it-quarantine|390x844|many": {
+      "error": 18,
+      "warn": 0,
+      "byRule": {
+        "numerals": 18
+      }
+    },
+    "it-quarantine|390x844|one": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "numerals": 1
+      }
+    },
+    "it-restore|1024x768|default": {
+      "error": 30,
+      "warn": 0,
+      "byRule": {
+        "layout-shift": 1,
+        "viewport": 24,
+        "numerals": 1,
+        "target": 1,
+        "scroll-lock": 1,
+        "backdrop": 1,
+        "focus-trap": 1
+      }
+    },
+    "it-restore|1280x720|default": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "numerals": 1,
+        "target": 1,
+        "inverted-Y": 2,
+        "scroll-lock": 1,
+        "backdrop": 1,
+        "focus-trap": 1
+      }
+    },
+    "it-restore|1440x900|default": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "numerals": 1,
+        "target": 1,
+        "inverted-Y": 2,
+        "scroll-lock": 1,
+        "backdrop": 1,
+        "focus-trap": 1
+      }
+    },
+    "it-restore|390x844|default": {
+      "error": 27,
+      "warn": 0,
+      "byRule": {
+        "layout-shift": 1,
+        "viewport": 22,
+        "numerals": 1,
+        "scroll-lock": 1,
+        "backdrop": 1,
+        "focus-trap": 1
+      }
+    },
+    "it-schedule|1024x768|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-schedule|1024x768|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-schedule|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-schedule|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-schedule|1024x768|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-schedule|1024x768|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-schedule|1024x768|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-schedule|1280x720|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-schedule|1280x720|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-schedule|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-schedule|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-schedule|1280x720|long": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-schedule|1280x720|many": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-schedule|1280x720|one": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-schedule|1440x900|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-schedule|1440x900|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-schedule|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-schedule|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-schedule|1440x900|long": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-schedule|1440x900|many": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-schedule|1440x900|one": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "it-schedule|390x844|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-schedule|390x844|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-schedule|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-schedule|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-schedule|390x844|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-schedule|390x844|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "it-schedule|390x844|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-cases|1024x768|default": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 5,
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1024x768|empty": {
+      "error": 1,
+      "warn": 1,
+      "byRule": {
+        "target": 1,
+        "inverted-Y": 1
+      }
+    },
+    "physician-cases|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-cases|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-cases|1024x768|long": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 5,
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1024x768|many": {
+      "error": 39,
+      "warn": 2,
+      "byRule": {
+        "target": 39,
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1024x768|one": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 5,
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1280x720|default": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 5,
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1280x720|empty": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1280x720|long": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 5,
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1280x720|many": {
+      "error": 39,
+      "warn": 2,
+      "byRule": {
+        "target": 39,
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1280x720|one": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 5,
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1440x900|default": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 5,
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1440x900|empty": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1440x900|long": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 5,
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1440x900|many": {
+      "error": 39,
+      "warn": 2,
+      "byRule": {
+        "target": 39,
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|1440x900|one": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 5,
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|390x844|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|390x844|empty": {
+      "error": 0,
+      "warn": 1,
+      "byRule": {
+        "inverted-Y": 1
+      }
+    },
+    "physician-cases|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-cases|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-cases|390x844|long": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|390x844|many": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-cases|390x844|one": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-consultation|1024x768|default": {
+      "error": 7,
+      "warn": 0,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "physician-consultation|1024x768|empty": {
+      "error": 3,
+      "warn": 0,
+      "byRule": {
+        "target": 2,
+        "edge": 1
+      }
+    },
+    "physician-consultation|1024x768|error": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "target": 1,
+        "edge": 1
+      }
+    },
+    "physician-consultation|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-consultation|1024x768|long": {
+      "error": 7,
+      "warn": 0,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "physician-consultation|1024x768|many": {
+      "error": 24,
+      "warn": 0,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 18,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "physician-consultation|1024x768|one": {
+      "error": 7,
+      "warn": 0,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "physician-consultation|1280x720|default": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-consultation|1280x720|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-consultation|1280x720|error": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-consultation|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-consultation|1280x720|long": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-consultation|1280x720|many": {
+      "error": 24,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 18,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-consultation|1280x720|one": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-consultation|1440x900|default": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-consultation|1440x900|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-consultation|1440x900|error": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-consultation|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-consultation|1440x900|long": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-consultation|1440x900|many": {
+      "error": 24,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 18,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-consultation|1440x900|one": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-consultation|390x844|default": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "physician-consultation|390x844|empty": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "edge": 1
+      }
+    },
+    "physician-consultation|390x844|error": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "edge": 1
+      }
+    },
+    "physician-consultation|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-consultation|390x844|long": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "physician-consultation|390x844|many": {
+      "error": 20,
+      "warn": 0,
+      "byRule": {
+        "edge": 1,
+        "control": 17,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "physician-consultation|390x844|one": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "physician-emergency-chair|1024x768|default": {
+      "error": 29,
+      "warn": 0,
+      "byRule": {
+        "layout-shift": 1,
+        "target": 15,
+        "edge": 1,
+        "control": 5,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "numerals": 1,
+        "scale-X": 1,
+        "backdrop": 1,
+        "footer": 2
+      }
+    },
+    "physician-emergency-chair|1280x720|default": {
+      "error": 29,
+      "warn": 2,
+      "byRule": {
+        "layout-shift": 1,
+        "target": 15,
+        "edge": 1,
+        "control": 5,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "numerals": 1,
+        "scale-X": 1,
+        "inverted-Y": 2,
+        "backdrop": 1,
+        "footer": 2
+      }
+    },
+    "physician-emergency-chair|1440x900|default": {
+      "error": 27,
+      "warn": 2,
+      "byRule": {
+        "layout-shift": 1,
+        "target": 15,
+        "edge": 1,
+        "control": 5,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "numerals": 1,
+        "scale-X": 1,
+        "inverted-Y": 2,
+        "backdrop": 1
+      }
+    },
+    "physician-emergency-chair|390x844|default": {
+      "error": 10,
+      "warn": 0,
+      "byRule": {
+        "layout-shift": 1,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "numerals": 1,
+        "target": 2,
+        "scale-X": 1,
+        "backdrop": 1
+      }
+    },
+    "physician-home|1024x768|default": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "target": 2
+      }
+    },
+    "physician-home|1024x768|empty": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "target": 2
+      }
+    },
+    "physician-home|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-home|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-home|1024x768|long": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "target": 2
+      }
+    },
+    "physician-home|1024x768|many": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "target": 2
+      }
+    },
+    "physician-home|1024x768|one": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "target": 2
+      }
+    },
+    "physician-home|1280x720|default": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "physician-home|1280x720|empty": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "physician-home|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-home|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-home|1280x720|long": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "physician-home|1280x720|many": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "physician-home|1280x720|one": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "physician-home|1440x900|default": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "physician-home|1440x900|empty": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "physician-home|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-home|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-home|1440x900|long": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "physician-home|1440x900|many": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "physician-home|1440x900|one": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "inverted-Y": 2
+      }
+    },
+    "physician-home|390x844|default": {
+      "error": 0,
+      "warn": 1,
+      "byRule": {
+        "inverted-Y": 1
+      }
+    },
+    "physician-home|390x844|empty": {
+      "error": 0,
+      "warn": 1,
+      "byRule": {
+        "inverted-Y": 1
+      }
+    },
+    "physician-home|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-home|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-home|390x844|long": {
+      "error": 0,
+      "warn": 1,
+      "byRule": {
+        "inverted-Y": 1
+      }
+    },
+    "physician-home|390x844|many": {
+      "error": 0,
+      "warn": 1,
+      "byRule": {
+        "inverted-Y": 1
+      }
+    },
+    "physician-home|390x844|one": {
+      "error": 0,
+      "warn": 1,
+      "byRule": {
+        "inverted-Y": 1
+      }
+    },
+    "physician-invitation|1024x768|default": {
+      "error": 10,
+      "warn": 0,
+      "byRule": {
+        "layout-shift": 1,
+        "uneven-Y": 1,
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "numerals": 2,
+        "backdrop": 1
+      }
+    },
+    "physician-invitation|1280x720|default": {
+      "error": 10,
+      "warn": 2,
+      "byRule": {
+        "layout-shift": 1,
+        "uneven-Y": 1,
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "numerals": 2,
+        "inverted-Y": 2,
+        "backdrop": 1
+      }
+    },
+    "physician-invitation|1440x900|default": {
+      "error": 10,
+      "warn": 2,
+      "byRule": {
+        "layout-shift": 1,
+        "uneven-Y": 1,
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "numerals": 2,
+        "inverted-Y": 2,
+        "backdrop": 1
+      }
+    },
+    "physician-invitation|390x844|default": {
+      "error": 7,
+      "warn": 0,
+      "byRule": {
+        "layout-shift": 1,
+        "uneven-Y": 1,
+        "edge": 1,
+        "control": 1,
+        "numerals": 2,
+        "backdrop": 1
+      }
+    },
+    "physician-notifications|1024x768|default": {
+      "error": 5,
+      "warn": 0,
+      "byRule": {
+        "numerals": 3,
+        "edge": 1,
+        "control": 1
+      }
+    },
+    "physician-notifications|1280x720|default": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "numerals": 3,
+        "edge": 1,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-notifications|1440x900|default": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "numerals": 3,
+        "edge": 1,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-notifications|390x844|default": {
+      "error": 5,
+      "warn": 0,
+      "byRule": {
+        "numerals": 3,
+        "edge": 1,
+        "control": 1
+      }
+    },
+    "physician-result|1024x768|default": {
+      "error": 9,
+      "warn": 1,
+      "byRule": {
+        "target": 8,
+        "container-clip-Y": 1,
+        "inverted-Y": 1
+      }
+    },
+    "physician-result|1280x720|default": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "target": 8,
+        "inverted-Y": 2
+      }
+    },
+    "physician-result|1440x900|default": {
+      "error": 8,
+      "warn": 2,
+      "byRule": {
+        "target": 8,
+        "inverted-Y": 2
+      }
+    },
+    "physician-result|390x844|default": {
+      "error": 3,
+      "warn": 3,
+      "byRule": {
+        "uneven-Y": 1,
+        "container-clip-Y": 1,
+        "target": 1,
+        "inverted-Y": 3
+      }
+    },
+    "physician-room|1024x768|default": {
+      "error": 38,
+      "warn": 0,
+      "byRule": {
+        "target": 31,
+        "edge": 1,
+        "control": 5,
+        "scale-X": 1
+      }
+    },
+    "physician-room|1280x720|default": {
+      "error": 38,
+      "warn": 0,
+      "byRule": {
+        "target": 31,
+        "edge": 1,
+        "control": 5,
+        "scale-X": 1
+      }
+    },
+    "physician-room|1440x900|default": {
+      "error": 38,
+      "warn": 0,
+      "byRule": {
+        "target": 31,
+        "edge": 1,
+        "control": 5,
+        "scale-X": 1
+      }
+    },
+    "physician-room|390x844|default": {
+      "error": 24,
+      "warn": 5,
+      "byRule": {
+        "edge": 1,
+        "control": 11,
+        "target": 11,
+        "grid-width": 1,
+        "inverted-Y": 4,
+        "inverted-X": 1
+      }
+    },
+    "physician-schedule|1024x768|default": {
+      "error": 10,
+      "warn": 2,
+      "byRule": {
+        "target": 6,
+        "uneven-X": 1,
+        "scale-X": 1,
+        "scale-Y": 1,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1024x768|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1024x768|error": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-schedule|1024x768|long": {
+      "error": 10,
+      "warn": 2,
+      "byRule": {
+        "target": 6,
+        "uneven-X": 1,
+        "scale-X": 1,
+        "scale-Y": 1,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1024x768|many": {
+      "error": 44,
+      "warn": 2,
+      "byRule": {
+        "target": 23,
+        "uneven-X": 1,
+        "scale-X": 1,
+        "scale-Y": 1,
+        "control": 18,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1024x768|one": {
+      "error": 10,
+      "warn": 2,
+      "byRule": {
+        "target": 6,
+        "uneven-X": 1,
+        "scale-X": 1,
+        "scale-Y": 1,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1280x720|default": {
+      "error": 11,
+      "warn": 2,
+      "byRule": {
+        "target": 6,
+        "uneven-X": 1,
+        "scale-X": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1280x720|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1280x720|error": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1280x720|long": {
+      "error": 11,
+      "warn": 2,
+      "byRule": {
+        "target": 6,
+        "uneven-X": 1,
+        "scale-X": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1280x720|many": {
+      "error": 45,
+      "warn": 2,
+      "byRule": {
+        "target": 23,
+        "uneven-X": 1,
+        "scale-X": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "control": 18,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1280x720|one": {
+      "error": 11,
+      "warn": 2,
+      "byRule": {
+        "target": 6,
+        "uneven-X": 1,
+        "scale-X": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1440x900|default": {
+      "error": 15,
+      "warn": 2,
+      "byRule": {
+        "target": 6,
+        "uneven-X": 1,
+        "scale-X": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "control": 1,
+        "inverted-Y": 2,
+        "covered": 4
+      }
+    },
+    "physician-schedule|1440x900|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1440x900|error": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1440x900|long": {
+      "error": 15,
+      "warn": 2,
+      "byRule": {
+        "target": 6,
+        "uneven-X": 1,
+        "scale-X": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "control": 1,
+        "inverted-Y": 2,
+        "covered": 4
+      }
+    },
+    "physician-schedule|1440x900|many": {
+      "error": 45,
+      "warn": 2,
+      "byRule": {
+        "target": 23,
+        "uneven-X": 1,
+        "scale-X": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "control": 18,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|1440x900|one": {
+      "error": 15,
+      "warn": 2,
+      "byRule": {
+        "target": 6,
+        "uneven-X": 1,
+        "scale-X": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "control": 1,
+        "inverted-Y": 2,
+        "covered": 4
+      }
+    },
+    "physician-schedule|390x844|default": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "uneven-X": 1,
+        "scale-X": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|390x844|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|390x844|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-schedule|390x844|long": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "uneven-X": 1,
+        "scale-X": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|390x844|many": {
+      "error": 22,
+      "warn": 2,
+      "byRule": {
+        "uneven-X": 1,
+        "scale-X": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "control": 18,
+        "inverted-Y": 2
+      }
+    },
+    "physician-schedule|390x844|one": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "uneven-X": 1,
+        "scale-X": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-status|1024x768|default": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "target": 1
+      }
+    },
+    "physician-status|1280x720|default": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-status|1440x900|default": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "physician-status|390x844|default": {
+      "error": 12,
+      "warn": 1,
+      "byRule": {
+        "viewport": 12,
+        "inverted-Y": 1
+      }
+    },
+    "physician-worklist|1024x768|default": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1024x768|empty": {
+      "error": 3,
+      "warn": 1,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 1
+      }
+    },
+    "physician-worklist|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-worklist|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-worklist|1024x768|long": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1024x768|many": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1024x768|one": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1280x720|default": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1280x720|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1280x720|long": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1280x720|many": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1280x720|one": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1440x900|default": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1440x900|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1440x900|long": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1440x900|many": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|1440x900|one": {
+      "error": 4,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|390x844|default": {
+      "error": 0,
+      "warn": 3,
+      "byRule": {
+        "inverted-Y": 3
+      }
+    },
+    "physician-worklist|390x844|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "physician-worklist|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-worklist|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "physician-worklist|390x844|long": {
+      "error": 0,
+      "warn": 3,
+      "byRule": {
+        "inverted-Y": 3
+      }
+    },
+    "physician-worklist|390x844|many": {
+      "error": 0,
+      "warn": 3,
+      "byRule": {
+        "inverted-Y": 3
+      }
+    },
+    "physician-worklist|390x844|one": {
+      "error": 0,
+      "warn": 3,
+      "byRule": {
+        "inverted-Y": 3
+      }
+    },
+    "radiologist-consultation|1024x768|default": {
+      "error": 7,
+      "warn": 0,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "radiologist-consultation|1024x768|empty": {
+      "error": 3,
+      "warn": 0,
+      "byRule": {
+        "target": 2,
+        "edge": 1
+      }
+    },
+    "radiologist-consultation|1024x768|error": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "target": 1,
+        "edge": 1
+      }
+    },
+    "radiologist-consultation|1024x768|loading": {
+      "error": 2,
+      "warn": 0,
+      "byRule": {
+        "target": 1,
+        "edge": 1
+      }
+    },
+    "radiologist-consultation|1024x768|long": {
+      "error": 7,
+      "warn": 0,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "radiologist-consultation|1024x768|many": {
+      "error": 24,
+      "warn": 0,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 18,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "radiologist-consultation|1024x768|one": {
+      "error": 7,
+      "warn": 0,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "radiologist-consultation|1280x720|default": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-consultation|1280x720|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-consultation|1280x720|error": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-consultation|1280x720|loading": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-consultation|1280x720|long": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-consultation|1280x720|many": {
+      "error": 24,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 18,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-consultation|1280x720|one": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-consultation|1440x900|default": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-consultation|1440x900|empty": {
+      "error": 3,
+      "warn": 2,
+      "byRule": {
+        "target": 2,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-consultation|1440x900|error": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-consultation|1440x900|loading": {
+      "error": 2,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "edge": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-consultation|1440x900|long": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-consultation|1440x900|many": {
+      "error": 24,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 18,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-consultation|1440x900|one": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-consultation|390x844|default": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "radiologist-consultation|390x844|empty": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "edge": 1
+      }
+    },
+    "radiologist-consultation|390x844|error": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "edge": 1
+      }
+    },
+    "radiologist-consultation|390x844|loading": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "edge": 1
+      }
+    },
+    "radiologist-consultation|390x844|long": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "radiologist-consultation|390x844|many": {
+      "error": 21,
+      "warn": 0,
+      "byRule": {
+        "edge": 1,
+        "control": 18,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "radiologist-consultation|390x844|one": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "radiologist-decision|1024x768|default": {
+      "error": 46,
+      "warn": 0,
+      "byRule": {
+        "target": 38,
+        "edge": 1,
+        "control": 4,
+        "scale-X": 2,
+        "grid-width": 1
+      }
+    },
+    "radiologist-decision|1280x720|default": {
+      "error": 46,
+      "warn": 0,
+      "byRule": {
+        "target": 38,
+        "edge": 1,
+        "control": 4,
+        "scale-X": 2,
+        "grid-width": 1
+      }
+    },
+    "radiologist-decision|1440x900|default": {
+      "error": 46,
+      "warn": 0,
+      "byRule": {
+        "target": 38,
+        "edge": 1,
+        "control": 4,
+        "scale-X": 2,
+        "grid-width": 1
+      }
+    },
+    "radiologist-decision|390x844|default": {
+      "error": 24,
+      "warn": 5,
+      "byRule": {
+        "edge": 1,
+        "control": 10,
+        "target": 11,
+        "scale-X": 1,
+        "grid-width": 1,
+        "inverted-Y": 4,
+        "inverted-X": 1
+      }
+    },
+    "radiologist-duplicate|1024x768|default": {
+      "error": 7,
+      "warn": 0,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "radiologist-duplicate|1280x720|default": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-duplicate|1440x900|default": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-duplicate|390x844|default": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "radiologist-home|1024x768|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-home|1024x768|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-home|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-home|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-home|1024x768|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-home|1024x768|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-home|1024x768|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-home|1280x720|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-home|1280x720|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-home|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-home|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-home|1280x720|long": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-home|1280x720|many": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-home|1280x720|one": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-home|1440x900|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-home|1440x900|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-home|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-home|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-home|1440x900|long": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-home|1440x900|many": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-home|1440x900|one": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-home|390x844|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-home|390x844|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-home|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-home|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-home|390x844|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-home|390x844|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-home|390x844|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-in-person|1024x768|default": {
+      "error": 26,
+      "warn": 0,
+      "byRule": {
+        "layout-shift": 1,
+        "target": 14,
+        "edge": 1,
+        "control": 5,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "numerals": 1,
+        "scale-X": 1,
+        "backdrop": 1
+      }
+    },
+    "radiologist-in-person|1280x720|default": {
+      "error": 28,
+      "warn": 2,
+      "byRule": {
+        "layout-shift": 1,
+        "target": 14,
+        "edge": 1,
+        "control": 5,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "numerals": 1,
+        "scale-X": 1,
+        "inverted-Y": 2,
+        "backdrop": 1,
+        "footer": 2
+      }
+    },
+    "radiologist-in-person|1440x900|default": {
+      "error": 26,
+      "warn": 2,
+      "byRule": {
+        "layout-shift": 1,
+        "target": 14,
+        "edge": 1,
+        "control": 5,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "numerals": 1,
+        "scale-X": 1,
+        "inverted-Y": 2,
+        "backdrop": 1
+      }
+    },
+    "radiologist-in-person|390x844|default": {
+      "error": 11,
+      "warn": 0,
+      "byRule": {
+        "layout-shift": 1,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "numerals": 1,
+        "target": 1,
+        "scale-X": 1,
+        "backdrop": 1,
+        "footer": 2
+      }
+    },
+    "radiologist-opinions|1024x768|default": {
+      "error": 42,
+      "warn": 2,
+      "byRule": {
+        "target": 33,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 2,
+        "scale-Y": 1,
+        "scale-X": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-opinions|1280x720|default": {
+      "error": 42,
+      "warn": 2,
+      "byRule": {
+        "target": 33,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 2,
+        "scale-Y": 1,
+        "scale-X": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-opinions|1440x900|default": {
+      "error": 42,
+      "warn": 2,
+      "byRule": {
+        "target": 33,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 2,
+        "scale-Y": 1,
+        "scale-X": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-opinions|390x844|default": {
+      "error": 26,
+      "warn": 7,
+      "byRule": {
+        "edge": 1,
+        "control": 10,
+        "target": 12,
+        "uneven-Y": 2,
+        "scale-Y": 1,
+        "inverted-Y": 6,
+        "inverted-X": 1
+      }
+    },
+    "radiologist-people|1024x768|default": {
+      "error": 39,
+      "warn": 0,
+      "byRule": {
+        "target": 31,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "scale-X": 1
+      }
+    },
+    "radiologist-people|1280x720|default": {
+      "error": 39,
+      "warn": 0,
+      "byRule": {
+        "target": 31,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "scale-X": 1
+      }
+    },
+    "radiologist-people|1440x900|default": {
+      "error": 39,
+      "warn": 0,
+      "byRule": {
+        "target": 31,
+        "edge": 1,
+        "control": 4,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "scale-X": 1
+      }
+    },
+    "radiologist-people|390x844|default": {
+      "error": 24,
+      "warn": 5,
+      "byRule": {
+        "edge": 1,
+        "control": 10,
+        "target": 11,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 4,
+        "inverted-X": 1
+      }
+    },
+    "radiologist-reading-station|1024x768|default": {
+      "error": 38,
+      "warn": 0,
+      "byRule": {
+        "uneven-X": 2,
+        "scale-X": 2,
+        "target": 11,
+        "numerals": 1,
+        "text-clip": 2,
+        "control": 19,
+        "edge": 1
+      }
+    },
+    "radiologist-reading-station|1280x720|default": {
+      "error": 38,
+      "warn": 0,
+      "byRule": {
+        "uneven-X": 2,
+        "scale-X": 2,
+        "target": 11,
+        "numerals": 1,
+        "text-clip": 2,
+        "control": 19,
+        "edge": 1
+      }
+    },
+    "radiologist-reading-station|1440x900|default": {
+      "error": 38,
+      "warn": 0,
+      "byRule": {
+        "uneven-X": 2,
+        "scale-X": 2,
+        "target": 11,
+        "numerals": 1,
+        "text-clip": 2,
+        "control": 19,
+        "edge": 1
+      }
+    },
+    "radiologist-reading-station|390x844|default": {
+      "error": 32,
+      "warn": 0,
+      "byRule": {
+        "target": 8,
+        "numerals": 1,
+        "text-clip": 2,
+        "uneven-X": 1,
+        "scale-X": 1,
+        "control": 18,
+        "edge": 1
+      }
+    },
+    "radiologist-reports|1024x768|default": {
+      "error": 5,
+      "warn": 0,
+      "byRule": {
+        "target": 4,
+        "control": 1
+      }
+    },
+    "radiologist-reports|1024x768|empty": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "target": 1
+      }
+    },
+    "radiologist-reports|1024x768|error": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "target": 1
+      }
+    },
+    "radiologist-reports|1024x768|loading": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "target": 1
+      }
+    },
+    "radiologist-reports|1024x768|long": {
+      "error": 5,
+      "warn": 0,
+      "byRule": {
+        "target": 4,
+        "control": 1
+      }
+    },
+    "radiologist-reports|1024x768|many": {
+      "error": 22,
+      "warn": 0,
+      "byRule": {
+        "target": 4,
+        "control": 18
+      }
+    },
+    "radiologist-reports|1024x768|one": {
+      "error": 5,
+      "warn": 0,
+      "byRule": {
+        "target": 4,
+        "control": 1
+      }
+    },
+    "radiologist-reports|1280x720|default": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-reports|1280x720|empty": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-reports|1280x720|error": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-reports|1280x720|loading": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-reports|1280x720|long": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-reports|1280x720|many": {
+      "error": 22,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "control": 18,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-reports|1280x720|one": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-reports|1440x900|default": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-reports|1440x900|empty": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-reports|1440x900|error": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-reports|1440x900|loading": {
+      "error": 1,
+      "warn": 2,
+      "byRule": {
+        "target": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-reports|1440x900|long": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-reports|1440x900|many": {
+      "error": 22,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "control": 18,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-reports|1440x900|one": {
+      "error": 5,
+      "warn": 2,
+      "byRule": {
+        "target": 4,
+        "control": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-reports|390x844|default": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "control": 1
+      }
+    },
+    "radiologist-reports|390x844|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-reports|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-reports|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-reports|390x844|long": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "control": 1
+      }
+    },
+    "radiologist-reports|390x844|many": {
+      "error": 18,
+      "warn": 0,
+      "byRule": {
+        "control": 18
+      }
+    },
+    "radiologist-reports|390x844|one": {
+      "error": 1,
+      "warn": 0,
+      "byRule": {
+        "control": 1
+      }
+    },
+    "radiologist-request|1024x768|default": {
+      "error": 26,
+      "warn": 0,
+      "byRule": {
+        "layout-shift": 1,
+        "target": 14,
+        "edge": 1,
+        "control": 5,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "numerals": 1,
+        "scale-X": 1,
+        "backdrop": 1
+      }
+    },
+    "radiologist-request|1280x720|default": {
+      "error": 28,
+      "warn": 2,
+      "byRule": {
+        "layout-shift": 1,
+        "target": 14,
+        "edge": 1,
+        "control": 5,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "numerals": 1,
+        "scale-X": 1,
+        "inverted-Y": 2,
+        "backdrop": 1,
+        "footer": 2
+      }
+    },
+    "radiologist-request|1440x900|default": {
+      "error": 26,
+      "warn": 2,
+      "byRule": {
+        "layout-shift": 1,
+        "target": 14,
+        "edge": 1,
+        "control": 5,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "numerals": 1,
+        "scale-X": 1,
+        "inverted-Y": 2,
+        "backdrop": 1
+      }
+    },
+    "radiologist-request|390x844|default": {
+      "error": 11,
+      "warn": 0,
+      "byRule": {
+        "layout-shift": 1,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "numerals": 1,
+        "target": 1,
+        "scale-X": 1,
+        "backdrop": 1,
+        "footer": 2
+      }
+    },
+    "radiologist-room|1024x768|default": {
+      "error": 38,
+      "warn": 0,
+      "byRule": {
+        "target": 31,
+        "edge": 1,
+        "control": 5,
+        "scale-X": 1
+      }
+    },
+    "radiologist-room|1280x720|default": {
+      "error": 38,
+      "warn": 0,
+      "byRule": {
+        "target": 31,
+        "edge": 1,
+        "control": 5,
+        "scale-X": 1
+      }
+    },
+    "radiologist-room|1440x900|default": {
+      "error": 38,
+      "warn": 0,
+      "byRule": {
+        "target": 31,
+        "edge": 1,
+        "control": 5,
+        "scale-X": 1
+      }
+    },
+    "radiologist-room|390x844|default": {
+      "error": 23,
+      "warn": 5,
+      "byRule": {
+        "edge": 1,
+        "control": 11,
+        "target": 11,
+        "inverted-Y": 4,
+        "inverted-X": 1
+      }
+    },
+    "radiologist-schedule|1024x768|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-schedule|1024x768|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-schedule|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-schedule|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-schedule|1024x768|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-schedule|1024x768|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-schedule|1024x768|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-schedule|1280x720|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-schedule|1280x720|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-schedule|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-schedule|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-schedule|1280x720|long": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-schedule|1280x720|many": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-schedule|1280x720|one": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-schedule|1440x900|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-schedule|1440x900|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-schedule|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-schedule|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-schedule|1440x900|long": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-schedule|1440x900|many": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-schedule|1440x900|one": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-schedule|390x844|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-schedule|390x844|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-schedule|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-schedule|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-schedule|390x844|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-schedule|390x844|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-schedule|390x844|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-sent|1024x768|default": {
+      "error": 7,
+      "warn": 0,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "radiologist-sent|1280x720|default": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-sent|1440x900|default": {
+      "error": 7,
+      "warn": 2,
+      "byRule": {
+        "target": 3,
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1,
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-sent|390x844|default": {
+      "error": 4,
+      "warn": 0,
+      "byRule": {
+        "edge": 1,
+        "control": 1,
+        "uneven-Y": 1,
+        "scale-Y": 1
+      }
+    },
+    "radiologist-sign-off|1024x768|default": {
+      "error": 45,
+      "warn": 0,
+      "byRule": {
+        "uneven-X": 2,
+        "scale-X": 2,
+        "target": 15,
+        "numerals": 2,
+        "text-clip": 2,
+        "control": 20,
+        "edge": 1,
+        "token-backgroundColor": 1
+      }
+    },
+    "radiologist-sign-off|1280x720|default": {
+      "error": 45,
+      "warn": 0,
+      "byRule": {
+        "uneven-X": 2,
+        "scale-X": 2,
+        "target": 15,
+        "numerals": 2,
+        "text-clip": 2,
+        "control": 20,
+        "edge": 1,
+        "token-backgroundColor": 1
+      }
+    },
+    "radiologist-sign-off|1440x900|default": {
+      "error": 45,
+      "warn": 0,
+      "byRule": {
+        "uneven-X": 2,
+        "scale-X": 2,
+        "target": 15,
+        "numerals": 2,
+        "text-clip": 2,
+        "control": 20,
+        "edge": 1,
+        "token-backgroundColor": 1
+      }
+    },
+    "radiologist-sign-off|390x844|default": {
+      "error": 36,
+      "warn": 0,
+      "byRule": {
+        "layout-shift": 1,
+        "target": 9,
+        "numerals": 2,
+        "text-clip": 2,
+        "uneven-X": 1,
+        "scale-X": 1,
+        "control": 18,
+        "edge": 1,
+        "token-backgroundColor": 1
+      }
+    },
+    "radiologist-worklist|1024x768|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-worklist|1024x768|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-worklist|1024x768|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-worklist|1024x768|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-worklist|1024x768|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-worklist|1024x768|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-worklist|1024x768|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-worklist|1280x720|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-worklist|1280x720|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-worklist|1280x720|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-worklist|1280x720|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-worklist|1280x720|long": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-worklist|1280x720|many": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-worklist|1280x720|one": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-worklist|1440x900|default": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-worklist|1440x900|empty": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-worklist|1440x900|error": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-worklist|1440x900|loading": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-worklist|1440x900|long": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-worklist|1440x900|many": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-worklist|1440x900|one": {
+      "error": 0,
+      "warn": 2,
+      "byRule": {
+        "inverted-Y": 2
+      }
+    },
+    "radiologist-worklist|390x844|default": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-worklist|390x844|empty": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-worklist|390x844|error": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-worklist|390x844|loading": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-worklist|390x844|long": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-worklist|390x844|many": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    },
+    "radiologist-worklist|390x844|one": {
+      "error": 0,
+      "warn": 0,
+      "byRule": {}
+    }
+  }
+}

@@ -3,11 +3,35 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T5,T1]{fontenc}
 \usepackage{fix-cm}
-\usepackage{mathptmx} % Font Times New Roman chuẩn pdfLaTeX
-\usepackage[backend=bibtex,style=ieee,sorting=none]{biblatex}
-\addbibresource{sections/ref.bib}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage[backend=biber,citestyle=numeric-comp,bibstyle=apa,sorting=none,labelnumber=true]{biblatex}
 
-\usepackage[fontsize=13pt]{scrextend}
+% Định dạng khung ngoặc vuông [1], [2], [3] và ép bibstyle=apa hiển thị cột số
+\DeclareFieldFormat{labelnumberwidth}{\mkbibbrackets{#1}}
+
+\defbibenvironment{bibliography}
+  {\list
+     {\printtext[labelnumberwidth]{%
+        \printfield{labelprefix}%
+        \printfield{labelnumber}}}
+     {\setlength{\labelwidth}{\labelnumberwidth}%
+      \setlength{\leftmargin}{\labelwidth}%
+      \setlength{\labelsep}{\biblabelsep}%
+      \addtolength{\leftmargin}{\labelsep}%
+      \setlength{\itemsep}{\bibitemsep}%
+      \setlength{\parsep}{\bibparsep}}%
+      \renewcommand*{\makelabel}[1]{\hss##1}}
+  {\endlist}
+  {\item}
+
+\DeclareFieldFormat{labelnumberwidth}{\mkbibbrackets{#1}}
+\DeclareLanguageMapping{english}{english-apa}
+\DeclareFieldFormat{labelnumberwidth}{\mkbibbrackets{#1}}
+\addbibresource{refs/ref.bib}
+
+
 \usepackage[a4paper,top=2cm,bottom=2cm,left=3cm,right=2cm]{geometry}
 \usepackage{eso-pic}
 \usepackage{graphicx}
@@ -20,11 +44,26 @@
 % In particular, the Times-compatible glyph for \mathcal{L} can resemble Z.
 \DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
 \usetikzlibrary{arrows.meta,calc,fit,positioning,shapes.geometric}
+\usepackage{etoolbox}
 \usepackage{float}
 \usepackage{titlesec}
 \usepackage{listings}
 \usepackage{pdflscape}
-\linespread{1.5}
+\linespread{1.22}
+\setlength{\parindent}{0.6em}
+\newlength{\ReportGap}
+\setlength{\ReportGap}{8pt}
+\setlength{\parskip}{\ReportGap}
+\setlength{\intextsep}{\ReportGap}
+% The next paragraph supplies its own gap after a fixed-position float.
+\makeatletter
+\patchcmd{\float@endH}{\box\@currbox\vskip\intextsep}{\box\@currbox\vskip\z@}{}{\PackageError{report}{Cannot set fixed float spacing}{}}
+\pretocmd{\@trivlist}{\ifnum\@listdepth>0\relax\topsep\z@\partopsep\z@\itemsep\ReportGap\parsep\z@\fi}{}{\PackageError{report}{Cannot set list spacing}{}}
+\makeatother
+\setlength{\leftmargini}{2.5em}
+\renewcommand{\descriptionlabel}[1]{\hspace{\labelsep}\normalfont #1}
+\clubpenalty=5000
+\widowpenalty=5000
 \setcounter{secnumdepth}{2}
 \setcounter{tocdepth}{2}
 \counterwithout{figure}{chapter}
@@ -32,8 +71,13 @@
 \usepackage{hyperref}
 \usepackage{cleveref}
 \usepackage{longtable}
+\setlength{\LTpre}{\ReportGap}
+\setlength{\LTpost}{0pt}
 \usepackage{subcaption}
-\captionsetup{labelsep=colon}
+\captionsetup[figure]{font={small,stretch=1.1},labelfont=bf,labelsep=colon,skip=\ReportGap,textfont=it,justification=centering,singlelinecheck=false}
+\captionsetup[table]{font={small,stretch=1.1},labelfont=bf,labelsep=colon,skip=\ReportGap,textfont=it,justification=centering,singlelinecheck=false}
+\renewcommand{\listfigurename}{List of figures}
+\renewcommand{\listtablename}{List of tables}
 \usepackage{booktabs}
 
 \setlength{\emergencystretch}{3em}
@@ -59,86 +103,151 @@
 \pgfplotsset{compat=1.18}
 
 
-\titleformat{\chapter}[hang]{\normalfont\Huge\bfseries}{\thechapter}{1em}{}
+\titleformat{\section}{\normalfont\large\bfseries\raggedright}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\fontsize{13pt}{16pt}\selectfont\bfseries\raggedright}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\raggedright}{\thesubsubsection}{1em}{}
+\titlespacing*{\section}{0pt}{1.1\baselineskip}{.35\baselineskip}
+\titlespacing*{\subsection}{0pt}{.9\baselineskip}{.25\baselineskip}
+\titlespacing*{\subsubsection}{0pt}{.75\baselineskip}{.2\baselineskip}
+\titleformat{\chapter}[hang]{\normalfont\LARGE\bfseries\raggedright}{\thechapter}{1em}{}
 \titlespacing*{\chapter}{0pt}{10pt}{15pt}
 
-\newcommand{\DesignLandscapeFigure}[3]{%
+% Allow legacy inputs to retain path-safe inline literals.
+\newcommand{\DesignCodeSetup}{\catcode96=13\relax\DesignActivateCode}
+\begingroup
+\catcode96=13\relax
+\gdef\DesignActivateCode{\protected\def`##1`{\nolinkurl{##1}}}
+\endgroup
+
+\newcommand{\DesignLandscapeFigure}[4]{%
     \begin{landscape}
-    \begin{figure}[p]
+    \begin{figure}[H]
         \centering
-        \includegraphics[width=\linewidth,height=13.5cm,keepaspectratio]{\detokenize{#1}}
+        \includegraphics[width=\linewidth,height=12.3cm,keepaspectratio]{\detokenize{#1}}
         \caption{#2}\label{#3}
+        \par\vspace{\ReportGap}\begin{minipage}{\linewidth}\normalsize\noindent #4\end{minipage}
     \end{figure}
     \end{landscape}%
 }
 
+% Keep each design decision with its caption, including the last page of a long table.
+\newcommand{\ReportAnalysis}[1]{%
+  \par\vspace{\ReportGap}\noindent\begin{minipage}{\linewidth}%
+  \linespread{1.22}\normalsize\selectfont #1\end{minipage}\par}
+\newcommand{\LastTableAnalysis}[2]{%
+  \multicolumn{#1}{@{}c@{}}{\makebox[0pt][c]{%
+    \parbox[t]{\linewidth}{\linespread{1.22}\normalsize\selectfont #2}}}\\}
+\newcommand{\InterfaceScreen}[4]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=7.25cm,keepaspectratio]{\detokenize{assets/diagrams/ui-ux/#1.png}}
+    
+    \caption{#3}\label{fig:#2}
+    \ReportAnalysis{#4}
+  \end{figure}}
 \begin{document}
 
 \hypersetup{pageanchor=false}
-\input{sections/cover-page.tex}
+\begingroup
+\setlength{\parskip}{0pt}
+\input{frontmatter/cover-page.tex}
+\endgroup
+\newgeometry{top=2cm,bottom=2cm,left=2cm,right=1.6cm}
 
 \clearpage
 \pagenumbering{roman}
 \hypersetup{pageanchor=true}
-\input{sections/decl-of-authen.tex}
+\input{frontmatter/decl-of-authen.tex}
 \clearpage
-\input{sections/ack.tex}
+\input{frontmatter/ack.tex}
 \clearpage
-\input{sections/abstract.tex}
+\input{frontmatter/abstract.tex}
 \clearpage
-\input{sections/contents.tex}
+\input{frontmatter/abstract-vi.tex}
 \clearpage
-\input{sections/list-of-abbreviations}
+\input{frontmatter/contents.tex}
 \clearpage
-\listoffigures
-\addcontentsline{toc}{chapter}{List of figures}
+\input{frontmatter/list-of-abbreviations.tex}
 \clearpage
-\listoftables
-\addcontentsline{toc}{chapter}{List of tables}
+\input{frontmatter/list-of-figures.tex}
+\clearpage
+\input{frontmatter/list-of-tables.tex}
 \clearpage
 \pagenumbering{arabic}
 
 \chapter{Introduction}\label{ch:introduction}
 
-\input{sections/1.Introduction/1.1.Motivation.tex}
-\input{sections/1.Introduction/1.2.Goals.tex}
-\input{sections/1.Introduction/1.3.Scope.tex}
-\input{sections/1.Introduction/1.3.Significance.tex}
-\input{sections/1.Introduction/1.4.Thesis-structure.tex}
+\input{sections/01-introduction/01-motivations.tex}
+\input{sections/01-introduction/02-objectives.tex}
+\input{sections/01-introduction/03-scope.tex}
+\input{sections/01-introduction/04-significance.tex}
+\input{sections/01-introduction/05-report-structure.tex}
+\input{sections/01-introduction/06-summary.tex}
 
 \chapter{Background knowledge and technologies}\label{ch:background}
-\input{sections/3.Theoretical-Background/chapter2.tex}
+\input{sections/02-background-knowledge/01-clinical-and-imaging-background.tex}
+\input{sections/02-background-knowledge/02-three-dimensional-lesion-segmentation.tex}
+\input{sections/02-background-knowledge/03-unsupervised-domain-adaptation.tex}
+\input{sections/02-background-knowledge/04-segmentation-evaluation.tex}
+\input{sections/02-background-knowledge/05-software-foundations-and-clinical-ai-governance.tex}
+\input{sections/02-background-knowledge/06-summary.tex}
 
 \chapter{Related work}\label{chapter:related}
-\input{sections/2.Related-works/related_work.tex}
+\input{sections/03-related-work/01-papers-and-studies.tex}
+\input{sections/03-related-work/02-existing-systems-and-tools.tex}
+\input{sections/03-related-work/03-research-gaps-and-evaluation-priorities.tex}
+\input{sections/03-related-work/04-summary.tex}
 
 \chapter{The proposed system}\label{ch:proposed-solution}
-\input{sections/4.Proposed-system/chapter.tex}
+\input{sections/04-proposed-system/01-business-context.tex}
+\input{sections/04-proposed-system/02-system-description.tex}
+\input{sections/04-proposed-system/03-user-requirements.tex}
+\input{sections/04-proposed-system/04-summary.tex}
 
-\input{sections/5.Analysis-Design/chapter.tex}
+\chapter{Analysis and design}\label{ch:analysis-design}
+\input{sections/05-analysis-design/01-analysis.tex}
+\input{sections/05-analysis-design/02-technology-solution.tex}
+\input{sections/05-analysis-design/03-design.tex}
+\input{sections/05-analysis-design/04-summary.tex}
 
-\input{sections/6.Implementation-Testing/chapter.tex}
+\setcounter{secnumdepth}{3}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{3}}
+\chapter{Implementation and testing}\label{ch:implementation}
+\input{sections/06-implementation-testing/01-implementation.tex}
+\input{sections/06-implementation-testing/02-testing.tex}
+\input{sections/06-implementation-testing/03-summary.tex}
 
 \chapter{System evaluation}\label{ch:evaluation}
-\input{sections/7.System-Evaluation/chapter.tex}
+\input{sections/07-system-evaluation/03-ai-evaluation.tex}
+\input{sections/07-system-evaluation/01-frontend-evaluation.tex}
+\input{sections/07-system-evaluation/02-backend-evaluation.tex}
+\input{sections/07-system-evaluation/04-summary.tex}
 
+\setcounter{secnumdepth}{2}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{2}}
 \chapter{Conclusion}\label{ch:conclusion}
-\input{sections/8.Conclusion/chapter.tex}
-\input{sections/appendixes/plan.tex}
-\input{sections/references.tex}
+\input{sections/08-conclusion/01-achievements.tex}
+\input{sections/08-conclusion/02-acceptance-criteria.tex}
+\input{sections/08-conclusion/03-capstone-plan-15w.tex}
+\input{sections/08-conclusion/04-summary.tex}
+\input{refs/references.tex}
 
-\input{sections/appendixes/appendix.tex}
-\chapter{Notebook protocol and reproducibility}\label{app:research-protocol}
-\input{sections/pipeline.tex}
+\input{appendices/overview.tex}
+\input{appendices/appendix-a-requirements-traceability.tex}
+\chapter{Evaluation protocol and reproducibility}\label{app:research-protocol}
+\input{appendices/appendix-b-evaluation-protocol.tex}
 
 \chapter{Detailed design use cases}\label{app:design-use-cases}
-\input{sections/appendixes/design-use-cases.tex}
+\input{appendices/appendix-c-design-use-cases.tex}
 \chapter{Supporting design diagrams}\label{app:design-diagrams}
-\input{sections/appendixes/design-diagrams.tex}
+\input{appendices/appendix-d-design-diagrams.tex}
 \chapter{Relational data model}\label{app:design-data-model}
-\input{sections/appendixes/design-data-model.tex}
+\input{appendices/appendix-e-design-data-model.tex}
+\chapter{Design contracts, model specifications, and operational controls}\label{app:design-contracts}
+\input{appendices/appendix-f-design-contracts.tex}
 \chapter{Detailed test case design}\label{app:design-tests}
-\input{sections/appendixes/design-tests.tex}
-\input{sections/appendixes/requirements-catalog.tex}
+\input{appendices/appendix-g-design-tests.tex}
+\input{appendices/appendix-h-requirements-catalog.tex}
+\input{appendices/appendix-i-user-interfaces.tex}
 
 \end{document}

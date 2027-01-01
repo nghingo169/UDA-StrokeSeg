@@ -1,0 +1,31 @@
+\subsection{AI and medical imaging framework}
+
+\textbf{System role and requirements.} The AI processing pipeline loads DWI, ADC and FLAIR volumes for preprocessing, segmentation inference and lesion measurement. The worker must return a binary mask on the original DWI grid so the viewer can display the contour and calculate its volume in physical units. The 180-second receipt-to-draft budget includes preprocessing and grid restoration.
+
+\textbf{Technology overview.} PyTorch runs the three-dimensional network during training and inference~\cite{pytorchdocs2026}. SimpleITK aligns images in physical space~\cite{simpleitkdocs2026}, while NiBabel reads NIfTI data and exposes the affine that maps voxel indices to physical coordinates~\cite{nibabeldocs2026}.
+
+\begin{itemize}
+    \item \textbf{Alignment.} The preprocessing code converts RAS+ coordinates to the LPS+ convention used by SimpleITK and registers FLAIR to DWI.
+    \item \textbf{Checkpoint loading.} The runner reads the network weights and decision threshold. It checks the SHA-256 digest when an expected value is supplied.
+    \item \textbf{Grid restoration.} Nearest-neighbor interpolation preserves binary labels during resampling. The original DWI affine determines voxel volume.
+    \item \textbf{Empty masks.} A completed prediction with no foreground has zero volume. An interrupted run provides no valid measurement.
+\end{itemize}
+
+\begin{table}[H]
+    \textbf{Comparative analysis.} Table~\ref{tab:tech-dl} compares the work required to run the trained model and recover a mask in acquisition coordinates.\par\vspace{\ReportGap}
+    \TechnologyTableSetup
+    \caption{Comparison of AI and medical imaging framework options.}\label{tab:tech-dl}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}YYY@{}}
+        \toprule
+        \textbf{Criteria} & \textbf{PyTorch, SimpleITK and NiBabel} & \textbf{TensorFlow and Keras} & \textbf{ONNX Runtime} \\
+        \midrule
+        UDA training & Existing training loop & Port training loop & Separate training stack \\
+        Model weights & Native checkpoint & Convert weights or retrain & Export model graph \\
+        Registration & SimpleITK & Retain imaging code & Retain imaging code \\
+        DWI geometry & NiBabel affine & Wrap existing transforms & External transforms \\
+        Verification & CPU reference case & Check converted weights & Check exported graph \\
+        \bottomrule
+    \end{tabularx}
+
+    \ReportAnalysis{\textbf{Selection justification.} The selected stack lets the worker reuse the training pipeline's preprocessing functions and load PyTorch checkpoints directly. TensorFlow with Keras would require porting the network and validating converted weights. ONNX Runtime would add an export step while leaving image registration and mask restoration to external code. Shared preprocessing also means that a normalization change can affect both paths. A regression check should therefore compare mask dimensions, affine and foreground voxels against a fixed reference prediction.}
+\end{table}

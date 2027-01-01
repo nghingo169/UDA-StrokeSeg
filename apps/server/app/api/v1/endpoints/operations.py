@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 
+from app.schemas import responses as out
 from app.api.deps import CurrentUser, require_roles
 from app.db import domain
 from app.db.session import SessionLocal
@@ -9,7 +10,12 @@ from app.schemas.telemetry_schema import SuspendRequest
 router = APIRouter(prefix="/operations", tags=["operations"])
 
 
-@router.get("/health")
+@router.get(
+    "/health",
+    summary="Check API and database health",
+    description="Public probe executes a database connectivity check.",
+    response_model=out.Health,
+)
 def health():
     with SessionLocal() as db:
         db.execute(text("SELECT 1"))
@@ -19,7 +25,13 @@ def health():
     }
 
 
-@router.get("/dashboard")
+@router.get(
+    "/dashboard",
+    summary="Read operational metrics",
+    description="IT and department heads can inspect task counts, storage, quarantine and recent audit events.",
+    response_model=out.Dashboard,
+    responses=out.errors(401, 403, 503),
+)
 def dashboard(_user: CurrentUser = Depends(require_roles("it", "hod"))):
     with SessionLocal() as db:
         study_count = db.execute(text("SELECT COUNT(*) FROM study")).scalar_one()
@@ -63,7 +75,15 @@ def dashboard(_user: CurrentUser = Depends(require_roles("it", "hod"))):
     }
 
 
-@router.post("/suspension")
+@router.post(
+    "/suspension",
+    summary="Request inference suspension",
+    description="IT and department heads cannot suspend inference while worker control is disconnected.",
+    status_code=503,
+    response_description="Service unavailable",
+    response_model=out.Error,
+    responses=out.errors(401, 403, 503),
+)
 def suspension(body: SuspendRequest, user: CurrentUser = Depends(require_roles("hod", "it"))):
     raise HTTPException(
         status_code=503,

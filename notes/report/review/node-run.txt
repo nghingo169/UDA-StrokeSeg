@@ -1,0 +1,174 @@
+TAP version 13
+# Subtest: requires ADC correlation and does not claim acute infarction without it
+ok 1 - requires ADC correlation and does not claim acute infarction without it
+  ---
+  duration_ms: 6.9683
+  type: 'test'
+  ...
+# Subtest: diagnostic note suggestions use English labels and text
+ok 2 - diagnostic note suggestions use English labels and text
+  ---
+  duration_ms: 3.0615
+  type: 'test'
+  ...
+# Subtest: refreshes untouched bilingual suggestions without changing edited notes
+ok 3 - refreshes untouched bilingual suggestions without changing edited notes
+  ---
+  duration_ms: 4.1618
+  type: 'test'
+  ...
+# Subtest: draft summaries do not repeat missing-sequence findings
+ok 4 - draft summaries do not repeat missing-sequence findings
+  ---
+  duration_ms: 1.5479
+  type: 'test'
+  ...
+# Subtest: a manual finding survives a structured change in another row
+ok 5 - a manual finding survives a structured change in another row
+  ---
+  duration_ms: 2.6984
+  type: 'test'
+  ...
+# Subtest: maps the DWI ADC FLAIR matrix to early, acute, subacute and chronic stages
+ok 6 - maps the DWI ADC FLAIR matrix to early, acute, subacute and chronic stages
+  ---
+  duration_ms: 0.4054
+  type: 'test'
+  ...
+# Subtest: revised volume and reviewed MCA regions appear in both report sections
+ok 7 - revised volume and reviewed MCA regions appear in both report sections
+  ---
+  duration_ms: 0.9635
+  type: 'test'
+  ...
+# Subtest: posterior lesions never receive MCA ASPECTS, even if regions are checked
+ok 8 - posterior lesions never receive MCA ASPECTS, even if regions are checked
+  ---
+  duration_ms: 0.5612
+  type: 'test'
+  ...
+# Subtest: empty mask does not become a negative scan without clinician review
+ok 9 - empty mask does not become a negative scan without clinician review
+  ---
+  duration_ms: 1.0402
+  type: 'test'
+  ...
+# Subtest: ECASS, LVO and shift are visible and trigger critical flags
+ok 10 - ECASS, LVO and shift are visible and trigger critical flags
+  ---
+  duration_ms: 1.5716
+  type: 'test'
+  ...
+# Subtest: each critical group can trigger independently and clears from the current assessment
+ok 11 - each critical group can trigger independently and clears from the current assessment
+  ---
+  duration_ms: 1.3473
+  type: 'test'
+  ...
+# Subtest: a reported mismatch is surfaced until current signals contradict it
+ok 12 - a reported mismatch is surfaced until current signals contradict it
+  ---
+  duration_ms: 0.4305
+  type: 'test'
+  ...
+# Subtest: recalculated findings replace the prior four flags while preserving clinician edits
+ok 13 - recalculated findings replace the prior four flags while preserving clinician edits
+  ---
+  duration_ms: 1.2067
+  type: 'test'
+  ...
+# Subtest: mask saves send only reviewed groups and keep edits made after submission
+ok 14 - mask saves send only reviewed groups and keep edits made after submission
+  ---
+  duration_ms: 0.8669
+  type: 'test'
+  ...
+# Subtest: mask revision refreshes generated measurements and flags clinician edits
+ok 15 - mask revision refreshes generated measurements and flags clinician edits
+  ---
+  duration_ms: 0.7797
+  type: 'test'
+  ...
+# Subtest: patient summary follows the clinician stage and does not label chronic injury acute
+ok 16 - patient summary follows the clinician stage and does not label chronic injury acute
+  ---
+  duration_ms: 0.6907
+  type: 'test'
+  ...
+# Subtest: ungraded hemorrhagic transformation is not presented as primary ICH
+ok 17 - ungraded hemorrhagic transformation is not presented as primary ICH
+  ---
+  duration_ms: 0.393
+  type: 'test'
+  ...
+# Subtest: restricted diffusion without FLAIR correlation does not claim acute timing
+ok 18 - restricted diffusion without FLAIR correlation does not claim acute timing
+  ---
+  duration_ms: 0.4504
+  type: 'test'
+  ...
+# Subtest: negative clinician review stays inconclusive when DWI or ADC is absent
+ok 19 - negative clinician review stays inconclusive when DWI or ADC is absent
+  ---
+  duration_ms: 0.4692
+  type: 'test'
+  ...
+# Subtest: consultation keeps signed text separate from working drafts and generated findings
+ok 20 - consultation keeps signed text separate from working drafts and generated findings
+  ---
+  duration_ms: 0.5658
+  type: 'test'
+  ...
+# Subtest: consultation uses saved text before suggestions and the reading station generator
+ok 21 - consultation uses saved text before suggestions and the reading station generator
+  ---
+  duration_ms: 0.5492
+  type: 'test'
+  ...
+# Subtest: only generated consultation notes use live outline measurements
+ok 22 - only generated consultation notes use live outline measurements
+  ---
+  duration_ms: 0.4736
+  type: 'test'
+  ...
+# (node:6712) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: MRI availability requires DWI, ADC and FLAIR with nonblank URLs
+ok 23 - MRI availability requires DWI, ADC and FLAIR with nonblank URLs
+  ---
+  duration_ms: 3.7896
+  type: 'test'
+  ...
+# Subtest: snapshots preserve an empty mask and reject incompatible or nonbinary data
+ok 24 - snapshots preserve an empty mask and reject incompatible or nonbinary data
+  ---
+  duration_ms: 111.0269
+  type: 'test'
+  ...
+# Subtest: mask measurements count face-connected clusters and use the DWI affine
+ok 25 - mask measurements count face-connected clusters and use the DWI affine
+  ---
+  duration_ms: 3.2212
+  type: 'test'
+  ...
+# Subtest: rejected consultation token stops subsequent polling until sign-in
+ok 26 - rejected consultation token stops subsequent polling until sign-in
+  ---
+  duration_ms: 81.9965
+  type: 'test'
+  ...
+# Subtest: late unauthorized response leaves a newer sign-in active
+ok 27 - late unauthorized response leaves a newer sign-in active
+  ---
+  duration_ms: 12.4135
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1199.4533

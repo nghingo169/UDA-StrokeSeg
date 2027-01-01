@@ -1,0 +1,97 @@
+% Retained for reference. The report entry point deliberately does not include this file.
+% For the current report, see sections/04-proposed-system/01-business-context.tex.
+\endinput
+
+\subsection{Business rules and oversight}\label{sec:feature-oversight}
+
+The oversight architecture separates case-level verification from service-level supervision. HITL blocks release of each unreviewed case, whereas HOTL monitors aggregate operation and provides authority to suspend, redirect, roll back, or activate the AI service. The HOTL dashboard is separate from the clinical viewer and does not grant case-sign-off rights. Table~\ref{tab:feature-oversight} identifies the actor, touchpoint, and intervention mechanism for each module.
+
+\begin{table}[htbp]
+    \centering
+    \small\linespread{1.05}\selectfont
+    \begin{tabularx}{\textwidth}{P{2.5cm}P{2.1cm}P{2.8cm}Y}
+        \toprule
+        \textbf{System module} & \textbf{Paradigm} & \textbf{Operating actor} & \textbf{Mechanism and touchpoint} \\
+        \midrule
+        Input validation & Automated & Ingestion service & Validates DWI/ADC/FLAIR completeness and geometry; sets invalid studies to the failed state (reason validation failed), shows the failed check to the IT administrator, and requires a corrected study to be re-sent from PACS as a new case. \\
+        Draft segmentation & Automated & Fixed 3D UDA model & Generates a provisional probability map, mask, and native-space measurements; cannot release a reviewed report. \\
+        Report verification & HITL & Radiologist & Case viewer supports inspection, contour correction, choosing not to use the AI result, and signed review; the stroke physician reads the result only after sign-off. Clinical interpretation remains human. \\
+        Service telemetry & HOTL & Head of Department & Administrative dashboard tracks backlog, turnaround, correction/not-used rates, quality incidents, and drift alerts. \\
+        Safety circuit breaker & HOTL & Head of Department; IT administrator & Suspend-service control stops new AI jobs after a clinical concern or threshold breach and redirects cases to manual review. \\
+        Technical monitoring & HOTL & IT administrator & Dashboard tracks intake and inference failures, latency, resources, security events, and active versions. \\
+        Model activation & HOTL & IT administrator & Check readiness before activation. Record the version, actor and time and retain the rollback path. \\
+        Correction reuse & Governed & Data custodian & Approved corrections remain isolated unless a governed reuse request is recorded; no online retraining occurs. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Feature-level governance and oversight mechanisms.}\label{tab:feature-oversight}
+\ReportAnalysis{The receiving service validates the study before routing it to an inference worker. The radiologist retains access to readable images if processing fails. A signed version records the evidence available at review. L2 and L3 test these separate transitions.}
+\end{table}
+
+\subsection{Clinical business processes}\label{sec:clinical-workflow}
+
+\subsubsection{Deployment context and system boundary}
+
+The intended deployment context is urgent hospital review of a patient with suspected or confirmed acute ischemic stroke for whom a DWI, ADC, and FLAIR MRI study has already been acquired. The system is designed to make a draft lesion mask and quantitative lesion-burden report available during radiology and stroke-team review. The system does not record DWI--FLAIR mismatch status. Any such interpretation remains in the clinical record outside the system. For an appropriate hyperacute DWI-positive/ADC-low lesion, clinicians may interpret the reported volume as a diffusion-defined core proxy. The system does not control the scanner, replace the emergency stroke pathway, exclude hemorrhage, estimate perfusion-defined penumbra, or determine eligibility for reperfusion treatment. The public ISLES-2022 cohort is suitable for technical segmentation evaluation but does not by itself validate emergency-workflow benefit~\cite{hernandez2022isles,deepisles2025}.
+
+The system receives every study from PACS. In scenario (1), in-hospital acute acquisition, the MRI console sends the study to PACS. In scenario (2), inter-hospital transfer, hospital staff import the external digital media into PACS under hospital policy before the study is sent to the system, as detailed in Table~\ref{tab:intake-scenarios}.
+
+\begin{table}[htbp]
+    \centering
+    \small\linespread{1.1}\selectfont
+    \begin{tabularx}{\textwidth}{P{3cm}YY}
+        \toprule
+        \textbf{Scenario} & \textbf{Data origin and intake} & \textbf{Checks before the study reaches the system} \\
+        \midrule
+        In-hospital acute case & The MRI console sends the study to the hospital PACS, which sends the required DICOM series to the system automatically through a service account. Direct production PACS integration beyond this one-way push is not assumed; in testing, a PACS simulator sends the series. & Confirm patient-study linkage, acquisition time, DWI/ADC/FLAIR completeness, readable DICOM geometry, and absence of an unintended prior study; these checks are performed by hospital staff outside the system. \\
+        Transferred patient & The referring institution supplies DICOM on optical media or an authorized secure transfer. Hospital staff import the study into PACS according to hospital policy, and PACS then sends it to the system. Research NIfTI datasets, for example ISLES-2022, are sent by the PACS simulator when geometry and provenance are available. & Reconcile external identifiers with the receiving record, scan removable media according to hospital policy, distinguish current from historical examinations, and reject incomplete or lossy image exports; these checks are performed by hospital staff outside the system. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Proposed clinical intake scenarios.}\label{tab:intake-scenarios}
+\ReportAnalysis{In both scenarios, the system requires a single analyzable study with the three modalities. Historical examinations may be displayed as contextual records if separately authorized, but they are not silently combined with the current study or used as model channels. Automated processing begins only after intake validation. The engineering target is a 95th-percentile automated latency of at most 180 seconds (NFR-05), measured from complete study receipt to availability of the draft overlay and report; acquisition, transfer before complete receipt, and clinician review are timed separately.}
+\end{table}
+
+\begin{figure}[p]
+    \centering
+    \begin{tikzpicture}[
+        node distance=0.4cm,
+        stage/.style={draw,rounded corners,text width=12.4cm,align=center,font=\small\linespread{1.1}\selectfont,minimum height=1.05cm},
+        arrow/.style={-{Latex[length=2mm]},thick}
+    ]
+        \node[stage,fill=blue!8] (intake) {\textbf{1. Authorized intake --- PACS}\\Study sent automatically from PACS; transferred media are imported into PACS beforehand};
+        \node[stage,fill=blue!8,below=of intake] (validate) {\textbf{2. Governed validation --- intake service}\\Sanitize research metadata; check geometry; set unresolved failures to the failed state};
+        \node[stage,fill=orange!12,below=of validate] (infer) {\textbf{3. Automated analysis --- enabled model version}\\Preprocess MRI, infer lesion mask, and compute native-space volume};
+        \node[stage,fill=orange!12,below=of infer] (draft) {\textbf{4. Draft result --- not clinically approved}\\Display source images, probability heatmap, thresholded mask, measurements, and warnings};
+        \node[stage,fill=green!10,below=of draft] (review) {\textbf{5. Mandatory HITL gate --- assigned clinician}\\Accept, correct and remeasure, or choose not to use the AI result with a documented reason};
+        \node[stage,fill=green!10,below=of review] (release) {\textbf{6. Reviewed report --- versioned release}\\Authorized reviewer signs off; physician interprets within the clinical workflow};
+        \node[stage,fill=gray!12,below=of release] (monitor) {\textbf{Continuous HOTL oversight --- Head of Department and IT administrator}\\Monitor dashboard thresholds; suspend AI processing, redirect to manual review, investigate, and govern resumption};
+        \draw[arrow] (intake) -- (validate);
+        \draw[arrow] (validate) -- (infer);
+        \draw[arrow] (infer) -- (draft);
+        \draw[arrow] (draft) -- (review);
+        \draw[arrow] (review) -- (release);
+        \draw[arrow,dashed] (release) -- (monitor);
+        \draw[arrow,dashed] (monitor.east) -- ++(0.55,0) |- (validate.east);
+    \end{tikzpicture}
+    \caption{Proposed case-level workflow. The review gate precedes reviewed release; operational monitoring is a parallel lifecycle responsibility, not a substitute for case review.}\label{fig:review-workflow}
+\ReportAnalysis{A timeout changes the processing path while clinical responsibility stays with the assigned radiologist. The reader assesses the available source images. The record preserves the reason for missing automated findings. The physician receives the signed version selected by the reader.}
+\end{figure}
+
+\subsubsection{Case intake and analysis}
+
+Before a study is sent to the system, hospital staff verify its relationship to the correct local patient record in PACS and, for transferred media, reconcile the external study identifier and acquisition date with the receiving record. The system receives the study from PACS and creates a pseudonymous internal case. The data custodian controls research identifiers and any retained linkage key. Direct identifiers are not copied into routine research exports. De-identification policy includes metadata, sidecars, filenames, and identifying pixel content where applicable; conversion from DICOM to NIfTI alone is not a privacy guarantee~\cite{dicomprofile}. Consent or another appropriate basis for processing and institutional authorization are governance prerequisites rather than outputs of the segmentation model.
+
+The validation service checks modality completeness, spatial units, orientation, affine consistency, image dimensions, and whether all three sequences belong to the same examination. Unsupported acquisitions and unresolved quality errors are set to the failed state (reason validation failed) with the failed check; a corrected study is re-sent from PACS as a new case. Accepted FLAIR is registered to the DWI/ADC reference before resampling and normalization. The inference service uses one enabled model version version and returns a voxel-wise lesion-probability map, a binary mask, native-space measurements, and processing status. An inference failure is not represented as an empty lesion mask. Offline target-center adaptation is performed before activation and is not repeated during each emergency case.
+
+\subsubsection{Review, correction, and release}
+
+For every voxel $v$, the viewer can display the predicted lesion probability $p_v$ as a heatmap. The binary draft mask is generated with a model-specific operating threshold $\tau^{*}$ selected on source validation and stored in the model manifest. The heatmap is described as model probability, not calibrated clinical confidence, unless a separate calibration analysis supports that interpretation. A reviewer may adjust the heatmap window without changing the mask. If the reviewer applies a different threshold, the system creates a new draft-mask revision, recomputes all dependent measurements, and records the selected threshold.
+
+The assigned radiologist reviews DWI, ADC, FLAIR, the probability heatmap, and the draft overlay; checks quality warnings; and confirms that the measurements correspond to the intended case. The default state is \emph{awaiting review}. The radiologist can accept the mask, edit its contour slice by slice, or choose not to use the AI result. Editing creates a new mask revision and automatically recomputes lesion volume, connected-component count, and laterality before sign-off. If the radiologist judges the AI result unusable, selecting \emph{Do not use AI result} requires a reason; the radiologist still gives the impression from their own reading and signs off (disposition \emph{not used}). Reprocessing requires the study to be re-sent from PACS as a new case. The stroke physician subsequently reads the reviewed imaging report together with symptoms, examination, vascular imaging, laboratory data, contraindications, and other clinical evidence; the segmentation output is not the treatment decision.
+
+Draft PDF exports carry an explicit \texttt{DRAFT} label and cannot masquerade as signed clinical reports. A reviewed report identifies the acquisition, preprocessing, model, mask, and measurement versions. A reviewed report is final and bound to the versions it names. A correction is made as a linked signed version after reauthentication, and the earlier signed report is retained as historical evidence rather than overwritten. The Head of Department can reassign overdue cases but cannot bypass review to clear the queue.
+
+\subsubsection{Exception handling and clinical continuity}
+
+Missing series, suspected identity mismatch, incorrect orientation, or geometry errors prevent reviewed output until resolved. A technically valid empty prediction requires normal clinical review and must not be displayed as a negative stroke diagnosis. If a clinician disagrees with a prediction, choosing not to use the AI result or correcting it remains available regardless of the model's apparent confidence. When the service is unavailable or no reviewer is available, the existing clinical pathway continues without waiting for the segmentation service; timeout never triggers automatic approval.
+
+The case-state sequence is \emph{received}, \emph{processing}, \emph{awaiting review}, and \emph{signed-off}. A study that fails validation or processing is set to the \emph{failed} state with the reason \emph{validation failed} or \emph{processing failed}, and never reaches a radiologist. A valid empty prediction is a case \emph{awaiting review}. Access checks apply on the server as well as the interface. Concurrent updates are version checked: a reviewer cannot sign off a stale revision while another actor is changing it. Each transition preserves actor, role, time, and reason without placing direct identifiers in ordinary service logs.

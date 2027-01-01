@@ -264,7 +264,7 @@
     tile.querySelector('.look').textContent = meta.look;
     tile.querySelector('.sample-card b').textContent = meta.name;
     const keys = Object.keys(meta.params || {}).slice(0, 2);
-    tile.querySelector('.sample-card span').textContent = keys.map(k => `${k} ${fmt(meta.params[k].default, meta.params[k])}`).join(' · ');
+    tile.querySelector('.sample-card span').textContent = keys.map(k => `${k} ${fmt(meta.params[k].default, meta.params[k])}`).join(' - ');
     const tags = [meta.family, meta.motion, `${meta.cost} cost`, `best on ${meta.bestOn.join(', ')}`, ...(meta.random === false ? ['chosen on purpose'] : [])];
     tile.querySelector('.tags').append(...tags.map(s => Object.assign(document.createElement('span'), { textContent: s })));
     const stage = tile.querySelector('.stage');

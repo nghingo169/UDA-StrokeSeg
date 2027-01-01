@@ -2,8 +2,14 @@ node_modules/
 yarn.lock
 dist/
 build/
+coverage/
+playwright-report/
+test-results/
 .cache/
-.env*
+.env
+.env.*
+*.env
+!.env.example
 apps/server/.zoom-oauth.json
 apps/server/.demo-artifacts/
 apps/ai_pipeline/.demo-data/
@@ -13,6 +19,10 @@ vite.config.*.timestamp-*
 *-debug.log*
 logs/
 *.log
+*.tmp
+.DS_Store
+Thumbs.db
+repo_structure.txt
 .claude-replay.*
 .tmp-*
 
@@ -33,7 +43,12 @@ venv/
 
 # Local ISLES dataset and scientific pipeline outputs
 ISLES-2022/
-ISLES-2022.zip
+*.zip
+*.nii
+*.nii.gz
+outputs/
+runs/
+wandb/
 /uda_strokeseg_workspace/
 
 # AI weights cache - never commit binaries (fetch via apps/ai_pipeline/scripts/fetch_weights.py)
@@ -54,6 +69,11 @@ ops/docker/.env
 # Platform-managed agentplat state, not project source.
 /.plugins/
 /.opencode-skills/
+/~/.codex/skills/
+/.codex/skills/
+/.claude/skills/
+/.cursor/skills/
+/.github/skills/
 
 # Impeccable uses the shared Codex skill and keeps per-tool installs local.
 **/skills/impeccable/
@@ -65,3 +85,7 @@ ops/docker/.env
 /.grok/hooks/impeccable.json
 /.opencode/commands/impeccable.md
 /.impeccable/config.local.json
+
+/artifacts/ui/*
+/artifacts/ui-desktop/
+!/artifacts/ui/baseline.json

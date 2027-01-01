@@ -9,6 +9,7 @@ export default defineConfig({
   build: { sourcemap: false, minify: true },
   plugins: [react(), tailwindcss()],
   resolve: {
+    dedupe: ["react", "react-dom"],
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
       events: path.resolve(import.meta.dirname, "../../node_modules/events/events.js"),
@@ -16,6 +17,9 @@ export default defineConfig({
   },
   optimizeDeps: {
     include: [
+      "react",
+      "react-dom/client",
+      "livekit-client",
       "@cornerstonejs/core",
       "@cornerstonejs/tools",
       "@cornerstonejs/metadata",

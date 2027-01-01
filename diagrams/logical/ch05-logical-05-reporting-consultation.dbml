@@ -1,0 +1,123 @@
+// UDA-StrokeSeg | Reporting and multidisciplinary consultation
+
+Table app_user [headercolor: #4057A5] {
+  user_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'UserID, staff PII']
+  Note: 'User. External key only.'
+}
+
+Table diagnostic_suggestion [headercolor: #116B98] {
+  suggestion_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'SuggestionID']
+  Note: 'DiagnosticSuggestion. External key only.'
+}
+
+Table segmentation_mask [headercolor: #116B98] {
+  mask_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'MaskID, unique per revision']
+  Note: 'SegmentationMask. External key only.'
+}
+
+Table study [headercolor: #087962] {
+  study_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'StudyID']
+  Note: 'Study. External key only.'
+}
+
+Table report [headercolor: #AA5124] {
+  report_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'ReportID, stable document']
+  study_id uuid [not null, note: 'Reports, examination']
+  approved_mask_id uuid [not null, unique, note: 'Approves, one report per approved revision']
+  report_version integer [not null, note: 'ReportVersion, version supplied for this signed document']
+  suggestion_id uuid [null, note: 'Based_on, optional for manual text']
+  signed_by uuid [not null, note: 'SignedBy and Signed_by, signer']
+  generated_at timestamptz [not null, note: 'GeneratedAt']
+  signed_at timestamptz [not null, note: 'SignedAt, signature time']
+  first_suggested_text text [null, note: 'FirstSuggestedText, first draft shown to the reviewer before edits']
+  final_text text [not null, note: 'FinalText, signed content']
+  implicit_evaluation jsonb [null, note: 'ImplicitEvaluation, evaluation snapshot']
+  implicit_action_type varchar(64) [null, note: 'ImplicitActionType']
+  edit_class varchar(48) [null, note: 'EditClass']
+  text_edit_ratio numeric(12,6) [null, note: 'TextEditRatio, retain calculation convention']
+  indexes {
+    (study_id, report_id)
+    suggestion_id
+    signed_by
+  }
+  checks {
+    `report_version > 0`
+    `signed_at >= generated_at`
+    `text_edit_ratio >= 0`
+  }
+  Note: 'Report. Identify a report and its approved evidence. Clinical PHI and staff PII.'
+}
+
+Table consultation_session [headercolor: #AA5124] {
+  consultation_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'ConsultationID']
+  study_id uuid [not null, note: 'For_study']
+  trigger_reason text [not null, note: 'TriggerReason, opening rationale']
+  status varchar(40) [not null, note: 'Status of the session']
+  consensus_mask_id uuid [not null, note: 'Consensus, selected mask']
+  consensus_notes text [null, note: 'ConsensusNotes']
+  finalized_at timestamptz [null, note: 'FinalizedAt, set upon finalization']
+  indexes {
+    (study_id, consultation_id)
+    consensus_mask_id
+  }
+  Note: 'ConsultationSession. Identify a study discussion. Clinical PHI and staff PII.'
+}
+
+Table consultation_member [headercolor: #AA5124] {
+  consultation_id uuid [not null, note: 'Member_of owner']
+  member_id uuid [not null, default: `gen_random_uuid()`, note: 'MemberID, local discriminator']
+  user_id uuid [not null, note: 'Participates_in, clinician']
+  role_in_session varchar(80) [not null, note: 'RoleInSession, distinct from access role']
+  comments text [null, note: 'Comments, member opinion']
+  submitted_at timestamptz [null, note: 'SubmittedAt']
+  digital_signature bytea [null, note: 'DigitalSignature, protected signature bytes']
+  signed_at timestamptz [null, note: 'SignedAt, paired with signature']
+  indexes {
+    (consultation_id, member_id) [pk]
+    (consultation_id, user_id) [unique]
+    user_id
+  }
+  checks {
+    `(signed_at IS NULL) = (digital_signature IS NULL)`
+  }
+  Note: 'ConsultationMember. Resolve clinician participation and opinion. Clinical PHI and staff PII.'
+}
+
+Table consultation_minutes [headercolor: #AA5124] {
+  minutes_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'MinutesID, distinct for each version']
+  consultation_id uuid [not null, note: 'Has, owning consultation']
+  mode varchar(40) [not null, note: 'Mode']
+  scheduled_at timestamptz [null, note: 'ScheduledAt']
+  location varchar(200) [null, note: 'Location, room or protected meeting reference']
+  consultation_scope text [null, note: 'ConsultationScope']
+  discussion_summary text [null, note: 'DiscussionSummary, required on issue']
+  treatment_plan text [null, note: 'TreatmentPlan']
+  indexes {
+    consultation_id
+  }
+  Note: 'ConsultationMinutes. Archive one minutes version. Clinical PHI and staff PII.'
+}
+
+TableGroup "Reporting and multidisciplinary consultation" [color: #AA5124] {
+  report
+  consultation_session
+  consultation_member
+  consultation_minutes
+}
+
+TableGroup "External keys" [color: #64748B] {
+  app_user
+  diagnostic_suggestion
+  segmentation_mask
+  study
+}
+
+Ref: report.study_id > study.study_id [delete: restrict, update: restrict]
+Ref: segmentation_mask.mask_id - report.approved_mask_id [delete: restrict, update: restrict]
+Ref: report.suggestion_id >? diagnostic_suggestion.suggestion_id [delete: restrict, update: restrict]
+Ref: report.signed_by > app_user.user_id [delete: restrict, update: restrict]
+Ref: consultation_session.study_id > study.study_id [delete: restrict, update: restrict]
+Ref: consultation_session.consensus_mask_id > segmentation_mask.mask_id [delete: restrict, update: restrict]
+Ref: consultation_member.consultation_id > consultation_session.consultation_id [delete: restrict, update: restrict]
+Ref: consultation_member.user_id > app_user.user_id [delete: restrict, update: restrict]
+Ref: consultation_minutes.consultation_id > consultation_session.consultation_id [delete: restrict, update: restrict]

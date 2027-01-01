@@ -1,0 +1,14 @@
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+UDA-StrokeSeg supports radiologists in identifying and assessing lesions on magnetic resonance imaging (MRI) studies of patients with acute ischemic stroke. Interpreting a study requires the reader to compare several image sequences, examine lesion boundaries and document the measurements that support the clinical impression. The system brings these tasks into a single workspace where the radiologist can follow an assigned study from initial review to report sign-off.
+
+Differences in scanners and acquisition protocols across hospitals can alter the image features that a segmentation model uses to identify lesions. This project investigates unsupervised domain adaptation (UDA) using labeled scans from a source center and unlabeled scans from a target center. The model combines diffusion-weighted imaging (DWI), apparent diffusion coefficient (ADC) maps and fluid-attenuated inversion recovery (FLAIR) images. Training combines selective Fourier adaptation, Mean Teacher consistency and diffusion-guided contrastive learning to account for differences in image appearance across centers.
+
+Radiologists open an examination from their assigned worklist and inspect corresponding anatomical locations across the three sequences. The viewer displays the predicted segmentation mask as an overlay on the source images. Readers can toggle the overlay, move between slices and adjust the window width and level to examine the proposed boundary. If the prediction misses part of a lesion or extends into surrounding tissue, the reader can refine the mask with brush, eraser and intensity threshold tools.
+
+Each saved edit creates a new mask revision. The system recalculates lesion volume and counts connected regions so that the radiologist can compare the revised measurements with earlier values and review the reasons for each change. The report editor updates the suggested text to reflect the new measurements while preserving passages the clinician has written. Readers can type their findings or dictate them when the browser supports speech recognition.
+
+A clinician can request a consultation. The chair invites colleagues, who can accept or decline. Participants review the same slice and record their opinions. The chair confirms the conclusion. The reporting radiologist remains responsible for reviewing the final interpretation and signing the report. When a mask is available, the signed report links to the approved revision and its measurements. The treating physician can review the findings, send feedback and document a treatment plan.
+
+\noindent\emph{Keywords:} acute ischemic stroke, MRI lesion segmentation, unsupervised domain adaptation, mask editing, multidisciplinary consultation

@@ -1,0 +1,1898 @@
+File	Line	Property	Previous	Replacement
+styles/00-token-and-base.css	23	--scrim	rgb(0 0 0 / 68%)	color-mix(in srgb, var(--ds-scan) 68%, transparent)
+styles/01-components.css	7	padding	0 14px	0 var(--ds-space-12)
+styles/01-components.css	17	padding	0 8px	0 var(--ds-space-8)
+styles/01-components.css	20	gap	11px	var(--ds-space-12)
+styles/01-components.css	48	margin-top	5px	var(--ds-space-4)
+styles/01-components.css	58	margin	22px 9px 9px	var(--ds-space-24) var(--ds-space-8) var(--ds-space-8)
+styles/01-components.css	73	padding	3px 6px	var(--ds-space-4) var(--ds-space-4)
+styles/01-components.css	83	gap	3px	var(--ds-space-4)
+styles/01-components.css	89	padding	0 11px	0 var(--ds-space-12)
+styles/01-components.css	92	gap	11px	var(--ds-space-12)
+styles/01-components.css	120	padding	0 5px	0 var(--ds-space-4)
+styles/01-components.css	143	margin	17px 9px	var(--ds-space-16) var(--ds-space-8)
+styles/01-components.css	153	padding	12px	var(--ds-space-12)
+styles/01-components.css	155	gap	9px	var(--ds-space-8)
+styles/01-components.css	172	margin-bottom	3px	var(--ds-space-4)
+styles/01-components.css	184	margin	12px 0 10px	var(--ds-space-12) 0 var(--ds-space-8)
+styles/01-components.css	185	padding	10px 8px	var(--ds-space-8) var(--ds-space-8)
+styles/01-components.css	188	gap	9px	var(--ds-space-8)
+styles/01-components.css	227	margin-top	3px	var(--ds-space-4)
+styles/01-components.css	240	gap	20px	var(--ds-space-16)
+styles/01-components.css	254	margin-bottom	4px	var(--ds-space-4)
+styles/01-components.css	268	padding	7px 10px	var(--ds-space-8) var(--ds-space-8)
+styles/01-components.css	271	gap	7px	var(--ds-space-8)
+styles/01-components.css	319	gap	9px	var(--ds-space-8)
+styles/01-components.css	333	padding	3px	var(--ds-space-4)
+styles/01-components.css	342	padding	5px 10px	var(--ds-space-4) var(--ds-space-8)
+styles/01-components.css	409	gap	24px	var(--ds-space-24)
+styles/01-components.css	422	margin	8px 0 7px	var(--ds-space-8) 0 var(--ds-space-8)
+styles/01-components.css	436	gap	8px	var(--ds-space-8)
+styles/01-components.css	442	padding	0 13px	0 var(--ds-space-12)
+styles/01-components.css	446	gap	7px	var(--ds-space-8)
+styles/01-components.css	480	gap	7px	var(--ds-space-8)
+styles/01-components.css	482	padding	0 4px	0 var(--ds-space-4)
+styles/01-components.css	504	padding-inline	10px	var(--ds-space-8)
+styles/01-components.css	509	margin-bottom	18px	var(--ds-space-16)
+styles/01-components.css	511	gap	13px	var(--ds-space-12)
+styles/01-components.css	525	padding	14px	var(--ds-space-12)
+styles/01-components.css	531	padding	18px	var(--ds-space-16)
+styles/01-components.css	534	gap	13px	var(--ds-space-12)
+styles/01-components.css	582	margin-top	5px	var(--ds-space-4)
+styles/01-components.css	589	margin-top	5px	var(--ds-space-4)
+styles/01-components.css	600	padding	20px 22px	var(--ds-space-16) var(--ds-space-24)
+styles/01-components.css	604	gap	16px	var(--ds-space-16)
+styles/01-components.css	609	padding	17px 19px	var(--ds-space-16) var(--ds-space-16)
+styles/01-components.css	613	margin	5px 0 0	var(--ds-space-4) 0 0
+styles/01-components.css	622	gap	7px	var(--ds-space-8)
+styles/01-components.css	629	padding	12px 18px	var(--ds-space-12) var(--ds-space-16)
+styles/01-components.css	632	gap	12px	var(--ds-space-12)
+styles/01-components.css	639	padding	0 11px	0 var(--ds-space-12)
+styles/01-components.css	642	gap	8px	var(--ds-space-8)
+styles/01-components.css	651	margin	12px 15px 6px	var(--ds-space-12) var(--ds-space-16) var(--ds-space-4)
+styles/01-components.css	666	gap	3px	var(--ds-space-4)
+styles/01-components.css	670	padding	7px 10px	var(--ds-space-8) var(--ds-space-8)
+styles/01-components.css	673	gap	5px	var(--ds-space-4)
+styles/01-components.css	703	padding	10px 20px	var(--ds-space-8) var(--ds-space-16)
+styles/01-components.css	706	gap	12px	var(--ds-space-12)
+styles/01-components.css	753	margin-top	4px	var(--ds-space-4)
+styles/01-components.css	758	padding	6px 9px	var(--ds-space-4) var(--ds-space-8)
+styles/01-components.css	775	margin-top	2px	var(--ds-space-4)
+styles/01-components.css	781	padding	5px 7px	var(--ds-space-4) var(--ds-space-8)
+styles/01-components.css	784	gap	5px	var(--ds-space-4)
+styles/01-components.css	826	margin-top	4px	var(--ds-space-4)
+styles/01-components.css	833	gap	5px	var(--ds-space-4)
+styles/01-components.css	860	margin-top	6px	var(--ds-space-4)
+styles/01-components.css	864	margin-top	14px	var(--ds-space-12)
+styles/01-components.css	865	padding	11px 14px	var(--ds-space-12) var(--ds-space-12)
+styles/01-components.css	868	gap	9px	var(--ds-space-8)
+styles/01-components.css	892	gap	8px	var(--ds-space-8)
+styles/01-components.css	893	padding-inline	10px	var(--ds-space-8)
+styles/01-components.css	902	margin-top	4px	var(--ds-space-4)
+styles/01-components.css	916	margin-top	7px	var(--ds-space-8)
+styles/01-components.css	917	padding	9px 10px	var(--ds-space-8) var(--ds-space-8)
+styles/01-components.css	931	margin	13px 0 16px	var(--ds-space-12) 0 var(--ds-space-16)
+styles/01-components.css	934	gap	7px	var(--ds-space-8)
+styles/01-components.css	945	margin-top	10px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	8	padding	0 24px	0 var(--ds-space-24)
+styles/02-layout-and-workspace.css	11	gap	12px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	17	padding	0 12px 0 0	0 var(--ds-space-12) 0 0
+styles/02-layout-and-workspace.css	20	gap	5px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	40	gap	6px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	47	gap	6px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	74	gap	8px 10px	var(--ds-space-8) var(--ds-space-8)
+styles/02-layout-and-workspace.css	99	gap	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	104	margin-right	3px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	105	padding	6px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/02-layout-and-workspace.css	108	gap	5px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	142	padding	0 16px	0 var(--ds-space-16)
+styles/02-layout-and-workspace.css	145	gap	12px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	158	gap	6px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	167	gap	13px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	173	gap	5px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	182	gap	6px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	183	padding	8px 10px	var(--ds-space-8) var(--ds-space-8)
+styles/02-layout-and-workspace.css	190	padding	0 12px	0 var(--ds-space-12)
+styles/02-layout-and-workspace.css	208	gap	4px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	209	margin-left	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	214	padding	0 8px	0 var(--ds-space-8)
+styles/02-layout-and-workspace.css	297	gap	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	299	padding	6px 10px	var(--ds-space-4) var(--ds-space-8)
+styles/02-layout-and-workspace.css	317	padding	3px 6px	var(--ds-space-4) var(--ds-space-4)
+styles/02-layout-and-workspace.css	351	gap	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	376	gap	2px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	420	padding	0 18px	0 var(--ds-space-16)
+styles/02-layout-and-workspace.css	423	gap	11px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	447	padding	0 15px	0 var(--ds-space-16)
+styles/02-layout-and-workspace.css	450	gap	5px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	458	margin-right	4px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	461	gap	5px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	465	padding	6px 9px	var(--ds-space-4) var(--ds-space-8)
+styles/02-layout-and-workspace.css	486	padding	0 9px	0 var(--ds-space-8)
+styles/02-layout-and-workspace.css	510	padding	18px 20px	var(--ds-space-16) var(--ds-space-16)
+styles/02-layout-and-workspace.css	519	margin-bottom	14px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	527	margin-top	12px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	531	margin-bottom	13px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	549	padding	4px 7px	var(--ds-space-4) var(--ds-space-8)
+styles/02-layout-and-workspace.css	562	padding	5px 0	var(--ds-space-4) 0
+styles/02-layout-and-workspace.css	578	padding	13px 0	var(--ds-space-12) 0
+styles/02-layout-and-workspace.css	594	margin-top	5px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	605	margin-top	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	612	padding	4px 0	var(--ds-space-4) 0
+styles/02-layout-and-workspace.css	629	margin-top	4px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	639	padding	11px 11px 11px 12px	var(--ds-space-12) var(--ds-space-12) var(--ds-space-12) var(--ds-space-12)
+styles/02-layout-and-workspace.css	641	gap	9px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	659	margin-top	3px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	681	padding	12px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	683	gap	9px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	716	margin	6px 0 0	var(--ds-space-4) 0 0
+styles/02-layout-and-workspace.css	717	padding-left	14px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	724	margin-top	3px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	733	margin	6px 0 0	var(--ds-space-4) 0 0
+styles/02-layout-and-workspace.css	742	padding-left	18px	var(--ds-space-16)
+styles/02-layout-and-workspace.css	750	margin-top	4px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	764	gap	5px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	769	padding	0 9px	0 var(--ds-space-8)
+styles/02-layout-and-workspace.css	772	gap	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	804	margin-top	10px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	816	margin-top	6px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	817	padding	8px 10px	var(--ds-space-8) var(--ds-space-8)
+styles/02-layout-and-workspace.css	830	padding	0 9px	0 var(--ds-space-8)
+styles/02-layout-and-workspace.css	833	gap	6px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	853	gap	2px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	874	padding	6px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/02-layout-and-workspace.css	884	margin	8px 0 0	var(--ds-space-8) 0 0
+styles/02-layout-and-workspace.css	891	margin-top	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	895	gap	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	901	gap	5px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	927	padding	10px 12px 0	var(--ds-space-8) var(--ds-space-12) 0
+styles/02-layout-and-workspace.css	931	gap	10px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	962	padding	0 10px	0 var(--ds-space-8)
+styles/02-layout-and-workspace.css	965	gap	5px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	984	padding	10px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/02-layout-and-workspace.css	996	padding	8px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/02-layout-and-workspace.css	1000	gap	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1007	gap	5px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1020	gap	6px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1028	padding	5px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/02-layout-and-workspace.css	1057	padding	0 12px	0 var(--ds-space-12)
+styles/02-layout-and-workspace.css	1073	padding	0 9px	0 var(--ds-space-8)
+styles/02-layout-and-workspace.css	1076	gap	5px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1090	margin	0 10px 7px	0 var(--ds-space-8) var(--ds-space-8)
+styles/02-layout-and-workspace.css	1091	padding	0 8px	0 var(--ds-space-8)
+styles/02-layout-and-workspace.css	1094	gap	10px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1103	gap	5px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1119	gap	2px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1140	padding	0 20px 20px	0 var(--ds-space-16) var(--ds-space-16)
+styles/02-layout-and-workspace.css	1144	margin-top	9px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1151	margin-top	10px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1152	padding	10px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/02-layout-and-workspace.css	1155	gap	9px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1170	margin-bottom	2px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1185	margin-top	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1214	margin	8px 0 0	var(--ds-space-8) 0 0
+styles/02-layout-and-workspace.css	1222	margin-bottom	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1228	padding	10px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1250	margin-bottom	20px	var(--ds-space-16)
+styles/02-layout-and-workspace.css	1259	margin	10px 0 8px	var(--ds-space-8) 0 var(--ds-space-8)
+styles/02-layout-and-workspace.css	1292	margin-top	5px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1307	padding	27px	var(--ds-space-24)
+styles/02-layout-and-workspace.css	1328	margin-bottom	17px	var(--ds-space-16)
+styles/02-layout-and-workspace.css	1346	margin	8px 0	var(--ds-space-8) 0
+styles/02-layout-and-workspace.css	1351	margin	0 0 18px	0 0 var(--ds-space-16)
+styles/02-layout-and-workspace.css	1358	margin-bottom	16px	var(--ds-space-16)
+styles/02-layout-and-workspace.css	1359	padding	11px 13px	var(--ds-space-12) var(--ds-space-12)
+styles/02-layout-and-workspace.css	1373	margin	0 0 16px	0 0 var(--ds-space-16)
+styles/02-layout-and-workspace.css	1374	padding	12px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	1380	padding	0 5px	0 var(--ds-space-4)
+styles/02-layout-and-workspace.css	1389	gap	5px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1393	margin-top	9px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1404	padding	0 9px	0 var(--ds-space-8)
+styles/02-layout-and-workspace.css	1421	gap	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1427	gap	6px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1433	padding	6px 4px	var(--ds-space-4) var(--ds-space-4)
+styles/02-layout-and-workspace.css	1438	gap	2px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1468	padding	18px 12px	var(--ds-space-16) var(--ds-space-12)
+styles/02-layout-and-workspace.css	1469	gap	4px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1475	padding	0 10px 14px	0 var(--ds-space-8) var(--ds-space-12)
+styles/02-layout-and-workspace.css	1485	gap	4px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1488	padding	10px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/02-layout-and-workspace.css	1489	gap	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1504	padding	12px 12px 0	var(--ds-space-12) var(--ds-space-12) 0
+styles/02-layout-and-workspace.css	1506	gap	4px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1514	margin-top	10px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1515	padding	0 10px	0 var(--ds-space-8)
+styles/02-layout-and-workspace.css	1523	margin	8px 12px 0	var(--ds-space-8) var(--ds-space-12) 0
+styles/02-layout-and-workspace.css	1537	gap	12px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	1539	gap	12px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	1541	padding	4px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/02-layout-and-workspace.css	1551	gap	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1553	padding	4px 12px	var(--ds-space-4) var(--ds-space-12)
+styles/02-layout-and-workspace.css	1583	margin-top	12px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	1584	padding	10px 16px	var(--ds-space-8) var(--ds-space-16)
+styles/02-layout-and-workspace.css	1587	gap	12px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	1612	gap	16px	var(--ds-space-16)
+styles/02-layout-and-workspace.css	1614	margin-top	16px	var(--ds-space-16)
+styles/02-layout-and-workspace.css	1618	padding	16px	var(--ds-space-16)
+styles/02-layout-and-workspace.css	1623	gap	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1623	margin-bottom	12px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	1624	gap	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1625	gap	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1628	padding	0 8px	0 var(--ds-space-8)
+styles/02-layout-and-workspace.css	1640	padding	0 12px	0 var(--ds-space-12)
+styles/02-layout-and-workspace.css	1650	padding	2px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/02-layout-and-workspace.css	1667	padding	4px 10px	var(--ds-space-4) var(--ds-space-8)
+styles/02-layout-and-workspace.css	1698	padding	9px 8px	var(--ds-space-8) var(--ds-space-8)
+styles/02-layout-and-workspace.css	1710	padding	9px 6px	var(--ds-space-8) var(--ds-space-4)
+styles/02-layout-and-workspace.css	1714	padding-left	16px	var(--ds-space-16)
+styles/02-layout-and-workspace.css	1724	gap	6px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1733	padding	2px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/02-layout-and-workspace.css	1745	padding	2px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/02-layout-and-workspace.css	1765	gap	12px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	1786	margin	12px 0 0	var(--ds-space-12) 0 0
+styles/02-layout-and-workspace.css	1787	margin-top	6px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1791	padding	14px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	1798	margin	12px 0	var(--ds-space-12) 0
+styles/02-layout-and-workspace.css	1799	gap	6px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1815	margin-left	-11px	calc(0px - var(--ds-space-12))
+styles/02-layout-and-workspace.css	1821	gap	2px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1830	gap	10px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/02-layout-and-workspace.css	1831	margin-top	4px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1836	margin-top	2px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1837	gap	12px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	1837	margin-top	16px	var(--ds-space-16)
+styles/02-layout-and-workspace.css	1844	padding	10px 16px	var(--ds-space-8) var(--ds-space-16)
+styles/02-layout-and-workspace.css	1852	margin-top	16px	var(--ds-space-16)
+styles/02-layout-and-workspace.css	1853	padding-top	16px	var(--ds-space-16)
+styles/02-layout-and-workspace.css	1873	gap	14px	var(--ds-space-12)
+styles/02-layout-and-workspace.css	1874	padding	12px 20px	var(--ds-space-12) var(--ds-space-16)
+styles/02-layout-and-workspace.css	1881	gap	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1883	padding	3px 10px	var(--ds-space-4) var(--ds-space-8)
+styles/02-layout-and-workspace.css	1892	gap	6px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1908	padding	8px 16px	var(--ds-space-8) var(--ds-space-16)
+styles/02-layout-and-workspace.css	1918	gap	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1947	gap	8px	var(--ds-space-8)
+styles/02-layout-and-workspace.css	1952	padding	4px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1961	gap	6px	var(--ds-space-4)
+styles/02-layout-and-workspace.css	1967	padding-right	36px	var(--ds-space-32)
+styles/03-pages-and-responsive.css	5	gap	15px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	9	padding	5px 0 10px	var(--ds-space-4) 0 var(--ds-space-8)
+styles/03-pages-and-responsive.css	14	padding	14px 15px	var(--ds-space-12) var(--ds-space-16)
+styles/03-pages-and-responsive.css	18	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	41	margin-top	4px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	67	padding	19px 21px	var(--ds-space-16) var(--ds-space-24)
+styles/03-pages-and-responsive.css	76	padding	4px 7px	var(--ds-space-4) var(--ds-space-8)
+styles/03-pages-and-responsive.css	79	gap	5px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	88	margin	12px 0 4px	var(--ds-space-12) 0 var(--ds-space-4)
+styles/03-pages-and-responsive.css	104	margin	18px 20px	var(--ds-space-16) var(--ds-space-16)
+styles/03-pages-and-responsive.css	105	padding	14px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	107	gap	11px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	133	margin-top	5px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	138	margin	5px 0 0	var(--ds-space-4) 0 0
+styles/03-pages-and-responsive.css	143	padding	0 20px 18px	0 var(--ds-space-16) var(--ds-space-16)
+styles/03-pages-and-responsive.css	146	gap	18px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	151	margin	0 0 10px	0 0 var(--ds-space-8)
+styles/03-pages-and-responsive.css	163	padding	8px 0	var(--ds-space-8) 0
+styles/03-pages-and-responsive.css	184	margin-top	5px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	193	margin-left	3px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	199	padding	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	227	margin	0 20px	0 var(--ds-space-16)
+styles/03-pages-and-responsive.css	228	padding	13px 0	var(--ds-space-12) 0
+styles/03-pages-and-responsive.css	231	gap	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	250	margin-top	3px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	256	padding	5px 7px	var(--ds-space-4) var(--ds-space-8)
+styles/03-pages-and-responsive.css	259	gap	5px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	268	padding	16px 20px 20px	var(--ds-space-16) var(--ds-space-16) var(--ds-space-16)
+styles/03-pages-and-responsive.css	272	gap	18px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	278	gap	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	284	gap	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	291	margin	5px 0 0	var(--ds-space-4) 0 0
+styles/03-pages-and-responsive.css	296	gap	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	300	padding	7px 9px	var(--ds-space-8) var(--ds-space-8)
+styles/03-pages-and-responsive.css	303	gap	5px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	334	margin	-8px 0 17px	calc(0px - var(--ds-space-8)) 0 var(--ds-space-16)
+styles/03-pages-and-responsive.css	335	padding	12px 15px	var(--ds-space-12) var(--ds-space-16)
+styles/03-pages-and-responsive.css	338	gap	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	346	margin-bottom	14px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	347	padding	14px 16px	var(--ds-space-12) var(--ds-space-16)
+styles/03-pages-and-responsive.css	350	gap	14px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	359	gap	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	377	margin-top	4px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	385	gap	7px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	393	padding	0 30px 0 10px	0 var(--ds-space-32) 0 var(--ds-space-8)
+styles/03-pages-and-responsive.css	411	margin-top	2px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	416	padding	5px 7px	var(--ds-space-4) var(--ds-space-8)
+styles/03-pages-and-responsive.css	427	gap	14px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	433	gap	4px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	434	padding	3px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	442	padding	0 10px	0 var(--ds-space-8)
+styles/03-pages-and-responsive.css	452	margin-bottom	14px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	462	gap	4px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	470	padding	0 10px	0 var(--ds-space-8)
+styles/03-pages-and-responsive.css	485	padding	0 8px	0 var(--ds-space-8)
+styles/03-pages-and-responsive.css	506	padding	20px 22px 12px	var(--ds-space-16) var(--ds-space-24) var(--ds-space-12)
+styles/03-pages-and-responsive.css	510	gap	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	536	margin-top	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	565	padding	0 22px 14px	0 var(--ds-space-24) var(--ds-space-12)
+styles/03-pages-and-responsive.css	567	gap	15px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	575	gap	5px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	591	padding	17px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	595	gap	24px	var(--ds-space-24)
+styles/03-pages-and-responsive.css	629	padding	6px 0	var(--ds-space-4) 0
+styles/03-pages-and-responsive.css	633	gap	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	657	margin	0 17px 15px	0 var(--ds-space-16) var(--ds-space-16)
+styles/03-pages-and-responsive.css	658	padding-top	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	661	gap	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	668	padding	3px 18px 10px	var(--ds-space-4) var(--ds-space-16) var(--ds-space-8)
+styles/03-pages-and-responsive.css	672	padding	10px 0	var(--ds-space-8) 0
+styles/03-pages-and-responsive.css	675	gap	9px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	693	margin-top	3px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	701	gap	5px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	723	padding	2px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	745	padding	5px 7px	var(--ds-space-4) var(--ds-space-8)
+styles/03-pages-and-responsive.css	755	padding	16px 18px 9px	var(--ds-space-16) var(--ds-space-16) var(--ds-space-8)
+styles/03-pages-and-responsive.css	761	margin	8px 18px	var(--ds-space-8) var(--ds-space-16)
+styles/03-pages-and-responsive.css	762	padding	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	765	gap	9px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	796	margin-top	3px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	802	padding	8px 18px 17px	var(--ds-space-8) var(--ds-space-16) var(--ds-space-16)
+styles/03-pages-and-responsive.css	805	gap	7px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	809	margin-bottom	14px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	822	padding	13px 14px	var(--ds-space-12) var(--ds-space-12)
+styles/03-pages-and-responsive.css	825	gap	9px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	835	padding	10px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/03-pages-and-responsive.css	870	margin-top	3px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	884	padding	23px 24px	var(--ds-space-24) var(--ds-space-24)
+styles/03-pages-and-responsive.css	898	padding	13px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	921	margin-top	9px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	925	margin-top	3px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	958	gap	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	959	padding	20px 24px 24px	var(--ds-space-16) var(--ds-space-24) var(--ds-space-24)
+styles/03-pages-and-responsive.css	981	margin-top	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	994	gap	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	997	padding	14px 24px	var(--ds-space-12) var(--ds-space-24)
+styles/03-pages-and-responsive.css	1043	padding	8px 24px 24px	var(--ds-space-8) var(--ds-space-24) var(--ds-space-24)
+styles/03-pages-and-responsive.css	1049	padding	10px 18px 5px	var(--ds-space-8) var(--ds-space-16) var(--ds-space-4)
+styles/03-pages-and-responsive.css	1053	margin-bottom	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	1076	padding	4px 17px 10px	var(--ds-space-4) var(--ds-space-16) var(--ds-space-8)
+styles/03-pages-and-responsive.css	1080	padding	10px 0	var(--ds-space-8) 0
+styles/03-pages-and-responsive.css	1083	gap	9px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	1118	margin-top	3px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	1123	padding	5px 7px	var(--ds-space-4) var(--ds-space-8)
+styles/03-pages-and-responsive.css	1132	padding	17px 18px 11px	var(--ds-space-16) var(--ds-space-16) var(--ds-space-12)
+styles/03-pages-and-responsive.css	1135	gap	11px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	1148	margin-top	4px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	1154	margin	0 18px 12px	0 var(--ds-space-16) var(--ds-space-12)
+styles/03-pages-and-responsive.css	1155	padding	9px 0	var(--ds-space-8) 0
+styles/03-pages-and-responsive.css	1172	margin-left	3px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	1177	margin	0 18px	0 var(--ds-space-16)
+styles/03-pages-and-responsive.css	1180	margin	10px 18px 15px	var(--ds-space-8) var(--ds-space-16) var(--ds-space-16)
+styles/03-pages-and-responsive.css	1183	gap	5px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	1193	padding	3px 18px 10px	var(--ds-space-4) var(--ds-space-16) var(--ds-space-8)
+styles/03-pages-and-responsive.css	1200	gap	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	1213	padding	4px 6px	var(--ds-space-4) var(--ds-space-4)
+styles/03-pages-and-responsive.css	1228	padding	11px 15px	var(--ds-space-12) var(--ds-space-16)
+styles/03-pages-and-responsive.css	1235	gap	9px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	1317	padding	0 18px	0 var(--ds-space-16)
+styles/03-pages-and-responsive.css	1334	margin-inline	-22px	calc(0px - var(--ds-space-24))
+styles/03-pages-and-responsive.css	1354	padding	0 34px 0 12px	0 var(--ds-space-32) 0 var(--ds-space-12)
+styles/03-pages-and-responsive.css	1376	padding	13px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	1383	gap	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	1424	margin	-24px -14px -35px	calc(0px - var(--ds-space-24)) calc(0px - var(--ds-space-12)) calc(0px - var(--ds-space-32))
+styles/03-pages-and-responsive.css	1427	padding	9px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/03-pages-and-responsive.css	1464	margin-bottom	26px	var(--ds-space-24)
+styles/03-pages-and-responsive.css	1483	padding-inline	15px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	1498	margin-bottom	18px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	1499	padding	20px 22px	var(--ds-space-16) var(--ds-space-24)
+styles/03-pages-and-responsive.css	1502	gap	16px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	1534	margin	5px 0 4px	var(--ds-space-4) 0 var(--ds-space-4)
+styles/03-pages-and-responsive.css	1573	padding	4px 14px	var(--ds-space-4) var(--ds-space-12)
+styles/03-pages-and-responsive.css	1580	margin-bottom	2px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	1595	padding	0 24px	0 var(--ds-space-24)
+styles/03-pages-and-responsive.css	1599	gap	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	1611	gap	7px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	1651	margin	6px 0 0	var(--ds-space-4) 0 0
+styles/03-pages-and-responsive.css	1662	padding	4px 10px	var(--ds-space-4) var(--ds-space-8)
+styles/03-pages-and-responsive.css	1698	padding	14px 16px	var(--ds-space-12) var(--ds-space-16)
+styles/03-pages-and-responsive.css	1707	margin-bottom	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	1712	margin	0 0 10px	0 0 var(--ds-space-8)
+styles/03-pages-and-responsive.css	1719	margin	0 0 12px	0 0 var(--ds-space-12)
+styles/03-pages-and-responsive.css	1720	padding-left	18px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	1727	padding-block	14px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	1741	margin-top	7px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	1759	margin-top	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	1769	margin	-8px 0 17px	calc(0px - var(--ds-space-8)) 0 var(--ds-space-16)
+styles/03-pages-and-responsive.css	1770	padding	11px 15px	var(--ds-space-12) var(--ds-space-16)
+styles/03-pages-and-responsive.css	1773	gap	9px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	1782	padding	5px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/03-pages-and-responsive.css	1785	gap	5px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	1800	margin	-9px 0 17px	calc(0px - var(--ds-space-8)) 0 var(--ds-space-16)
+styles/03-pages-and-responsive.css	1801	padding	11px 14px	var(--ds-space-12) var(--ds-space-12)
+styles/03-pages-and-responsive.css	1804	gap	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	1812	margin	0 0 16px	0 0 var(--ds-space-16)
+styles/03-pages-and-responsive.css	1813	padding	14px 16px	var(--ds-space-12) var(--ds-space-16)
+styles/03-pages-and-responsive.css	1816	gap	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	1833	margin-top	4px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	1839	margin-top	4px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	1845	padding	7px 9px	var(--ds-space-8) var(--ds-space-8)
+styles/03-pages-and-responsive.css	1848	gap	5px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	1896	margin-top	2px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	1902	padding	6px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/03-pages-and-responsive.css	1905	gap	5px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	1918	padding	14px 16px	var(--ds-space-12) var(--ds-space-16)
+styles/03-pages-and-responsive.css	1921	gap	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	1941	gap	5px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	1946	margin-top	5px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	1984	padding	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	1987	gap	4px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	2041	padding	12px 16px	var(--ds-space-12) var(--ds-space-16)
+styles/03-pages-and-responsive.css	2162	margin	10px 18px 0	var(--ds-space-8) var(--ds-space-16) 0
+styles/03-pages-and-responsive.css	2163	padding	10px 14px	var(--ds-space-8) var(--ds-space-12)
+styles/03-pages-and-responsive.css	2166	gap	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2176	margin-bottom	14px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2189	padding	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	2191	gap	4px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	2200	padding	0 10px	0 var(--ds-space-8)
+styles/03-pages-and-responsive.css	2203	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2217	margin	0 0 12px	0 0 var(--ds-space-12)
+styles/03-pages-and-responsive.css	2224	margin-top	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2244	padding	28px	var(--ds-space-24)
+styles/03-pages-and-responsive.css	2251	margin	8px 0	var(--ds-space-8) 0
+styles/03-pages-and-responsive.css	2256	margin-top	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2280	padding	12px 14px	var(--ds-space-12) var(--ds-space-12)
+styles/03-pages-and-responsive.css	2297	gap	2px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	2335	gap	4px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	2336	padding	8px 10px	var(--ds-space-8) var(--ds-space-8)
+styles/03-pages-and-responsive.css	2347	gap	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	2349	padding	6px 10px	var(--ds-space-4) var(--ds-space-8)
+styles/03-pages-and-responsive.css	2364	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2378	margin-bottom	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2381	gap	8px 10px	var(--ds-space-8) var(--ds-space-8)
+styles/03-pages-and-responsive.css	2414	margin-bottom	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2415	padding	10px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/03-pages-and-responsive.css	2417	gap	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2425	margin	6px 0 0	var(--ds-space-4) 0 0
+styles/03-pages-and-responsive.css	2426	padding-left	16px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	2431	padding	0 12px	0 var(--ds-space-12)
+styles/03-pages-and-responsive.css	2437	padding	8px 0	var(--ds-space-8) 0
+styles/03-pages-and-responsive.css	2440	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2451	padding	2px 7px	var(--ds-space-4) var(--ds-space-8)
+styles/03-pages-and-responsive.css	2471	padding	0 0 12px	0 0 var(--ds-space-12)
+styles/03-pages-and-responsive.css	2480	padding-left	18px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	2488	margin-top	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2494	margin	0 0 14px	0 0 var(--ds-space-12)
+styles/03-pages-and-responsive.css	2495	padding	12px 14px	var(--ds-space-12) var(--ds-space-12)
+styles/03-pages-and-responsive.css	2505	margin-top	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2514	margin-top	16px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	2515	padding-top	14px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2525	padding	22px	var(--ds-space-24)
+styles/03-pages-and-responsive.css	2529	padding	16px 18px	var(--ds-space-16) var(--ds-space-16)
+styles/03-pages-and-responsive.css	2536	gap	14px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2537	margin-bottom	18px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	2541	gap	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2542	margin-bottom	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2543	padding-bottom	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2552	margin	3px 0 0	var(--ds-space-4) 0 0
+styles/03-pages-and-responsive.css	2566	gap	14px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2567	margin	0 0 18px	0 0 var(--ds-space-16)
+styles/03-pages-and-responsive.css	2571	gap	8px 16px	var(--ds-space-8) var(--ds-space-16)
+styles/03-pages-and-responsive.css	2572	margin	0 0 12px	0 0 var(--ds-space-12)
+styles/03-pages-and-responsive.css	2579	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2580	padding	6px 0	var(--ds-space-4) 0
+styles/03-pages-and-responsive.css	2594	margin	4px 0 0	var(--ds-space-4) 0 0
+styles/03-pages-and-responsive.css	2605	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2606	margin-bottom	14px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2612	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2620	gap	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2647	gap	20px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	2653	gap	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	2655	margin-bottom	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2659	margin-bottom	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2682	padding	10px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/03-pages-and-responsive.css	2689	margin	0 0 12px	0 0 var(--ds-space-12)
+styles/03-pages-and-responsive.css	2695	margin-bottom	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2704	margin-top	1px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	2714	gap	16px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	2720	gap	16px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	2722	padding	12px 0	var(--ds-space-12) 0
+styles/03-pages-and-responsive.css	2728	gap	4px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	2751	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2766	gap	2px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	2786	padding	2px 6px	var(--ds-space-4) var(--ds-space-4)
+styles/03-pages-and-responsive.css	2792	margin-top	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2797	margin	12px 0 0	var(--ds-space-12) 0 0
+styles/03-pages-and-responsive.css	2800	gap	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	2811	padding	12px 16px 16px	var(--ds-space-12) var(--ds-space-16) var(--ds-space-16)
+styles/03-pages-and-responsive.css	2816	background	#0E0F11	var(--ds-canvas)
+styles/03-pages-and-responsive.css	2817	gap	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	2818	color	#F5C451	var(--ds-status-warning)
+styles/03-pages-and-responsive.css	2822	gap	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2823	margin-top	16px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	2824	padding-top	16px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	2833	padding	10px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/03-pages-and-responsive.css	2846	margin-bottom	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2852	padding	0 0 0 40px	0 0 0 var(--ds-space-32)
+styles/03-pages-and-responsive.css	2854	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2863	margin	0 0 12px	0 0 var(--ds-space-12)
+styles/03-pages-and-responsive.css	2864	padding	10px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/03-pages-and-responsive.css	2877	gap	16px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	2887	padding	16px 22px 20px	var(--ds-space-16) var(--ds-space-24) var(--ds-space-16)
+styles/03-pages-and-responsive.css	2897	padding	10px 32px 10px 12px	var(--ds-space-8) var(--ds-space-32) var(--ds-space-8) var(--ds-space-12)
+styles/03-pages-and-responsive.css	2907	gap	16px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	2918	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2922	margin-top	4px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	2942	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2948	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2963	gap	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2977	padding	4px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/03-pages-and-responsive.css	2989	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	2990	margin-bottom	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	2997	padding	6px 10px	var(--ds-space-4) var(--ds-space-8)
+styles/03-pages-and-responsive.css	3016	column-gap	16px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	3017	row-gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	3018	padding	20px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	3034	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	3078	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	3091	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	3096	padding	2px 7px	var(--ds-space-4) var(--ds-space-8)
+styles/03-pages-and-responsive.css	3118	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	3140	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	3142	margin-top	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	3147	margin	0 0 12px	0 0 var(--ds-space-12)
+styles/03-pages-and-responsive.css	3148	padding	10px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/03-pages-and-responsive.css	3166	margin	8px 0	var(--ds-space-8) 0
+styles/03-pages-and-responsive.css	3180	padding	10px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/03-pages-and-responsive.css	3190	margin	8px 0	var(--ds-space-8) 0
+styles/03-pages-and-responsive.css	3211	padding	20px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	3218	padding	20px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	3222	margin	0 0 8px	0 0 var(--ds-space-8)
+styles/03-pages-and-responsive.css	3230	margin	0 0 14px	0 0 var(--ds-space-12)
+styles/03-pages-and-responsive.css	3238	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	3239	margin-top	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	3252	gap	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	3258	gap	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	3669	margin	-1px	calc(0px - var(--ds-space-4))
+styles/03-pages-and-responsive.css	3686	gap	4px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	3688	padding	2px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/03-pages-and-responsive.css	3727	padding	3px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	3728	gap	2px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	3736	padding	0 14px	0 var(--ds-space-12)
+styles/03-pages-and-responsive.css	3739	gap	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	3757	margin-bottom	16px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	3763	margin	0 0 8px	0 0 var(--ds-space-8)
+styles/03-pages-and-responsive.css	3773	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	3780	gap	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	3793	gap	16px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	3798	margin-bottom	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	3802	gap	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	3811	gap	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	3816	padding	0 12px	0 var(--ds-space-12)
+styles/03-pages-and-responsive.css	3819	gap	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	3845	gap	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	3859	margin-top	20px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	3878	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	3884	gap	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	3893	margin	2px 0 0	var(--ds-space-4) 0 0
+styles/03-pages-and-responsive.css	3902	gap	10px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	3913	padding-left	18px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	3921	gap	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	3922	padding	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	3939	padding	32px 16px	var(--ds-space-32) var(--ds-space-16)
+styles/03-pages-and-responsive.css	3943	gap	12px	var(--ds-space-12)
+styles/03-pages-and-responsive.css	3967	padding-left	18px	var(--ds-space-16)
+styles/03-pages-and-responsive.css	4058	margin-top	4px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	4067	padding	12px 14px	var(--ds-space-12) var(--ds-space-12)
+styles/03-pages-and-responsive.css	4074	margin-top	4px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	4105	padding	8px	var(--ds-space-8)
+styles/03-pages-and-responsive.css	4109	padding	6px 0	var(--ds-space-4) 0
+styles/03-pages-and-responsive.css	4113	margin-bottom	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	4124	gap	6px	var(--ds-space-4)
+styles/03-pages-and-responsive.css	4125	padding	9px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	51	gap	12px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	51	margin-bottom	18px	var(--ds-space-16)
+styles/04-theme-dark-glass.css	56	padding	14px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	72	row-gap	10px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	79	padding	20px	var(--ds-space-16)
+styles/04-theme-dark-glass.css	92	padding-inline	14px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	92	gap	10px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	98	padding	14px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	101	padding	12px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	102	margin-inline	-2px	calc(0px - var(--ds-space-4))
+styles/04-theme-dark-glass.css	116	margin-top	6px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	117	margin-top	4px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	118	gap	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	122	gap	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	133	margin-left	4px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	139	gap	12px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	140	margin-top	4px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	141	padding-top	12px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	148	gap	6px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	159	padding	4px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/04-theme-dark-glass.css	175	gap	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	179	gap	6px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	187	padding	4px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/04-theme-dark-glass.css	204	padding	2px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/04-theme-dark-glass.css	216	margin	14px 0 4px	var(--ds-space-12) 0 var(--ds-space-4)
+styles/04-theme-dark-glass.css	248	gap	12px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	284	gap	8px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/04-theme-dark-glass.css	288	padding	3px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/04-theme-dark-glass.css	311	padding	4px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/04-theme-dark-glass.css	348	gap	16px	var(--ds-space-16)
+styles/04-theme-dark-glass.css	349	padding	20px 24px	var(--ds-space-16) var(--ds-space-24)
+styles/04-theme-dark-glass.css	357	padding	16px	var(--ds-space-16)
+styles/04-theme-dark-glass.css	443	padding	10px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	446	margin	10px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	451	padding-block	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	467	padding	6px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/04-theme-dark-glass.css	478	margin	10px 0 0	var(--ds-space-8) 0 0
+styles/04-theme-dark-glass.css	478	gap	6px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	479	gap	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	482	margin	8px 0 0	var(--ds-space-8) 0 0
+styles/04-theme-dark-glass.css	484	gap	12px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	484	padding	20px	var(--ds-space-16)
+styles/04-theme-dark-glass.css	486	margin	8px 0 0	var(--ds-space-8) 0 0
+styles/04-theme-dark-glass.css	488	gap	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	489	gap	12px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	490	gap	2px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	540	padding-top	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	576	gap	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	577	padding	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	700	margin-top	4px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	771	padding	0 12px	0 var(--ds-space-12)
+styles/04-theme-dark-glass.css	796	margin-bottom	16px	var(--ds-space-16)
+styles/04-theme-dark-glass.css	801	padding-inline	13px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	837	gap	6px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	839	padding	8px 16px	var(--ds-space-8) var(--ds-space-16)
+styles/04-theme-dark-glass.css	845	padding	6px 10px	var(--ds-space-4) var(--ds-space-8)
+styles/04-theme-dark-glass.css	868	padding	16px	var(--ds-space-16)
+styles/04-theme-dark-glass.css	874	gap	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	875	padding	12px 16px	var(--ds-space-12) var(--ds-space-16)
+styles/04-theme-dark-glass.css	887	gap	6px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	888	padding	8px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/04-theme-dark-glass.css	894	padding	6px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/04-theme-dark-glass.css	919	padding	14px 24px	var(--ds-space-12) var(--ds-space-24)
+styles/04-theme-dark-glass.css	931	padding	16px 18px	var(--ds-space-16) var(--ds-space-16)
+styles/04-theme-dark-glass.css	941	padding	16px 18px	var(--ds-space-16) var(--ds-space-16)
+styles/04-theme-dark-glass.css	946	padding	16px 18px	var(--ds-space-16) var(--ds-space-16)
+styles/04-theme-dark-glass.css	948	gap	20px	var(--ds-space-16)
+styles/04-theme-dark-glass.css	958	padding	12px 18px 16px	var(--ds-space-12) var(--ds-space-16) var(--ds-space-16)
+styles/04-theme-dark-glass.css	962	padding	6px 18px 14px	var(--ds-space-4) var(--ds-space-16) var(--ds-space-12)
+styles/04-theme-dark-glass.css	966	padding	16px 18px 8px	var(--ds-space-16) var(--ds-space-16) var(--ds-space-8)
+styles/04-theme-dark-glass.css	970	margin	8px 18px	var(--ds-space-8) var(--ds-space-16)
+styles/04-theme-dark-glass.css	971	padding	12px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	975	padding	10px 18px 16px	var(--ds-space-8) var(--ds-space-16) var(--ds-space-16)
+styles/04-theme-dark-glass.css	980	padding	16px 18px	var(--ds-space-16) var(--ds-space-16)
+styles/04-theme-dark-glass.css	984	margin-top	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	997	padding	20px 14px	var(--ds-space-16) var(--ds-space-12)
+styles/04-theme-dark-glass.css	1003	padding	4px 10px 18px	var(--ds-space-4) var(--ds-space-8) var(--ds-space-16)
+styles/04-theme-dark-glass.css	1015	gap	6px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	1019	padding	10px 12px	var(--ds-space-8) var(--ds-space-12)
+styles/04-theme-dark-glass.css	1041	padding-top	16px	var(--ds-space-16)
+styles/04-theme-dark-glass.css	1578	padding	10px 18px	var(--ds-space-8) var(--ds-space-16)
+styles/04-theme-dark-glass.css	1582	gap	14px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	1591	gap	10px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	1596	margin	0 0 0 6px	0 0 0 var(--ds-space-4)
+styles/04-theme-dark-glass.css	1605	gap	4px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	1620	padding	0 12px	0 var(--ds-space-12)
+styles/04-theme-dark-glass.css	1624	padding	4px 10px	var(--ds-space-4) var(--ds-space-8)
+styles/04-theme-dark-glass.css	1644	padding	16px 14px	var(--ds-space-16) var(--ds-space-12)
+styles/04-theme-dark-glass.css	1648	gap	18px	var(--ds-space-16)
+styles/04-theme-dark-glass.css	1654	gap	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	1661	padding	0 4px	0 var(--ds-space-4)
+styles/04-theme-dark-glass.css	1669	gap	2px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	1696	gap	2px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	1704	padding	4px 0	var(--ds-space-4) 0
+styles/04-theme-dark-glass.css	1752	padding-top	14px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	1754	gap	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	1769	gap	9px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	1789	background	#61b8be	var(--ds-mask-contour)
+styles/04-theme-dark-glass.css	1793	background	#7cc4f2	var(--ds-action-bg)
+styles/04-theme-dark-glass.css	1797	background	#f5c451	var(--ds-status-warning)
+styles/04-theme-dark-glass.css	1802	padding	12px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	1807	gap	4px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	1848	padding-bottom	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	1855	padding	10px 6px	var(--ds-space-8) var(--ds-space-4)
+styles/04-theme-dark-glass.css	1862	gap	4px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	1910	padding-right	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	1929	background	rgba(97, 184, 190, 0.03)	color-mix(in srgb, var(--ds-mask-contour) 3%, transparent)
+styles/04-theme-dark-glass.css	1942	background	#e25555	var(--ds-status-critical)
+styles/04-theme-dark-glass.css	1955	background	#e25555	var(--ds-status-critical)
+styles/04-theme-dark-glass.css	1963	padding	6px 8px	var(--ds-space-4) var(--ds-space-8)
+styles/04-theme-dark-glass.css	1965	border	1px solid rgba(97, 184, 190, 0.45)	1px solid color-mix(in srgb, var(--ds-mask-contour) 45%, transparent)
+styles/04-theme-dark-glass.css	1966	border-left	3px solid #61b8be	3px solid var(--ds-mask-contour)
+styles/04-theme-dark-glass.css	1967	background	rgba(97, 184, 190, 0.16)	color-mix(in srgb, var(--ds-mask-contour) 16%, transparent)
+styles/04-theme-dark-glass.css	1972	gap	2px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	1977	border-color	rgba(124, 196, 242, 0.45)	color-mix(in srgb, var(--ds-action-bg) 45%, transparent)
+styles/04-theme-dark-glass.css	1978	border-left-color	#7cc4f2	var(--ds-action-bg)
+styles/04-theme-dark-glass.css	1979	background	rgba(124, 196, 242, 0.16)	color-mix(in srgb, var(--ds-action-bg) 16%, transparent)
+styles/04-theme-dark-glass.css	1983	border-color	rgba(245, 196, 81, 0.45)	color-mix(in srgb, var(--ds-status-warning) 45%, transparent)
+styles/04-theme-dark-glass.css	1984	border-left-color	#f5c451	var(--ds-status-warning)
+styles/04-theme-dark-glass.css	1985	background	rgba(245, 196, 81, 0.14)	color-mix(in srgb, var(--ds-status-warning) 14%, transparent)
+styles/04-theme-dark-glass.css	2025	padding	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	2045	padding	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	2050	gap	6px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	2083	gap	4px	var(--ds-space-4)
+styles/04-theme-dark-glass.css	2088	padding	4px 6px	var(--ds-space-4) var(--ds-space-4)
+styles/04-theme-dark-glass.css	2091	border-left	3px solid #61b8be	3px solid var(--ds-mask-contour)
+styles/04-theme-dark-glass.css	2092	background	rgba(97, 184, 190, 0.16)	color-mix(in srgb, var(--ds-mask-contour) 16%, transparent)
+styles/04-theme-dark-glass.css	2103	border-left-color	#7cc4f2	var(--ds-action-bg)
+styles/04-theme-dark-glass.css	2104	background	rgba(124, 196, 242, 0.16)	color-mix(in srgb, var(--ds-action-bg) 16%, transparent)
+styles/04-theme-dark-glass.css	2108	border-left-color	#f5c451	var(--ds-status-warning)
+styles/04-theme-dark-glass.css	2109	background	rgba(245, 196, 81, 0.14)	color-mix(in srgb, var(--ds-status-warning) 14%, transparent)
+styles/04-theme-dark-glass.css	2113	padding	18px 16px	var(--ds-space-16) var(--ds-space-16)
+styles/04-theme-dark-glass.css	2118	gap	14px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	2125	gap	8px	var(--ds-space-8)
+styles/04-theme-dark-glass.css	2142	margin	-8px 0 0	calc(0px - var(--ds-space-8)) 0 0
+styles/04-theme-dark-glass.css	2149	padding-top	12px	var(--ds-space-12)
+styles/04-theme-dark-glass.css	2151	gap	8px	var(--ds-space-8)
+styles/workspace-layout.css	235	gap	2px	var(--ds-space-4)
+features/admin/admin.css	52	padding	8px 12px	var(--ds-space-8) var(--ds-space-12)
+features/admin/admin.css	57	gap	8px	var(--ds-space-8)
+features/admin/admin.css	87	color	#a9c5ad	var(--ds-status-success)
+features/admin/admin.css	108	padding	16px 30px	var(--ds-space-16) var(--ds-space-32)
+features/admin/admin.css	122	gap	12px	var(--ds-space-12)
+features/admin/admin.css	128	gap	8px	var(--ds-space-8)
+features/admin/admin.css	131	margin-top	2px	var(--ds-space-4)
+features/admin/admin.css	134	gap	8px	var(--ds-space-8)
+features/admin/admin.css	143	gap	20px	var(--ds-space-16)
+features/admin/admin.css	155	padding-inline	24px	var(--ds-space-24)
+features/admin/admin.css	156	gap	16px	var(--ds-space-16)
+features/admin/admin.css	175	padding	15px	var(--ds-space-16)
+features/admin/admin.css	178	margin-bottom	8px	var(--ds-space-8)
+features/admin/admin.css	181	margin-top	10px	var(--ds-space-8)
+features/admin/admin.css	186	gap	16px	var(--ds-space-16)
+features/admin/admin.css	189	gap	16px	var(--ds-space-16)
+features/admin/admin.css	199	padding	10px 0	var(--ds-space-8) 0
+features/admin/admin.css	220	padding-bottom	3px	var(--ds-space-4)
+features/admin/admin.css	226	background	#33363c	var(--ds-surface-raised)
+features/admin/admin.css	237	margin-top	16px	var(--ds-space-16)
+features/admin/admin.css	244	border-color	#845e5a	var(--ds-status-critical)
+features/admin/admin.css	254	gap	16px	var(--ds-space-16)
+features/admin/admin.css	257	padding	16px	var(--ds-space-16)
+features/admin/admin.css	267	gap	4px	var(--ds-space-4)
+features/admin/admin.css	310	padding	9px 12px 9px 0	var(--ds-space-8) var(--ds-space-12) var(--ds-space-8) 0
+features/admin/admin.css	324	padding	5px 10px	var(--ds-space-4) var(--ds-space-8)
+features/admin/admin.css	334	background	#202226	var(--ds-surface-raised)
+features/admin/admin.css	340	padding	4px 8px	var(--ds-space-4) var(--ds-space-8)
+features/admin/admin.css	344	background	#33363c	var(--ds-surface-raised)
+features/admin/admin.css	349	background	#243229	var(--ds-status-success-bg)
+features/admin/admin.css	376	padding-left	34px	var(--ds-space-32)
+features/admin/admin.css	393	padding	8px	var(--ds-space-8)
+features/admin/admin.css	414	margin	2px 4px	var(--ds-space-4) var(--ds-space-4)
+features/admin/admin.css	416	padding	5px 8px	var(--ds-space-4) var(--ds-space-8)
+features/admin/admin.css	417	background	#222326	var(--ds-surface-raised)
+features/admin/admin.css	425	background	#332d24	var(--ds-status-warning-bg)
+features/admin/admin.css	426	border-color	#997631	var(--ds-status-warning)
+features/admin/admin.css	429	background	#202b33	var(--ds-selection-fill)
+features/admin/admin.css	442	padding	22px 12px 14px	var(--ds-space-24) var(--ds-space-12) var(--ds-space-12)
+features/admin/admin.css	443	gap	22px	var(--ds-space-24)
+features/admin/admin.css	448	gap	8px	var(--ds-space-8)
+features/admin/admin.css	449	margin-left	8px	var(--ds-space-8)
+features/admin/admin.css	454	gap	4px	var(--ds-space-4)
+features/admin/admin.css	459	gap	13px	var(--ds-space-12)
+features/admin/admin.css	474	background	#202938	var(--ds-selection-fill)
+features/admin/admin.css	475	border	1px solid #487093	1px solid var(--ds-selection-edge)
+features/admin/admin.css	479	padding	16px	var(--ds-space-16)
+features/admin/admin.css	482	margin	6px 0 12px	var(--ds-space-4) 0 var(--ds-space-12)
+features/admin/admin.css	488	padding-inline	20px	var(--ds-space-16)
+features/admin/admin.css	492	padding-top	14px	var(--ds-space-12)
+features/admin/admin.css	494	gap	9px	var(--ds-space-8)
+features/admin/admin.css	498	padding	4px	var(--ds-space-4)
+features/admin/admin.css	506	padding	20px 14px	var(--ds-space-16) var(--ds-space-12)
+features/admin/admin.css	509	gap	8px	var(--ds-space-8)
+features/admin/admin.css	512	padding	10px	var(--ds-space-8)
+features/admin/admin.css	537	padding	10px	var(--ds-space-8)
+features/admin/admin.css	540	gap	8px	var(--ds-space-8)
+features/admin/admin.css	561	padding	16px	var(--ds-space-16)
+features/admin/admin.css	569	gap	6px	var(--ds-space-4)
+features/admin/admin.css	591	padding	22px	var(--ds-space-24)
+features/admin/admin.css	595	background	rgb(0 0 0 / 65%)	color-mix(in srgb, var(--ds-scan) 65%, transparent)
+features/admin/admin.css	600	gap	12px	var(--ds-space-12)
+features/admin/admin.css	606	gap	4px	var(--ds-space-4)
+features/admin/admin.css	612	padding	10px	var(--ds-space-8)
+features/consultation/consultation-desk.css	16	gap	16px	var(--ds-space-16)
+features/consultation/consultation-desk.css	33	gap	12px 16px	var(--ds-space-12) var(--ds-space-16)
+features/consultation/consultation-desk.css	66	gap	8px	var(--ds-space-8)
+features/consultation/consultation-desk.css	216	padding	0 6px	0 var(--ds-space-4)
+features/consultation/consultation-desk.css	514	padding	20px	var(--ds-space-16)
+features/consultation/consultation-desk.css	607	padding-right	40px	var(--ds-space-32)
+features/consultation/consultation-desk.css	754	padding-inline	6px	var(--ds-space-4)
+features/consultation/consultation-desk.css	755	gap	4px	var(--ds-space-4)
+features/consultation/consultation-desk.css	800	padding	12px 8px	var(--ds-space-12) var(--ds-space-8)
+features/consultation/consultation-desk.css	821	gap	4px	var(--ds-space-4)
+features/consultation/consultation-lobby.css	19	gap	16px	var(--ds-space-16)
+features/consultation/consultation-lobby.css	24	padding	16px	var(--ds-space-16)
+features/consultation/consultation-lobby.css	30	margin	0 0 16px	0 0 var(--ds-space-16)
+features/consultation/consultation-lobby.css	37	padding	8px 12px	var(--ds-space-8) var(--ds-space-12)
+features/consultation/consultation-lobby.css	56	margin	8px	var(--ds-space-8)
+features/consultation/consultation-lobby.css	61	gap	4px	var(--ds-space-4)
+features/consultation/consultation-lobby.css	62	padding-bottom	12px	var(--ds-space-12)
+features/consultation/consultation-lobby.css	68	gap	8px	var(--ds-space-8)
+features/consultation/consultation-lobby.css	69	padding	8px	var(--ds-space-8)
+features/consultation/consultation-lobby.css	80	padding-block	24px	var(--ds-space-24)
+features/consultation/consultation-lobby.css	86	gap	8px 16px	var(--ds-space-8) var(--ds-space-16)
+features/consultation/consultation-lobby.css	87	padding-block	20px	var(--ds-space-16)
+features/consultation/consultation-lobby.css	94	gap	4px	var(--ds-space-4)
+features/consultation/consultation-lobby.css	97	gap	4px 12px	var(--ds-space-4) var(--ds-space-12)
+features/consultation/consultation-lobby.css	99	margin	4px 0	var(--ds-space-4) 0
+features/consultation/consultation-lobby.css	100	gap	4px	var(--ds-space-4)
+features/consultation/consultation-lobby.css	111	gap	12px	var(--ds-space-12)
+features/consultation/consultation-lobby.css	115	gap	8px	var(--ds-space-8)
+features/consultation/consultation-lobby.css	118	padding-block	4px	var(--ds-space-4)
+features/consultation/consultation-lobby.css	120	gap	8px	var(--ds-space-8)
+features/consultation/consultation-lobby.css	120	margin	8px 0	var(--ds-space-8) 0
+features/consultation/consultation-lobby.css	121	padding-top	4px	var(--ds-space-4)
+features/consultation/consultation-lobby.css	126	gap	16px	var(--ds-space-16)
+features/consultation/consultation-lobby.css	128	gap	8px	var(--ds-space-8)
+features/consultation/consultation-lobby.css	139	margin-bottom	8px	var(--ds-space-8)
+features/consultation/consultation-lobby.css	140	gap	4px	var(--ds-space-4)
+features/consultation/consultation-lobby.css	141	padding-inline	8px	var(--ds-space-8)
+features/consultation/consultation-lobby.css	142	gap	8px	var(--ds-space-8)
+features/consultation/consultation-lobby.css	153	gap	12px	var(--ds-space-12)
+features/consultation/consultation-lobby.css	154	gap	8px	var(--ds-space-8)
+features/consultation/consultation.css	19	gap	24px	var(--ds-space-24)
+features/consultation/consultation.css	24	padding	24px	var(--ds-space-24)
+features/consultation/consultation.css	32	margin	0 0 14px	0 0 var(--ds-space-12)
+features/consultation/consultation.css	34	margin	6px 0 18px	var(--ds-space-4) 0 var(--ds-space-16)
+features/consultation/consultation.css	43	margin-bottom	14px	var(--ds-space-12)
+features/consultation/consultation.css	59	gap	12px	var(--ds-space-12)
+features/consultation/consultation.css	60	padding	10px 0	var(--ds-space-8) 0
+features/consultation/consultation.css	69	gap	8px	var(--ds-space-8)
+features/consultation/consultation.css	71	gap	7px	var(--ds-space-8)
+features/consultation/consultation.css	79	padding-top	20px	var(--ds-space-16)
+features/consultation/consultation.css	79	margin-top	26px	var(--ds-space-24)
+features/consultation/consultation.css	80	margin	6px 0 14px	var(--ds-space-4) 0 var(--ds-space-12)
+features/consultation/consultation.css	87	gap	8px	var(--ds-space-8)
+features/consultation/consultation.css	94	gap	16px	var(--ds-space-16)
+features/consultation/consultation.css	95	padding	14px	var(--ds-space-12)
+features/consultation/consultation.css	182	margin-top	8px	var(--ds-space-8)
+features/consultation/consultation.css	217	padding	16px	var(--ds-space-16)
+features/consultation/consultation.css	225	gap	12px	var(--ds-space-12)
+features/consultation/consultation.css	235	gap	14px	var(--ds-space-12)
+features/consultation/consultation.css	242	gap	8px	var(--ds-space-8)
+features/consultation/consultation.css	257	gap	8px	var(--ds-space-8)
+features/consultation/consultation.css	262	padding	9px 12px	var(--ds-space-8) var(--ds-space-12)
+features/consultation/consultation.css	266	gap	10px	var(--ds-space-8)
+features/consultation/consultation.css	302	padding	10px 12px 0	var(--ds-space-8) var(--ds-space-12) 0
+features/consultation/consultation.css	311	padding	8px 12px	var(--ds-space-8) var(--ds-space-12)
+features/consultation/consultation.css	317	gap	10px	var(--ds-space-8)
+features/consultation/consultation.css	322	padding	8px 14px	var(--ds-space-8) var(--ds-space-12)
+features/consultation/consultation.css	340	gap	8px	var(--ds-space-8)
+features/consultation/consultation.css	348	margin-top	10px	var(--ds-space-8)
+features/consultation/consultation.css	349	padding-top	10px	var(--ds-space-8)
+features/consultation/consultation.css	352	gap	10px	var(--ds-space-8)
+features/consultation/consultation.css	361	margin	8px 0 0	var(--ds-space-8) 0 0
+features/consultation/consultation.css	365	gap	6px	var(--ds-space-4)
+features/consultation/consultation.css	371	gap	8px	var(--ds-space-8)
+features/consultation/consultation.css	386	gap	8px	var(--ds-space-8)
+features/consultation/consultation.css	387	padding	6px 10px	var(--ds-space-4) var(--ds-space-8)
+features/consultation/consultation.css	402	margin-top	8px	var(--ds-space-8)
+features/consultation/consultation.css	413	gap	14px	var(--ds-space-12)
+features/consultation/consultation.css	415	padding	10px	var(--ds-space-8)
+features/consultation/consultation.css	418	padding	16px	var(--ds-space-16)
+features/consultation/consultation.css	418	gap	18px	var(--ds-space-16)
+features/consultation/consultation.css	429	gap	12px	var(--ds-space-12)
+features/consultation/consultation.css	430	gap	6px	var(--ds-space-4)
+features/consultation/consultation.css	431	padding	4px	var(--ds-space-4)
+features/consultation/consultation.css	433	padding	8px	var(--ds-space-8)
+features/consultation/consultation.css	436	margin-top	8px	var(--ds-space-8)
+features/consultation/consultation.css	456	gap	12px	var(--ds-space-12)
+features/consultation/consultation.css	456	margin-bottom	18px	var(--ds-space-16)
+features/consultation/consultation.css	457	padding	10px	var(--ds-space-8)
+features/consultation/consultation.css	458	gap	6px	var(--ds-space-4)
+features/consultation/consultation.css	539	padding	4px 0	var(--ds-space-4) 0
+features/consultation/consultation.css	607	row-gap	10px	var(--ds-space-8)
+features/consultation/consultation.css	615	gap	14px	var(--ds-space-12)
+features/consultation/consultation.css	638	margin-top	12px	var(--ds-space-12)
+features/consultation/consultation.css	639	padding	8px	var(--ds-space-8)
+features/consultation/consultation.css	642	gap	12px	var(--ds-space-12)
+features/consultation/consultation.css	643	gap	8px	var(--ds-space-8)
+features/consultation/consultation.css	644	padding-inline	12px	var(--ds-space-12)
+features/consultation/consultation.css	645	gap	12px	var(--ds-space-12)
+features/consultation/consultation.css	650	gap	8px	var(--ds-space-8)
+features/consultation/consultation.css	674	margin	0 0 8px	0 0 var(--ds-space-8)
+features/consultation/consultation.css	675	margin-top	16px	var(--ds-space-16)
+features/consultation/consultation.css	676	margin-top	24px	var(--ds-space-24)
+features/consultation/consultation.css	676	padding-top	16px	var(--ds-space-16)
+features/consultation/consultation.css	681	padding	4px 8px	var(--ds-space-4) var(--ds-space-8)
+features/consultation/panel.css	146	margin	4px 0	var(--ds-space-4) 0
+features/consultation/panel.css	151	margin	8px 0	var(--ds-space-8) 0
+features/consultation/panel.css	159	padding	12px 0	var(--ds-space-12) 0
+features/consultation/panel.css	164	gap	4px	var(--ds-space-4)
+features/consultation/panel.css	179	padding	12px	var(--ds-space-12)
+features/consultation/panel.css	209	gap	12px	var(--ds-space-12)
+features/consultation/panel.css	224	gap	16px	var(--ds-space-16)
+features/consultation/panel.css	232	gap	12px	var(--ds-space-12)
+features/consultation/panel.css	243	gap	8px 16px	var(--ds-space-8) var(--ds-space-16)
+features/consultation/panel.css	260	gap	4px	var(--ds-space-4)
+features/governance/hod.css	19	padding	20px	var(--ds-space-16)
+features/governance/hod.css	33	padding	24px	var(--ds-space-24)
+features/governance/hod.css	36	gap	16px	var(--ds-space-16)
+features/governance/hod.css	66	margin	7px 0	var(--ds-space-8) 0
+features/governance/hod.css	70	margin-bottom	22px	var(--ds-space-24)
+features/governance/hod.css	94	gap	10px	var(--ds-space-8)
+features/governance/hod.css	95	padding	14px 0	var(--ds-space-12) 0
+features/governance/hod.css	113	gap	8px	var(--ds-space-8)
+features/governance/hod.css	118	padding	8px 12px	var(--ds-space-8) var(--ds-space-12)
+features/governance/hod.css	144	margin	8px 0 14px	var(--ds-space-8) 0 var(--ds-space-12)
+features/governance/hod.css	148	margin-top	10px	var(--ds-space-8)
+features/governance/hod.css	157	margin-top	8px	var(--ds-space-8)
+features/governance/hod.css	160	gap	16px	var(--ds-space-16)
+features/governance/hod.css	161	margin-bottom	20px	var(--ds-space-16)
+features/governance/hod.css	164	padding	18px	var(--ds-space-16)
+features/governance/hod.css	175	gap	16px	var(--ds-space-16)
+features/governance/hod.css	181	gap	16px	var(--ds-space-16)
+features/governance/hod.css	190	gap	8px	var(--ds-space-8)
+features/governance/hod.css	191	margin	6px 0	var(--ds-space-4) 0
+features/governance/hod.css	230	margin	40px 0	var(--ds-space-32) 0
+features/governance/hod.css	268	gap	8px	var(--ds-space-8)
+features/governance/hod.css	277	margin-bottom	20px	var(--ds-space-16)
+features/governance/hod.css	282	padding	12px	var(--ds-space-12)
+features/governance/hod.css	291	margin-bottom	22px	var(--ds-space-24)
+features/governance/hod.css	307	padding	3px 7px	var(--ds-space-4) var(--ds-space-8)
+features/governance/hod.css	315	padding	9px	var(--ds-space-8)
+features/governance/hod.css	325	padding	12px 6px	var(--ds-space-12) var(--ds-space-4)
+features/governance/hod.css	341	padding	6px 9px	var(--ds-space-4) var(--ds-space-8)
+features/governance/hod.css	364	padding	4px 8px	var(--ds-space-4) var(--ds-space-8)
+features/governance/hod.css	366	background	#343940	var(--ds-divider)
+features/governance/hod.css	386	padding	14px 0	var(--ds-space-12) 0
+features/governance/hod.css	393	margin-top	6px	var(--ds-space-4)
+features/governance/hod.css	400	margin-top	20px	var(--ds-space-16)
+features/governance/hod.css	407	padding	24px 36px	var(--ds-space-24) var(--ds-space-32)
+features/governance/hod.css	413	padding	10px	var(--ds-space-8)
+features/governance/hod.css	424	gap	22px	var(--ds-space-24)
+features/governance/hod.css	425	margin-top	40px	var(--ds-space-32)
+features/governance/hod.css	454	color	#10151a	var(--ds-action-ink)
+features/governance/hod.css	457	padding	7px	var(--ds-space-8)
+features/governance/hod.css	461	background	#a9c5ad	var(--ds-status-success)
+features/governance/hod.css	468	margin-top	10px	var(--ds-space-8)
+features/governance/hod.css	472	margin-left	40px	var(--ds-space-32)
+features/governance/hod.css	497	padding	8px	var(--ds-space-8)
+features/governance/hod.css	512	padding	6px	var(--ds-space-4)
+features/governance/hod.css	522	padding	4px 7px	var(--ds-space-4) var(--ds-space-8)
+features/governance/hod.css	540	padding	16px	var(--ds-space-16)
+features/governance/hod.css	544	padding	20px 14px	var(--ds-space-16) var(--ds-space-12)
+features/governance/hod.css	547	padding	12px	var(--ds-space-12)
+features/governance/hod.css	550	gap	8px	var(--ds-space-8)
+features/governance/hod.css	587	padding	14px	var(--ds-space-12)
+features/governance/hod.css	602	margin-bottom	14px	var(--ds-space-12)
+features/governance/hod.css	675	padding	4px 6px	var(--ds-space-4) var(--ds-space-4)
+features/governance/hod.css	679	padding	3px 5px	var(--ds-space-4) var(--ds-space-4)
+features/governance/hod.css	688	background-image	radial-gradient(#3a3b3e 1px, transparent 1px)	radial-gradient(var(--ds-divider) 1px, transparent 1px)
+features/governance/hod.css	696	padding	24px	var(--ds-space-24)
+features/governance/hod.css	704	padding	5px 7px	var(--ds-space-4) var(--ds-space-8)
+features/governance/hod.css	714	padding	24px	var(--ds-space-24)
+features/governance/hod.css	722	background	rgb(0 0 0 / 65%)	color-mix(in srgb, var(--ds-scan) 65%, transparent)
+features/governance/hod.css	726	gap	4px	var(--ds-space-4)
+features/governance/hod.css	730	margin-top	20px	var(--ds-space-16)
+features/landing/LandingPage.css	84	mask-image	linear-gradient(90deg, transparent, #000 24%, #000 82%, transparent),     linear-gradient(0deg, transparent, #000 12%, #000 86%, transparent)	linear-gradient(90deg, transparent, var(--ds-scan) 24%, var(--ds-scan) 82%, transparent),     linear-gradient(0deg, transparent, var(--ds-scan) 12%, var(--ds-scan) 86%, transparent)
+features/landing/LandingPage.css	191	background	#000	var(--ds-scan)
+features/physician/physician.css	2	--edge	1px solid var(--ds-border, #3a3b3e)	1px solid var(--ds-border, var(--ds-divider))
+features/physician/physician.css	3	--soft	#c4c6c3	var(--ds-text-secondary)
+features/physician/physician.css	4	--panel	var(--ds-surface, #161719)	var(--ds-surface, var(--ds-surface))
+features/physician/physician.css	27	gap	18px	var(--ds-space-16)
+features/physician/physician.css	37	gap	16px	var(--ds-space-16)
+features/physician/physician.css	80	padding	16px	var(--ds-space-16)
+features/physician/physician.css	92	margin-top	10px	var(--ds-space-8)
+features/physician/physician.css	97	gap	9px	var(--ds-space-8)
+features/physician/physician.css	111	gap	7px	var(--ds-space-8)
+features/physician/physician.css	112	border	1px solid #555960	1px solid var(--ds-control-border)
+features/physician/physician.css	114	padding	7px 12px	var(--ds-space-8) var(--ds-space-12)
+features/physician/physician.css	125	background	#232529	var(--ds-surface-raised)
+features/physician/physician.css	130	color	#10151a	var(--ds-action-ink)
+features/physician/physician.css	134	background	#a5d8f8	var(--ds-action-bg-hover)
+features/physician/physician.css	152	gap	7px	var(--ds-space-8)
+features/physician/physician.css	159	background	#33363c	var(--ds-surface-raised)
+features/physician/physician.css	166	padding	3px 7px	var(--ds-space-4) var(--ds-space-8)
+features/physician/physician.css	172	background	#273646	var(--ds-selection-fill)
+features/physician/physician.css	175	background	#243229	var(--ds-status-success-bg)
+features/physician/physician.css	176	color	#a9c5ad	var(--ds-status-success)
+features/physician/physician.css	179	background	#332d24	var(--ds-status-warning-bg)
+features/physician/physician.css	180	color	#f5c451	var(--ds-status-warning)
+features/physician/physician.css	184	color	#f5c451	var(--ds-status-warning)
+features/physician/physician.css	187	padding	14px 0	var(--ds-space-12) 0
+features/physician/physician.css	195	padding-bottom	2px	var(--ds-space-4)
+features/physician/physician.css	206	padding-bottom	10px	var(--ds-space-8)
+features/physician/physician.css	214	padding	5px 9px	var(--ds-space-4) var(--ds-space-8)
+features/physician/physician.css	223	gap	15px	var(--ds-space-16)
+features/physician/physician.css	236	gap	6px	var(--ds-space-4)
+features/physician/physician.css	240	color	#a9c5ad	var(--ds-status-success)
+features/physician/physician.css	265	color	#a9c5ad	var(--ds-status-success)
+features/physician/physician.css	271	border	1px solid #555960	1px solid var(--ds-control-border)
+features/physician/physician.css	275	padding	9px 11px	var(--ds-space-8) var(--ds-space-12)
+features/physician/physician.css	302	padding	12px	var(--ds-space-12)
+features/physician/physician.css	311	padding	10px 6px	var(--ds-space-8) var(--ds-space-4)
+features/physician/physician.css	328	padding	4px 8px	var(--ds-space-4) var(--ds-space-8)
+features/physician/physician.css	339	padding	10px 0	var(--ds-space-8) 0
+features/physician/physician.css	347	padding	3px	var(--ds-space-4)
+features/physician/physician.css	352	padding	5px	var(--ds-space-4)
+features/physician/physician.css	359	padding	7px	var(--ds-space-8)
+features/physician/physician.css	362	background	#222326	var(--ds-surface-raised)
+features/physician/physician.css	373	background	#000	var(--ds-scan)
+features/physician/physician.css	379	padding	15px	var(--ds-space-16)
+features/physician/physician.css	391	gap	12px	var(--ds-space-12)
+features/physician/physician.css	403	padding	24px	var(--ds-space-24)
+features/physician/physician.css	408	background	#000a	color-mix(in srgb, var(--ds-scan) 67%, transparent)
+features/physician/physician.css	412	margin-block	12px	var(--ds-space-12)
+features/physician/physician.css	415	padding	24px	var(--ds-space-24)
+features/physician/physician.css	422	gap	8px	var(--ds-space-8)
+features/physician/physician.css	425	padding	10px	var(--ds-space-8)
+features/physician/physician.css	457	padding	14px	var(--ds-space-12)
+features/physician/physician.css	458	gap	14px	var(--ds-space-12)
+features/physician/physician.css	464	padding	8px	var(--ds-space-8)
+features/physician/physician.css	467	gap	6px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	4	--rad-card	#191c21	var(--ds-surface-raised)
+features/radiologist/radiologist-portal.css	5	--rad-line	#272c33	var(--ds-divider)
+features/radiologist/radiologist-portal.css	6	--rad-input	#14171b	var(--ds-canvas)
+features/radiologist/radiologist-portal.css	7	--rad-input-line	#343b45	var(--ds-control-border)
+features/radiologist/radiologist-portal.css	9	--rad-muted	#a6adb7	var(--ds-text-secondary)
+features/radiologist/radiologist-portal.css	11	--rad-selected	#203448	var(--ds-selection-fill)
+features/radiologist/radiologist-portal.css	12	--rad-selected-line	#5086aa	var(--ds-selection-edge)
+features/radiologist/radiologist-portal.css	39	padding	16px 12px 16px	var(--ds-space-16) var(--ds-space-12) var(--ds-space-16)
+features/radiologist/radiologist-portal.css	47	gap	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	48	padding	0 0 18px	0 0 var(--ds-space-16)
+features/radiologist/radiologist-portal.css	55	gap	4px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	59	gap	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	61	padding	8px 12px	var(--ds-space-8) var(--ds-space-12)
+features/radiologist/radiologist-portal.css	75	padding-top	20px	var(--ds-space-16)
+features/radiologist/radiologist-portal.css	76	gap	10px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	79	margin-bottom	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	80	padding	14px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	81	border	1px solid #6385a7	1px solid var(--ds-selection-edge)
+features/radiologist/radiologist-portal.css	83	background	#273446	var(--ds-selection-fill)
+features/radiologist/radiologist-portal.css	92	margin	4px 0 10px	var(--ds-space-4) 0 var(--ds-space-8)
+features/radiologist/radiologist-portal.css	98	border-color	#95c3ed	var(--ds-action-bg)
+features/radiologist/radiologist-portal.css	100	background	#95c3ed	var(--ds-action-bg)
+features/radiologist/radiologist-portal.css	106	gap	9px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	108	padding-top	14px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	109	margin-top	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	123	background	#2c3b4a	var(--ds-selection-fill)
+features/radiologist/radiologist-portal.css	127	padding	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	133	gap	12px 16px	var(--ds-space-12) var(--ds-space-16)
+features/radiologist/radiologist-portal.css	133	margin-bottom	16px	var(--ds-space-16)
+features/radiologist/radiologist-portal.css	135	margin	5px 0 0	var(--ds-space-4) 0 0
+features/radiologist/radiologist-portal.css	136	margin	0 0 4px	0 0 var(--ds-space-4)
+features/radiologist/radiologist-portal.css	145	gap	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	150	padding	8px 13px	var(--ds-space-8) var(--ds-space-12)
+features/radiologist/radiologist-portal.css	167	gap	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	167	margin-bottom	16px	var(--ds-space-16)
+features/radiologist/radiologist-portal.css	170	gap	3px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	170	padding	15px	var(--ds-space-16)
+features/radiologist/radiologist-portal.css	181	gap	14px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	183	gap	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	184	padding	16px	var(--ds-space-16)
+features/radiologist/radiologist-portal.css	185	margin	0 0 12px	0 0 var(--ds-space-12)
+features/radiologist/radiologist-portal.css	186	margin	18px 0 8px	var(--ds-space-16) 0 var(--ds-space-8)
+features/radiologist/radiologist-portal.css	188	gap	10px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	188	padding	8px 0	var(--ds-space-8) 0
+features/radiologist/radiologist-portal.css	189	margin-bottom	6px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	200	padding	4px 12px	var(--ds-space-4) var(--ds-space-12)
+features/radiologist/radiologist-portal.css	201	margin-bottom	16px	var(--ds-space-16)
+features/radiologist/radiologist-portal.css	206	gap	11px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	215	padding	1px 7px	var(--ds-space-4) var(--ds-space-8)
+features/radiologist/radiologist-portal.css	226	padding	8px 10px	var(--ds-space-8) var(--ds-space-8)
+features/radiologist/radiologist-portal.css	237	column-gap	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	245	gap	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	258	gap	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	260	padding	8px 13px	var(--ds-space-8) var(--ds-space-12)
+features/radiologist/radiologist-portal.css	279	padding	5px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	283	box-shadow	0 10px 24px #0007	0 10px 24px color-mix(in srgb, var(--ds-scan) 47%, transparent)
+features/radiologist/radiologist-portal.css	287	padding	8px 12px	var(--ds-space-8) var(--ds-space-12)
+features/radiologist/radiologist-portal.css	318	gap	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	320	margin-top	4px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	340	padding	11px 8px	var(--ds-space-12) var(--ds-space-8)
+features/radiologist/radiologist-portal.css	352	padding	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	354	gap	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	356	margin-block	10px 5px	var(--ds-space-8) var(--ds-space-4)
+features/radiologist/radiologist-portal.css	358	gap	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	358	padding	8px 0	var(--ds-space-8) 0
+features/radiologist/radiologist-portal.css	361	margin-top	14px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	372	gap	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	374	padding	9px 8px	var(--ds-space-8) var(--ds-space-8)
+features/radiologist/radiologist-portal.css	383	gap	10px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	383	padding	12px 0	var(--ds-space-12) 0
+features/radiologist/radiologist-portal.css	384	margin	2px 0 0	var(--ds-space-4) 0 0
+features/radiologist/radiologist-portal.css	385	margin	8px 0	var(--ds-space-8) 0
+features/radiologist/radiologist-portal.css	386	margin	12px 0 2px	var(--ds-space-12) 0 var(--ds-space-4)
+features/radiologist/radiologist-portal.css	388	margin	8px 0 0	var(--ds-space-8) 0 0
+features/radiologist/radiologist-portal.css	389	gap	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	389	padding	9px 0	var(--ds-space-8) 0
+features/radiologist/radiologist-portal.css	391	padding-top	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	403	padding	10px 15px	var(--ds-space-8) var(--ds-space-16)
+features/radiologist/radiologist-portal.css	404	padding-bottom	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	406	padding	20px 15px	var(--ds-space-16) var(--ds-space-16)
+features/radiologist/radiologist-portal.css	408	padding-inline	9px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	418	gap	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	418	padding	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	419	gap	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	421	padding	12px 16px	var(--ds-space-12) var(--ds-space-16)
+features/radiologist/radiologist-portal.css	421	gap	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	421	padding	7px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	421	margin	2px 0 0	var(--ds-space-4) 0 0
+features/radiologist/radiologist-portal.css	421	padding	12px 16px	var(--ds-space-12) var(--ds-space-16)
+features/radiologist/radiologist-portal.css	421	margin-bottom	10px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	421	gap	10px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	421	gap	5px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	421	padding	9px 10px	var(--ds-space-8) var(--ds-space-8)
+features/radiologist/radiologist-portal.css	421	gap	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	421	margin-top	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	421	padding	7px 12px	var(--ds-space-8) var(--ds-space-12)
+features/radiologist/radiologist-portal.css	421	gap	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	421	padding	9px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	421	margin	3px 0 0	var(--ds-space-4) 0 0
+features/radiologist/radiologist-portal.css	421	padding	10px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	424	margin	0 0 10px	0 0 var(--ds-space-8)
+features/radiologist/radiologist-portal.css	424	gap	3px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	424	border	1px solid #f4b0a8	1px solid var(--ds-status-critical)
+features/radiologist/radiologist-portal.css	424	padding	10px 12px	var(--ds-space-8) var(--ds-space-12)
+features/radiologist/radiologist-portal.css	424	margin-bottom	10px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	424	color	#f4b0a8	var(--ds-status-critical)
+features/radiologist/radiologist-portal.css	426	background	#000	var(--ds-scan)
+features/radiologist/radiologist-portal.css	426	margin	18px 0	var(--ds-space-16) 0
+features/radiologist/radiologist-portal.css	426	margin-bottom	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	426	gap	7px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	426	padding	8px 10px	var(--ds-space-8) var(--ds-space-8)
+features/radiologist/radiologist-portal.css	478	padding	6px 12px	var(--ds-space-4) var(--ds-space-12)
+features/radiologist/radiologist-portal.css	583	padding-inline	10px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	597	padding-top	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	602	padding-right	54px	var(--ds-space-48)
+features/radiologist/radiologist-portal.css	653	padding	10px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	663	gap	9px 12px	var(--ds-space-8) var(--ds-space-12)
+features/radiologist/radiologist-portal.css	667	margin	2px 0 0	var(--ds-space-4) 0 0
+features/radiologist/radiologist-portal.css	669	padding-inline	4px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	671	gap	5px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	672	gap	4px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	675	margin	4px 0 6px	var(--ds-space-4) 0 var(--ds-space-4)
+features/radiologist/radiologist-portal.css	676	gap	6px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	678	padding-top	10px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	679	padding	8px 2px	var(--ds-space-8) var(--ds-space-4)
+features/radiologist/radiologist-portal.css	681	gap	16px	var(--ds-space-16)
+features/radiologist/radiologist-portal.css	681	padding	10px 0 4px	var(--ds-space-8) 0 var(--ds-space-4)
+features/radiologist/radiologist-portal.css	682	gap	7px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	683	gap	6px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	684	padding	5px 4px	var(--ds-space-4) var(--ds-space-4)
+features/radiologist/radiologist-portal.css	685	gap	7px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	687	gap	6px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	688	gap	3px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	689	padding	5px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	703	gap	3px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	720	padding-right	24px	var(--ds-space-24)
+features/radiologist/radiologist-portal.css	721	margin	8px 0 14px	var(--ds-space-8) 0 var(--ds-space-12)
+features/radiologist/radiologist-portal.css	725	gap	10px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	726	padding	9px 0	var(--ds-space-8) 0
+features/radiologist/radiologist-portal.css	734	margin-block	6px 14px	var(--ds-space-4) var(--ds-space-12)
+features/radiologist/radiologist-portal.css	735	gap	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	735	margin-top	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	758	gap	6px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	758	margin-bottom	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	759	padding	5px 9px	var(--ds-space-4) var(--ds-space-8)
+features/radiologist/radiologist-portal.css	761	margin	0 0 9px	0 0 var(--ds-space-8)
+features/radiologist/radiologist-portal.css	762	gap	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	770	gap	14px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	778	gap	6px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	779	gap	8px	var(--ds-space-8)
+features/radiologist/radiologist-portal.css	785	padding	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	792	margin	10px 0 0	var(--ds-space-8) 0 0
+features/radiologist/radiologist-portal.css	793	padding	10px 0 0	var(--ds-space-8) 0 0
+features/radiologist/radiologist-portal.css	800	padding	12px 16px	var(--ds-space-12) var(--ds-space-16)
+features/radiologist/radiologist-portal.css	801	margin	0 0 10px	0 0 var(--ds-space-8)
+features/radiologist/radiologist-portal.css	802	margin	8px 0 0	var(--ds-space-8) 0 0
+features/radiologist/radiologist-portal.css	803	gap	5px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	827	gap	16px	var(--ds-space-16)
+features/radiologist/radiologist-portal.css	827	margin-bottom	16px	var(--ds-space-16)
+features/radiologist/radiologist-portal.css	828	padding	16px	var(--ds-space-16)
+features/radiologist/radiologist-portal.css	829	margin	0 0 12px	0 0 var(--ds-space-12)
+features/radiologist/radiologist-portal.css	831	gap	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	832	gap	4px	var(--ds-space-4)
+features/radiologist/radiologist-portal.css	832	padding-left	12px	var(--ds-space-12)
+features/radiologist/radiologist-portal.css	836	margin	0 0 8px	0 0 var(--ds-space-8)
+features/radiologist/reading-station.css	5	--station-action	#96c3ec	var(--ds-action-bg)
+features/radiologist/reading-station.css	35	gap	4px	var(--ds-space-4)
+features/radiologist/reading-station.css	41	padding	0 12px	0 var(--ds-space-12)
+features/radiologist/reading-station.css	80	padding	9px 16px	var(--ds-space-8) var(--ds-space-16)
+features/radiologist/reading-station.css	90	padding	4px 10px	var(--ds-space-4) var(--ds-space-8)
+features/radiologist/reading-station.css	112	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	150	padding	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	151	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	158	gap	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	162	padding	0 2px	0 var(--ds-space-4)
+features/radiologist/reading-station.css	169	gap	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	169	padding-inline	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	182	gap	4px	var(--ds-space-4)
+features/radiologist/reading-station.css	183	padding	10px	var(--ds-space-8)
+features/radiologist/reading-station.css	187	box-shadow	0 8px 22px rgb(0 0 0 / 0.45)	0 8px 22px color-mix(in srgb, var(--ds-scan) 45%, transparent)
+features/radiologist/reading-station.css	190	padding	4px	var(--ds-space-4)
+features/radiologist/reading-station.css	192	padding	0 8px	0 var(--ds-space-8)
+features/radiologist/reading-station.css	193	gap	4px	var(--ds-space-4)
+features/radiologist/reading-station.css	194	gap	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	205	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	208	padding	7px 12px 8px	var(--ds-space-8) var(--ds-space-12) var(--ds-space-8)
+features/radiologist/reading-station.css	224	padding	0 4px	0 var(--ds-space-4)
+features/radiologist/reading-station.css	229	margin-top	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	232	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	241	padding	4px	var(--ds-space-4)
+features/radiologist/reading-station.css	245	gap	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	247	padding	0 8px	0 var(--ds-space-8)
+features/radiologist/reading-station.css	248	padding	0 10px	0 var(--ds-space-8)
+features/radiologist/reading-station.css	250	padding	4px 12px	var(--ds-space-4) var(--ds-space-12)
+features/radiologist/reading-station.css	250	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	261	gap	1px	var(--ds-space-4)
+features/radiologist/reading-station.css	271	padding	0 12px	0 var(--ds-space-12)
+features/radiologist/reading-station.css	276	gap	4px	var(--ds-space-4)
+features/radiologist/reading-station.css	280	gap	10px	var(--ds-space-8)
+features/radiologist/reading-station.css	280	padding	8px 12px 7px	var(--ds-space-8) var(--ds-space-12) var(--ds-space-8)
+features/radiologist/reading-station.css	283	margin	0 2px	0 var(--ds-space-4)
+features/radiologist/reading-station.css	329	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	347	padding	0 16px 12px	0 var(--ds-space-16) var(--ds-space-12)
+features/radiologist/reading-station.css	349	margin	0 0 2px	0 0 var(--ds-space-4)
+features/radiologist/reading-station.css	350	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	350	margin	12px 0 4px	var(--ds-space-12) 0 var(--ds-space-4)
+features/radiologist/reading-station.css	360	padding	2px 0	var(--ds-space-4) 0
+features/radiologist/reading-station.css	369	padding	6px 0	var(--ds-space-4) 0
+features/radiologist/reading-station.css	369	gap	10px	var(--ds-space-8)
+features/radiologist/reading-station.css	378	margin-top	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	380	margin	18px 0 0	var(--ds-space-16) 0 0
+features/radiologist/reading-station.css	381	padding-block	4px	var(--ds-space-4)
+features/radiologist/reading-station.css	382	margin-left	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	385	gap	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	385	padding	8px 2px	var(--ds-space-8) var(--ds-space-4)
+features/radiologist/reading-station.css	386	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	388	gap	4px	var(--ds-space-4)
+features/radiologist/reading-station.css	390	padding	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	391	gap	4px	var(--ds-space-4)
+features/radiologist/reading-station.css	391	padding	4px	var(--ds-space-4)
+features/radiologist/reading-station.css	399	padding	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	406	gap	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	406	padding	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	406	margin-block	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	407	margin-block	4px	var(--ds-space-4)
+features/radiologist/reading-station.css	407	padding	2px 6px	var(--ds-space-4) var(--ds-space-4)
+features/radiologist/reading-station.css	412	margin-top	14px	var(--ds-space-12)
+features/radiologist/reading-station.css	413	padding	11px 12px 13px	var(--ds-space-12) var(--ds-space-12) var(--ds-space-12)
+features/radiologist/reading-station.css	418	margin	0 0 6px	0 0 var(--ds-space-4)
+features/radiologist/reading-station.css	419	padding	1px 2px	var(--ds-space-4) var(--ds-space-4)
+features/radiologist/reading-station.css	423	gap	4px	var(--ds-space-4)
+features/radiologist/reading-station.css	424	margin-bottom	12px	var(--ds-space-12)
+features/radiologist/reading-station.css	430	gap	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	431	padding	10px 12px	var(--ds-space-8) var(--ds-space-12)
+features/radiologist/reading-station.css	432	margin	0 0 12px	0 0 var(--ds-space-12)
+features/radiologist/reading-station.css	439	border-color	#F2555A	var(--ds-status-critical)
+features/radiologist/reading-station.css	440	background	#1F2126	var(--ds-surface-raised)
+features/radiologist/reading-station.css	441	color	#F1F2EF	var(--ds-text)
+features/radiologist/reading-station.css	448	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	449	margin-bottom	4px	var(--ds-space-4)
+features/radiologist/reading-station.css	453	margin-inline-start	4px	var(--ds-space-4)
+features/radiologist/reading-station.css	454	color	#FF8589	var(--ds-status-critical)
+features/radiologist/reading-station.css	464	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	467	padding-inline	12px	var(--ds-space-12)
+features/radiologist/reading-station.css	473	background	#CD2B31	var(--ds-status-critical)
+features/radiologist/reading-station.css	474	border-color	#CD2B31	var(--ds-status-critical)
+features/radiologist/reading-station.css	475	color	#FFFFFF	var(--ds-action-ink)
+features/radiologist/reading-station.css	478	background	color-mix(in srgb, #CD2B31 88%, black)	color-mix(in srgb, var(--ds-status-critical) 88%, black)
+features/radiologist/reading-station.css	482	color	#B4BAC5	var(--ds-text-secondary)
+features/radiologist/reading-station.css	486	color	#F1F2EF	var(--ds-text)
+features/radiologist/reading-station.css	496	padding	8px 16px 12px	var(--ds-space-8) var(--ds-space-16) var(--ds-space-12)
+features/radiologist/reading-station.css	497	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	519	padding	0 12px	0 var(--ds-space-12)
+features/radiologist/reading-station.css	537	padding	0 4px	0 var(--ds-space-4)
+features/radiologist/reading-station.css	543	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	545	padding	4px 6px	var(--ds-space-4) var(--ds-space-4)
+features/radiologist/reading-station.css	556	padding	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	557	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	564	padding	0 4px	0 var(--ds-space-4)
+features/radiologist/reading-station.css	572	padding-inline	10px	var(--ds-space-8)
+features/radiologist/reading-station.css	573	padding-inline	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	575	gap	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	575	padding-inline	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	579	padding-inline	10px	var(--ds-space-8)
+features/radiologist/reading-station.css	581	padding-inline	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	600	gap	4px	var(--ds-space-4)
+features/radiologist/reading-station.css	603	padding	0 6px	0 var(--ds-space-4)
+features/radiologist/reading-station.css	607	padding	0 6px	0 var(--ds-space-4)
+features/radiologist/reading-station.css	609	row-gap	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	610	padding-inline	10px	var(--ds-space-8)
+features/radiologist/reading-station.css	627	margin	12px 0 6px	var(--ds-space-12) 0 var(--ds-space-4)
+features/radiologist/reading-station.css	636	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	637	margin	12px 0 6px	var(--ds-space-12) 0 var(--ds-space-4)
+features/radiologist/reading-station.css	652	gap	10px	var(--ds-space-8)
+features/radiologist/reading-station.css	655	padding	6px 0	var(--ds-space-4) 0
+features/radiologist/reading-station.css	700	margin	6px 0 0	var(--ds-space-4) 0 0
+features/radiologist/reading-station.css	701	padding	0 4px	0 var(--ds-space-4)
+features/radiologist/reading-station.css	717	gap	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	719	padding	8px 2px	var(--ds-space-8) var(--ds-space-4)
+features/radiologist/reading-station.css	730	padding	6px 8px	var(--ds-space-4) var(--ds-space-8)
+features/radiologist/reading-station.css	739	margin-top	14px	var(--ds-space-12)
+features/radiologist/reading-station.css	740	padding	11px 12px 13px	var(--ds-space-12) var(--ds-space-12) var(--ds-space-12)
+features/radiologist/reading-station.css	747	margin	0 0 6px	0 0 var(--ds-space-4)
+features/radiologist/reading-station.css	755	gap	6px	var(--ds-space-4)
+features/radiologist/reading-station.css	756	padding	10px 12px	var(--ds-space-8) var(--ds-space-12)
+features/radiologist/reading-station.css	757	margin	0 0 12px	0 0 var(--ds-space-12)
+features/radiologist/reading-station.css	765	border-color	#F2555A	var(--ds-status-critical)
+features/radiologist/reading-station.css	766	background	#1F2126	var(--ds-surface-raised)
+features/radiologist/reading-station.css	767	color	#F1F2EF	var(--ds-text)
+features/radiologist/reading-station.css	778	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	782	color	#FF8589	var(--ds-status-critical)
+features/radiologist/reading-station.css	787	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	793	padding	0 12px	0 var(--ds-space-12)
+features/radiologist/reading-station.css	803	background	#CD2B31	var(--ds-status-critical)
+features/radiologist/reading-station.css	804	border-color	#CD2B31	var(--ds-status-critical)
+features/radiologist/reading-station.css	805	color	#FFFFFF	var(--ds-action-ink)
+features/radiologist/reading-station.css	810	color	#B4BAC5	var(--ds-text-secondary)
+features/radiologist/reading-station.css	817	gap	8px	var(--ds-space-8)
+features/radiologist/reading-station.css	818	margin-top	12px	var(--ds-space-12)
+features/radiologist/reading-station.css	819	padding-top	10px	var(--ds-space-8)
+features/shared/clinical-charts.css	22	margin	8px 0	var(--ds-space-8) 0
+features/shared/clinical-charts.css	49	gap	16px	var(--ds-space-16)
+features/shared/clinical-charts.css	55	padding	16px	var(--ds-space-16)
+features/shared/clinical-charts.css	65	margin-top	16px	var(--ds-space-16)
+features/shared/clinical-charts.css	73	padding	8px	var(--ds-space-8)
+features/shared/report-correspondence.css	2	margin-block	12px	var(--ds-space-12)
+features/shared/report-correspondence.css	4	padding-top	12px	var(--ds-space-12)
+features/shared/report-correspondence.css	21	padding	10px	var(--ds-space-8)
+features/shared/report-correspondence.css	23	margin-block	10px	var(--ds-space-8)
+features/shared/report-correspondence.css	26	padding	7px 12px	var(--ds-space-8) var(--ds-space-12)
+features/shared/week-grid.css	20	padding	8px	var(--ds-space-8)
+features/shared/week-grid.css	51	padding	4px	var(--ds-space-4)styles\00-token-and-base.css	71	--text-2xs	10px	13px
+styles\00-token-and-base.css	72	--text-xs	12px	13px
+styles\00-token-and-base.css	78	--text-2xl	36px	24px
+styles\00-token-and-base.css	79	--text-hero	64px	24px
+styles\00-token-and-base.css	88	--control-h-sm	36px	var(--ds-control-min)
+styles\00-token-and-base.css	163	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\00-token-and-base.css	168	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\01-components.css	51	font-size	12px	13px
+styles\01-components.css	52	font-weight	700	600
+styles\01-components.css	66	font-size	12px	13px
+styles\01-components.css	67	font-weight	700	600
+styles\01-components.css	77	font-size	12px	13px
+styles\01-components.css	129	font-size	12px	13px
+styles\01-components.css	130	font-weight	700	600
+styles\01-components.css	174	font-size	12px	13px
+styles\01-components.css	179	font-size	12px	13px
+styles\01-components.css	205	font-size	12px	13px
+styles\01-components.css	223	font-size	12px	13px
+styles\01-components.css	229	font-size	12px	13px
+styles\01-components.css	256	font-size	12px	13px
+styles\01-components.css	257	font-weight	700	600
+styles\01-components.css	263	font	700 16px/1.1 var(--font-display)	600 16px/1.1 var(--font-display)
+styles\01-components.css	276	font-size	12px	13px
+styles\01-components.css	324	font-size	12px	13px
+styles\01-components.css	325	font-weight	700	600
+styles\01-components.css	348	font-weight	700	600
+styles\01-components.css	354	font-size	12px	13px
+styles\01-components.css	355	font-weight	700	600
+styles\01-components.css	360	font-size	12px	13px
+styles\01-components.css	415	font-size	12px	13px
+styles\01-components.css	416	font-weight	700	600
+styles\01-components.css	448	font-weight	700	600
+styles\01-components.css	505	font-size	12px	13px
+styles\01-components.css	584	font-size	12px	13px
+styles\01-components.css	585	font-weight	700	600
+styles\01-components.css	591	font-size	12px	13px
+styles\01-components.css	614	font	700 16px/1.2 var(--font-display)	600 16px/1.2 var(--font-display)
+styles\01-components.css	624	font-size	12px	13px
+styles\01-components.css	694	font-size	12px	13px
+styles\01-components.css	761	font-weight	700	600
+styles\01-components.css	786	font-weight	700	600
+styles\01-components.css	834	font-weight	700	600
+styles\01-components.css	873	font-size	12px	13px
+styles\01-components.css	899	font-size	12px	13px
+styles\01-components.css	903	font-size	12px	13px
+styles\01-components.css	909	font-size	12px	13px
+styles\01-components.css	910	font-weight	700	600
+styles\01-components.css	936	font-size	12px	13px
+styles\01-components.css	948	font-size	12px	13px
+styles\02-layout-and-workspace.css	27	font-size	12px	13px
+styles\02-layout-and-workspace.css	50	font-size	12px	13px
+styles\02-layout-and-workspace.css	66	font-weight	700	600
+styles\02-layout-and-workspace.css	80	font-weight	700	600
+styles\02-layout-and-workspace.css	87	font-size	12px	13px
+styles\02-layout-and-workspace.css	112	font-size	12px	13px
+styles\02-layout-and-workspace.css	113	font-weight	700	600
+styles\02-layout-and-workspace.css	150	font-size	12px	13px
+styles\02-layout-and-workspace.css	160	font-size	12px	13px
+styles\02-layout-and-workspace.css	161	font-weight	700	600
+styles\02-layout-and-workspace.css	196	font-size	12px	13px
+styles\02-layout-and-workspace.css	197	font-weight	700	600
+styles\02-layout-and-workspace.css	220	font-size	12px	13px
+styles\02-layout-and-workspace.css	221	font-weight	700	600
+styles\02-layout-and-workspace.css	303	font-size	12px	13px
+styles\02-layout-and-workspace.css	323	font-size	12px	13px
+styles\02-layout-and-workspace.css	324	font-weight	700	600
+styles\02-layout-and-workspace.css	335	font-size	12px	13px
+styles\02-layout-and-workspace.css	354	font-size	12px	13px
+styles\02-layout-and-workspace.css	427	font-size	12px	13px
+styles\02-layout-and-workspace.css	454	font-size	12px	13px
+styles\02-layout-and-workspace.css	470	font-size	12px	13px
+styles\02-layout-and-workspace.css	493	font-size	12px	13px
+styles\02-layout-and-workspace.css	541	font-size	12px	13px
+styles\02-layout-and-workspace.css	542	font-weight	700	600
+styles\02-layout-and-workspace.css	553	font-size	12px	13px
+styles\02-layout-and-workspace.css	565	font-size	12px	13px
+styles\02-layout-and-workspace.css	589	font-size	12px	13px
+styles\02-layout-and-workspace.css	601	font-size	12px	13px
+styles\02-layout-and-workspace.css	625	font-size	12px	13px
+styles\02-layout-and-workspace.css	631	font-size	12px	13px
+styles\02-layout-and-workspace.css	656	font-size	12px	13px
+styles\02-layout-and-workspace.css	661	font-size	12px	13px
+styles\02-layout-and-workspace.css	668	font-size	12px	13px
+styles\02-layout-and-workspace.css	700	font-size	12px	13px
+styles\02-layout-and-workspace.css	711	font-size	12px	13px
+styles\02-layout-and-workspace.css	719	font-size	12px	13px
+styles\02-layout-and-workspace.css	735	font-size	12px	13px
+styles\02-layout-and-workspace.css	744	font-size	12px	13px
+styles\02-layout-and-workspace.css	777	font-size	12px	13px
+styles\02-layout-and-workspace.css	807	font-size	12px	13px
+styles\02-layout-and-workspace.css	808	font-weight	700	600
+styles\02-layout-and-workspace.css	839	font-size	12px	13px
+styles\02-layout-and-workspace.css	840	font-weight	700	600
+styles\02-layout-and-workspace.css	879	font-size	12px	13px
+styles\02-layout-and-workspace.css	880	font-weight	700	600
+styles\02-layout-and-workspace.css	886	font-size	12px	13px
+styles\02-layout-and-workspace.css	903	font-size	12px	13px
+styles\02-layout-and-workspace.css	939	font-size	12px	13px
+styles\02-layout-and-workspace.css	940	font-weight	700	600
+styles\02-layout-and-workspace.css	948	font-size	12px	13px
+styles\02-layout-and-workspace.css	949	font-weight	700	600
+styles\02-layout-and-workspace.css	970	font-size	12px	13px
+styles\02-layout-and-workspace.css	971	font-weight	700	600
+styles\02-layout-and-workspace.css	1009	font-size	12px	13px
+styles\02-layout-and-workspace.css	1035	font-size	12px	13px
+styles\02-layout-and-workspace.css	1082	font-size	12px	13px
+styles\02-layout-and-workspace.css	1083	font-weight	700	600
+styles\02-layout-and-workspace.css	1104	font-size	12px	13px
+styles\02-layout-and-workspace.css	1105	font-weight	700	600
+styles\02-layout-and-workspace.css	1136	font-size	12px	13px
+styles\02-layout-and-workspace.css	1162	font-size	12px	13px
+styles\02-layout-and-workspace.css	1172	font-size	12px	13px
+styles\02-layout-and-workspace.css	1187	font-weight	700	600
+styles\02-layout-and-workspace.css	1216	font-size	12px	13px
+styles\02-layout-and-workspace.css	1260	font	var(--fw-bold) 36px/1.2 var(--font-display)	var(--fw-bold) 24px/1.2 var(--font-display)
+styles\02-layout-and-workspace.css	1289	font-size	12px	13px
+styles\02-layout-and-workspace.css	1293	font-size	12px	13px
+styles\02-layout-and-workspace.css	1353	font-size	12px	13px
+styles\02-layout-and-workspace.css	1382	font-size	12px	13px
+styles\02-layout-and-workspace.css	1383	font-weight	700	600
+styles\02-layout-and-workspace.css	1399	font-size	12px	13px
+styles\02-layout-and-workspace.css	1409	font-size	12px	13px
+styles\02-layout-and-workspace.css	1482	font-weight	700	600
+styles\02-layout-and-workspace.css	1508	font-size	12px	13px
+styles\02-layout-and-workspace.css	1520	font-size	12px	13px
+styles\02-layout-and-workspace.css	1529	font-size	12px	13px
+styles\02-layout-and-workspace.css	1545	font-size	12px	13px
+styles\02-layout-and-workspace.css	1546	font-weight	700	600
+styles\02-layout-and-workspace.css	1558	font-size	12px	13px
+styles\02-layout-and-workspace.css	1559	font-weight	700	600
+styles\02-layout-and-workspace.css	1603	font-weight	700	600
+styles\02-layout-and-workspace.css	1655	font-size	12px	13px
+styles\02-layout-and-workspace.css	1656	font-weight	700	600
+styles\02-layout-and-workspace.css	1670	font-size	12px	13px
+styles\02-layout-and-workspace.css	1694	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\02-layout-and-workspace.css	1735	font-size	12px	13px
+styles\02-layout-and-workspace.css	1736	font-weight	700	600
+styles\02-layout-and-workspace.css	1749	font-size	12px	13px
+styles\02-layout-and-workspace.css	1750	font-weight	700	600
+styles\02-layout-and-workspace.css	1798	font-weight	700	600
+styles\02-layout-and-workspace.css	1807	font-size	12px	13px
+styles\02-layout-and-workspace.css	1822	font-size	12px	13px
+styles\02-layout-and-workspace.css	1834	font-size	12px	13px
+styles\02-layout-and-workspace.css	1846	font-weight	700	600
+styles\02-layout-and-workspace.css	1887	font-size	12px	13px
+styles\02-layout-and-workspace.css	1929	font-size	12px	13px
+styles\02-layout-and-workspace.css	1963	font-size	12px	13px
+styles\03-pages-and-responsive.css	38	font-size	12px	13px
+styles\03-pages-and-responsive.css	43	font-size	12px	13px
+styles\03-pages-and-responsive.css	83	font-size	12px	13px
+styles\03-pages-and-responsive.css	84	font-weight	700	600
+styles\03-pages-and-responsive.css	89	font	700 16px/1.2 var(--font-display)	600 16px/1.2 var(--font-display)
+styles\03-pages-and-responsive.css	98	font-size	12px	13px
+styles\03-pages-and-responsive.css	99	font-weight	700	600
+styles\03-pages-and-responsive.css	129	font-size	12px	13px
+styles\03-pages-and-responsive.css	135	font-size	12px	13px
+styles\03-pages-and-responsive.css	152	font	700 12px var(--font-display)	600 13px var(--font-display)
+styles\03-pages-and-responsive.css	181	font-size	12px	13px
+styles\03-pages-and-responsive.css	186	font-size	12px	13px
+styles\03-pages-and-responsive.css	194	font-size	12px	13px
+styles\03-pages-and-responsive.css	213	font-size	12px	13px
+styles\03-pages-and-responsive.css	247	font-size	12px	13px
+styles\03-pages-and-responsive.css	251	font-size	12px	13px
+styles\03-pages-and-responsive.css	263	font-size	12px	13px
+styles\03-pages-and-responsive.css	286	font-size	12px	13px
+styles\03-pages-and-responsive.css	308	font-size	12px	13px
+styles\03-pages-and-responsive.css	379	font-size	12px	13px
+styles\03-pages-and-responsive.css	387	font-size	12px	13px
+styles\03-pages-and-responsive.css	388	font-weight	700	600
+styles\03-pages-and-responsive.css	408	font-size	12px	13px
+styles\03-pages-and-responsive.css	413	font-size	12px	13px
+styles\03-pages-and-responsive.css	419	font-size	12px	13px
+styles\03-pages-and-responsive.css	420	font-weight	700	600
+styles\03-pages-and-responsive.css	447	font-size	12px	13px
+styles\03-pages-and-responsive.css	448	font-weight	700	600
+styles\03-pages-and-responsive.css	464	font-size	12px	13px
+styles\03-pages-and-responsive.css	465	font-weight	700	600
+styles\03-pages-and-responsive.css	487	font-size	12px	13px
+styles\03-pages-and-responsive.css	488	font-weight	700	600
+styles\03-pages-and-responsive.css	538	font-size	12px	13px
+styles\03-pages-and-responsive.css	555	font-size	12px	13px
+styles\03-pages-and-responsive.css	561	font-size	12px	13px
+styles\03-pages-and-responsive.css	569	font-size	12px	13px
+styles\03-pages-and-responsive.css	621	font-size	12px	13px
+styles\03-pages-and-responsive.css	634	font-size	12px	13px
+styles\03-pages-and-responsive.css	664	font-size	12px	13px
+styles\03-pages-and-responsive.css	690	font-size	12px	13px
+styles\03-pages-and-responsive.css	695	font-size	12px	13px
+styles\03-pages-and-responsive.css	703	font-size	12px	13px
+styles\03-pages-and-responsive.css	749	font-size	12px	13px
+styles\03-pages-and-responsive.css	750	font-weight	700	600
+styles\03-pages-and-responsive.css	757	font-size	12px	13px
+styles\03-pages-and-responsive.css	779	font-size	12px	13px
+styles\03-pages-and-responsive.css	780	font-weight	700	600
+styles\03-pages-and-responsive.css	793	font-size	12px	13px
+styles\03-pages-and-responsive.css	798	font-size	12px	13px
+styles\03-pages-and-responsive.css	867	font-size	12px	13px
+styles\03-pages-and-responsive.css	871	font-size	12px	13px
+styles\03-pages-and-responsive.css	922	font-size	12px	13px
+styles\03-pages-and-responsive.css	927	font-size	12px	13px
+styles\03-pages-and-responsive.css	934	font-size	12px	13px
+styles\03-pages-and-responsive.css	973	font-weight	700	600
+styles\03-pages-and-responsive.css	975	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\03-pages-and-responsive.css	1015	font-weight	700	600
+styles\03-pages-and-responsive.css	1017	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\03-pages-and-responsive.css	1057	font-size	12px	13px
+styles\03-pages-and-responsive.css	1115	font-size	12px	13px
+styles\03-pages-and-responsive.css	1120	font-size	12px	13px
+styles\03-pages-and-responsive.css	1128	font-size	12px	13px
+styles\03-pages-and-responsive.css	1145	font-size	12px	13px
+styles\03-pages-and-responsive.css	1150	font-size	12px	13px
+styles\03-pages-and-responsive.css	1161	font-size	12px	13px
+styles\03-pages-and-responsive.css	1185	font-size	12px	13px
+styles\03-pages-and-responsive.css	1209	font-size	12px	13px
+styles\03-pages-and-responsive.css	1217	font-size	12px	13px
+styles\03-pages-and-responsive.css	1219	font-weight	700	600
+styles\03-pages-and-responsive.css	1360	font-size	12px	13px
+styles\03-pages-and-responsive.css	1361	font-weight	700	600
+styles\03-pages-and-responsive.css	1485	font-size	12px	13px
+styles\03-pages-and-responsive.css	1527	font-size	12px	13px
+styles\03-pages-and-responsive.css	1528	font-weight	700	600
+styles\03-pages-and-responsive.css	1535	font	700 16px/1.3 var(--font-display)	600 16px/1.3 var(--font-display)
+styles\03-pages-and-responsive.css	1575	font-size	12px	13px
+styles\03-pages-and-responsive.css	1582	font	700 16px var(--font-display)	600 16px var(--font-display)
+styles\03-pages-and-responsive.css	1590	font-size	12px	13px
+styles\03-pages-and-responsive.css	1604	font-size	12px	13px
+styles\03-pages-and-responsive.css	1623	font-size	12px	13px
+styles\03-pages-and-responsive.css	1624	font-weight	700	600
+styles\03-pages-and-responsive.css	1630	font-weight	700	600
+styles\03-pages-and-responsive.css	1655	font-size	12px	13px
+styles\03-pages-and-responsive.css	1668	font-size	12px	13px
+styles\03-pages-and-responsive.css	1669	font-weight	700	600
+styles\03-pages-and-responsive.css	1722	font-size	12px	13px
+styles\03-pages-and-responsive.css	1778	font-size	12px	13px
+styles\03-pages-and-responsive.css	1796	font-weight	700	600
+styles\03-pages-and-responsive.css	1841	font-size	12px	13px
+styles\03-pages-and-responsive.css	1850	font-size	12px	13px
+styles\03-pages-and-responsive.css	1851	font-weight	700	600
+styles\03-pages-and-responsive.css	1892	font-size	12px	13px
+styles\03-pages-and-responsive.css	1898	font-size	12px	13px
+styles\03-pages-and-responsive.css	1909	font-size	12px	13px
+styles\03-pages-and-responsive.css	1910	font-weight	700	600
+styles\03-pages-and-responsive.css	1928	font-size	12px	13px
+styles\03-pages-and-responsive.css	1948	font-size	12px	13px
+styles\03-pages-and-responsive.css	1952	font-size	12px	13px
+styles\03-pages-and-responsive.css	2050	font-weight	700	600
+styles\03-pages-and-responsive.css	2208	font-size	12px	13px
+styles\03-pages-and-responsive.css	2220	font-weight	700	600
+styles\03-pages-and-responsive.css	2230	font-weight	700	600
+styles\03-pages-and-responsive.css	2290	font-weight	700	600
+styles\03-pages-and-responsive.css	2308	font-weight	700	600
+styles\03-pages-and-responsive.css	2320	font-size	12px	13px
+styles\03-pages-and-responsive.css	2341	font-weight	700	600
+styles\03-pages-and-responsive.css	2353	font-size	12px	13px
+styles\03-pages-and-responsive.css	2354	font-weight	700	600
+styles\03-pages-and-responsive.css	2367	font-size	12px	13px
+styles\03-pages-and-responsive.css	2368	font-weight	700	600
+styles\03-pages-and-responsive.css	2383	font-size	12px	13px
+styles\03-pages-and-responsive.css	2445	font-weight	700	600
+styles\03-pages-and-responsive.css	2456	font-size	12px	13px
+styles\03-pages-and-responsive.css	2457	font-weight	700	600
+styles\03-pages-and-responsive.css	2554	font-size	12px	13px
+styles\03-pages-and-responsive.css	2586	font-size	12px	13px
+styles\03-pages-and-responsive.css	2595	font-weight	700	600
+styles\03-pages-and-responsive.css	2741	font-size	12px	13px
+styles\03-pages-and-responsive.css	2777	font-size	12px	13px
+styles\03-pages-and-responsive.css	2778	font-weight	700	600
+styles\03-pages-and-responsive.css	2783	font-size	12px	13px
+styles\03-pages-and-responsive.css	2806	font-size	12px	13px
+styles\03-pages-and-responsive.css	2972	font-size	12px	13px
+styles\03-pages-and-responsive.css	2981	font-size	12px	13px
+styles\03-pages-and-responsive.css	2983	font-weight	700	600
+styles\03-pages-and-responsive.css	2999	font-size	12px	13px
+styles\03-pages-and-responsive.css	3061	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\03-pages-and-responsive.css	3100	font-size	12px	13px
+styles\03-pages-and-responsive.css	3101	font-weight	700	600
+styles\03-pages-and-responsive.css	3108	font-size	12px	13px
+styles\03-pages-and-responsive.css	3151	font-size	12px	13px
+styles\03-pages-and-responsive.css	3224	font-weight	700	600
+styles\03-pages-and-responsive.css	3244	font-size	12px	13px
+styles\03-pages-and-responsive.css	3353	font	700 18px/1.3 var(--font-display)	600 18px/1.3 var(--font-display)
+styles\03-pages-and-responsive.css	3382	font-size	12px	13px
+styles\03-pages-and-responsive.css	3404	font-size	12px	13px
+styles\03-pages-and-responsive.css	3411	font-weight	700	600
+styles\03-pages-and-responsive.css	3418	font-size	12px	13px
+styles\03-pages-and-responsive.css	3420	font-weight	700	600
+styles\03-pages-and-responsive.css	3425	font-size	12px	13px
+styles\03-pages-and-responsive.css	3478	font	700 18px/1.3 var(--font-display)	600 18px/1.3 var(--font-display)
+styles\03-pages-and-responsive.css	3504	font-size	12px	13px
+styles\03-pages-and-responsive.css	3505	font-weight	700	600
+styles\03-pages-and-responsive.css	3528	font	700 16px/1.3 var(--font-display)	600 16px/1.3 var(--font-display)
+styles\03-pages-and-responsive.css	3596	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\03-pages-and-responsive.css	3658	font-size	12px	13px
+styles\03-pages-and-responsive.css	3662	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\03-pages-and-responsive.css	3690	font-size	12px	13px
+styles\03-pages-and-responsive.css	3691	font-weight	700	600
+styles\03-pages-and-responsive.css	3744	font	700 14px/1 var(--font-sans)	600 14px/1 var(--font-sans)
+styles\03-pages-and-responsive.css	3765	font-weight	700	600
+styles\03-pages-and-responsive.css	3787	font-size	12px	13px
+styles\03-pages-and-responsive.css	3829	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\03-pages-and-responsive.css	4073	font-size	12px	13px
+styles\03-pages-and-responsive.css	4074	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\03-pages-and-responsive.css	4075	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\03-pages-and-responsive.css	4087	font-weight	700	600
+styles\03-pages-and-responsive.css	4090	font-size	12px	13px
+styles\03-pages-and-responsive.css	4129	font-size	12px	13px
+styles\04-theme-dark-glass.css	116	font-size	12px	13px
+styles\04-theme-dark-glass.css	117	font-size	12px	13px
+styles\04-theme-dark-glass.css	117	font-weight	700	600
+styles\04-theme-dark-glass.css	132	font-weight	700	600
+styles\04-theme-dark-glass.css	153	font-size	12px	13px
+styles\04-theme-dark-glass.css	154	font-weight	700	600
+styles\04-theme-dark-glass.css	164	font-size	12px	13px
+styles\04-theme-dark-glass.css	165	font-weight	700	600
+styles\04-theme-dark-glass.css	185	font-size	12px	13px
+styles\04-theme-dark-glass.css	186	font-weight	700	600
+styles\04-theme-dark-glass.css	198	font-weight	700	600
+styles\04-theme-dark-glass.css	232	font-size	12px	13px
+styles\04-theme-dark-glass.css	233	font-weight	700	600
+styles\04-theme-dark-glass.css	254	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\04-theme-dark-glass.css	264	font-weight	700	600
+styles\04-theme-dark-glass.css	293	font-size	12px	13px
+styles\04-theme-dark-glass.css	316	font-size	12px	13px
+styles\04-theme-dark-glass.css	459	font-weight	700	600
+styles\04-theme-dark-glass.css	471	font-size	12px	13px
+styles\04-theme-dark-glass.css	472	font-weight	700	600
+styles\04-theme-dark-glass.css	479	font-size	12px	13px
+styles\04-theme-dark-glass.css	479	font-weight	700	600
+styles\04-theme-dark-glass.css	480	font-weight	700	600
+styles\04-theme-dark-glass.css	488	font-weight	700	600
+styles\04-theme-dark-glass.css	491	font-size	12px	13px
+styles\04-theme-dark-glass.css	491	font-weight	700	600
+styles\04-theme-dark-glass.css	492	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\04-theme-dark-glass.css	506	font-size	12px	13px
+styles\04-theme-dark-glass.css	507	font-weight	700	600
+styles\04-theme-dark-glass.css	513	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\04-theme-dark-glass.css	563	font-size	12px	13px
+styles\04-theme-dark-glass.css	564	font-weight	700	600
+styles\04-theme-dark-glass.css	601	font-size	12px	13px
+styles\04-theme-dark-glass.css	602	font-weight	700	600
+styles\04-theme-dark-glass.css	680	font	700 16px/1.2 var(--font-display)	600 16px/1.2 var(--font-display)
+styles\04-theme-dark-glass.css	687	font	700 14px/1.3 var(--font-display)	600 14px/1.3 var(--font-display)
+styles\04-theme-dark-glass.css	694	font-size	12px	13px
+styles\04-theme-dark-glass.css	695	font-weight	700	600
+styles\04-theme-dark-glass.css	704	font-weight	700	600
+styles\04-theme-dark-glass.css	714	font-weight	700	600
+styles\04-theme-dark-glass.css	720	font-weight	700	600
+styles\04-theme-dark-glass.css	726	font-size	12px	13px
+styles\04-theme-dark-glass.css	727	font-weight	700	600
+styles\04-theme-dark-glass.css	731	font-weight	700	600
+styles\04-theme-dark-glass.css	732	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\04-theme-dark-glass.css	734	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+styles\04-theme-dark-glass.css	739	font-size	12px	13px
+styles\04-theme-dark-glass.css	740	font-weight	700	600
+styles\04-theme-dark-glass.css	776	font-size	12px	13px
+styles\04-theme-dark-glass.css	777	font-weight	700	600
+styles\04-theme-dark-glass.css	851	font-size	12px	13px
+styles\04-theme-dark-glass.css	852	font-weight	700	600
+styles\04-theme-dark-glass.css	899	font	700 12px/1.2 var(--font-sans)	600 13px/1.2 var(--font-sans)
+styles\04-theme-dark-glass.css	1010	font-weight	700	600
+styles\04-theme-dark-glass.css	1598	font-weight	700	600
+styles\04-theme-dark-glass.css	1629	font-size	12px	13px
+styles\04-theme-dark-glass.css	1663	font-weight	700	600
+styles\04-theme-dark-glass.css	1701	font-size	11px	13px
+styles\04-theme-dark-glass.css	1714	font-size	12px	13px
+styles\04-theme-dark-glass.css	1732	font-weight	700	600
+styles\04-theme-dark-glass.css	1738	font-weight	700	600
+styles\04-theme-dark-glass.css	1759	font-size	12px	13px
+styles\04-theme-dark-glass.css	1760	font-weight	700	600
+styles\04-theme-dark-glass.css	1811	font-size	12px	13px
+styles\04-theme-dark-glass.css	1816	font-size	15px	16px
+styles\04-theme-dark-glass.css	1821	font-size	12px	13px
+styles\04-theme-dark-glass.css	1849	font-size	11px	13px
+styles\04-theme-dark-glass.css	1871	font-size	11px	13px
+styles\04-theme-dark-glass.css	1882	font-size	15px	16px
+styles\04-theme-dark-glass.css	1883	font-weight	700	600
+styles\04-theme-dark-glass.css	1914	font-size	11px	13px
+styles\04-theme-dark-glass.css	1994	font-size	12px	13px
+styles\04-theme-dark-glass.css	1995	font-weight	700	600
+styles\04-theme-dark-glass.css	2000	font-size	11px	13px
+styles\04-theme-dark-glass.css	2006	font-size	11px	13px
+styles\04-theme-dark-glass.css	2027	font-size	12px	13px
+styles\04-theme-dark-glass.css	2028	font-weight	700	600
+styles\04-theme-dark-glass.css	2072	font-size	12px	13px
+styles\04-theme-dark-glass.css	2073	font-weight	700	600
+styles\04-theme-dark-glass.css	2094	font-size	11px	13px
+styles\04-theme-dark-glass.css	2136	font-size	17px	18px
+styles\04-theme-dark-glass.css	2137	font-weight	700	600
+styles\04-theme-dark-glass.css	2156	font-size	12px	13px
+styles\04-theme-dark-glass.css	2157	font-weight	700	600
+features\admin\admin.css	12	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+features\admin\admin.css	20	font-size	clamp(26px, 2.25vw, 36px)	24px
+features\admin\admin.css	41	font-size	12px	13px
+features\admin\admin.css	248	font-size	12px	13px
+features\admin\admin.css	258	font-size	12px	13px
+features\admin\admin.css	268	font-size	clamp(24px, 2.25vw, 34px)	24px
+features\admin\admin.css	276	font-size	clamp(26px, 2.5vw, 36px)	24px
+features\admin\admin.css	313	font-size	12px	13px
+features\admin\admin.css	341	font-size	12px	13px
+features\admin\admin.css	397	font-size	12px	13px
+features\admin\admin.css	418	font-size	12px	13px
+features\admin\admin.css	445	font-size	clamp(18px, 1.5vw, 22px)	18px
+features\consultation\consultation-desk.css	220	font-size	12px	13px
+features\consultation\consultation-desk.css	221	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+features\consultation\consultation-desk.css	341	font-size	clamp(20px, 1.8vw, 26px)	18px
+features\consultation\consultation-desk.css	350	font-size	1rem	16px
+features\consultation\consultation-desk.css	393	background	color-mix(in srgb, var(--ds-control-border) 65%, var(--ds-selected-bg))	var(--ds-surface-raised)
+features\consultation\consultation-desk.css	395	border	var(--ds-border-width) solid color-mix(in srgb, currentColor 32%, transparent)	var(--ds-border-width) solid var(--ds-control-border)
+features\consultation\consultation-desk.css	427	font-size	11px	13px
+features\consultation\consultation-desk.css	831	font-size	12px	13px
+features\consultation\consultation-lobby.css	5	--selected	color-mix(in srgb, var(--accent) 16%, var(--surface-2))	var(--ds-selection-fill)
+features\consultation\consultation-lobby.css	9	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+features\consultation\consultation-lobby.css	30	font-size	17px	18px
+features\consultation\consultation-lobby.css	95	font-size	12px	13px
+features\consultation\consultation-lobby.css	96	font-size	20px	18px
+features\consultation\consultation-lobby.css	100	font-size	12px	13px
+features\consultation\consultation-lobby.css	109	font-size	11px	13px
+features\consultation\consultation-lobby.css	121	font-size	12px	13px
+features\consultation\consultation-lobby.css	144	font-size	12px	13px
+features\consultation\consultation.css	92	font-size	12px	13px
+features\consultation\consultation.css	129	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+features\consultation\consultation.css	154	font-size	clamp(14px,1vw,24px)	14px
+features\consultation\consultation.css	165	font-size	1.2em	16px
+features\consultation\consultation.css	167	font-size	1.07em	14px
+features\consultation\consultation.css	178	font-size	clamp(26px,1.85vw,48px)	24px
+features\consultation\consultation.css	184	font-size	1.85em	24px
+features\consultation\consultation.css	188	font-size	1.05em	14px
+features\consultation\consultation.css	193	font-size	1.1em	16px
+features\consultation\consultation.css	195	font-size	.95em	13px
+features\consultation\consultation.css	246	font-size	15px	16px
+features\consultation\consultation.css	344	font-size	12px	13px
+features\consultation\consultation.css	356	font-size	12px	13px
+features\consultation\consultation.css	372	font-size	12px	13px
+features\consultation\consultation.css	443	font-size	.95vw	14px
+features\consultation\consultation.css	484	font-size	clamp(24px,1.9vw,50px)	24px
+features\consultation\consultation.css	494	font-size	1.22vw	18px
+features\consultation\consultation.css	495	font-size	1.1vw	16px
+features\consultation\consultation.css	497	font-size	1.08vw	16px
+features\consultation\consultation.css	499	font-size	1vw	14px
+features\consultation\consultation.css	502	font-size	1vw	14px
+features\consultation\consultation.css	509	font-size	.96vw	14px
+features\consultation\consultation.css	510	font-size	.84vw	13px
+features\consultation\consultation.css	511	font-size	1vw	14px
+features\consultation\consultation.css	512	font-size	1vw	14px
+features\consultation\consultation.css	513	font-size	1.08vw	16px
+features\consultation\consultation.css	551	--cx-line	color-mix(in srgb, var(--ink) 13%, transparent)	var(--ds-divider)
+features\consultation\consultation.css	589	background-color	color-mix(in srgb, var(--cx-accent) 10%, var(--surface-raised))	var(--ds-selection-fill)
+features\consultation\consultation.css	590	border-color	color-mix(in srgb, var(--cx-accent) 65%, transparent)	var(--ds-selection-edge)
+features\consultation\consultation.css	601	background-color	color-mix(in srgb, var(--bg) 60%, transparent)	var(--ds-canvas)
+features\consultation\consultation.css	608	font-size	.9em	13px
+features\consultation\consultation.css	608	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+features\consultation\consultation.css	609	font-size	.95em	13px
+features\consultation\consultation.css	616	font-size	clamp(14px,.91vw,22px)	14px
+features\consultation\consultation.css	619	font-size	1.24em	18px
+features\consultation\consultation.css	621	font-size	.9em	13px
+features\consultation\consultation.css	624	font-size	1em	14px
+features\consultation\consultation.css	674	font-size	1.18em	16px
+features\consultation\consultation.css	675	font-size	1.1em	16px
+features\consultation\consultation.css	680	background	color-mix(in srgb, var(--status-warning) 14%, transparent)	var(--ds-status-warning-bg)
+features\consultation\consultation.css	684	font-size	clamp(13px,.68vw,18px)	13px
+features\consultation\consultation.css	685	font-size	max(14px,.85vw)	14px
+features\consultation\consultation.css	686	font-size	max(14px,.95vw)	14px
+features\consultation\meeting.css	27	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+features\consultation\meeting.css	287	font-size	15px	16px
+features\consultation\panel.css	149	font-size	1rem	16px
+features\consultation\panel.css	296	font-size	1.25rem	18px
+features\governance\hod.css	47	font-size	17px	18px
+features\governance\hod.css	51	font-size	clamp(26px, 2.2vw, 36px)	24px
+features\governance\hod.css	63	font-size	12px	13px
+features\governance\hod.css	77	font-size	21px	24px
+features\governance\hod.css	168	font-size	clamp(26px, 2.2vw, 36px)	24px
+features\governance\hod.css	240	font-size	11px	13px
+features\governance\hod.css	253	font-size	11px	13px
+features\governance\hod.css	306	font-size	12px	13px
+features\governance\hod.css	320	font-size	clamp(12px, 0.87vw, 14px)	13px
+features\governance\hod.css	343	font-size	12px	13px
+features\governance\hod.css	353	font-size	11px	13px
+features\governance\hod.css	363	font-size	12px	13px
+features\governance\hod.css	514	font-size	12px	13px
+features\governance\hod.css	524	font-size	12px	13px
+features\governance\hod.css	674	font-size	11px	13px
+features\governance\hod.css	678	font-size	11px	13px
+features\governance\hod.css	685	font-size	11px	13px
+features\physician\physician.css	48	font-size	clamp(26px, 2.22vw, 38px)	24px
+features\physician\physician.css	52	font-size	clamp(28px, 2.5vw, 42px)	24px
+features\physician\physician.css	87	font-size	22px	24px
+features\physician\physician.css	162	font-size	12px	13px
+features\physician\physician.css	203	font-size	15px	16px
+features\physician\physician.css	241	font-size	11px	13px
+features\physician\physician.css	257	font-size	32px	24px
+features\physician\physician.css	316	font-size	12px	13px
+features\physician\physician.css	350	font-size	12px	13px
+features\physician\physician.css	363	font-size	12px	13px
+features\radiologist\radiologist-portal.css	184	font-size	17px	18px
+features\radiologist\radiologist-portal.css	185	font-size	15px	16px
+features\radiologist\radiologist-portal.css	192	font-size	12px	13px
+features\radiologist\radiologist-portal.css	218	font-size	12px	13px
+features\radiologist\radiologist-portal.css	219	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+features\radiologist\radiologist-portal.css	322	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+features\radiologist\radiologist-portal.css	342	background	color-mix(in srgb, var(--rad-selected) 58%, var(--rad-card))	var(--ds-selection-fill)
+features\radiologist\radiologist-portal.css	381	font-size	12px	13px
+features\radiologist\radiologist-portal.css	382	font-size	12px	13px
+features\radiologist\radiologist-portal.css	390	font-size	12px	13px
+features\radiologist\radiologist-portal.css	393	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+features\radiologist\radiologist-portal.css	408	font-size	clamp(18px, 5vw, 28px)	18px
+features\radiologist\radiologist-portal.css	420	font-size	10px	13px
+features\radiologist\radiologist-portal.css	420	font-size	12px	13px
+features\radiologist\radiologist-portal.css	420	font	400 12px/1.55 "Be Vietnam Pro","Segoe UI",sans-serif	400 13px/1.55 "Be Vietnam Pro","Segoe UI",sans-serif
+features\radiologist\radiologist-portal.css	420	font-size	11px	13px
+features\radiologist\radiologist-portal.css	420	font-size	11px	13px
+features\radiologist\radiologist-portal.css	423	font-size	11px	13px
+features\radiologist\radiologist-portal.css	423	font-size	12px	13px
+features\radiologist\radiologist-portal.css	666	font-size	11px	13px
+features\radiologist\radiologist-portal.css	668	font-size	12px	13px
+features\radiologist\radiologist-portal.css	669	font-size	12px	13px
+features\radiologist\radiologist-portal.css	670	font-size	12px	13px
+features\radiologist\radiologist-portal.css	678	font-size	12px	13px
+features\radiologist\radiologist-portal.css	684	font-size	12px	13px
+features\radiologist\radiologist-portal.css	689	font-size	11px	13px
+features\radiologist\radiologist-portal.css	768	font-size	clamp(19px, 2vw, 28px)	18px
+features\radiologist\radiologist-portal.css	801	font-size	12px	13px
+features\radiologist\reading-station.css	9	--station-active	color-mix(in srgb, var(--rad-selected) 60%, var(--ds-selected-bg))	var(--ds-selection-fill)
+features\radiologist\reading-station.css	24	font	500 13.5px/1.4 var(--ds-font-sans)	500 14px/1.4 var(--ds-font-sans)
+features\radiologist\reading-station.css	25	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+features\radiologist\reading-station.css	47	font	500 13.5px/18px var(--ds-font-sans)	500 14px/18px var(--ds-font-sans)
+features\radiologist\reading-station.css	87	font	600 19px/26px var(--ds-font-sans)	600 18px/26px var(--ds-font-sans)
+features\radiologist\reading-station.css	93	font	600 13.5px/17px var(--ds-font-sans)	600 14px/17px var(--ds-font-sans)
+features\radiologist\reading-station.css	109	font	400 11.5px/17px var(--ds-font-sans)	400 13px/17px var(--ds-font-sans)
+features\radiologist\reading-station.css	112	font-size	13.5px	14px
+features\radiologist\reading-station.css	113	font-size	21px	24px
+features\radiologist\reading-station.css	163	font-size	12.5px	13px
+features\radiologist\reading-station.css	171	font-size	12px	13px
+features\radiologist\reading-station.css	191	font-size	12px	13px
+features\radiologist\reading-station.css	223	font-size	13.5px	14px
+features\radiologist\reading-station.css	275	font	400 13.5px/18px var(--ds-font-sans)	400 14px/18px var(--ds-font-sans)
+features\radiologist\reading-station.css	278	font-size	11px	13px
+features\radiologist\reading-station.css	320	font-variant-numeric	tabular-nums	tabular-nums slashed-zero
+features\radiologist\reading-station.css	333	font	600 17.5px/24px var(--ds-font-sans)	600 18px/24px var(--ds-font-sans)
+features\radiologist\reading-station.css	334	font-size	13.5px	14px
+features\radiologist\reading-station.css	335	font-size	17px	18px
+features\radiologist\reading-station.css	349	font	600 14.5px/20px var(--ds-font-sans)	600 14px/20px var(--ds-font-sans)
+features\radiologist\reading-station.css	367	font	400 13.5px/18.5px var(--ds-font-sans)	400 14px/18.5px var(--ds-font-sans)
+features\radiologist\reading-station.css	380	font-size	12px	13px
+features\radiologist\reading-station.css	388	font-size	12px	13px
+features\radiologist\reading-station.css	390	font-size	12px	13px
+features\radiologist\reading-station.css	407	font-size	12px	13px
+features\radiologist\reading-station.css	418	font-size	15px	16px
+features\radiologist\reading-station.css	462	font-size	12px	13px
+features\radiologist\reading-station.css	506	font	400 12px/16px var(--ds-font-sans)	400 13px/16px var(--ds-font-sans)
+features\radiologist\reading-station.css	546	font-size	12.5px	13px
+features\radiologist\reading-station.css	549	font-size	11px	13px
+features\radiologist\reading-station.css	565	font-size	12.5px	13px
+features\radiologist\reading-station.css	574	font-size	17px	18px
+features\radiologist\reading-station.css	581	font-size	12px	13px
+features\radiologist\reading-station.css	603	font-size	12px	13px
+features\radiologist\reading-station.css	608	font-size	11px	13px
+features\radiologist\reading-station.css	611	font-size	15px	16px
+features\radiologist\reading-station.css	612	font-size	12px	13px
+features\radiologist\reading-station.css	623	font	500 13.5px/1.4 var(--ds-font-sans)	500 14px/1.4 var(--ds-font-sans)
+features\radiologist\reading-station.css	628	font	600 14.5px/20px var(--ds-font-sans)	600 14px/20px var(--ds-font-sans)
+features\radiologist\reading-station.css	660	font	500 13.5px/18.5px var(--ds-font-sans)	500 14px/18.5px var(--ds-font-sans)
+features\radiologist\reading-station.css	748	font-size	15px	16px
+features\radiologist\reading-station.css	786	font-size	12px	13px
+features\radiologist\reading-station.css	822	font-size	12px	13px

@@ -1,0 +1,42 @@
+\section{Design}\label{sec:system-design}
+
+The technology choices above determine where the system stores images, processes studies and exchanges messages. The design must also specify which component enforces each permission defined in Chapter~\ref{ch:proposed-solution}. Table~\ref{tab:design-evidence-map} follows a study across the system. The two use cases in Tables~\ref{tab:uc-mask-design} and~\ref{tab:uc-18} illustrate why editing a mask and recording a consultation conclusion require separate permissions.
+
+\begin{table}[H]
+\centering\small
+\caption{From system requirements to design decisions and verification.}\label{tab:design-evidence-map}
+\begin{tabularx}{\linewidth}{@{}P{3.1cm}YY@{}}
+\toprule
+Requirement & Design decision & Verification question\\
+\midrule
+Study intake (DR-01--04) & Identify each sequence and retain the source geometry before dispatch. & Can the worker return a prediction on the original DWI grid?\\
+Processing (NFR-01, 05) & Separate the worklist from inference and keep the failure status visible. & Can a reader open the images if processing times out?\\
+Mask editing (FR-27--30) & Check assignment and parent revision before saving a new contour. & Does a stale edit leave the accepted revision and its measurements intact?\\
+Consultation (FR-56--57, 69) & Link the room to the study and reserve the conclusion for its chair. & Can a member contribute an opinion without gaining authority to close the discussion?\\
+Release (FR-37, 46, 55) & Preserve the reviewed mask with the report and store follow-up separately. & Can the physician reopen the same evidence after recording a plan?\\
+Operations (FR-78--79) & Monitor queues and preserve recoverable copies of clinical records. & Can a restored report still resolve its referenced images and mask?\\
+\bottomrule
+\end{tabularx}
+\ReportAnalysis{The radiologist can revise a contour while a consultation is open. If the chair later records a conclusion, that action must preserve the existing revision history. Conversely, editing a contour cannot grant access to the discussion. The service therefore checks both the actor and the affected record. Chapter~\ref{ch:implementation} reports which checks ran in Phase~1, and Chapter~\ref{ch:evaluation} identifies the remaining acceptance tests.}
+\end{table}
+
+\subsection{System architecture}
+\input{sections/05-analysis-design/03-design/01-system-architecture.tex}
+\subsection{Sitemap design}
+\input{sections/05-analysis-design/03-design/02-sitemap-design.tex}
+\subsection{Sequence diagrams}
+\input{sections/05-analysis-design/03-design/03-sequence-design.tex}
+\subsection{Class diagrams}
+\input{sections/05-analysis-design/03-design/04-class-design.tex}
+\subsection{Database design}
+\input{sections/05-analysis-design/03-design/05-database-design.tex}
+\subsection{AI model design}
+\input{sections/05-analysis-design/03-design/06-ai-model-design.tex}
+\subsection{API design}
+\input{sections/05-analysis-design/03-design/07-api-design.tex}
+\subsection{UI/UX design}
+\input{sections/05-analysis-design/03-design/08-ui-ux-design.tex}
+\subsection{Test case design}
+\input{sections/05-analysis-design/03-design/09-test-case-design.tex}
+\subsection{Processing and third-party policies}
+\input{sections/05-analysis-design/03-design/10-processing-policies.tex}

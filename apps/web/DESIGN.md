@@ -2,25 +2,30 @@
 name: UDA-StrokeSeg
 description: A low-glare dark reading desk for acute-stroke MRI sign-off.
 colors:
-  desk: "#1C1D20"
-  surface: "#222326"
-  raised: "#2A2B2F"
+  desk: "#0E0F11"
+  surface: "#161719"
+  raised: "#202124"
+  login-card: "#1B2025"
+  hero-light: "#263540"
   scan: "#000000"
   text: "#F2F4F1"
-  muted: "#A7A9A8"
-  divider: "#3B3D42"
+  muted: "#C4C6C3"
+  divider: "#3A3B3E"
   control-edge: "#777A81"
-  action: "#D7DBD8"
-  action-hover: "#E7EAE7"
-  action-ink: "#161718"
-  accent: "#F5C451"
+  action: "#7CC4F2"
+  action-hover: "#A5D8F8"
+  action-ink: "#10151A"
+  accent: "#7CC4F2"
+  caution: "#F5C451"
   active: "#33363C"
   mask: "#61B8BE"
   mask-rim: "#57969B"
   urgent: "#E1A29B"
   urgent-surface: "#38292B"
-  warning: "#D6BD85"
+  warning: "#F5C451"
   warning-surface: "#332D24"
+  success: "#A9C5AD"
+  success-surface: "#243229"
 typography:
   display:
     fontFamily: "Be Vietnam Pro, Segoe UI, sans-serif"
@@ -53,7 +58,7 @@ typography:
     lineHeight: 1.3
     letterSpacing: "0em"
   mono:
-    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
+    fontFamily: "Be Vietnam Pro, ui-monospace, monospace"
     fontSize: "13px"
     fontWeight: 400
     lineHeight: 1.4
@@ -70,8 +75,11 @@ spacing:
   space-2: "8px"
   space-3: "12px"
   space-4: "16px"
-  space-5: "20px"
-  space-6: "24px"
+  space-5: "24px"
+  space-6: "32px"
+  space-7: "48px"
+  space-8: "64px"
+  space-9: "96px"
 components:
   button-primary:
     backgroundColor: "{colors.action}"
@@ -146,41 +154,61 @@ components:
 
 ## Overview
 
-The reading desk uses one obsidian palette across the landing page, Worklist, Reading Station, Consultation and Schedule. The MRI well is black. The surrounding controls have opaque, closely related surfaces with soft text and quiet dividers.
+The reading desk uses one obsidian palette across landing, sign-in, and the clinical and operations workspaces. The MRI well is black. The surrounding controls have opaque, closely related surfaces with soft text and quiet dividers.
 
 ## Colors
 
-- Desk #1C1D20, panel #222326 and raised surface #2A2B2F. The imaging well uses #000000 at full coverage.
-- Text #F2F4F1 and secondary text #A7A9A8. Use the secondary ink for metadata and short notes.
-- Divider #3B3D42 separates regions and table rows. The stronger #777A81 edge defines input boundaries.
-- Primary action #D7DBD8 with #161718 ink. Hover moves to #E7EAE7. Secondary actions use neutral surfaces.
-- Amber #F5C451 marks focus and active navigation details. Selection uses the neutral #33363C surface.
-- Mask #61B8BE and rim #57969B differentiate the initial mask and adjacent voxels. The extent view shows geometry. Preserving the source MRI pixels and orientation labels takes priority.
-- Urgent and warning text use muted salmon and amber on their dedicated dark fills. Keep the written state visible.
+### Primary
+- Blue marks primary actions, focus, and active navigation. Primary buttons use the action ink and lighten on hover. Secondary buttons use neutral surfaces.
+
+### Secondary
+- Amber is reserved for warnings. Pair warning, urgent, and success tones with a visible label.
+- Teal contour and rim identify the mask and adjacent voxels in the MRI viewer. Use the related teal for controls tied directly to overlay visibility.
+
+### Neutral
+- The desk, panels, and raised surfaces use distinct charcoal tones. The MRI well is black.
+- Use secondary text for metadata and short notes. Dividers separate regions and table rows. Use the stronger control edge where a field boundary matters.
+- The neutral active fill marks selection. Keep the selected label or state visible.
 
 ## Typography
 
 Be Vietnam Pro is the interface typeface. Use 400, 500 and 600 for text, controls and headings. The shared token specification defines display, page, section, body, compact and label sizes. Use sentence case and established abbreviations such as MRI, DWI, ADC, FLAIR, NIHSS and PACS.
 
-IBM Plex Mono uses tabular numerals and a slashed zero. Apply it to identifiers, timestamps, slice positions, volume, Dice similarity and volume change. Use Be Vietnam Pro for the labels around these values.
+Be Vietnam Pro uses tabular numerals and a slashed zero. Apply it to identifiers, timestamps, slice positions, volume, Dice similarity and volume change. Use Be Vietnam Pro for the labels around these values.
 
 ## Layout
 
-Use the shared spacing scale of 4, 8, 12, 16, 24, 32, 48, 64 and 96px. Controls have a 1px edge and 6px radius. Panels have an 8px radius. Standard controls are 40px high and touch targets are 44px.
+Use the shared spacing scale for row, section and page rhythm. Dense tables and the weekly schedule can scroll within their own regions on narrow screens.
 
 - Worklist. Keep search, priority filters and sort in one row that wraps. Give each study a keyboard-accessible action and use real case details in the adjacent summary.
 - Reading Station. Give the MRI the largest column, with mask tools in a narrow rail and the note in a separate reading column. Keep the diagnostic toolbar, slice navigation and sign-off actions within reach. At narrow widths, stack the clinical note after the image.
 - Consultation. Keep the shared image and the discussion or decision panel separate. Label the room and its state before offering meeting actions.
+- HoD and IT. Lead with workload or operational exceptions. Keep filtered tables and secondary metrics below these priorities.
 - Schedule. Keep the time scale aligned with the week grid. The week grid can scroll horizontally within its own region on phones.
-- Login. Use the same desk colors. Display the HRM action, the direct account form and password recovery in one panel, with the research MRI samples beside it at desktop widths.
+- Login. Place the HRM action, account form and password recovery together in the landing hero. Put the sign-in card beside the copy on wide screens and below it on narrow screens.
 
-## States and motion
+## Shapes
+
+Controls have a 1px edge and 6px radius. Panels have an 8px radius. Standard controls are 40px high and touch targets are 44px.
+
+## Components
+
+### States and motion
+
+Loading, error, empty, and success are distinct. Show queue totals after the request succeeds. Errors retain an available retry action where the view supports it.
 
 A clinical note starts as Draft, moves to Editing when changed, and is Clinician verified after sign-off succeeds. Show the original suggestion as a disclosure. Keep warnings about missing imaging or empty masks next to the relevant state.
 
-Use a visible focus outline. Pause decorative motion and reserve animation for indeterminate progress, with a static alternative under reduced motion. Use flat surfaces, subtle borders and spacing to organize the work.
+Workspace panels, notices and drawers use short 180 ms GSAP fades with `power2.out`. Focus is immediate. MRI pixels, sequence and slice controls, segmentation overlays, typing and measurements update directly. Reduced motion uses immediate state changes.
 
+### Public landing hero
 
-## Public landing hero
+Login defines the shared palette in `src/styles/design-tokens.css`. Use the `--ds-*` tokens directly. The page uses #161719, the canvas #0E0F11 and opaque cards #202124. Primary actions and keyboard focus use #7CC4F2, hover #A5D8F8 and action text #10151A. Text uses #F2F4F1 and #C4C6C3. Dividers use #3A3B3E and control edges #777A81.
 
-The public landing page shares the obsidian palette and Be Vietnam Pro with the workspace. Its MRI spotlight image moves above the copy on narrow screens. “Watch the story” opens a text walkthrough with three steps, and “Get started” focuses the workspace sign-in panel. The hero respects reduced motion.
+Only the public hero uses the #263540 spotlight. Its login card uses #1B2025 at 82% opacity, a 1px #F2F4F1 edge at 8%, 16px backdrop blur and a 28px radius. Input fill uses 60% canvas. Disabled actions mix 40% action blue with the page surface. Preserve local Be Vietnam Pro sizes and weights. Login labels use 0.875rem at 500, inputs 1rem at 500, and primary actions 0.94rem at 600. Do not apply these component sizes globally.
+
+Place the scanner image behind the hero and move the login card below the hero copy on narrow screens. “Watch the story” scrolls to the Workflow heading and focuses it. Stagger the three workflow cards as they enter, draw the connecting line on scroll, and use Flip to keep the selected card's expansion continuous. Use a short one-time reveal for other cards and 250 ms for FAQ answers. Limit MRI artwork parallax to fine pointers and settle it when sign-in has focus. Reduced motion uses instant scrolling, visible content and immediate disclosure changes.
+
+## Shared workspace geometry
+
+Use a 248px desktop sidebar. The context action is a pill. The active item and context card share --ds-selection-fill (20% action blue over canvas) and --ds-selection-edge (64% action blue over canvas). A 1px edge and a text label keep selection identifiable. The meeting panel and consultation details use --ds-meeting-width (400px). Preserve explicit drag resizing and reset to the token on double click. Narrow screens stack the panel. Use the sketch only for structure, dimensions and copy.

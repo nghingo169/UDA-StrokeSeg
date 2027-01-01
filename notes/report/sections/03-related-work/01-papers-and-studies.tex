@@ -1,0 +1,149 @@
+% Chapter number and bibliography are managed by main.tex.
+\section{Related scientific studies}\label{sec:related-studies}\label{sec:review-method}
+
+A model may delineate the largest ischemic lesion accurately while missing smaller lesions in the same examination. Changes in slice thickness across centers can further affect lesion visibility. This review examines how prior studies measure these errors, which target-domain data they use for adaptation, and how diagnostic support systems present their outputs for clinical review.
+
+\subsection{Supervised segmentation and benchmark data}\label{sec:related-supervised}
+
+The reference annotation determines what counts as a correct prediction. Delineating visible injury on the current scan differs from predicting the final extent of an infarct from earlier images~\cite{deep_yu_2020}. Even studies of visible lesions differ in the sequences available to the radiologist and the time of imaging~\cite{baaklini_2025_review}. Table~\ref{tab:related-datasets} compares three datasets against the task of reviewing a diffusion MRI study.
+
+\begin{table}[H]\centering
+\footnotesize\linespread{1.08}\selectfont\renewcommand{\arraystretch}{1.2}
+\caption{Stroke benchmarks and their suitability for three-channel MRI segmentation}\label{tab:related-datasets}
+\begin{tabularx}{\linewidth}{@{}P{2.8cm}YYY@{}}\toprule
+Criteria & ISLES-2022~\cite{hernandez2022isles} & ISLES 2015, SISS~\cite{maier2017isles2015} & ATLAS v2.0~\cite{liew2022atlas} \\
+\midrule
+Imaging context & Acute to subacute stroke & Subacute stroke & Post-stroke structural imaging \\
+MRI inputs & DWI, ADC, and FLAIR & DWI, FLAIR, T1, and T2 & T1-weighted MRI \\
+Reference object & Ischemic lesions & Subacute infarcts & Stroke lesions on T1 \\
+Diffusion information & DWI and ADC & DWI without a separate ADC map & No diffusion series \\
+Transfer question & Variation across MRI centers & Transfer to subacute lesions & Transfer to structural imaging \\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{ISLES-2022 provides diffusion-weighted imaging (DWI), apparent diffusion coefficient (ADC) maps, and fluid-attenuated inversion recovery (FLAIR) images. The challenge allocated 250 cases to training and 150 to testing~\cite{hernandez2022isles}. A study that repartitions the public training cases by center answers a different question from the challenge leaderboard. Using SISS would change the input channels, while ATLAS would also change the image contrast used to define the reference boundary.}
+\end{table}
+
+\subsubsection{Segmentation models and evaluation criteria}
+
+U-Net combines contextual features from an encoder with finer spatial information passed directly to a decoder~\cite{unet2015}. DeepMedic uses multiple resolutions to represent a lesion and its surrounding anatomy in three dimensions~\cite{kamnitsas_2017_deepmedic}. Subsequent work has examined how much of the performance depends on pipeline configuration, sequence selection, and model aggregation. Table~\ref{tab:model-families} distinguishes these contributions.
+
+\begin{table}[H]\centering
+\footnotesize\linespread{1.08}\selectfont\renewcommand{\arraystretch}{1.2}
+\caption{Model design choices and the comparisons they support}\label{tab:model-families}
+\begin{tabularx}{\linewidth}{@{}P{2.8cm}YYY@{}}\toprule
+Criteria & U-Net~\cite{unet2015} & nnU-Net~\cite{isensee2021nnunet} & DeepISLES~\cite{deepisles2025} \\
+\midrule
+Unit of study & Encoder and decoder & Configurable pipeline & Challenge ensemble \\
+Design choice & Skip connections & Data-dependent settings & Combine leading entries \\
+Input handling & 2D image patches (extended to 3D volumes in later variants) & Dataset-specific preprocessing & Stroke MRI processed by member pipelines \\
+Prediction & Dense class scores & Selected configuration or ensemble & Combined member predictions \\
+Question addressed & Localization from multiscale features & Effect of configuring the pipeline & Generalization of the ensemble \\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{\textcite{optimizing_kamel_2024} evaluated DWI-only segmentation, whereas \textcite{moon_2022_multimodal} investigated multi-sequence clinical MRI. An additional sequence can supply useful context, but it also introduces another acquisition protocol and alignment step. A comparison that changes the input channels together with the adaptation method cannot separate these effects. A fair estimate of the benefit of adaptation requires the same sequence combination in both groups.}
+\end{table}
+
+\textcite{deepisles2025} evaluated the DeepISLES ensemble on 1,685 cases from an external center. In the ISLES-2022 challenge test set, SEALS led the individual entries on lesion-wise F1, while NVAUTO led on Dice (Supplementary Table~S2.1 in the same study). Figure~\ref{fig:rw-overlap} illustrates why these measures can favor different predictions. Each filled square represents one voxel in a synthetic slice, with equally sized voxels throughout.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.39cm,y=0.39cm,font=\small]
+\foreach \offset/\heading/\detail in {0/Reference/Two lesions,13/Prediction A/One missed lesion,26/Prediction B/One boundary error}{
+  \begin{scope}[shift={(\offset,0)}]
+  \node at (5,6.2) {\textbf{\heading}};
+  \fill[black!65] (1,1) rectangle (5,4);
+  \ifnum\offset=13\else \fill[black!65] (8,3) rectangle (9,4);\fi
+  \ifnum\offset=26 \fill[white] (1,3) rectangle (2,4);\fi
+  \draw[step=1,black!25,thin] (0,0) grid (10,5);
+  \node at (5,-1.2) {\detail};
+  \end{scope}
+}
+\end{tikzpicture}
+\caption[Equal Dice scores with different lesion counts]{Two predictions with equal Dice scores but different lesion counts. Synthetic example based on overlap and detection metrics~\cite{taha2015,deepisles2025}.}\label{fig:rw-overlap}
+\ReportAnalysis{Both predictions recover 12 of the 13 reference voxels and add no false positives. Each therefore scores \(24/25=0.96\) on Dice and underestimates volume by one voxel. Prediction A loses an entire focus, whereas prediction B preserves both foci and shortens one boundary. Reporting lesion-wise F1 alongside Dice, boundary distance, and volume error makes these differences visible in the evaluation.}
+\end{figure}
+
+\subsection{Domain shift between stroke centers}\label{sec:related-shift}
+
+\textcite{alis2021intervendor} trained two DWI models, one for each scanner vendor, and evaluated each model on data from both vendors. Figure~\ref{fig:rw-vendor} pairs the median Dice scores before any external fine-tuning. The two directions of transfer give separate estimates of the loss in overlap.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \x/\tick in {0/0.70,2.5/0.75,5/0.80,7.5/0.85,10/0.90}{
+  \draw[black!20] (\x,0) -- (\x,2.5);
+  \node[below] at (\x,0) {\tick};
+}
+\foreach \y/\model/\ext/\intr/\lo/\hi in {2/A/1.7/7.9/0.734/0.858,0.8/B/2.8/7.85/0.756/0.857}{
+  \node[left] at (-0.2,\y) {Model \model};
+  \draw[black!55,very thick] (\ext,\y) -- (\intr,\y);
+  \draw[fill=white,thick] (\ext,\y) circle (3pt) node[above=3pt] {\lo};
+  \fill (\intr,\y) circle (3pt) node[above=3pt] {\hi};
+}
+\node at (5,-0.95) {Median Dice\qquad \(\circ\) External test\qquad \(\bullet\) Internal test};
+\end{tikzpicture}
+\caption[Cross-vendor performance on diffusion MRI]{Median Dice before cross-vendor fine-tuning}\label{fig:rw-vendor}
+\par\vspace{\ReportGap}\noindent\begin{minipage}{0.95\linewidth}\small
+\textit{Note.} The plot was redrawn from the published internal and external test results~\cite{alis2021intervendor}.
+\end{minipage}
+\ReportAnalysis{The absolute drops were 0.124 for model A and 0.101 for model B. Fine-tuning model B on annotated external data raised its external median to 0.846~\cite{alis2021intervendor}. \textcite{ryu2025infarct} also examined how training cohort size affects the benefit of local fine-tuning. These results motivate a supervised target reference, but they leave open how much overlap can be recovered when the receiving center supplies images alone.}
+\end{figure}
+
+A cross-vendor comparison captures several sources of variation at once. Centers may differ in slice thickness, FLAIR acquisition, and the distribution of lesion sizes~\cite{hernandez2022isles,baaklini_2025_review}. A small focus may occupy only part of a thick slice, reducing its contrast with surrounding tissue. Without separate analyses by acquisition and lesion size, the observed loss in overlap cannot be attributed to the scanner vendor alone.
+
+\subsection{Unsupervised domain adaptation}\label{sec:related-uda}
+
+The distinction between generalization and adaptation depends on which images the training procedure can access~\cite{guan2022survey}. Augmentation can simulate a new acquisition using source images alone~\cite{zhang2020bigaug}. Unsupervised domain adaptation (UDA) additionally uses target images without their lesion annotations. Source-free adaptation imposes a further constraint when the original training images are unavailable~\cite{wang2023mmsseu}.
+
+\subsubsection{Where adaptation enters the training pipeline}
+
+\begin{itemize}
+\item Fourier domain adaptation transfers low-frequency amplitude information between images while retaining source phase~\cite{yang2020fda}. Fan-Net investigates Fourier-based normalization specifically for stroke segmentation~\cite{yu_2023_fannet}.
+\item Adversarial adaptation trains a feature extractor to make the acquisition domain harder to identify~\cite{ganin2016domain,kamnitsas2017uda}. Similar overall distributions can still conceal errors in a rare lesion class.
+\item Mean Teacher averages student weights over training updates. Its predictions supply targets for a student exposed to perturbed inputs~\cite{tarvainen2017,perone2019selfensembling}.
+\end{itemize}
+
+Stroke-specific studies illustrate how data access affects the choice of a baseline. SAN-Net examines generalization to unseen sites through adaptive normalization~\cite{yu_2023_sannet}. M-MSSEU uses uncertainty to refine target supervision when the source images are unavailable~\cite{wang2023mmsseu}. ISLA investigates ensemble learning and adaptation in diffusion MRI~\cite{roca2026isla}. Table~\ref{tab:uda-families} compares three published approaches by the data and supervision each requires.
+
+\begin{table}[H]\centering
+\footnotesize\linespread{1.08}\selectfont\renewcommand{\arraystretch}{1.2}
+\caption{Data requirements and potential failure modes of three adaptation approaches}\label{tab:uda-families}
+\begin{tabularx}{\linewidth}{@{}P{3cm}YYY@{}}\toprule
+Criteria & Fourier adaptation~\cite{yang2020fda} & Self-ensembling~\cite{perone2019selfensembling} & M-MSSEU~\cite{wang2023mmsseu} \\
+\midrule
+Original task & Semantic scene segmentation & Medical image segmentation & Stroke lesion segmentation \\
+Source access & Labeled source images & Labeled source images & Pretrained model only \\
+Target input & Images for amplitude transfer & Perturbed views of unlabeled images & Unlabeled multimodal MRI \\
+Adaptation signal & Low-frequency amplitude & Agreement with a teacher & Uncertainty in pseudo-labels \\
+What changes & Source appearance & Student predictions & Target supervision \\
+Risk to examine & Distorted quantitative values & Persistent teacher errors & Loss of uncertain small lesions \\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{Access to source images determines which comparisons are meaningful. Fourier transfer needs a source image to transform, while self-ensembling can use labeled source examples to anchor the student. M-MSSEU addresses a setting in which the receiving center has only a pretrained model and local images. A difference in Dice across these studies may therefore reflect the information available during adaptation as well as the learning algorithm.}
+\end{table}
+
+\subsection{Contrastive learning and spatial priors}\label{sec:related-contrastive}
+
+Contrastive learning brings selected feature pairs closer together and separates them from negative examples~\cite{oord2018,chaitanya2020contrastive}. In segmentation, a class centroid summarizes features assigned to a class. Centroid-based adaptation can align lesion features across domains, provided the selected target voxels actually belong to lesions~\cite{en2024dpcl,mscda2023}. When a lesion occupies only a small fraction of the scan, a few incorrect candidates can substantially change that centroid.
+
+A background voxel beside the contour can resemble lesion tissue more closely than a distant background voxel. Hard-negative sampling gives such difficult examples greater influence~\cite{robinson2021hardnegative,zhang_2024_bacon}. Distance-based losses instead encode how far a prediction lies from a reference surface~\cite{kervadec2021,xue2020sdm}. Both strategies require care on the target side because a predicted boundary can itself be wrong.
+
+When contrastive candidate selection relies on physical diffusion criteria, combining it with image-level style transfer introduces a specific interaction. Replacing low-frequency amplitude via Fourier domain adaptation can alter voxel intensities even when the spatial phase is preserved~\cite{yang2020fda}. Because an ADC map encodes a physical quantity, the same numerical threshold may select different tissue after such a transformation. Preserving the quantitative ADC scale therefore matters whenever target candidate selection depends on diffusion thresholds.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,x=0.36cm,y=0.36cm]
+\foreach \off/\titletext in {0/Reference contour,18/Predicted contour}{
+\begin{scope}[shift={(\off,0)}]
+\node at (6,7.35) {\textbf{\titletext}};
+\fill[black!15] (2,1) rectangle (8,5);
+\draw[step=1,black!25] (0,0) grid (12,6);
+\draw[thick] (2,1) rectangle (8,5);
+\ifnum\off=18 \draw[densely dashed,very thick] (2,1) rectangle (7,5);\fi
+\fill (7.5,3.5) circle (3pt);
+\node at (6,-1.1) {\ifnum\off=18 Sample outside prediction\else Sample inside lesion\fi};
+\end{scope}}
+\end{tikzpicture}
+\caption[Effect of a contour error on contrastive sampling]{A one-voxel shift of the right edge changes the class assigned to the marked sample. The dashed line denotes the prediction. Synthetic illustration of boundary-aware sampling~\cite{zhang_2024_bacon}.}\label{fig:rw-sampling}
+\ReportAnalysis{Figure~\ref{fig:rw-sampling} illustrates a second source of uncertainty. A small contour error can turn a true lesion voxel into a negative training example. Giving this sample a high weight would reinforce the original mistake. An anatomical atlas can describe the territory in which the focus lies~\cite{liu2023arterial}, but the territory alone cannot establish which voxels belong to the lesion.}
+\end{figure}

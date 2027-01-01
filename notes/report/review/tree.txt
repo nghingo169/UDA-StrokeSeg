@@ -1,0 +1,186 @@
+notes/report/
+├── appendices/
+│   ├── appendix-a-requirements-traceability.tex
+│   ├── appendix-b-evaluation-protocol.tex
+│   ├── appendix-c-design-use-cases.tex
+│   ├── appendix-d-design-diagrams.tex
+│   ├── appendix-e-design-data-model.tex
+│   ├── appendix-f-design-contracts.tex
+│   ├── appendix-g-design-tests.tex
+│   └── appendix-h-requirements-catalog.tex
+├── assets/
+│   ├── diagrams/
+│   │   ├── app-d-class-01-identity-access.mmd
+│   │   ├── app-d-class-01-identity-access.png
+│   │   ├── app-d-class-02-study-intake-imaging.mmd
+│   │   ├── app-d-class-02-study-intake-imaging.png
+│   │   ├── app-d-class-03-ai-models-inference.mmd
+│   │   ├── app-d-class-03-ai-models-inference.png
+│   │   ├── app-d-class-04-segmentation-review.mmd
+│   │   ├── app-d-class-04-segmentation-review.png
+│   │   ├── app-d-class-05-reporting-clinical-care.mmd
+│   │   ├── app-d-class-05-reporting-clinical-care.png
+│   │   ├── app-d-class-06-consultation-consensus.mmd
+│   │   ├── app-d-class-06-consultation-consensus.png
+│   │   ├── app-d-class-07-assignment-worklists.mmd
+│   │   ├── app-d-class-07-assignment-worklists.png
+│   │   ├── app-d-class-08-operations-integration.mmd
+│   │   ├── app-d-class-08-operations-integration.png
+│   │   ├── app-d-hod-sitemap.png
+│   │   ├── app-d-it-administrator-sitemap.png
+│   │   ├── app-d-radiologist-sitemap.png
+│   │   ├── app-d-sequence-01-sign-in-and-access-control.png
+│   │   ├── app-d-sequence-02-sign-out-and-session-expiry.png
+│   │   ├── app-d-sequence-03-study-intake-and-quality-validation.png
+│   │   ├── app-d-sequence-05-open-assigned-case-and-review-ai-output.png
+│   │   ├── app-d-sequence-08-view-and-export-signed-off-results.png
+│   │   ├── app-d-sequence-09-clinical-feedback-and-treatment-planning.png
+│   │   ├── app-d-sequence-10-create-consultation-invite-doctors.png
+│   │   ├── app-d-sequence-11-contribute-opinions-finalize-consensus.png
+│   │   ├── app-d-sequence-12-department-dashboard-and-case-details.png
+│   │   ├── app-d-sequence-13-reassign-case-doctor-directory.png
+│   │   ├── app-d-sequence-14-configure-reviewers-assignment-and-queue-monitoring.png
+│   │   ├── app-d-sequence-15-monitor-operations-ai-processing-and-audit-events.png
+│   │   ├── app-d-sequence-16-user-accounts-and-hrm-synchronization.png
+│   │   ├── app-d-sequence-17-model-lifecycle-versions-import-and-deployment.png
+│   │   ├── app-d-sequence-18-infrastructure-quarantine-and-backup.png
+│   │   ├── app-d-stroke-physician-sitemap.png
+│   │   ├── app-e-dbml.png
+│   │   ├── ch05-erd.png
+│   │   ├── ch05-sequence-04-asynchronous-ai-processing-sla-timeout-and-manual-fallback.png
+│   │   ├── ch05-sequence-06-adjust-mask-and-recompute-lesion-measurements.png
+│   │   ├── ch05-sequence-07-confirm-clinical-findings-and-sign-off-report.png
+│   │   ├── ch05-sitemap-overview.png
+│   │   ├── ch05-system-architecture.png
+│   │   ├── ch05-uda-training-design.tex
+│   │   └── ch05-use-case-diagram.png
+│   └── images/
+│       ├── ch02-planes.pdf
+│       ├── ch02-sampling.pdf
+│       ├── ch02-sequences.pdf
+│       ├── ch02-tasks.pdf
+│       ├── ch05-arch-3d-unet-uda.png
+│       ├── ch05-logo-cornerstone-ohif.png
+│       ├── ch05-logo-docker-vercel.png
+│       ├── ch05-logo-fastapi.png
+│       ├── ch05-logo-jwt.png
+│       ├── ch05-logo-livekit.png
+│       ├── ch05-logo-minio.png
+│       ├── ch05-logo-postgresql.png
+│       ├── ch05-logo-pytorch-monai.png
+│       ├── ch05-logo-react-ts.png
+│       ├── ch05-logo-redis-celery.png
+│       ├── ch05-logo-weasyprint.png
+│       ├── ch05-logo-whisper.png
+│       ├── ch06-isles-draft-mask.png
+│       └── front-logo-bk.png
+├── frontmatter/
+│   ├── abstract-vi.tex
+│   ├── abstract.tex
+│   ├── ack.tex
+│   ├── contents.tex
+│   ├── cover-page.tex
+│   ├── decl-of-authen.tex
+│   ├── list-of-abbreviations.tex
+│   ├── list-of-figures.tex
+│   ├── list-of-tables.tex
+│   └── table-of-glossary.tex
+├── model/
+│   ├── chat-inference-demo.md
+│   ├── demo-prediction-sub-strokecase0001.nii.gz
+│   ├── scientific-proposed-uda-strokeseg-best.pt
+│   └── uda-strokeseg-rigorous-scientific-pipeline.ipynb
+├── refs/
+│   ├── ref.bib
+│   ├── ref1.txt
+│   ├── references.tex
+│   └── verify-bib.py
+├── review/
+│   ├── audit-matrix.md
+│   ├── inventory-after.txt
+│   ├── inventory-before.txt
+│   ├── migration.md
+│   ├── path-map.md
+│   ├── report-review.md
+│   ├── revision-audit-vi.md
+│   ├── rubric-4-5-6.md
+│   └── tree.txt
+├── scripts/
+│   └── ch02-plot-isles.py
+├── sections/
+│   ├── 01-introduction/
+│   │   ├── 01-motivations.tex
+│   │   ├── 02-objectives.tex
+│   │   ├── 03-scope.tex
+│   │   ├── 04-significance.tex
+│   │   └── 05-report-structure.tex
+│   ├── 02-background-knowledge/
+│   │   ├── 01-clinical-and-imaging-background.tex
+│   │   ├── 02-three-dimensional-lesion-segmentation.tex
+│   │   ├── 03-unsupervised-domain-adaptation.tex
+│   │   ├── 04-segmentation-evaluation.tex
+│   │   ├── 05-software-foundations-and-clinical-ai-governance.tex
+│   │   └── 06-summary.tex
+│   ├── 03-related-work/
+│   │   ├── 01-papers-and-studies.tex
+│   │   ├── 02-existing-systems-and-tools.tex
+│   │   └── 03-research-gaps-and-evaluation-priorities.tex
+│   ├── 04-proposed-system/
+│   │   ├── source-notes/
+│   │   │   ├── clinical-workflow.tex
+│   │   │   ├── key-user-groups.tex
+│   │   │   └── operational-governance.tex
+│   │   ├── 01-business-context.tex
+│   │   ├── 02-system-description.tex
+│   │   ├── 03-user-requirements.tex
+│   │   └── 04-summary.tex
+│   ├── 05-analysis-design/
+│   │   ├── 01-analysis/
+│   │   │   ├── 01-business-process.tex
+│   │   │   └── 02-use-case-modeling.tex
+│   │   ├── 02-technology-solution/
+│   │   │   ├── 01-frontend.tex
+│   │   │   ├── 02-viewer-and-annotation.tex
+│   │   │   ├── 03-backend.tex
+│   │   │   ├── 04-imaging-framework.tex
+│   │   │   ├── 05-segmentation-and-uda.tex
+│   │   │   ├── 06-speech-to-text.tex
+│   │   │   ├── 07-real-time-communication.tex
+│   │   │   ├── 08-message-broker-and-task-queue.tex
+│   │   │   ├── 09-gateway-and-authentication.tex
+│   │   │   ├── 10-database-and-audit.tex
+│   │   │   ├── 11-object-storage-and-model-registry.tex
+│   │   │   ├── 12-monitoring-and-sla.tex
+│   │   │   └── 13-version-control-and-containers.tex
+│   │   ├── 03-design/
+│   │   │   ├── 01-system-architecture.tex
+│   │   │   ├── 02-sitemap-design.tex
+│   │   │   ├── 03-sequence-design.tex
+│   │   │   ├── 04-class-design.tex
+│   │   │   ├── 05-database-design.tex
+│   │   │   ├── 06-ai-model-design.tex
+│   │   │   ├── 07-api-design.tex
+│   │   │   ├── 08-ui-ux-design.tex
+│   │   │   ├── 09-test-case-design.tex
+│   │   │   └── 10-processing-policies.tex
+│   │   ├── 01-analysis.tex
+│   │   ├── 02-technology-solution.tex
+│   │   ├── 03-design.tex
+│   │   └── 04-summary.tex
+│   ├── 06-implementation-testing/
+│   │   ├── 01-implementation.tex
+│   │   ├── 02-testing.tex
+│   │   └── 03-summary.tex
+│   ├── 07-system-evaluation/
+│   │   ├── 01-frontend-evaluation.tex
+│   │   ├── 02-backend-evaluation.tex
+│   │   ├── 03-ai-evaluation.tex
+│   │   └── 04-summary.tex
+│   └── 08-conclusion/
+│       ├── 01-achievements.tex
+│       ├── 02-acceptance-criteria.tex
+│       └── 03-capstone-plan-15w.tex
+├── diagram-details.pdf
+├── diagram-details.tex
+├── main.pdf
+└── main.tex

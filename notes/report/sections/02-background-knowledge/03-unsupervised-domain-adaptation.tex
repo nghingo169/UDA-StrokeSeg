@@ -1,0 +1,121 @@
+\section{Unsupervised domain adaptation}
+\label{sec:uda}
+
+\subsection{Cross-center domain shift}
+
+Scanner and acquisition differences affect the distributions of MRI intensity and resolution across centers~\cite{alis2021intervendor,guan2022survey}. Greater through-plane slice thickness can increase partial-volume effects, in which one voxel contains signals from multiple tissues. A small focus may consequently lose contrast even when its physical extent remains unchanged. Such cross-center shifts can produce different source and target image distributions, \(P_S(\mathbf{X})\neq P_T(\mathbf{X})\).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.68\linewidth]{assets/images/ch02-sampling.pdf}
+    \caption[DWI slice spacing]{DWI slice spacing\\[2pt]
+        {\footnotesize ISLES-2022 (CC BY 4.0)~\cite{islesData,alis2021intervendor}. Cases 0001 and 0176, slices 44 and 12. Independent scales and windows.}}
+    \label{fig:background-sampling}
+\ReportAnalysis{Figure~\ref{fig:background-sampling} compares two different patients, so the appearance differences cannot be attributed to spacing alone. Unsupervised domain adaptation (UDA) combines labeled source studies \(\mathcal{D}_S=\{(\mathbf{X}_i^S,Y_i^S)\}\) with unlabeled target studies \(\mathcal{D}_T=\{\mathbf{X}_j^T\}\). Source masks define the segmentation task through supervised learning. Target images provide evidence about acquisition conditions without revealing lesion labels. Matching marginal appearance alone can obscure class differences when lesion prevalence varies between centers. Consistency constraints and class-specific feature comparisons offer complementary ways to exploit unlabeled images~\cite{guan2022survey}.}
+\end{figure}
+
+\subsection{Learning settings and access to target data}
+
+The distinction between domain generalization and adaptation depends on what the learner can observe before evaluation~\cite{guan2022survey,zhang2020bigaug}. A source-only baseline learns from the original labeled population. Domain generalization aims to improve robustness to unseen populations without observing target examples during training. UDA permits access to target images while withholding their annotations. Supervised target adaptation also permits target labels and therefore answers a different question about the value of local annotation.
+
+Adaptation methods can act on different parts of the learning problem. Image-level methods change appearance or resolution while trying to retain the anatomical content of a labeled example. Feature-level methods encourage corresponding tissues to have similar representations across sites~\cite{kamnitsas2017uda}. Prediction-level methods encourage agreement when an image undergoes a perturbation that preserves the label~\cite{perone2019selfensembling}. Each approach depends on which differences between centers reflect acquisition and which reflect genuine variation in pathology.
+
+\subsection{Thick-slice augmentation and selective Fourier adaptation}
+
+Thick-slice augmentation models resolution loss along the acquisition axis. Averaging adjacent slices approximates the mixing of tissue signals over a thicker section. Subsampling then reduces the number of independent observations along that axis. Interpolation back to the original grid restores the array dimensions but cannot recover fine structures lost through averaging. This distinction matters for lesions whose diameter approaches the simulated slice thickness.
+
+Fourier domain adaptation (FDA) addresses appearance shift~\cite{yang2020fda}. It reconstructs a source image using its original phase and a mixture of source and target amplitudes. Fourier transfer assumes that retaining the source phase preserves much of its spatial structure, while replacing selected low-frequency amplitudes changes broad intensity patterns. For source and target amplitudes \(A_S\) and \(A_T\), a binary mask \(B\) selects a central band in the shifted spectrum. With \(\odot\) denoting element-wise multiplication, the mixed amplitude is
+\begin{equation}
+    A_{\mathrm{mix}}=(1-B)\odot A_S+B\odot A_T.
+    \label{eq:ch2-fda}
+\end{equation}
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\small,>=Stealth,flow/.style={->,thick,blue!45!black},box/.style={draw=blue!45!black,fill=blue!6,minimum height=8mm,minimum width=24mm,align=center}]
+\foreach \x/\l/\c/\k/\outerband/\innerband in {0/Source/blue/blue/S/S,4/Target/orange/orange/T/T,8/Mixed/blue/orange/S/T}{
+\node at (\x,1.6) {\l};
+\filldraw[fill=\c!15] (\x-1,-1) rectangle (\x+1,1);
+\filldraw[fill=\k!55] (\x-.4,-.4) rectangle (\x+.4,.4);
+\node at (\x,0) {\innerband};
+\node at (\x-.69,.68) {\outerband};}
+\node at (2,0) {$+$};\draw[flow] (5.4,0)--(6.6,0);
+\node at (4,-1.5) {Centered amplitude spectra};
+\node[box] (p) at (11.4,1) {Source phase};
+\node[box] (i) at (11.4,-.7) {Inverse FFT};
+\draw[flow] (p)--(i);\draw[flow] (9,0)--(i.west);
+\end{tikzpicture}
+    \caption[Fourier domain adaptation]{Fourier domain adaptation~\cite{yang2020fda}}
+    \label{fig:background-fda}
+\ReportAnalysis{In Figure~\ref{fig:background-fda}, only the central square comes from the target spectrum. The inverse Fourier transform combines the mixed amplitude with the source phase. A selective form of FDA restricts this exchange to intensity-weighted channels such as DWI and FLAIR. ADC values carry physical units, and changing their low-frequency content can shift local diffusion estimates. Preserving the quantitative ADC scale keeps diffusion criteria interpretable across images after conversion to common units.}
+\end{figure}
+
+\subsection{Mean Teacher consistency}
+
+Mean Teacher maintains a student trained by gradient updates and a teacher whose weights follow an exponential moving average (EMA) of the student's weights~\cite{tarvainen2017,perone2019selfensembling}. The teacher provides a reference prediction for an unlabeled image. The student predicts the same anatomy under a perturbation, and a consistency loss penalizes disagreement between corresponding voxels. Spatial perturbations require alignment of predictions before comparison. For decay \(0\leq\alpha<1\), the teacher update is
+\begin{equation}
+    \theta_{\mathrm{tea}}\leftarrow
+    \alpha\theta_{\mathrm{tea}}+(1-\alpha)\theta_{\mathrm{stu}}.
+    \label{eq:ch2-ema}
+\end{equation}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\small,>=Stealth,flow/.style={->,thick,blue!45!black},box/.style={draw=blue!45!black,fill=blue!6,minimum height=8mm,minimum width=24mm,align=center}]
+\node[box] (s) at (4,0) {Student};
+\node[box] (t) at (4,-2) {Teacher};
+\node (a) at (0,0) {Perturbed view};
+\node (b) at (0,-2) {Reference view};
+\node[box] (l) at (10,-1) {Consistency\\loss};
+\draw[flow] (a)--(s);\draw[flow] (b)--(t);
+\draw[flow,dashed] (s)--node[right]{EMA of weights} (t);
+\draw[flow] (s.east)--node[above]{Prediction} (8,0)-|(l.north);
+\draw[flow] (t.east)--node[below]{Target} (8,-2)-|(l.south);
+\end{tikzpicture}
+    \caption[Mean Teacher]{Mean Teacher~\cite{tarvainen2017,perone2019selfensembling}}
+    \label{fig:background-teacher}
+\ReportAnalysis{Figure~\ref{fig:background-teacher} separates two operations that occur at different stages of learning. The student receives a gradient from the consistency loss, while the teacher prediction acts as a fixed target for that step. The subsequent moving average updates the teacher parameters. A larger decay gives earlier student states more influence and slows the response to recent changes.}
+\end{figure}
+
+\subsection{Physics-gated contrastive alignment}
+\label{sec:physics-gate}
+
+Contrastive learning brings representations of selected positive examples closer together and separates them from designated negatives. An anchor \(z\) competes for similarity with one positive \(z^+\) and a set of negatives \(\mathcal{N}\). The similarity \(s\) can be the dot product of unit vectors. A lower temperature \(T>0\) increases the influence of highly similar negatives. The InfoNCE loss is the negative log probability assigned to the positive among these alternatives~\cite{oord2018}.
+\begin{equation}
+    \ell(z,z^+,\mathcal{N}) =
+    -\log\frac{\exp(s(z,z^+)/T)}
+                 {\exp(s(z,z^+)/T)+\sum_{n\in\mathcal{N}}\exp(s(z,n)/T)}.
+    \label{eq:infonce}
+\end{equation}
+
+\begin{itemize}
+    \item A negative SDF value of large magnitude identifies a labeled lesion voxel well inside the contour, away from partial-volume effects.
+    \item High DWI signal together with low ADC provides a diffusion-based criterion for candidate positives. Teacher confidence can refine the ranking, although these candidates remain inferred labels.
+    \item Background voxels immediately outside a labeled lesion often resemble the foreground. For a margin \(\delta>0\) in millimeters, the exterior band is
+    \begin{equation}
+        \mathcal{N}_{\delta}=\{v\in M^{c}:0<\Phi_M(v)\leq\delta\}.
+        \label{eq:hard-negative-pool}
+    \end{equation}
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\small,>=Stealth,flow/.style={->,thick,blue!45!black},box/.style={draw=blue!45!black,fill=blue!6,minimum height=8mm,minimum width=24mm,align=center}]
+\filldraw[fill=orange!23] (0,0) ellipse (2 and 1.5);
+\filldraw[fill=teal!20] (0,0) ellipse (1.45 and 1);
+\fill (0,0) circle (.09) node[below]{Anchor};
+\fill[red!65!black] (1.7,.3) circle (.1);
+\draw (1.7,.3)--(2.4,1) node[right]{Hard negative};
+\node at (0,-2) {Source mask};
+\draw[->] (6,-1.4)--(6,1.5);
+\draw[->] (6,-1.4)--(11,-1.4);
+\fill (8,0) circle (.09) node[below]{Anchor};
+\fill[teal!80!black] (7,1) circle (.1) node[right]{Target candidate};
+\fill[red!65!black] (10,-.55) circle (.1) node[below]{Negative};
+\draw[flow] (7.2,.8)--(7.85,.15);
+\draw[flow] (8.4,-.1)--(9.8,-.5);
+\node at (8.5,-2) {Feature space};
+\end{tikzpicture}
+    \caption[Boundary hard negatives]{Boundary hard negatives~\cite{oord2018,robinson2021hardnegative,maurer2003edt}}
+    \label{fig:background-contrast}
+\ReportAnalysis{Figure~\ref{fig:background-contrast} distinguishes proximity in the image from similarity in feature space. The diffusion criterion and the distance band address different sources of ambiguity. The former limits which unlabeled features can attract a lesion anchor across domains. The latter emphasizes subtle differences between neighboring tissues within the labeled domain. An overly restrictive diffusion criterion can exclude less conspicuous lesions. Likewise, a very narrow band may emphasize annotation uncertainty, particularly on coarse grids.}
+\end{figure}

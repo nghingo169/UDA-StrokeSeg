@@ -1,0 +1,60 @@
+{
+  "browser": "159.0.8154.110",
+  "source": "sub-strokecase0001",
+  "scans": {
+    "DWI": {
+      "gray": 6623,
+      "levels": 111,
+      "teal": 0,
+      "sum": 147775,
+      "slice": 37,
+      "matchedBytes": 1593299
+    },
+    "ADC": {
+      "gray": 18233,
+      "levels": 243,
+      "teal": 0,
+      "sum": 1880749,
+      "slice": 37,
+      "matchedBytes": 1605880
+    },
+    "FLAIR": {
+      "gray": 29181,
+      "levels": 243,
+      "teal": 0,
+      "sum": 3397602,
+      "slice": 37,
+      "matchedBytes": 5428188
+    }
+  },
+  "invitations": {
+    "accept": {
+      "pendingLobby": 403,
+      "response": 200,
+      "memberships": 1,
+      "lobby": 200
+    },
+    "decline": {
+      "pendingLobby": 403,
+      "response": 200,
+      "memberships": 0,
+      "lobby": 403
+    }
+  },
+  "access": {
+    "originals": 3,
+    "draft": 403,
+    "workingMask": 403
+  },
+  "reopen": {
+    "member": 200,
+    "selectedOriginal": true,
+    "unchangedMembers": true,
+    "unchangedReason": true,
+    "visibleSessions": 1,
+    "nonmember": 409,
+    "declinedLobby": 403,
+    "outsiderDetail": 403,
+    "outsiderListed": false
+  }
+}

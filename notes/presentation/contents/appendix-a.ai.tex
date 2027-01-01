@@ -1,0 +1,70 @@
+% Speaker note: A voxel one millimeter outside the contour and one far away both have background labels. Distance supervision distinguishes them.
+\begin{frame}[label=detail40]{A1. Residual 3D U-Net and Distance Supervision}
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{Residual 3D U-Net.} The encoder pools context across slices. Skip connections return local detail to the decoder. Attention gates select features for reconstruction.
+\item \textbf{Segmentation head.} A binary target tells the network which voxels fall inside the reference mask.
+\item \textbf{Distance head.} A signed distance field gives each voxel its distance to the nearest boundary. Opposite signs distinguish the two sides and zero marks the contour.
+\end{itemize}
+\end{frame}
+
+% Speaker note: The Fourier step changes appearance. Consistency uses unlabeled target inputs. The contrastive term uses selected features rather than every target voxel.
+\begin{frame}[label=detail41]{A2. Fourier Transfer and Mean Teacher}
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{Fourier amplitude.} Use a low-frequency region with $\beta$ = 0.05. Transfer target amplitude to source DWI and FLAIR while keeping the source phase.
+\item \textbf{Teacher weights.} Update teacher weights with an exponential moving average of student weights. Encourage agreement on target predictions.
+\item \textbf{Feature selection.} Use diffusion evidence from DWI and ADC to select target samples. Source voxels near the boundary supply difficult negative examples.
+\item \textbf{Ablation limit.} The experiment removes the contrastive loss and the boundary sampling rule together. A separate sampling experiment remains necessary.
+\end{itemize}
+\end{frame}
+
+% Speaker note: Arterial atlases enter after inference in Stage 7. They do not supervise the model.
+\begin{frame}[label=detail42]{A3. Diffusion Gate and Boundary Sampling}
+\small
+\textbf{Source supervision.} The segmentation head combines Dice and focal losses ($\gamma=2.0$, $\delta=0.65$). The distance head regresses clipped signed distances with weight $\lambda_{\rm SDF}=0.25$.\par\medskip
+\textbf{Target selection.} After erosion of the intracranial mask, candidate voxels must satisfy both diffusion criteria.
+\[
+0.20\leq \frac{\mathrm{ADC}}{10^{-3}\,\mathrm{mm}^2/\mathrm{s}}\leq0.62,
+\quad z_{\mathrm{DWI}}>0.5
+\]
+\textbf{Boundary sampling.} Source background voxels near the reference contour supply hard negatives. The ablation removes these samples together with the contrastive loss.
+\end{frame}
+
+% Speaker note: Keep the split manifest, model checkpoint and reference transform together. Use the same crop and threshold for each condition.
+\begin{frame}[label=detail43]{A4. Preprocessing and Inference}
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{Geometry.} Resample onto a 2 mm isotropic grid and take a brain-centered crop of 112 $\times$ 112 $\times$ 72 voxels.
+\item \textbf{Optimization.} Train with AdamW for up to 70 epochs. Use a learning rate of 0.001, batch size 2 and random seed 42.
+\item \textbf{Inference.} Restore the best validation checkpoint, apply sigmoid and threshold at 0.40. Remove components smaller than 0.05 mL.
+\item \textbf{Evaluation.} Align the sealed reference with nearest-neighbor resampling. Compare on the same grid and verify the mapping to native space.
+\end{itemize}
+\end{frame}
+
+% Speaker note: The supervised target reference uses 30 labeled training cases and seven validation cases. Interpret it separately from methods without target labels.
+\begin{frame}[label=detail44]{A5. Complete Benchmark}
+\centering\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.34}
+\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+\rowcolor{BKTemplate!13}\textbf{Condition} & \textbf{D3 Dice} & \textbf{HD95 (mm)} & \textbf{AVD (mL)} & \textbf{Lesion F1} & \textbf{D2 Dice} \\\midrule
+Source only & 0.7841 & 19.51 & 1.876 & 0.6316 & 0.6305 \\
+Thick-slice augmentation & 0.7895 & 13.17 & 2.029 & 0.6871 & 0.6789 \\
+Mean Teacher with augmentation & 0.7855 & 14.21 & 2.022 & 0.6664 & 0.6795 \\
+No Fourier transfer & 0.7786 & 12.90 & 2.769 & 0.6626 & 0.6851 \\
+No contrastive term & 0.8005 & 11.25 & 1.414 & 0.7273 & 0.6956 \\
+\rowcolor{BKTemplate!9}Full UDA & 0.7883 & 8.74 & 2.361 & 0.7375 & 0.7011 \\
+Target supervision & 0.7886 & 13.87 & 1.590 & 0.6477 & 0.5325 \\
+\bottomrule\end{tabular}\par\medskip\raggedright\small HD95, absolute volume difference (AVD) and lesion F1 refer to D3. Lower HD95 and AVD indicate smaller errors.
+\end{frame}
+
+% Speaker note: A small distant prediction may add few voxels but introduce large distances. With 17 pairs, report the raw and adjusted evidence separately.
+\begin{frame}[label=detail45]{A6. Metrics and Paired Tests}
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{Dice.} For prediction $P$ and reference $R$, $\mathrm{Dice}=2|P\cap R|/(|P|+|R|)$. Large regions contribute more voxels.
+\item \textbf{HD95.} The 95th percentile of boundary distances measures spatial disagreement in millimeters. A distant focus can raise it.
+\item \textbf{Lesion F1.} Lesion F1 combines precision and recall using their harmonic mean. Each distinct lesion counts, regardless of its size.
+\item \textbf{Paired tests.} Full UDA gained 0.1059 in lesion F1 over source-only training. The Wilcoxon p-value rose from 0.0030 to 0.0594 after Holm correction.
+\end{itemize}
+\end{frame}

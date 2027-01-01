@@ -1,0 +1,77 @@
+﻿Asset,Source,Line,Label,Figure,Printed page,Compiled
+assets/diagrams/AD/[UDA-StrokeSeg] Activity diagram/AD1-intake.png,sections/05-analysis-design/01-analysis/01-business-process.tex,23,fig:activity-intake,22,44,True
+assets/diagrams/AD/[UDA-StrokeSeg] Activity diagram/AD2-review sign-off.png,sections/05-analysis-design/01-analysis/01-business-process.tex,31,fig:activity-sign-off,23,45,True
+assets/diagrams/AD/[UDA-StrokeSeg] Activity diagram/AD3.png,sections/05-analysis-design/01-analysis/01-business-process.tex,39,fig:activity-physician,24,46,True
+assets/diagrams/ch05-use-case-diagram.png,sections/05-analysis-design/01-analysis/02-use-case-modeling.tex,5,fig:use-case-diagram,25,47,True
+assets/diagrams/ch05-system-architecture.png,sections/05-analysis-design/03-design/01-system-architecture.tex,6,fig:target-architecture,26,65,True
+assets/diagrams/ch05-sitemap-overview.png,sections/05-analysis-design/03-design/02-sitemap-design.tex,6,fig:sitemap-design,27,66,True
+assets/diagrams/ch05-sequence-04-asynchronous-ai-processing-sla-timeout-and-manual-fallback.png,sections/05-analysis-design/03-design/03-sequence-design.tex,34,fig:sequence-intake,28,69,True
+assets/diagrams/ch05-sequence-06-adjust-mask-and-recompute-lesion-measurements.png,sections/05-analysis-design/03-design/03-sequence-design.tex,44,fig:sequence-review-edit,29,70,True
+assets/diagrams/ch05-sequence-07-confirm-clinical-findings-and-sign-off-report.png,sections/05-analysis-design/03-design/03-sequence-design.tex,51,fig:sequence-signoff,30,71,True
+assets/diagrams/ch05-erd.png,sections/05-analysis-design/03-design/05-database-design.tex,6,fig:conceptual-erd,32,73,True
+assets/diagrams/ch05-uda-training-design.tex,sections/05-analysis-design/03-design/06-ai-model-design.tex,25,fig:uda-architecture,34,75,True
+assets/diagrams/ui-ux/Shared login.png,sections/05-analysis-design/03-design/08-ui-ux-design.tex,23,fig:login,35,80,True
+assets/diagrams/ui-ux/Radiologist home.png,sections/05-analysis-design/03-design/08-ui-ux-design.tex,26,fig:radiologist-home,36,80,True
+assets/diagrams/ui-ux/Physician home.png,sections/05-analysis-design/03-design/08-ui-ux-design.tex,29,fig:physician-home,37,81,True
+assets/diagrams/ui-ux/HoD home.png,sections/05-analysis-design/03-design/08-ui-ux-design.tex,32,fig:hod-home,38,81,True
+assets/diagrams/ui-ux/IT administrator home.png,sections/05-analysis-design/03-design/08-ui-ux-design.tex,35,fig:it-home,39,82,True
+assets/diagrams/ui-ux/Radiologist worklist.png,sections/05-analysis-design/03-design/08-ui-ux-design.tex,38,fig:radiologist-worklist,40,82,True
+assets/diagrams/ui-ux/Radiologist reading station.png,sections/05-analysis-design/03-design/08-ui-ux-design.tex,41,fig:reading-layout,41,83,True
+assets/diagrams/ui-ux/Shared consultation room.png,sections/05-analysis-design/03-design/08-ui-ux-design.tex,44,fig:consultation-room,42,83,True
+assets/diagrams/app-d-sequence-01-sign-in-and-access-control.png,appendices/appendix-d-design-diagrams.tex,10,fig:seq-supp-01,59,181,True
+assets/diagrams/app-d-sequence-02-sign-out-and-session-expiry.png,appendices/appendix-d-design-diagrams.tex,17,fig:seq-supp-02,60,182,True
+assets/diagrams/app-d-sequence-03-study-intake-and-quality-validation.png,appendices/appendix-d-design-diagrams.tex,24,fig:seq-supp-03,61,183,True
+assets/diagrams/app-d-sequence-05-open-assigned-case-and-review-ai-output.png,appendices/appendix-d-design-diagrams.tex,31,fig:seq-supp-05,62,184,True
+assets/diagrams/app-d-sequence-08-view-and-export-signed-off-results.png,appendices/appendix-d-design-diagrams.tex,36,fig:seq-supp-08,63,185,True
+assets/diagrams/app-d-sequence-09-clinical-feedback-and-treatment-planning.png,appendices/appendix-d-design-diagrams.tex,39,fig:seq-supp-09,64,186,True
+assets/diagrams/app-d-sequence-10-create-consultation-invite-doctors.png,appendices/appendix-d-design-diagrams.tex,44,fig:seq-supp-10,65,187,True
+assets/diagrams/app-d-sequence-11-contribute-opinions-finalize-consensus.png,appendices/appendix-d-design-diagrams.tex,51,fig:seq-supp-11,66,188,True
+assets/diagrams/app-d-sequence-12-department-dashboard-and-case-details.png,appendices/appendix-d-design-diagrams.tex,56,fig:seq-supp-12,67,189,True
+assets/diagrams/app-d-sequence-13-reassign-case-doctor-directory.png,appendices/appendix-d-design-diagrams.tex,59,fig:seq-supp-13,68,190,True
+assets/diagrams/app-d-sequence-14-configure-reviewers-assignment-and-queue-monitoring.png,appendices/appendix-d-design-diagrams.tex,62,fig:seq-supp-14,69,191,True
+assets/diagrams/app-d-sequence-15-monitor-operations-ai-processing-and-audit-events.png,appendices/appendix-d-design-diagrams.tex,65,fig:seq-supp-15,70,192,True
+assets/diagrams/app-d-sequence-16-user-accounts-and-hrm-synchronization.png,appendices/appendix-d-design-diagrams.tex,68,fig:seq-supp-16,71,193,True
+assets/diagrams/app-d-sequence-17-model-lifecycle-versions-import-and-deployment.png,appendices/appendix-d-design-diagrams.tex,73,fig:seq-supp-17,72,194,True
+assets/diagrams/app-d-sequence-18-infrastructure-quarantine-and-backup.png,appendices/appendix-d-design-diagrams.tex,78,fig:seq-supp-18,73,195,True
+assets/diagrams/app-d-class-01-identity-access.png,appendices/appendix-d-design-diagrams.tex,87,fig:class-supp-01,74,197,True
+assets/diagrams/app-d-class-02-study-intake-imaging.png,appendices/appendix-d-design-diagrams.tex,90,fig:class-supp-02,75,198,True
+assets/diagrams/app-d-class-03-ai-models-inference.png,appendices/appendix-d-design-diagrams.tex,93,fig:class-supp-03,76,199,True
+assets/diagrams/app-d-class-04-segmentation-review.png,appendices/appendix-d-design-diagrams.tex,96,fig:class-supp-04,77,200,True
+assets/diagrams/app-d-class-05-reporting-clinical-care.png,appendices/appendix-d-design-diagrams.tex,99,fig:class-supp-05,78,201,True
+assets/diagrams/app-d-class-06-consultation-consensus.png,appendices/appendix-d-design-diagrams.tex,102,fig:class-supp-06,79,202,True
+assets/diagrams/app-d-class-07-assignment-worklists.png,appendices/appendix-d-design-diagrams.tex,105,fig:class-supp-07,80,203,True
+assets/diagrams/app-d-class-08-operations-integration.png,appendices/appendix-d-design-diagrams.tex,108,fig:class-supp-08,81,204,True
+assets/diagrams/app-d-hod-sitemap.png,appendices/appendix-d-design-diagrams.tex,119,fig:design-sitemap-1,82,205,True
+assets/diagrams/app-d-it-administrator-sitemap.png,appendices/appendix-d-design-diagrams.tex,126,fig:design-sitemap-2,83,206,True
+assets/diagrams/app-d-radiologist-sitemap.png,appendices/appendix-d-design-diagrams.tex,133,fig:design-sitemap-3,84,207,True
+assets/diagrams/app-d-stroke-physician-sitemap.png,appendices/appendix-d-design-diagrams.tex,140,fig:design-sitemap-5,85,208,True
+assets/diagrams/app-e-dbml.png,appendices/appendix-e-design-data-model.tex,7,fig:dbml-model,86,210,True
+assets/diagrams/ch05-logical-01-identity-auth.png,appendices/appendix-e-design-data-model.tex,14,fig:dbml-01,87,211,True
+assets/diagrams/ch05-logical-02-clinical-imaging.png,appendices/appendix-e-design-data-model.tex,19,fig:dbml-02,88,212,True
+assets/diagrams/ch05-logical-03-ai-adaptation.png,appendices/appendix-e-design-data-model.tex,21,fig:dbml-03,89,213,True
+assets/diagrams/ch05-logical-04-segmentation-feedback.png,appendices/appendix-e-design-data-model.tex,23,fig:dbml-04,90,214,True
+assets/diagrams/ch05-logical-05-reporting-consultation.png,appendices/appendix-e-design-data-model.tex,27,fig:dbml-05,91,215,True
+assets/diagrams/ch05-logical-06-governance-audit.png,appendices/appendix-e-design-data-model.tex,34,fig:dbml-06,92,215,True
+assets/diagrams/ui-ux/Radiologist home - pending drafts.png,appendices/appendix-i-user-interfaces.tex,7,fig:radiologist-drafts,93,259,True
+assets/diagrams/ui-ux/Radiologist worklist - study details.png,appendices/appendix-i-user-interfaces.tex,10,fig:study-details,94,260,True
+assets/diagrams/ui-ux/Radiologist reports.png,appendices/appendix-i-user-interfaces.tex,13,fig:radiologist-reports,95,260,True
+assets/diagrams/ui-ux/Radiologist consultation.png,appendices/appendix-i-user-interfaces.tex,16,fig:radiologist-consultation,96,261,True
+assets/diagrams/ui-ux/Radiologist consultation - participants.png,appendices/appendix-i-user-interfaces.tex,19,fig:consultation-participants,97,261,True
+assets/diagrams/ui-ux/Physician patient worklist.png,appendices/appendix-i-user-interfaces.tex,25,fig:patient-worklist,98,262,True
+assets/diagrams/ui-ux/Physician signed cases and decisions.png,appendices/appendix-i-user-interfaces.tex,28,fig:physician-cases,99,262,True
+assets/diagrams/ui-ux/Physician signed result - assessment and feedback.png,appendices/appendix-i-user-interfaces.tex,31,fig:signed-result,100,263,True
+assets/diagrams/ui-ux/Physician consultation.png,appendices/appendix-i-user-interfaces.tex,34,fig:physician-consultation,101,263,True
+assets/diagrams/ui-ux/Physician schedule.png,appendices/appendix-i-user-interfaces.tex,37,fig:physician-schedule,102,264,True
+assets/diagrams/ui-ux/HoD department dashboard.png,appendices/appendix-i-user-interfaces.tex,43,fig:department-dashboard,103,265,True
+assets/diagrams/ui-ux/HoD department cases - reassignment.png,appendices/appendix-i-user-interfaces.tex,46,fig:department-cases,104,265,True
+assets/diagrams/ui-ux/HoD doctor management.png,appendices/appendix-i-user-interfaces.tex,49,fig:doctors,105,266,True
+assets/diagrams/ui-ux/HoD organization chart.png,appendices/appendix-i-user-interfaces.tex,52,fig:organization,106,266,True
+assets/diagrams/ui-ux/HoD leave requests.png,appendices/appendix-i-user-interfaces.tex,55,fig:leave,107,267,True
+assets/diagrams/ui-ux/HoD assignment policy.png,appendices/appendix-i-user-interfaces.tex,58,fig:assignment,108,267,True
+assets/diagrams/ui-ux/HoD schedule.png,appendices/appendix-i-user-interfaces.tex,61,fig:hod-schedule,109,268,True
+assets/diagrams/ui-ux/IT administrator operations dashboard.png,appendices/appendix-i-user-interfaces.tex,67,fig:operations,110,269,True
+assets/diagrams/ui-ux/IT administrator accounts - HRM sync.png,appendices/appendix-i-user-interfaces.tex,70,fig:accounts,111,269,True
+assets/diagrams/ui-ux/IT administrator model versions.png,appendices/appendix-i-user-interfaces.tex,73,fig:models,112,270,True
+assets/diagrams/ui-ux/IT administrator quarantine and backups.png,appendices/appendix-i-user-interfaces.tex,76,fig:quarantine,113,270,True
+assets/diagrams/ui-ux/IT administrator audit log.png,appendices/appendix-i-user-interfaces.tex,79,fig:audit,114,271,True
+assets/diagrams/ui-ux/IT administrator schedule.png,appendices/appendix-i-user-interfaces.tex,82,fig:it-schedule,115,271,True

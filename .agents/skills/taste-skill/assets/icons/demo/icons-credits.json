@@ -7900,7 +7900,7 @@
   {
     "file": "ui-log-in.svg",
     "icon": "ui:log-in",
-    "name": "Log In",
+    "name": "Log in",
     "kind": "line",
     "source": "@iconify-json/lucide@1.2.100",
     "author": "Lucide Contributors",

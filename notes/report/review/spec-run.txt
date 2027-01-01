@@ -1,0 +1,71 @@
+waiting for server to start.... done
+server started
+Running order-live
+DWI { gray: 6623, levels: 111, teal: 0, sum: 147775, slice: 37 }
+ADC { gray: 18233, levels: 243, teal: 0, sum: 1880749, slice: 37 }
+FLAIR { gray: 29181, levels: 243, teal: 0, sum: 3397602, slice: 37 }
+files 3
+409 http://127.0.0.1:57729/api/v1/consultation
+{
+  browser: '159.0.8154.110',
+  source: 'sub-strokecase0001',
+  scans: {
+    DWI: {
+      gray: 6623,
+      levels: 111,
+      teal: 0,
+      sum: 147775,
+      slice: 37,
+      matchedBytes: 1593299
+    },
+    ADC: {
+      gray: 18233,
+      levels: 243,
+      teal: 0,
+      sum: 1880749,
+      slice: 37,
+      matchedBytes: 1605880
+    },
+    FLAIR: {
+      gray: 29181,
+      levels: 243,
+      teal: 0,
+      sum: 3397602,
+      slice: 37,
+      matchedBytes: 5428188
+    }
+  },
+  invitations: {
+    accept: { pendingLobby: 403, response: 200, memberships: 1, lobby: 200 },
+    decline: { pendingLobby: 403, response: 200, memberships: 0, lobby: 403 }
+  },
+  access: { originals: 3, draft: 403, workingMask: 403 },
+  reopen: {
+    member: 200,
+    selectedOriginal: true,
+    unchangedMembers: true,
+    unchangedReason: true,
+    visibleSessions: 1,
+    nonmember: 409,
+    declinedLobby: 403,
+    outsiderDetail: 403,
+    outsiderListed: false
+  }
+}
+Finished order-live
+Running spec
+
+Running 6 tests using 1 worker
+
+  ok 1 tests\e2e\consultation_session.spec.ts:19:3 › consultation_session lifecycle › API: create → assign → start → join → end → sign (7.3s)
+  ok 2 tests\e2e\consultation_session.spec.ts:112:3 › consultation_session lifecycle › UI: chair can find the completed room after login (3.8s)
+  ok 3 tests\e2e\governance_sla_flow.spec.ts:4:1 › HoD validates and activates escalation threshold and rejects stale policy (804ms)
+  ok 4 tests\e2e\physician_treatment_flow.spec.ts:4:1 › Treatment plan survives physician sign-in and rejects a reader write (2.2s)
+  ok 5 tests\e2e\radiologist_hitl_flow.spec.ts:5:1 › Reader saves a native mask and a stale tab cannot overwrite it (874ms)
+  ok 6 tests\e2e\rbac_guardrails.spec.ts:4:1 › Only IT can access the admin overview (2.9s)
+
+  6 passed (20.8s)
+Finished spec
+waiting for server to shut down.... done
+server stopped
+Failed: []

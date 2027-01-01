@@ -23,7 +23,6 @@ export interface ConsultationessionDto {
   consensus_notes: string;
   members: ConsultationMemberDto[];
   zoom_meeting_number: string | null;
-  zoom_mock: boolean;
 }
 
 export interface ZoomJoinPayloadDto {
@@ -34,6 +33,5 @@ export interface ZoomJoinPayloadDto {
   user_name: string;
   user_email: string;
   role: number;
-  mock: boolean;
 }
 

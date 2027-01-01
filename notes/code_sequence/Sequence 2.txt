@@ -2,7 +2,7 @@
 config:
   theme: base
   themeVariables:
-    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontFamily: "'Be Vietnam Pro', sans-serif"
     fontSize: '15px'
     actorFontSize: '15px'
     messageFontSize: '14px'
@@ -31,68 +31,66 @@ config:
 sequenceDiagram
     actor User
     participant WebUI as Web UI
+    participant Listener as Activity Listener
     participant Gateway as API Gateway
-    participant Auth as Auth and RBAC
-    participant DB as Relational database
+    participant Auth as Session Service
+    participant DB as PostgreSQL
 
     Note over User,DB: 02 - Sign-out and session expiry
 
-    alt User explicitly signs out
-        User->>WebUI: 1a: Select sign out
-        WebUI->>Gateway: 2a: Sign out(sessionId)
-        Gateway->>Auth: 3a: Revoke session(sessionId)
-        Auth->>DB: 4a: Update UserSession status to revoked(sessionId)
-        DB-->>Auth: 5a: Session revoked
-        Auth->>DB: 6a: Record sign-out in AuditLog(user, timestamp, IP)
-        DB-->>Auth: 7a: Audit entry saved
-        Auth-->>Gateway: 8a: Sign-out acknowledged
-        Gateway-->>WebUI: 9a: Sign-out succeeded
-        WebUI->>WebUI: 10a: Close connections and clear sensitive session data
-        WebUI-->>User: 11a: Show sign-in view
-    else Idle timer reaches 15 minutes
-        Auth->>DB: 1b: Check active emergency read state(sessionId)
-        DB-->>Auth: 2b: Emergency read status
-
-        alt Active emergency read is verified
-            Auth->>Auth: 3b.1: Bypass idle lock and grace expiry; keep RBAC enforced
-            Auth->>DB: 4b.1: Record emergency session continuation in AuditLog(sessionId)
-            DB-->>Auth: 5b.1: Audit entry saved
-            Auth-->>Gateway: 6b.1: Emergency read active
-
-            opt Active emergency read ends
-                Auth->>DB: 7b.1: Record emergency read ended(sessionId)
-                DB-->>Auth: 8b.1: Audit entry saved
-                Auth->>Auth: 9b.1: Resume 15-minute idle timer
+    WebUI->>Listener: Start monitoring when the session becomes active
+    Listener->>Auth: Start 15-minute idle deadline from last interaction
+    loop While the session is active
+        alt User interacts before the idle deadline
+            User->>WebUI: Click, type, or interact with the active view
+            WebUI->>Listener: Emit user activity(timestamp, openStudyId)
+            Listener->>Auth: Record latest interaction and open case(sessionId, timestamp, openStudyId)
+            Auth->>DB: Update last interaction and read open case's Emergency or Flagged state
+            DB-->>Auth: Last interaction saved and case status returned
+            alt Emergency or Flagged case is open
+                Auth->>Auth: Reset idle deadline to last interaction + 15 min (e.g. click at 14:59)
+            else No emergency case is open
+                Auth->>Auth: Reset idle deadline to last interaction + 15 min
             end
-        else No active emergency read
-            Auth->>DB: 3b.2: Lock session and start 5-minute grace window(sessionId)
-            DB-->>Auth: 4b.2: Session locked in grace period
-            Auth->>DB: 5b.2: Record idle lock in AuditLog(sessionId, timestamp)
-            DB-->>Auth: 6b.2: Audit entry saved
-            Auth-->>Gateway: 7b.2: Session locked (5-min grace)
-            Gateway-->>WebUI: 8b.2: Notify session locked - grace countdown (5 min)
-            WebUI-->>User: 9b.2: Show lock screen and grace timer
-
-            alt User re-authenticates or unlocks within 5-minute grace
-                User->>WebUI: 10b.2a: Unlock or re-authenticate within grace
-                WebUI->>Gateway: 11b.2a: Resume session(sessionId)
-                Gateway->>Auth: 12b.2a: Unlock session and refresh state(sessionId)
-                Auth->>DB: 13b.2a: Restore active UserSession and LastState(sessionId)
-                DB-->>Auth: 14b.2a: Session unlocked
-                Auth->>DB: 15b.2a: Record session resumed in AuditLog(sessionId, timestamp)
-                DB-->>Auth: 16b.2a: Audit entry saved
-                Auth-->>Gateway: 17b.2a: Session active
-                Gateway-->>WebUI: 18b.2a: Unlock succeeded
-                WebUI-->>User: 19b.2a: Return to clinical workspace
-            else 5-minute grace expires
-                Auth->>DB: 10b.2b: Expire and revoke UserSession(sessionId)
-                DB-->>Auth: 11b.2b: Session expired and revoked
-                Auth->>DB: 12b.2b: Record session expiry in AuditLog(sessionId, timestamp)
-                DB-->>Auth: 13b.2b: Audit entry saved
-                Auth-->>Gateway: 14b.2b: Session expired - force sign-out
-                Gateway-->>WebUI: 15b.2b: Clear session and redirect to sign-in
-                WebUI->>WebUI: 16b.2b: Close connections and clear sensitive session data
-                WebUI-->>User: 17b.2b: 401 session expired - show sign-in view
+        else Idle deadline is reached
+            Auth->>DB: Read latest interaction and current Emergency or Flagged state
+            DB-->>Auth: Confirm latest timestamp, session state and case state
+            alt New activity arrived before the deadline
+                Auth->>Auth: Reschedule from the latest interaction
+            else 15 minutes without interaction, including an idle emergency case
+                Auth->>DB: Lock active session and record idle lock in AuditLog
+                DB-->>Auth: Session locked until the 5-minute grace deadline
+                Auth-->>Gateway: Push session lock(graceDeadline)
+                Gateway-->>WebUI: Lock view and start grace countdown
+                WebUI-->>User: Show locked screen and 5-minute timer
+                alt User re-authenticates successfully before grace ends
+                    User->>WebUI: Re-authenticate to unlock
+                    WebUI->>Gateway: Resume session(sessionId, credentials)
+                    Gateway->>Auth: Re-authenticate and resume locked session
+                    Auth->>DB: Restore session, reset last interaction and audit resume
+                    DB-->>Auth: Session active
+                    Auth-->>Gateway: Session resumed
+                    Gateway-->>WebUI: Unlock workspace
+                    WebUI->>Listener: Restart 15-minute countdown
+                    WebUI-->>User: Show clinical workspace
+                else Grace expires while the session is locked
+                    Auth->>DB: Expire session, revoke tokens and audit expiry
+                    DB-->>Auth: Session expired
+                    Auth-->>Gateway: Force sign-out
+                    Gateway-->>WebUI: Clear session data and redirect to sign-in
+                    WebUI->>Listener: Stop monitoring
+                    WebUI-->>User: Show sign-in view
+                end
             end
+        else User explicitly signs out
+            User->>WebUI: Select sign out
+            WebUI->>Gateway: Sign out(sessionId)
+            Gateway->>Auth: Revoke session
+            Auth->>DB: Revoke UserSession and record sign-out in AuditLog
+            DB-->>Auth: Session revoked
+            Auth-->>Gateway: Sign-out acknowledged
+            Gateway-->>WebUI: Close connections and clear sensitive session data
+            WebUI->>Listener: Stop monitoring
+            WebUI-->>User: Show sign-in view
         end
     end

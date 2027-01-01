@@ -286,7 +286,7 @@ async function cmdShoot() {
         if (imgs.length) rows.push(imgs);
       }
       if (rows.length) fs.writeFileSync(path.join(path.resolve(out), `${s.id}-sheet.png`), sheet(rows));
-      html.push(`<h2>${s.id}</h2>` + widths.map(w => `<div class="row">${stNames.map(n => `<figure><img src="${s.id}-${w}-${String(n).replace(/[^\w.]/g, '')}.png" loading="lazy"><figcaption>${w} · ${n}</figcaption></figure>`).join('')}</div>`).join(''));
+      html.push(`<h2>${s.id}</h2>` + widths.map(w => `<div class="row">${stNames.map(n => `<figure><img src="${s.id}-${w}-${String(n).replace(/[^\w.]/g, '')}.png" loading="lazy"><figcaption>${w} - ${n}</figcaption></figure>`).join('')}</div>`).join(''));
     }
     fs.writeFileSync(path.join(path.resolve(out), 'index.html'), `<!doctype html><meta charset="utf-8"><title>Big scenes</title><style>body{font:14px system-ui;margin:24px;background:#222;color:#ddd}.row{display:flex;gap:12px;margin:8px 0 24px;overflow-x:auto}figure{margin:0}img{height:300px;display:block;border:1px solid #444}figcaption{color:#999;margin-top:4px}</style><h1>Big scenes</h1>${html.join('')}`);
     console.log(report.join('\n'));

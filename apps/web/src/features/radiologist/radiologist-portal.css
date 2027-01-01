@@ -1,0 +1,1208 @@
+.radiologist-portal {
+  --rad-bg: var(--ds-canvas);
+  --rad-side: var(--ds-surface);
+  --rad-card: var(--ds-surface-raised);
+  --rad-line: var(--ds-divider);
+  --rad-input: var(--ds-canvas);
+  --rad-input-line: var(--ds-control-border);
+  --rad-text: var(--ds-text);
+  --rad-muted: var(--ds-text-secondary);
+  --rad-accent: var(--ds-action-bg);
+  --rad-selected: var(--ds-selection-fill);
+  --rad-selected-line: var(--ds-selection-edge);
+  display: flex;
+  min-height: 100dvh;
+  background: var(--rad-bg);
+  color: var(--rad-text);
+  font-family: var(--ds-font-sans);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.radiologist-portal * { box-sizing: border-box; }
+.radiologist-portal :is(button, input, select) { font: inherit; }
+.radiologist-portal button { cursor: pointer; }
+.radiologist-portal button:disabled { opacity: .56; cursor: not-allowed; }
+.radiologist-portal .modal-wrap .sign-password-field > input:focus {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: 2px;
+  transition: none;
+}
+
+.radiologist-portal :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--rad-accent);
+  outline-offset: 2px;
+}
+
+.radiologist-portal .rad-nav {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: var(--ds-sidebar-width);
+  height: 100dvh;
+  overflow-y: auto;
+  padding: var(--ds-space-16) var(--ds-space-12) var(--ds-space-16);
+  background: var(--rad-side);
+  border-right: 1px solid var(--rad-line);
+}
+
+.rad-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  padding: 0 0 var(--ds-space-16);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -.035em;
+}
+
+.rad-brand img { flex: none; }
+.rad-nav nav, .rad-nav-bottom { display: grid; gap: var(--ds-space-4); }
+.rad-nav button {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  min-height: 40px;
+  padding: var(--ds-space-8) var(--ds-space-12);
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-control);
+  background: transparent;
+  color: var(--rad-text);
+  font-size: 14px;
+  text-align: left;
+}
+.rad-nav nav button { gap: var(--ds-space-8); }
+.rad-nav .rad-nav-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rad-nav nav button.active { border-color: var(--ds-selection-edge); background: var(--ds-selection-fill); }
+.rad-nav button:hover { background: var(--ds-selection-fill); }
+.rad-nav nav button svg { flex: none; }
+.rad-nav-count { color: var(--rad-muted); font-size: 13px; font-weight: 600; }
+.rad-nav-bottom { gap:var(--ds-space-8); margin-top: auto; padding-top: var(--ds-space-16); }
+@media (min-width: 1025px) {
+  .radiologist-portal > .rad-nav {
+    row-gap: var(--ds-space-8);
+  }
+  .radiologist-portal > .rad-nav > .rad-nav-bottom {
+    padding-top: var(--ds-space-8);
+  }
+}
+.rad-nav-bottom > button { gap: var(--ds-space-8); }
+
+.rad-shift {
+  padding: var(--ds-space-12);
+  border: 1px solid var(--ds-selection-edge);
+  border-radius: var(--ds-radius-panel);
+  background: var(--ds-selection-fill);
+}
+.rad-shift strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.rad-shift p {
+  margin: var(--ds-space-4) 0 var(--ds-space-8);
+  color: var(--ds-text-secondary);
+  font-size: 13px;
+  line-height: 21px;
+}
+.radiologist-portal .rad-shift .rad-primary {
+  border-color: var(--ds-action-bg);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-action-bg);
+}
+
+.rad-user {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  min-width: 0;
+  padding-top: var(--ds-space-12);
+  border-top: 1px solid var(--rad-line);
+}
+.rad-user > span:nth-child(2) { flex: 1; min-width: 0; }
+.rad-user :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rad-user strong { font-size: 13px; font-weight: 600; }
+.rad-user small { color: var(--rad-muted); font-size: 13px; }
+.rad-avatar {
+  display: grid;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ds-selection-fill);
+  font-size: 13px;
+  font-weight: 600;
+}
+.rad-user button { padding: var(--ds-space-8); min-width: var(--ds-control-min); justify-content: center; }
+@media (pointer: coarse) {
+  .rad-nav button { min-width: var(--ds-control-touch); min-height: var(--ds-control-touch); }
+}
+
+.rad-main { flex: 1; min-width: 0; padding: var(--ds-space-32) var(--ds-space-32) var(--ds-space-48); }
+.rad-page-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--ds-space-12) var(--ds-space-16); margin-bottom: var(--ds-space-16); }
+.rad-page-heading { flex: 1 1 320px; min-width: 0; }
+.rad-page-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ds-space-8) var(--ds-space-16); }
+.rad-page-title-row > h1 { flex: 1 1 auto; min-width: 0; }
+.rad-page-title-row > .rad-head-actions { margin-inline-start: auto; }
+.rad-page-heading > p { margin: var(--ds-space-4) 0 0; color: var(--rad-muted); font-size: 13px; line-height: 1.5; }
+.rad-page-heading > .rad-shift-context { margin: 0 0 var(--ds-space-4); font-weight: 600; font-size: 13px; letter-spacing: .09em; text-transform: uppercase; }
+.rad-page-head h1 {
+  margin: 0;
+  color: var(--rad-text);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+.rad-head-actions, .rad-tabs, .rad-page-controls { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ds-space-8); }
+.rad-head-actions button { display:inline-flex;align-items:center;gap:var(--ds-space-8); }
+.rad-head-actions button,
+.rad-card button,
+.rad-tabs button {
+  min-height: 40px;
+  padding: var(--ds-space-8) var(--ds-space-12);
+  border: 1px solid var(--rad-input-line);
+  border-radius: var(--ds-radius-control);
+  background: var(--rad-input);
+  color: var(--rad-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.rad-card button:hover, .rad-head-actions button:hover, .rad-tabs button:hover { background: var(--rad-selected); }
+.radiologist-portal .rad-primary {
+  border: 1px solid var(--rad-accent);
+  background: var(--rad-accent);
+  color: var(--ds-action-ink);
+  font-weight: 600;
+}
+.radiologist-portal .rad-primary:hover:not(:disabled) { background: var(--ds-action-bg-hover); }
+
+.rad-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ds-space-12); margin-bottom: var(--ds-space-16); }
+.rad-work-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rad-stats section, .rad-card { min-width: 0; background: var(--rad-card); border: 1px solid var(--rad-line); border-radius: var(--ds-radius-panel); }
+.rad-stats section { display: grid; align-content: start; gap: var(--ds-space-4); padding: var(--ds-space-16); }
+.rad-stats strong { font-size: 24px; line-height: 1.12; font-weight: 600; }
+.rad-stats section:nth-child(2) strong, .radiologist-portal .critical { color: var(--ds-status-critical); }
+.rad-stats:not(.rad-work-stats) section:nth-child(3) strong { color: var(--ds-amber); }
+.rad-stats:not(.rad-work-stats) section:nth-child(4) strong { color: var(--ds-status-success); }
+.rad-stats span { color: var(--rad-muted); font-size: 13px; }
+
+.rad-home-grid, .rad-work-grid, .rad-report-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ds-side-width);
+  align-items: start;
+  gap: var(--ds-space-12);
+}
+.rad-home-grid > div { display: grid; align-content: start; gap: var(--ds-space-12); }
+.rad-home-grid .rad-card > .rad-head-actions {
+  padding-block-start: var(--ds-space-8);
+}
+.rad-card { padding: var(--ds-space-16); }
+.rad-card h2 { margin: 0 0 var(--ds-space-12); font-size: 18px; font-weight: 600; }
+.rad-card h3 { margin: var(--ds-space-16) 0 var(--ds-space-8); font-size: 16px; }
+.rad-card p, .rad-card time { color: var(--rad-muted); line-height: 1.5; }
+.rad-row { display: flex; align-items: center; gap: var(--ds-space-8); min-height: 54px; padding: var(--ds-space-8) 0; border-bottom: 1px solid var(--rad-line); }
+.rad-row:last-of-type { margin-bottom: var(--ds-space-4); }
+.rad-row > div { flex: 1; min-width: 0; }
+.rad-row :is(strong, small) { display: block; }
+.rad-row strong { font-size: 14px; }
+.rad-row small { color: var(--rad-muted); font-size: 13px; }
+.rad-row time { flex: none; font-size: 13px; }
+.rad-row button { flex: none; }
+.rad-compact-row { min-height: 43px; font-size: 13px; }
+.rad-compact-row > span { text-align: end; }
+.rad-urgent-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(44px, 25%) auto; }
+
+.rad-work-grid > .rad-card:first-child { padding: var(--ds-space-12); }
+.rad-page-controls { margin-bottom: var(--ds-space-16); }
+.rad-tabs { margin-right: auto; }
+.rad-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-12);
+  white-space: nowrap;
+}
+.rad-tabs button.active { background: var(--rad-selected); border-color: var(--rad-selected-line); }
+.rad-tabs b {
+  display: inline-grid;
+  min-width: 28px;
+  min-height: 24px;
+  place-items: center;
+  padding: var(--ds-space-4) var(--ds-space-8);
+  border-radius: 6px;
+  background: var(--rad-card);
+  color: var(--rad-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-weight: 600;
+}
+.rad-tabs button.active b { background: var(--rad-selected-line); color: var(--rad-text); }
+.rad-controls input {
+  min-height: 40px;
+  padding: var(--ds-space-8) var(--ds-space-8);
+  border: 1px solid var(--rad-input-line);
+  border-radius: var(--ds-radius-control);
+  background: var(--rad-input);
+  color: var(--rad-text);
+  font-size: 13px;
+}
+.rad-report-search { flex: 1 1 320px; width: min(100%, 360px); max-width: 440px; }
+.rad-worklist-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto calc(33.333333% - 8px);
+  column-gap: var(--ds-space-12);
+}
+.rad-worklist-controls .rad-tabs { min-width: 0; margin-right: 0; }
+.rad-worklist-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  min-block-size: var(--ds-control-touch);
+}
+.rad-worklist-search > input { width: 100%; min-width: 0; max-width: none; }
+.radiologist-portal .rad-worklist-controls .rad-tabs button {
+  padding-block: var(--ds-space-4);
+  min-height: var(--ds-control-min);
+  height: var(--ds-control-min);
+}
+.rad-worklist-controls .rad-tabs b { padding-block: 0; }
+.radiologist-portal .rad-work-grid .worklist-pager button {
+  width: var(--ds-control-touch);
+  min-height: var(--ds-control-min);
+  height: var(--ds-control-min);
+  border-radius: var(--ds-radius-control);
+}
+.radiologist-portal .rad-worklist-controls .rad-sort-menu summary {
+  min-height: var(--ds-control-touch);
+}
+@media (max-width: 390px), (pointer: coarse) {
+  .radiologist-portal .rad-worklist-controls .rad-tabs button,
+  .radiologist-portal .rad-work-grid .worklist-pager button,
+  .radiologist-portal .rad-worklist-search > input {
+    min-height: var(--ds-control-touch);
+    height: var(--ds-control-touch);
+  }
+}
+
+.rad-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  flex: none;
+  width: max-content;
+  color: var(--rad-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.rad-sort-menu { position: relative; }
+.rad-sort-menu summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-12);
+  min-height: 40px;
+  padding: var(--ds-space-8) var(--ds-space-12);
+  border: 1px solid var(--rad-input-line);
+  border-radius: var(--ds-radius-control);
+  background: var(--rad-input);
+  color: var(--rad-text);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.rad-sort-menu summary::-webkit-details-marker { display: none; }
+.rad-sort-menu summary:focus-visible { outline: 2px solid var(--rad-accent); outline-offset: 2px; }
+.rad-sort-menu summary svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.rad-sort-options {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 5px);
+  right: 0;
+  display: grid;
+  min-width: max(100%, 190px);
+  padding: var(--ds-space-4);
+  border: 1px solid var(--rad-input-line);
+  border-radius: var(--ds-radius-control);
+  background: var(--rad-input);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--ds-scan) 47%, transparent);
+}
+.rad-sort-options button {
+  min-height: 38px;
+  padding: var(--ds-space-8) var(--ds-space-12);
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--rad-text);
+  text-align: left;
+  white-space: nowrap;
+}
+.rad-sort-options button:hover, .rad-sort-options button[aria-pressed="true"] { background: var(--rad-selected); }
+.rad-sort-options button[aria-pressed="true"] { color: var(--rad-accent); }
+@media (width <= 1400px) {
+  .rad-worklist-controls .rad-tabs { grid-column: 1 / -1; }
+  .rad-worklist-controls .rad-sort { grid-column: 2; }
+  .rad-worklist-controls > .rad-worklist-search { grid-column: 3; }
+}
+@media (width <= 620px) {
+  .rad-report-search { flex-basis: 100%; max-width: none; }
+  .rad-worklist-controls { grid-template-columns: auto minmax(0, 1fr); }
+  .rad-worklist-controls .rad-sort { grid-column: 1; }
+  .rad-worklist-controls > .rad-worklist-search { grid-column: 2; }
+}
+@media (width <= 480px) {
+  .rad-worklist-controls { grid-template-columns: minmax(0, 1fr); }
+  .rad-worklist-controls .rad-sort,
+  .rad-worklist-controls > .rad-worklist-search { grid-column: 1; }
+}
+.rad-table-scroll { overflow: auto; max-width: 100%; }
+.radiologist-portal .worklist-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-12);
+  min-height: 64px;
+  margin-top: var(--ds-space-4);
+  color: var(--rad-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.radiologist-portal .worklist-pager .pager-arrow {
+  display: inline-grid;
+  width: 36px;
+  min-height: 36px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--rad-input-line);
+  border-radius: 8px;
+  background: var(--rad-input);
+  color: var(--rad-text);
+}
+.radiologist-portal .worklist-pager .pager-arrow:hover:not(:disabled) { background: var(--rad-selected); }
+.radiologist-portal .worklist-pager .pager-arrow.prev svg { transform: scaleX(-1); }
+.rad-card table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13px; }
+.rad-card th { color: var(--rad-muted); font-weight: 500; text-align: left; white-space: nowrap; }
+.rad-card :is(th, td) { padding: var(--ds-space-12) var(--ds-space-8); border-bottom: 1px solid var(--rad-line); }
+.rad-card td { vertical-align: middle; }
+.rad-card td small { display: block; color: var(--rad-muted); }
+.rad-card tr.selected { background: var(--ds-selection-fill); }
+.rad-work-grid .rad-study-select {
+  padding-inline: var(--ds-space-8);
+  white-space: nowrap;
+}
+.rad-work-grid .rad-study-select + small { padding-top: var(--ds-space-4); }
+.rad-work-grid .rad-table-scroll table { min-width: 100%; }
+.rad-work-grid .rad-table-scroll th { white-space: normal; }
+.rad-work-grid .rad-table-scroll td:first-child small { overflow-wrap: anywhere; }
+.rad-work-grid td .priority {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+.rad-empty { padding: var(--ds-space-12); }
+
+.rad-preview-title { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-8); }
+.rad-preview-title h2 { margin: 0; }
+.rad-preview .rad-preview-scan { margin-block: var(--ds-space-8) var(--ds-space-4); height: clamp(160px, 14vw, 210px); }
+.rad-preview dl { margin: 0; }
+.rad-preview dl div { display: flex; justify-content: space-between; gap: var(--ds-space-12); padding: var(--ds-space-8) 0; border-bottom: 1px solid var(--rad-line); font-size: 13px; }
+.rad-preview dt, .rad-report dt { color: var(--rad-muted); }
+.rad-preview dd { max-width: 60%; margin: 0; text-align: right; overflow-wrap: anywhere; }
+.rad-preview > .rad-primary { margin-top: var(--ds-space-12); }
+
+.rad-report { grid-area: report; }
+.rad-report-grid {
+  --report-control-height: var(--ds-control-min);
+  grid-template-areas: "report list";
+}
+@media (max-width: 390px), (pointer: coarse) {
+  .rad-report-grid { --report-control-height: var(--ds-control-touch); }
+}
+.radiologist-portal .rad-report-grid :is(.rad-report-list, .rad-report-sequences, .report-thread) button {
+  min-height: var(--report-control-height);
+}
+.rad-report .report-thread > button { margin-block: var(--ds-space-8); }
+.rad-report-list {
+  grid-area: list;
+}
+.rad-report-list ul {
+  padding: 0 var(--ds-space-4);
+  margin: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.radiologist-portal .rad-report-list .worklist-pager button {
+  height: var(--report-control-height);
+  width: var(--ds-control-touch);
+  border: var(--ds-border-width) solid var(--ds-control-border);
+  border-radius: var(--ds-radius-control);
+}
+.rad-report-list li { padding-block: var(--ds-space-4); }
+.radiologist-portal .rad-report-list li > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-8);
+  width: 100%;
+  height: var(--report-control-height);
+  padding: 0 var(--ds-space-8);
+  border: var(--ds-border-width) solid var(--ds-control-border);
+  border-radius: var(--ds-radius-control);
+  background: transparent;
+  text-align: start;
+  scroll-margin-block: var(--ds-space-4);
+}
+.radiologist-portal .rad-report-list li > button:is([aria-current], :hover) {
+  background: var(--ds-selection-fill);
+  border-color: var(--ds-selection-edge);
+}
+.rad-report-list :is(strong, time) { display: block; }
+.rad-report-list time { font-size: 13px; font-weight: 400; }
+.rad-report-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr)); gap: var(--ds-space-8); margin: 0; padding: var(--ds-space-12) 0; border-block: 1px solid var(--rad-line); font-size: 13px; }
+.rad-report-meta dd { margin: var(--ds-space-4) 0 0; }
+.rad-report pre { margin: var(--ds-space-8) 0; font: inherit; font-size: 13px; white-space: pre-wrap; line-height: 1.65; }
+.rad-report-note h4 { margin: var(--ds-space-12) 0 var(--ds-space-4); font-size: 13px; font-weight: 600; }
+.rad-report-note pre { margin-top: 0; }
+.rad-report-details { margin: var(--ds-space-8) 0 0; font-size: 13px; }
+.rad-report-details > div { display: flex; justify-content: space-between; gap: var(--ds-space-12); padding: var(--ds-space-8) 0; border-bottom: 1px solid var(--rad-line); }
+.rad-report-details dd { margin: 0; text-align: end; overflow-wrap: anywhere; }
+.rad-legal { padding-top: var(--ds-space-12); border-top: 1px solid var(--rad-line); font-size: 13px; }
+.reading-mode { display: block; }
+.reading-mode .sketch-studio { min-height: 100vh; }
+.radiologist-portal .data-figure { font-family: var(--ds-font-sans); font-variant-numeric: tabular-nums slashed-zero; }
+
+@media (max-width: 1100px) {
+  .rad-home-grid, .rad-work-grid, .rad-report-grid { grid-template-columns: minmax(0, 1fr); }
+  .rad-report-grid { grid-template-areas: "list" "report"; }
+}
+@media (max-width: 780px) {
+  .radiologist-portal { display: block; }
+  .rad-main { padding: var(--ds-space-16) var(--ds-space-16); }
+  .rad-stats:not(.rad-work-stats) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rad-work-stats section { padding-inline: var(--ds-space-8); }
+  .rad-work-stats strong { font-size: 18px; }
+}
+@media print {
+  .rad-nav, .rad-head-actions, .rad-controls, .rad-report-list { display: none; }
+  .rad-main { padding: 0; }
+  .rad-card { border: 0; background: white; color: black; }
+}
+
+.radiologist-portal.reading-mode .sketch-studio .viewer-layout{grid-template-columns:176px minmax(0,1fr) 440px;gap:0;min-height:calc(100vh - 80px)}
+.radiologist-portal.reading-mode .sketch-tools-rail{width:176px;max-height:calc(100vh - 90px);overflow-y:auto;display:flex;flex-direction:column;gap:var(--ds-space-8);padding:var(--ds-space-12)}
+.radiologist-portal.reading-mode .rail-more-list{display:flex;flex-direction:column;gap:var(--ds-space-8)}
+.radiologist-portal.reading-mode .sketch-studio .clinical-panel{width:440px;max-height:calc(100vh - 80px);display:flex;flex-direction:column;background:var(--rad-card);border-left:1px solid var(--rad-line)}
+.radiologist-portal.reading-mode .review-scroll{overflow:auto;min-height:0;flex:1}.radiologist-portal.reading-mode .patient-summary{padding:var(--ds-space-12) var(--ds-space-16)}.radiologist-portal.reading-mode .summary-facts{display:none}.radiologist-portal.reading-mode .clinical-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--ds-space-8)}.radiologist-portal.reading-mode .clinical-facts>div{padding:var(--ds-space-8);background:var(--rad-input);border:1px solid var(--rad-line);border-radius:8px}.radiologist-portal.reading-mode .clinical-facts dt{font-size:13px;color:var(--rad-muted)}.radiologist-portal.reading-mode .clinical-facts dd{font-size:13px;margin:var(--ds-space-4) 0 0}.radiologist-portal.reading-mode .studio-note{padding:var(--ds-space-12) var(--ds-space-16)}.radiologist-portal.reading-mode .note-title{margin-bottom:var(--ds-space-8)}.rad-note-boxes{display:grid;gap:var(--ds-space-8)}.rad-note-box{display:grid;gap:var(--ds-space-4);font-size:13px;font-weight:600;color:var(--rad-muted)}.rad-note-box textarea{display:block;width:100%;resize:vertical;background:var(--rad-input);border:1px solid var(--rad-input-line);border-radius:10px;color:var(--rad-text);font:400 13px/1.55 "Be Vietnam Pro","Segoe UI",sans-serif;padding:var(--ds-space-8) var(--ds-space-8);min-height:60px}.rad-note-box.findings textarea{min-height:185px}.rad-note-box.impression textarea{min-height:92px}.rad-note-foot{display:flex;align-items:center;gap:var(--ds-space-12);margin-top:var(--ds-space-12);font-size:13px;color:var(--rad-muted);min-height:36px}.rad-note-foot button{background:var(--rad-input);border:1px solid var(--rad-input-line);color:var(--rad-text);border-radius:10px;padding:var(--ds-space-8) var(--ds-space-12);min-height:36px}.rad-sign-summary{display:grid;grid-template-columns:1fr 1fr;gap:var(--ds-space-8)}.rad-sign-summary>div{background:var(--rad-input);border:1px solid var(--rad-line);border-radius:8px;padding:var(--ds-space-8)}.rad-sign-summary dt{font-size:13px;color:var(--rad-muted)}.rad-sign-summary dd{margin:var(--ds-space-4) 0 0;font-size:13px}.rad-sign-impression{font:inherit;white-space:pre-wrap;background:var(--rad-input);padding:var(--ds-space-8);border-radius:8px}.radiologist-portal.reading-mode .review-dock-actions .primary-button{width:100%}
+@media(max-width:1400px){.radiologist-portal.reading-mode .sketch-studio .viewer-layout{grid-template-columns:150px minmax(0,1fr) 400px}.radiologist-portal.reading-mode .sketch-tools-rail{width:150px}.radiologist-portal.reading-mode .sketch-studio .clinical-panel{width:400px}}
+@media(max-width:1100px){.radiologist-portal.reading-mode .sketch-studio .viewer-layout{grid-template-columns:150px minmax(0,1fr)}.radiologist-portal.reading-mode .sketch-studio .clinical-panel{width:auto;grid-column:1/-1;max-height:none}}
+.rad-assessment-status{font-size:13px;color:var(--rad-muted);margin:0 0 var(--ds-space-8)}.rad-critical-banner{display:grid;gap:var(--ds-space-4);background:var(--rad-card);border:1px solid var(--ds-status-critical);border-radius:10px;padding:var(--ds-space-8) var(--ds-space-12);margin-bottom:var(--ds-space-8);color:var(--ds-status-critical);font-size:13px}
+.rad-preview-scan{display:block;position:relative;height:170px;overflow:hidden}.rad-preview-scan .scan-grid{width:100%;height:100%;min-height:0}.rad-preview-scan .scan{min-height:0;height:100%}.rad-preview-scan .cs-viewport{height:100%}.rad-preview-scan .scan-hud,.rad-preview-scan .cs-brush-overlay{display:none}
+.rad-report-scans{height:250px;overflow:hidden;background:var(--ds-scan);border:1px solid var(--rad-line);border-radius:10px;margin:var(--ds-space-16) 0}.rad-report-scans .scan-grid{height:100%;min-height:0}.rad-report-scans .scan{height:100%;min-height:0}.rad-report-scans .cs-viewport{height:100%}.radiologist-portal .rad-urgency button.active{background:var(--rad-selected);border-color:var(--rad-selected-line)}.radiologist-portal .rad-urgency{border:0;padding:0;margin:0}.radiologist-portal .rad-urgency legend{color:var(--rad-muted);margin-bottom:var(--ds-space-8)}.radiologist-portal .rad-urgency>div{display:flex;gap:var(--ds-space-8);flex-wrap:wrap}.radiologist-portal .rad-urgency button{background:var(--rad-input);border:1px solid var(--rad-input-line);color:var(--rad-text);min-height:42px;padding:var(--ds-space-8) var(--ds-space-8);border-radius:10px}
+
+.radiologist-portal.reading-mode .workspace {
+  margin: 0;
+}
+
+.radiologist-portal.reading-mode .sketch-studio .viewer-layout {
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.radiologist-portal.reading-mode .sketch-studio .viewer-layout.no-series {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+}
+
+.radiologist-portal .sketch-tools-rail[hidden] {
+  display: none;
+}
+
+.radiologist-portal .sketch-tools-rail .rail-more-list {
+  position: static;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.radiologist-portal .sketch-tools-rail .rail-history {
+  margin: 0;
+}
+
+.radiologist-portal .sketch-tools-rail button {
+  width: 100%;
+  min-height: 44px;
+}
+
+.radiologist-portal .sketch-studio .viewer-toggles {
+  flex-wrap: wrap;
+  margin-left: 0;
+}
+
+.radiologist-portal .sketch-studio .scan-grid {
+  flex: 1 1 auto;
+}
+
+.radiologist-portal .sketch-studio .scan-grid .scan {
+  min-height: 0;
+}
+
+.radiologist-portal .sketch-studio .slice-control {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 48px;
+  padding: var(--ds-space-4) var(--ds-space-12);
+}
+
+.radiologist-portal .slice-control button {
+  flex: none;
+  width: auto;
+  min-width: 36px;
+}
+
+.radiologist-portal .slice-control input {
+  min-width: 60px;
+}
+
+.radiologist-portal :is(.rad-sign-impression, .rad-report pre) {
+  overflow-wrap: anywhere;
+}
+
+.rad-table-scroll:focus-visible {
+  outline: 2px solid var(--rad-accent);
+  outline-offset: -2px;
+}
+
+.rad-preview-scan .scan-grid .scan {
+  min-height: 0;
+}
+
+.rad-report-scans .scan-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rad-report-scans .scan-grid .scan {
+  display: grid;
+  min-height: 0;
+}
+
+.radiologist-portal .virtual-review-room :is(.room-status-bar, .viewer-toolbar, .viewer-toggles) {
+  flex-wrap: wrap;
+}
+
+.radiologist-portal .virtual-review-room .consultation-canvas {
+  min-width: 0;
+}
+
+.radiologist-portal .virtual-review-room .consultation-scan-stage,
+.radiologist-portal .virtual-review-room .consultation-scan-stage > .scan-grid {
+  flex: 1 1 auto;
+  height: auto;
+}
+
+@media (width > 1100px) {
+  .rad-work-grid > .rad-preview {
+    position: sticky;
+    top: 16px;
+  }
+
+  .radiologist-portal .virtual-review-room {
+    height: 100dvh;
+  }
+
+  .radiologist-portal.reading-mode .sketch-studio {
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .radiologist-portal.reading-mode .sketch-tools-rail,
+  .radiologist-portal.reading-mode .sketch-studio .clinical-panel {
+    max-height: none;
+    min-height: 0;
+  }
+}
+
+@media (width <= 1100px) {
+  .radiologist-portal .virtual-review-room {
+    height: auto;
+  }
+
+  .radiologist-portal .virtual-review-room .consultation-scan-stage > .scan-grid {
+    min-height: clamp(270px, 46svh, 490px);
+  }
+
+  .radiologist-portal .virtual-review-room .consultation-scan-stage .scan {
+    min-height: 0;
+  }
+
+  .radiologist-portal.reading-mode .sketch-studio .viewer-layout,
+  .radiologist-portal.reading-mode .sketch-studio .viewer-layout.no-series {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .radiologist-portal.reading-mode .sketch-tools-rail:not([hidden]) {
+    width: auto;
+    max-height: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .radiologist-portal .sketch-tools-rail .rail-more-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .radiologist-portal .sketch-tools-rail button {
+    width: auto;
+    padding-inline: var(--ds-space-8);
+  }
+
+  .radiologist-portal .sketch-studio .viewer-layout:not(.no-series) .scan-grid {
+    min-height: clamp(270px, 46svh, 490px);
+  }
+
+  .radiologist-portal .sketch-studio .no-series .viewer {
+    min-height: 0;
+  }
+}
+
+@media (width <= 780px) {
+  .radiologist-portal .studio-bar-actions {
+    margin-left: 0;
+  }
+}
+
+@media (width <= 620px) {
+
+  .rad-report-scans {
+    height: auto;
+    min-height: 220px;
+  }
+
+  .rad-report-scans .scan-grid {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rad-report-scans .scan-grid .scan {
+    height: 220px;
+  }
+
+}
+
+.rad-preview-scan { border: 1px solid var(--rad-line); border-radius: var(--ds-radius-control); background: var(--ds-scan); }
+.rad-preview-scan > span { display: block; padding: var(--ds-space-8); color: var(--rad-muted); }
+
+.radiologist-portal .dark-glass .gcal-panel { background: var(--rad-card); border-color: var(--rad-line); }
+.radiologist-portal .gcal-topbar-left { display: contents; }
+.radiologist-portal .gcal-topbar h1 { margin-right: auto; }
+.radiologist-portal .gcal-workspace > *, .radiologist-portal .gcal-detail-drawer { min-width: 0; }
+
+.radiologist-portal .sketch-studio-bar {
+  background: var(--rad-side);
+  border-bottom: 1px solid var(--rad-line);
+  gap: var(--ds-space-8) var(--ds-space-12);
+}
+.radiologist-portal .reading-study-id { margin: 0; font-size: 16px; font-weight: 600; }
+.studio-case-heading { min-width: 0; }
+.studio-case-heading p { margin: var(--ds-space-4) 0 0; color: var(--rad-muted); font-size: 13px; line-height: 1.35; }
+.radiologist-portal .studio-meta > span { padding-inline: 0; }
+.studio-deadline { align-self: center; padding-inline: var(--ds-space-4); font-size: 13px; }
+.studio-rail-label { display: block; color: var(--rad-muted); font-size: 13px; }
+.studio-brush-radius { display: grid; min-width: 120px; gap: var(--ds-space-4); color: var(--rad-muted); font-size: 13px; }
+.studio-brush-radius span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--ds-space-4); }
+.studio-brush-radius strong { color: var(--rad-text); font-weight: 600; }
+.studio-brush-radius input { width: 100%; min-height: 22px; accent-color: var(--rad-accent); }
+.rail-more .studio-rail-label { margin: var(--ds-space-4) 0 var(--ds-space-4); }
+.radiologist-portal .rad-edit-tools, .radiologist-portal .sketch-tools-rail .rail-history { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-space-4); }
+.rad-edit-tools > button:first-child { grid-column: 1 / -1; }
+.radiologist-portal .cs-tool-palette { border-top: 1px solid var(--ds-divider); padding-top: var(--ds-space-8); }
+.radiologist-portal .cs-tool-palette > summary { cursor: pointer; color: var(--ds-text); font-size: 13px; font-weight: 600; padding: var(--ds-space-8) var(--ds-space-4); }
+.radiologist-portal .cs-tool-palette > summary:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: 2px; }
+.radiologist-portal .cs-tool-palette-content { display: grid; gap: var(--ds-space-16); padding: var(--ds-space-8) 0 var(--ds-space-4); }
+.radiologist-portal .cs-tool-family { display: grid; gap: var(--ds-space-8); min-width: 0; }
+.radiologist-portal .cs-tool-family-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-space-4); }
+.radiologist-portal .cs-tool-family-list button { width: 100%; min-height: 36px; padding: var(--ds-space-4) var(--ds-space-4); line-height: 1.2; white-space: normal; }
+.radiologist-portal .cs-tool-family label { display: flex; align-items: center; gap: var(--ds-space-8); min-height: 32px; font-size: 13px; color: var(--ds-text-secondary); cursor: pointer; }
+.radiologist-portal .cs-tool-family input { accent-color: var(--ds-amber); }
+.radiologist-portal .cs-threshold-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-space-4); }
+.radiologist-portal .cs-threshold-range label { display: grid; gap: var(--ds-space-4); align-items: start; }
+.radiologist-portal .cs-threshold-range input { min-width: 0; width: 100%; box-sizing: border-box; border: 1px solid var(--ds-control-border); border-radius: 6px; background: var(--ds-surface-raised); color: var(--ds-text); padding: var(--ds-space-4); font: inherit; }
+.radiologist-portal .cs-tool-family small { color: var(--ds-text-secondary); font-size: 13px; line-height: 1.4; }
+@media (width <= 1100px) {
+  .radiologist-portal .cs-tool-palette { width: 100%; box-sizing: border-box; }
+  .radiologist-portal .cs-tool-palette-content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (width <= 620px) {
+  .radiologist-portal .cs-tool-palette-content { grid-template-columns: minmax(0, 1fr); }
+}
+.radiologist-portal .sketch-studio .clinical-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.radiologist-portal .sketch-studio .clinical-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--ds-space-4);
+}
+.radiologist-portal .sketch-studio .clinical-facts dd {
+  max-width: none;
+  text-align: start;
+  overflow-wrap: break-word;
+}
+.radiologist-portal .sketch-studio .clinical-facts dd.data-figure { white-space: nowrap; }
+.radiologist-portal .sketch-studio .rad-note-box textarea { font-family: var(--ds-font-sans); font-size: 13px; }
+
+.radiologist-portal .rad-sign-modal {
+  width: min(640px, 100%);
+  max-width: none;
+  padding: var(--ds-space-24);
+  border: 1px solid var(--rad-line);
+  background: var(--rad-card);
+}
+.rad-sign-modal h2 { padding-right: var(--ds-space-24); }
+.rad-sign-modal .rad-sign-summary { display: block; margin: var(--ds-space-8) 0 var(--ds-space-12); }
+.rad-sign-modal .rad-sign-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-space-8);
+  padding: var(--ds-space-8) 0;
+  border: 0;
+  border-bottom: 1px solid var(--rad-line);
+  border-radius: 0;
+  background: transparent;
+}
+.rad-sign-modal .rad-sign-summary :is(dt, dd) { margin: 0; font-size: 13px; }
+.rad-sign-modal .rad-sign-summary dd { text-align: end; }
+.rad-sign-modal .rad-sign-impression { margin-block: var(--ds-space-4) var(--ds-space-12); padding: 0; background: transparent; }
+.rad-sign-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ds-space-8); margin-top: var(--ds-space-8); }
+
+@media (width > 1100px) {
+  .radiologist-portal .dark-glass .gcal-workspace {
+    grid-template-columns: minmax(0, 1fr) var(--ds-side-width);
+  }
+  .radiologist-portal .dark-glass .gcal-schedule-shell.has-drawer .gcal-workspace {
+    grid-template-columns: minmax(0, 1fr) var(--ds-side-width) var(--ds-detail-width);
+  }
+  .radiologist-portal .gcal-main-grid { order: -1; }
+}
+
+@media (width <= 1100px) {
+  .radiologist-portal .rad-edit-tools, .radiologist-portal .sketch-tools-rail .rail-history { display: flex; flex-wrap: wrap; }
+  .radiologist-portal .sketch-tools-rail > .studio-rail-label { flex: 0 0 100%; }
+  .radiologist-portal .rail-more .studio-rail-label { display: none; }
+}
+
+@media (width <= 620px) {
+  .rad-sign-actions > button { flex: 1 0 auto; }
+  .radiologist-portal .sketch-studio .clinical-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.rad-report-sequences { display: flex; flex-wrap: wrap; gap: var(--ds-space-4); margin-bottom: var(--ds-space-8); }
+.rad-report-sequences button { padding: var(--ds-space-4) var(--ds-space-8); }
+.rad-report-sequences button[aria-pressed="true"] { background: var(--rad-selected); border-color: var(--rad-selected-line); }
+.rad-report-comparison .rad-report-scans { height: clamp(150px, 16vw, 210px); margin: 0 0 var(--ds-space-8); border: 0; background: transparent; }
+.rad-report-comparison .scan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-space-8); }
+.rad-report-comparison .scan-grid .scan { border: 0; border-radius: var(--ds-radius-control); }
+.rad-report-comparison[data-comparison="ADC"] .scan-grid .scan-3,
+.rad-report-comparison[data-comparison="FLAIR"] .scan-grid .scan-2 { display: none; }
+
+.rad-review-room { background: var(--rad-bg); }
+.dark-glass .rad-review-room .sketch-live-bar { background: var(--rad-bg); }
+.dark-glass .rad-review-room .consult-heading h1 { font-size: 18px; }
+.dark-glass .rad-review-room .consultation-layout { gap: var(--ds-space-12); padding: var(--ds-space-12) var(--ds-space-24) var(--ds-space-16); }
+.dark-glass .rad-review-room .consult-rail {
+  min-width: 0;
+  border: 1px solid var(--rad-line);
+  border-radius: 12px;
+  background: var(--rad-card);
+}
+.dark-glass .rad-review-room .consult-rail-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dark-glass .rad-review-room .consultation-canvas { border: 0; background: transparent; gap: var(--ds-space-4); }
+.rad-review-room .consultation-canvas .with-companion { gap: var(--ds-space-8); touch-action: auto; overscroll-behavior: auto; }
+.rad-review-room .with-companion .scan { border: 1px solid var(--rad-line); border-radius: 10px; }
+.rad-review-room .consultation-video-tile {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--ds-space-12);
+  border: 1px solid var(--rad-line);
+  border-radius: 10px;
+  background: var(--rad-card);
+}
+.rad-review-room .consultation-video-tile .media-video-strip { margin: 0; padding: 0; border: 0; background: transparent; }
+.dark-glass .rad-review-room .consultation-video-tile .consultation-participants {
+  margin: var(--ds-space-8) 0 0;
+  padding: var(--ds-space-8) 0 0;
+  border-top: 1px solid var(--rad-line);
+  border-radius: 0;
+  background: transparent;
+}
+.rad-review-room .consultation-participants .member-list { margin-bottom: 0; }
+.rad-review-room .with-companion .cs-viewer-status { top: 24%; }
+.rad-consensus-panel { padding: var(--ds-space-12) var(--ds-space-16); border-top: 1px solid var(--rad-line); }
+.rad-consensus-panel h2 { margin: 0 0 var(--ds-space-8); font-size: 16px; font-weight: 600; }
+.rad-consensus-panel p { margin: var(--ds-space-8) 0 0; color: var(--rad-muted); font-size: 13px; }
+.consultation-shared-note { display: grid; gap: var(--ds-space-4); color: var(--muted); font-size: 13px; }
+
+@media (width > 1150px) {
+  .rad-review-room .consultation-canvas .with-companion {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  .rad-review-room .with-companion > .consultation-video-tile { grid-area: 2 / 2; }
+}
+
+@media (width <= 1150px) {
+  .dark-glass .rad-review-room .consultation-scan-stage > .with-companion {
+    grid-template-rows: minmax(215px, 1fr) auto;
+  }
+  .rad-review-room .with-companion > .consultation-video-tile { grid-area: 2 / 1; }
+}
+
+@media (width <= 620px) {
+  .rad-report-comparison .rad-report-scans { height: auto; }
+  .rad-report-comparison .scan-grid { grid-template-columns: minmax(0, 1fr); }
+  .rad-report-comparison .scan-grid .scan { height: 194px; }
+  .rad-urgent-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+}
+
+.rad-triage{display:grid;grid-template-columns:2fr 1fr;gap:var(--ds-space-16);margin-bottom:var(--ds-space-16)}
+.rad-triage section{padding:var(--ds-space-16)}
+.rad-triage h2{display:flex;justify-content:space-between;flex-wrap:wrap;margin:0 0 var(--ds-space-12)}
+.rad-triage small{color:var(--ds-text-secondary);font:var(--ds-type-label)}
+.rad-triage section>div{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--ds-space-12)}
+.rad-triage section>div>div{display:grid;gap:var(--ds-space-4);border-left:3px solid var(--ds-action-bg);padding-left:var(--ds-space-12)}
+.rad-triage section>div>div:first-child{border-color:var(--ds-status-critical)}
+.rad-triage section>div>div:nth-child(2){border-color:var(--ds-status-warning)}
+.rad-triage strong {
+  font: var(--ds-type-page);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "tnum", "zero";
+}
+.rad-triage p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-12);
+  margin: 0 0 var(--ds-space-8);
+}
+@media(max-width:1100px){.rad-triage{grid-template-columns:1fr}}
+@media (max-width: 600px) {
+  .rad-triage section > div { grid-template-columns: minmax(0, 1fr); }
+  .rad-triage section > div > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    column-gap: var(--ds-space-8);
+  }
+  .rad-triage section > div > div > span {
+    display: flex;
+    align-items: center;
+  }
+  .rad-triage section > div > div small { grid-column: 1 / -1; }
+}
+
+/* ShiftCalendar owns the mini calendar, view switcher and event drawer. */
+.radiologist-portal .gcal-schedule-shell {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  & > .workspace-state {
+    margin: 0;
+    padding-block: var(--ds-space-12);
+  }
+  & > .workspace-state.rad-head-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  & > .workspace-state.rad-head-actions p { margin: 0; }
+  & .gcal-topbar {
+    padding: 0 0 var(--ds-space-16);
+    gap: var(--ds-space-12);
+  }
+  & .rad-page-heading { flex: 1 1 100%; }
+  & .rad-page-heading h1 { font: var(--ds-type-page); }
+  & :is(.gcal-topbar-left,.gcal-topbar-right,.gcal-nav-arrows,.gcal-segmented,.mini-cal-header,.drawer-top-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-8);
+    min-width: 0;
+  }
+  & :is(.mini-cal-header,.drawer-top-row) { justify-content: space-between; }
+  & :is(.gcal-topbar,.gcal-left-col,.gcal-detail-drawer,.gcal-month-view) button {
+    min-width: 0;
+    min-height: var(--ds-control-min);
+    border: 1px solid var(--ds-divider);
+    border-radius: var(--ds-radius-control);
+    padding-inline: var(--ds-space-8);
+    font: var(--ds-type-label);
+    color: var(--ds-text);
+    &.rad-primary {
+      color: var(--ds-action-ink);
+      background: var(--ds-action-bg);
+      &:hover:not(:disabled) { background: var(--ds-action-bg-hover); }
+    }
+  }
+  & :is(.gcal-topbar,.gcal-left-col,.gcal-month-view) button[aria-pressed=true] {
+    background: var(--rad-selected);
+    border-color: var(--rad-selected-line);
+  }
+  & .gcal-workspace {
+    gap: var(--ds-space-16);
+    align-items: start;
+    background: transparent;
+    min-height: 0;
+  }
+  @media (width > 1100px) {
+    &:not(.has-drawer) .gcal-workspace {
+      grid-template-columns: minmax(0, 1fr) var(--ds-detail-width);
+    }
+  }
+  & .gcal-nav-arrows .gcal-pill-btn {
+    width: auto;
+    white-space: nowrap;
+  }
+  & .gcal-summary {
+    padding: var(--ds-space-24);
+    gap: var(--ds-space-12);
+    border: var(--ds-border-width) solid var(--ds-divider);
+    border-radius: var(--ds-radius-panel);
+    background: var(--ds-surface);
+  }
+  & .gcal-summary :is(h2, dl) { margin: 0; }
+  & .gcal-summary .drawer-meta-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ds-space-8);
+  }
+  & .gcal-summary dd { text-align: end; }
+  & .gcal-summary .rad-head-actions,
+  & .gcal-detail-drawer :is(.drawer-people-avatars, .drawer-bottom-area) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-8);
+  }
+  & :is(.gcal-panel,.gcal-left-col,.cal-filter-list,.month-cell-events) {
+    min-width: 0;
+    display: grid;
+    gap: var(--ds-space-8);
+  }
+  & :is(.mini-cal-box,.calendars-box,.gcal-detail-drawer) {
+    padding: var(--ds-space-12);
+    border: 1px solid var(--ds-divider);
+    border-radius: var(--ds-radius-panel);
+  }
+  & .cal-filter-list { margin: 0; padding: 0; list-style: none; }
+  & .cal-filter-list button { width: 100%; text-align: left; }
+  & .cal-filter-list button[aria-pressed=true]::before { content: "✓"; margin-right: var(--ds-space-4); }
+  & :is(.mini-cal-matrix,.gcal-month-head,.gcal-month-body) {
+    display: grid;
+    grid-template-columns: repeat(7,minmax(0,1fr));
+    gap: var(--ds-space-4);
+    text-align: center;
+  }
+  & .mini-cal-matrix {column-gap:0;row-gap:var(--ds-space-8)}
+  & .mini-cal-matrix .mini-day {
+    padding: 0;
+    border-color: transparent;
+    font: var(--ds-type-data);
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+  & .mini-cal-matrix .is-selected { border-color: var(--rad-selected-line); }
+  & .mini-day.is-out, & .mini-dow { color: var(--ds-text-secondary); }
+  & .is-today { text-decoration: underline; text-underline-offset: var(--ds-space-4); }
+  & .gcal-main-grid { order: -1; overflow-x: auto; }
+  & .gcal-month-view { min-width: 560px; }
+  & .gcal-month-cell {
+    height: auto;
+    min-height: 96px;
+    border: 1px solid var(--ds-divider);
+    padding: var(--ds-space-4);
+    overflow-wrap: anywhere;
+  }
+  & .drawer-meta-row { padding-block: var(--ds-space-8); border-bottom: 1px solid var(--ds-divider); }
+  & .drawer-meta-row dd { margin: 0; }
+  @media (max-width:1100px) {
+    & .gcal-workspace { grid-template-columns: minmax(0,1fr); }
+    & .gcal-left-col { grid-template-columns: repeat(auto-fit,minmax(min(var(--ds-side-width),100%),1fr)); }
+  }
+  @media (pointer:coarse) {
+    & :is(.gcal-topbar,.gcal-left-col,.gcal-detail-drawer,.gcal-month-view) button {min-height:var(--ds-control-touch);}
+  }
+}
+.radiologist-portal .rad-nav .rad-user strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.radiologist-portal [data-more-right] {
+  border-inline-end: var(--ds-space-4) solid var(--ds-action-bg);
+  scrollbar-color: var(--ds-action-bg) var(--ds-surface);
+}
+.radiologist-portal :is(.hd-table,.hd-scroll,.ph-table,.it-scroll,.rad-table-scroll,.clinical-table,.week-scroll) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+@media (max-width:1024px) {
+  .radiologist-portal:has(> .workspace-topbar) {display:block; min-width:0}
+  .radiologist-portal:has(> .reading-mode .cx-room, .cx-summary) > .workspace-topbar {display:none}
+  .radiologist-portal .workspace-topbar {
+    display:flex;
+    align-items:center;
+    gap:var(--ds-space-12);
+    padding:var(--ds-space-8) var(--ds-space-16);
+    background:var(--ds-surface);
+    border-bottom:1px solid var(--ds-divider);
+  }
+  .workspace-topbar > button {
+    display:grid;place-items:center;
+    min-width:var(--ds-control-touch);
+    min-height:var(--ds-control-min);
+    border:1px solid var(--ds-control-border);
+    border-radius:var(--ds-radius-control);
+    color:var(--ds-text);
+    background:var(--ds-surface-raised);
+  }
+  .radiologist-portal .workspace-nav-drawer[open] {
+    box-sizing:border-box;
+    width:min(var(--ds-sidebar-width),calc(100% - var(--ds-space-32)));
+    max-height:calc(100dvh - var(--ds-space-32));
+    margin:var(--ds-space-16);
+    padding:var(--ds-space-12);
+    color:var(--ds-text);
+    background:var(--ds-surface);
+    border:1px solid var(--ds-divider);
+    border-radius:var(--ds-radius-panel);
+    overflow:auto;
+  }
+  .workspace-nav-drawer h2 {font:var(--ds-type-label);margin:0 0 var(--ds-space-12)}
+  .workspace-nav-drawer::backdrop {background:var(--scrim)}
+  body:has(.workspace-nav-drawer[open]) {overflow:hidden}
+  .radiologist-portal .workspace-nav-drawer .rad-nav {
+    position:static;
+    padding:0;
+    width:100%;
+    height:auto;
+    overflow:visible;
+    border:0;
+    gap:var(--ds-space-8);
+  }
+  .workspace-nav-drawer .rad-nav nav {display:grid;grid-template-columns:minmax(0,1fr)}
+  .workspace-nav-drawer .rad-nav nav button {width:100%}
+  .workspace-nav-drawer .rad-user button {width:var(--ds-control-touch);flex:none}
+}
+@media(max-width:390px),(pointer:coarse){
+ .radiologist-portal .workspace-topbar button {min-height:var(--ds-control-touch)}
+}
+@media print {.workspace-topbar{display:none}}
+
+/* Shared workspace control groups reserve separate target rows. */
+.radiologist-portal :is(.rad-nav nav,.rad-nav-bottom,.rad-tabs,.desk-tabs,.hd-tabs,.ph-filters,.it-actions,.rad-head-actions,.rad-controls,.desk-head-actions,.worklist-pager,.rad-sign-actions) {
+  row-gap:var(--ds-space-8);
+  column-gap:var(--ds-space-8);
+}
+.radiologist-portal :is(.rad-nav,.rad-tabs,.desk-tabs,.hd-tabs,.ph-filters,.it-actions,.rad-head-actions,.rad-controls,.desk-head-actions,.worklist-pager,.rad-sign-actions,.rad-row,.ph-row,.clinical-table,.it-scroll,.hd-table,.rad-table-scroll) button {
+  min-width:var(--ds-control-touch);
+}
+.radiologist-portal :is(.rad-nav nav, .desk-tabs,.rad-tabs,.hd-tabs) {
+  padding-block:var(--ds-space-4);
+}
+.radiologist-portal :is(.rad-row,.ph-row) {
+  min-height:calc(var(--ds-control-touch) + var(--ds-space-8));
+}
+.radiologist-portal :is(.rad-table-scroll,.clinical-table,.it-scroll,.hd-table,.ph-table) td:has(button) {
+  padding-block:var(--ds-space-8);
+}
+@media (max-width:390px),(pointer:coarse) {
+ .radiologist-portal :is(.rad-nav,.rad-tabs,.desk-tabs,.hd-tabs,.ph-filters,.it-actions,.rad-head-actions,.rad-controls,.desk-head-actions,.worklist-pager,.rad-sign-actions,.rad-row,.ph-row,.clinical-table,.it-scroll,.hd-table,.rad-table-scroll,.modal .password-input) button {
+  min-height:var(--ds-control-touch);
+ }
+}
+
+.radiologist-portal .gcal-schedule-shell :is(.gcal-nav-arrows,.mini-cal-header,.mini-cal-matrix) button {min-width:var(--ds-control-touch)}
+@media(max-width:390px),(pointer:coarse){
+ .radiologist-portal .consultation-layout .cx-station .viewer-layout :is(.rad-edit-tools,.slice-control) button {
+  min-width:var(--ds-control-touch);
+  min-height:var(--ds-control-touch);
+ }
+}
+
+@media(min-width:391px){
+ .radiologist-portal .gcal-schedule-shell .mini-cal-matrix {column-gap:var(--ds-space-4)}
+}
+/* Only control rows with measured clearance get a pointer extension. */
+@media (min-width:391px) and (pointer:fine) {
+ .radiologist-portal .rad-report-grid :is(.rad-report-list, .rad-report-sequences, .report-thread) button,
+ .radiologist-portal .ph-schedule :is(.ph-actions, .ph-appointment) > button:not(:disabled),
+ .radiologist-portal :is(.rad-nav nav,.rad-shift,.rad-nav-bottom,.rad-user,.rad-tabs,.desk-tabs,.hd-tabs,.ph-filters,.it-actions,.rad-head-actions,.rad-controls,.desk-head-actions,.worklist-pager,.rad-sign-actions,.rad-row,.ph-row,.clinical-table,.it-scroll,.hd-table,.rad-table-scroll,.mini-cal-matrix,.mini-cal-header,.gcal-topbar,.cal-filter-list,.workspace-topbar,.workspace-error) button:not(:disabled,.week-entry,.desk-row),
+.radiologist-portal :is(.rad-triage > section, .rad-work-grid > .rad-preview, .rad-work-grid .worklist-pager, .hd-schedule-detail :is(.hd-actions, .hd-appointment)) > button {
+   position:relative;
+ }
+ .radiologist-portal .rad-report-grid :is(.rad-report-list, .rad-report-sequences, .report-thread) button::after,
+ .radiologist-portal .ph-schedule :is(.ph-actions, .ph-appointment) > button:not(:disabled)::after,
+ .radiologist-portal :is(.rad-nav nav,.rad-shift,.rad-nav-bottom,.rad-user,.rad-tabs,.desk-tabs,.hd-tabs,.ph-filters,.it-actions,.rad-head-actions,.rad-controls,.desk-head-actions,.worklist-pager,.rad-sign-actions,.rad-row,.ph-row,.clinical-table,.it-scroll,.hd-table,.rad-table-scroll,.mini-cal-matrix,.mini-cal-header,.gcal-topbar,.cal-filter-list,.workspace-topbar,.workspace-error) button:not(:disabled,.week-entry,.desk-row)::after,
+.radiologist-portal :is(.rad-triage > section, .rad-work-grid > .rad-preview, .rad-work-grid .worklist-pager, .hd-schedule-detail :is(.hd-actions, .hd-appointment)) > button::after {
+   content:"";
+   position:absolute;
+   inset-inline:calc(-1 * var(--ds-border-width));
+   inset-block:calc((var(--ds-control-min) - var(--ds-control-touch)) / 2 - var(--ds-border-width));
+   pointer-events:auto;
+ }
+}
+
+.radiologist-portal .rad-work-grid:has(.workspace-error) {grid-template-columns:minmax(0,1fr)}
+.radiologist-portal .workspace-error[role="alert"] {
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ align-self:stretch;
+ flex:1 1 100%;
+ min-width:0;
+ min-height:min(36dvh,18rem);
+ gap:var(--ds-space-16);
+ padding:var(--ds-space-24);
+ text-align:center;
+ overflow-wrap:anywhere;
+ color:var(--ds-text);
+}
+.radiologist-portal main > .workspace-error:only-child {min-height:70dvh;grid-row:1/-1}
+.radiologist-portal .workspace-error p {margin:0;max-width:48ch}
+.radiologist-portal .workspace-error button {
+ border:var(--ds-border-width) solid var(--ds-action-bg);
+ border-radius:var(--ds-radius-control);
+ background:var(--ds-action-bg);
+ color:var(--ds-action-ink);
+ min-height:var(--ds-control-min);
+ padding-inline:var(--ds-space-16);
+}
+@media (max-width:390px),(pointer:coarse){
+ .radiologist-portal .workspace-error button { min-height:var(--ds-control-touch) }
+}
+
+/* A field's label owns the additional pointer area on fine displays. */
+.radiologist-portal .workspace-field {
+  display: inline-flex;
+  align-items: center;
+  padding-block: calc((var(--ds-control-touch) - var(--workspace-control)) / 2);
+}
+@media (pointer: fine) and (width > 390px) {
+  .radiologist-portal :is(.ph-layout:not(.ph-schedule), .ph-body:not(.ph-schedule *), .hd-center, .hd-rail, .it-body, .it-side) button:not(.week-entry),
+  .it-action-form button {
+    position: relative;
+    min-width: var(--ds-control-touch);
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: calc(-1 * var(--ds-border-width));
+      inset-block: calc((var(--ds-control-min) - var(--ds-control-touch)) / 2 - var(--ds-border-width));
+      pointer-events: auto;
+    }
+  }
+}

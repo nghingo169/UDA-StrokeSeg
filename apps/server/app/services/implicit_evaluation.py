@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-import math
 import re
 from difflib import SequenceMatcher
+
+from app.services.mask_snapshot import validate_binary, validate_geometry
 
 
 _WORD = re.compile(r"[a-z0-9]+")
@@ -37,13 +38,13 @@ def compute_mask_metrics(
     dimensions: tuple[int, int, int],
     voxel_spacing_mm: tuple[float, float, float],
 ) -> dict[str, float]:
-    expected_voxels = math.prod(dimensions)
-    if expected_voxels < 1 or len(initial_mask) != expected_voxels or len(final_mask) != expected_voxels:
-        raise ValueError("Mask data length must match the supplied dimensions.")
-    if any(not math.isfinite(spacing) or spacing <= 0 for spacing in voxel_spacing_mm):
-        raise ValueError("Voxel spacing must contain three positive finite values.")
-    if any(mask.count(0) + mask.count(1) != expected_voxels for mask in (initial_mask, final_mask)):
-        raise ValueError("Mask snapshots must contain only binary values 0 and 1.")
+    expected_voxels = validate_geometry(dimensions, voxel_spacing_mm)
+    validate_binary(initial_mask, expected_voxels)
+    validate_binary(final_mask, expected_voxels)
+    return mask_agreement(initial_mask, final_mask, voxel_spacing_mm[0] * voxel_spacing_mm[1] * voxel_spacing_mm[2] / 1000)
+
+
+def mask_agreement(initial_mask: bytes, final_mask: bytes, voxel_ml: float) -> dict[str, float]:
 
     initial_count = 0
     final_count = 0
@@ -57,8 +58,7 @@ def compute_mask_metrics(
 
     total = initial_count + final_count
     dice = 1.0 if total == 0 else (2 * intersection) / total
-    voxel_volume_ml = math.prod(voxel_spacing_mm) / 1000
     return {
         "mask_dice_score": dice,
-        "mask_volume_delta_ml": (final_count - initial_count) * voxel_volume_ml,
+        "mask_volume_delta_ml": (final_count - initial_count) * voxel_ml,
     }

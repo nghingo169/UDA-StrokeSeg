@@ -1,0 +1,196 @@
+{
+  "sha256": "e55d5fee7429bb9031d7b2289aa38346b4bf1c3fcaa260e20d03a39d5abb1592",
+  "load": 0.9187176999998883,
+  "runs": [
+    {
+      "subject": "sub-strokecase0001",
+      "intake": 0.7919599000001654,
+      "dispatch": 0.168763200000285,
+      "claim": 0.11065799999960291,
+      "worker": 16.4729540000003,
+      "download": 0.2200339000000895,
+      "total": 17.764369000000443,
+      "voxels": 590,
+      "bytes": 4947,
+      "display": {
+        "panels": [
+          {
+            "name": "DWI",
+            "gray": 7271,
+            "levels": 38,
+            "teal": 566
+          },
+          {
+            "name": "ADC",
+            "gray": 24323,
+            "levels": 231,
+            "teal": 566
+          },
+          {
+            "name": "FLAIR",
+            "gray": 32969,
+            "levels": 243,
+            "teal": 566
+          }
+        ],
+        "slice": "30 / 73"
+      },
+      "transfer": 3.5989478000001327,
+      "receiptToDraft": 17.54625329999999,
+      "loginToDisplay": 29.466828500000247,
+      "archiveToDisplay": 50.92213300000003
+    },
+    {
+      "subject": "sub-strokecase0002",
+      "intake": 0.34392939999997907,
+      "dispatch": 0.10912180000013905,
+      "claim": 0.013009599999804777,
+      "worker": 14.660160599999926,
+      "download": 0.11494960000027277,
+      "total": 15.241171000000122,
+      "voxels": 122,
+      "bytes": 4284,
+      "display": {
+        "panels": [
+          {
+            "name": "DWI",
+            "gray": 22917,
+            "levels": 119,
+            "teal": 293
+          },
+          {
+            "name": "ADC",
+            "gray": 22845,
+            "levels": 243,
+            "teal": 293
+          },
+          {
+            "name": "FLAIR",
+            "gray": 41278,
+            "levels": 243,
+            "teal": 293
+          }
+        ],
+        "slice": "39 / 72"
+      },
+      "transfer": 2.5028097999997954,
+      "receiptToDraft": 15.127288099999987,
+      "loginToDisplay": 26.140842599999814,
+      "archiveToDisplay": 43.947865699999966
+    },
+    {
+      "subject": "sub-strokecase0003",
+      "intake": 0.23133450000023004,
+      "dispatch": 0.19859170000017912,
+      "claim": 0.013931599999978062,
+      "worker": 14.939782199999627,
+      "download": 0.08327980000012758,
+      "total": 15.466919800000142,
+      "voxels": 3766,
+      "bytes": 5990,
+      "display": {
+        "panels": [
+          {
+            "name": "DWI",
+            "gray": 19044,
+            "levels": 80,
+            "teal": 3755
+          },
+          {
+            "name": "ADC",
+            "gray": 33321,
+            "levels": 243,
+            "teal": 3755
+          },
+          {
+            "name": "FLAIR",
+            "gray": 34445,
+            "levels": 243,
+            "teal": 3755
+          }
+        ],
+        "slice": "34 / 72"
+      },
+      "transfer": 2.0979600999999093,
+      "receiptToDraft": 15.384727799999837,
+      "loginToDisplay": 26.634348000000045,
+      "archiveToDisplay": 44.26729290000003
+    },
+    {
+      "subject": "sub-strokecase0004",
+      "intake": 0.5564049999998133,
+      "dispatch": 0.13153140000031271,
+      "claim": 0.011185500000010506,
+      "worker": 19.052146499999708,
+      "download": 0.08387820000007196,
+      "total": 19.835146599999916,
+      "voxels": 246,
+      "bytes": 4402,
+      "display": {
+        "panels": [
+          {
+            "name": "DWI",
+            "gray": 19400,
+            "levels": 155,
+            "teal": 319
+          },
+          {
+            "name": "ADC",
+            "gray": 21986,
+            "levels": 243,
+            "teal": 319
+          },
+          {
+            "name": "FLAIR",
+            "gray": 48600,
+            "levels": 243,
+            "teal": 319
+          }
+        ],
+        "slice": "38 / 72"
+      },
+      "transfer": 2.9822798999998668,
+      "receiptToDraft": 19.75286189999997,
+      "loginToDisplay": 30.233592900000076,
+      "archiveToDisplay": 53.14185610000004
+    },
+    {
+      "subject": "sub-strokecase0005",
+      "intake": 0.3331634999999551,
+      "dispatch": 0.08958389999997962,
+      "claim": 0.010333100000025297,
+      "worker": 17.840744099999938,
+      "download": 0.1158346000001984,
+      "total": 18.389659200000096,
+      "voxels": 631,
+      "bytes": 4731,
+      "display": {
+        "panels": [
+          {
+            "name": "DWI",
+            "gray": 17401,
+            "levels": 124,
+            "teal": 783
+          },
+          {
+            "name": "ADC",
+            "gray": 15002,
+            "levels": 243,
+            "teal": 783
+          },
+          {
+            "name": "FLAIR",
+            "gray": 35703,
+            "levels": 243,
+            "teal": 783
+          }
+        ],
+        "slice": "48 / 72"
+      },
+      "transfer": 2.891460400000142,
+      "receiptToDraft": 18.27601649999997,
+      "loginToDisplay": 27.596204899999975,
+      "archiveToDisplay": 48.9742483
+    }
+  ]
+}

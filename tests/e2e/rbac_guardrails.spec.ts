@@ -1,8 +1,11 @@
-// TODO(UDA-StrokeSeg): scaffold - implement per notes/repo_structure.md
+import { expect, test } from "@playwright/test";
+import { api, auth } from "./session";
 
-/** Playwright E2E - rbac_guardrails (Sitemap flow). Implement against apps/web. */
-import { test, expect } from '@playwright/test';
-
-test.skip('rbac_guardrails - scaffold', async () => {
-  expect(true).toBe(true);
+test("Only IT can access the admin overview", async ({ request }) => {
+  const url = api + "/admin/overview";
+  expect((await request.get(url)).status()).toBe(401);
+  for (const user of ["lena.morgan", "maya.harris", "thomas.nguyen", "alex.nguyen"]) {
+    const response = await request.get(url, { headers: await auth(request, user) });
+    expect(response.status()).toBe(user === "alex.nguyen" ? 200 : 403);
+  }
 });

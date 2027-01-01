@@ -1,0 +1,11 @@
+\section{Project Motivation}
+
+% Speaker note: Explain why the project combines an adaptation experiment with a clinical review workflow.
+\begin{frame}{Project Motivation}
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{Limited annotations.} A hospital may have MRI scans but few expert masks. Unsupervised domain adaptation (UDA) uses these scans without requiring target labels for training.
+\item \textbf{Uncertain boundaries.} A model can miss a small lesion even when the largest contour looks accurate. Readers need to compare the prediction with the source MRI.
+\item \textbf{Clinical accountability.} An edit can change the reported volume. The signed report must identify the exact contour that produced it.
+\end{itemize}
+\end{frame}

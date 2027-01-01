@@ -1,0 +1,9 @@
+\section{Summary}
+
+The activity diagrams and use cases follow a study from PACS intake to physician follow-up. They identify who can act at each handover and how review continues when a prediction arrives late or inference fails. The mask revision and consultation cases distinguish permission to edit a contour from permission to contribute an opinion. These decisions shape the role-specific navigation and the placement of image review, mask editing and report approval in the interface.
+
+The architecture separates interactive review from computationally intensive inference. The browser displays aligned sequences and captures edits, the application service checks permissions, and a worker processes queued studies. Sequence diagrams show when these components exchange data. Class diagrams and API contracts define the records they exchange and the conditions under which a write can proceed.
+
+The logical database design organizes 25 tables into six groups. The links between groups allow a reviewer to trace a signed report through the approved mask and its measurements to the source study. Model versions and inference records identify how an automated draft was produced.
+
+The segmentation design combines selective Fourier adaptation, signed distance supervision and contrastive learning guided by diffusion information. Processing policies govern how the resulting draft enters review and how external services handle data. These decisions determine what the implementation must demonstrate. The tests in Chapter~\ref{ch:implementation} examine how the services handle unauthorized access, conflicting revisions, report release and recovery after failure.

@@ -1,0 +1,32 @@
+\subsection{Segmentation and UDA model architecture}
+
+\textbf{System role and requirements.} Segmentation inference produces a three-dimensional draft mask from aligned DWI, ADC and FLAIR volumes. The training procedure must accommodate differences in acquisition between centers using labeled source studies and unlabeled target studies~\cite{hernandez2022isles}. At inference, the worker must use a fixed checkpoint without reference masks and share the 180-second budget with the other pipeline stages.
+
+\textbf{Technology overview.} The model extends a residual 3D U-Net with channel recalibration and attention gates on skip connections~\cite{unet2015,hu2018senet,oktay_2018_attention}. Four training mechanisms address boundary localization and differences between source and target images (Figure~\ref{fig:uda-architecture}).
+
+\begin{itemize}
+    \item \textbf{Boundary supervision.} Source annotations supervise both segmentation and regression of the signed distance to the lesion boundary~\cite{xue2020sdm}.
+    \item \textbf{Selective Fourier transfer.} Low-frequency amplitude transfer changes DWI and FLAIR appearance while leaving ADC values unchanged~\cite{yang2020fda}.
+    \item \textbf{Teacher consistency.} An exponential moving average of student weights supplies teacher predictions for unlabeled target scans~\cite{tarvainen2017}.
+    \item \textbf{Contrastive learning.} ADC and DWI criteria select target features for alignment. Sampling emphasizes difficult negative examples near lesion boundaries~\cite{purushotham2015,khosla2020supcon,robinson2021hardnegative}.
+\end{itemize}
+
+\begin{table}[H]
+    \textbf{Comparative analysis.} Table~\ref{tab:tech-uda} compares three training strategies on the same backbone and held-out target studies.\par\vspace{\ReportGap}
+    \TechnologyTableSetup
+    \caption{Comparison of segmentation and UDA model architecture options.}\label{tab:tech-uda}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}YYY@{}}
+        \toprule
+        \textbf{Criteria} & \textbf{Full UDA method} & \textbf{Source-only model} & \textbf{Mean Teacher comparator} \\
+        \midrule
+        3D backbone & Shared residual 3D U-Net & Same backbone & Same backbone \\
+        Labeled source supervision & Segmentation and distance terms & Segmentation and distance terms & Segmentation and distance terms \\
+        Unlabeled target scans & Used for adaptation & Excluded from training & Used for teacher consistency \\
+        Fourier and contrastive terms & Both included & Neither included & Neither included \\
+        Target scoring & Held-out target with same protocol & Same target cases & Same target cases \\
+        \bottomrule
+    \end{tabularx}
+
+
+    \ReportAnalysis{\textbf{Selection justification.} The full method addresses both acquisition differences and feature alignment while retaining a single segmentation pass at inference. Source-only training cannot use target images to adapt the model. Mean Teacher uses those images for consistency but omits selective Fourier transfer and diffusion-guided pairing. Combining these mechanisms complicates attribution of any observed gain. The evaluation therefore removes Fourier transfer and contrastive learning in separate runs. The latter comparison measures the joint contribution of the contrastive objective and its sampling rule (Table~\ref{tab:ai-master-benchmark}).}
+\end{table}

@@ -1,0 +1,83 @@
+\chapter{Supplementary user interfaces}\label{app:user-interfaces}
+
+The following screens complement the main pages in Section~\ref{sec:design-interface}. They illustrate the information available to each role when a user opens a case, checks a schedule or investigates an operational issue. The clinical views distinguish individual work from department-wide oversight. The IT views cover service monitoring, account administration and recovery. Section~\ref{sec:ui-states} describes how the workspaces handle session interruptions.
+
+\section{Radiologist}
+
+\InterfaceScreen{Radiologist home - pending drafts}{radiologist-drafts}{Pending drafts on the radiologist's home page}{
+The lower part of the home page lists unfinished reports by study identifier and last edit time. The reader can resume a specific draft or open the full list.}
+
+\InterfaceScreen{Radiologist worklist - study details}{study-details}{Study details in the radiologist's worklist}{
+The selected study remains highlighted while the side panel lists the patient identifier, available sequences and quality control result. The reader can check these details before starting the review.}
+
+\InterfaceScreen{Radiologist reports}{radiologist-reports}{Radiologist's report archive with no matching reports}{
+The archive supports searches by study or patient identifier and filters for reporting period and peer comments. In this example, no signed reports match the current view.}
+
+\InterfaceScreen{Radiologist consultation}{radiologist-consultation}{Radiologist's consultation list and selected session}{
+The consultation list groups requests by session status. The selected request identifies the study, the reason for review and the chair, with links to the session summary and MRI study.}
+
+\InterfaceScreen{Radiologist consultation - participants}{consultation-participants}{Consultation progress and participant roles}{
+The session history shows when the request progressed from chair assignment to live discussion. The participant list distinguishes the chair from the other members while the session awaits sign-off.}
+
+\clearpage
+\section{Stroke physician}
+
+\InterfaceScreen{Physician patient worklist}{patient-worklist}{Patient worklist and result availability}{
+The worklist groups studies by patient and indicates which results are ready. The detail panel shows whether the selected study still awaits a reading and whether a treatment plan is due.}
+
+\InterfaceScreen{Physician signed cases and decisions}{physician-cases}{Signed cases and recorded treatment decisions}{
+The cases page pairs each signed report with the status of the physician's decision. Selecting a case reveals the assessment, treatment plan and recording time.}
+
+\InterfaceScreen{Physician signed result - assessment and feedback}{signed-result}{Signed MRI result and physician assessment}{
+The physician selects \emph{Send feedback} to address the radiologist about the signed findings. A private comment stays with its author. Only \emph{Record plan} changes the handling state. The PDF control illustrates the intended export action, scheduled for verification in the next phase.}
+
+\InterfaceScreen{Physician consultation}{physician-consultation}{Stroke physician's consultation requests and discussion}{
+The physician may request a consultation on a signed or critical case. Accepting an invitation reveals the discussion and participants. Declining leaves the room inaccessible.}
+
+\InterfaceScreen{Physician schedule}{physician-schedule}{Stroke physician's weekly consultation schedule}{
+The weekly calendar shows consultations that the physician can attend. Selecting an appointment reveals the chair, participants and meeting time, with direct access to the study and room.}
+
+\clearpage
+\section{Head of department}
+
+\InterfaceScreen{HoD department dashboard}{department-dashboard}{Department workload and turnaround times}{
+The dashboard tracks open cases, overdue readings and median turnaround time over the selected period. The HoD can compare daily trends with the distribution of cases across radiologists.}
+
+\InterfaceScreen{HoD department cases - reassignment}{department-cases}{Department case queue and reassignment options}{
+The case queue identifies the current reader and waiting time for each study. For an overdue case, the HoD can select another reader and record the reason for reassignment.}
+
+\InterfaceScreen{HoD doctor management}{doctors}{Doctor directory and individual workload}{
+The directory lists each doctor's specialty, shift status and open cases. The selected profile shows the doctor's median reading time and assigned studies.}
+
+\InterfaceScreen{HoD organization chart}{organization}{Department organization chart by specialty}{
+The chart groups doctors by specialty under the department head. It shows which clinicians belong to each group and identifies the doctors currently on shift.}
+
+\InterfaceScreen{HoD leave requests}{leave}{Leave requests and projected staffing coverage}{
+The HoD can examine the requested dates alongside overlapping absences. The coverage panel shows how approval would change the number of radiologists on shift.}
+
+\InterfaceScreen{HoD assignment policy}{assignment}{Case assignment rules and escalation threshold}{
+The HoD selects a method for distributing new cases and sets the waiting time that triggers escalation. The workload preview estimates how the proposed rule would redistribute cases among readers.}
+
+\InterfaceScreen{HoD schedule}{hod-schedule}{Weekly schedule for the consultation chair}{
+The calendar identifies consultations that the HoD chairs or attends. The selected appointment lists the participants and provides access to the relevant MRI study before the meeting.}
+
+\clearpage
+\section{IT administrator}
+
+\InterfaceScreen{IT administrator operations dashboard}{operations}{Operations dashboard and segmentation service status}{
+The operations dashboard shows study volume, failed jobs and median queue time. The administrator can compare individual failures with resource alerts and the current service status.}
+
+\InterfaceScreen{IT administrator accounts - HRM sync}{accounts}{Hospital accounts and HRM synchronization}{
+The directory shows each account's department, role and access status. The synchronization summary helps the administrator identify records that still require a role assignment after import.}
+
+\InterfaceScreen{IT administrator model versions}{models}{Registered segmentation models and active version}{
+The model registry identifies the version currently in use. The administrator can inspect a candidate's input sequences, adaptation history and readiness checks before enabling it.}
+
+\InterfaceScreen{IT administrator quarantine and backups}{quarantine}{Quarantined studies and backup history}{
+The quarantine list identifies studies withheld from processing and gives the reason for each failure. The backup history records completion status and provides access to verification and recovery actions.}
+
+\InterfaceScreen{IT administrator audit log}{audit}{Audit log and details of a case reassignment}{
+The administrator can filter recorded events by time, user and action. The selected event identifies who reassigned the study, the previous reader, the new reader and the recorded reason.}
+
+\InterfaceScreen{IT administrator schedule}{it-schedule}{IT maintenance and service checks}{
+The administrator's calendar lists planned maintenance alongside routine service checks. The selected appointment shows the time reserved for a PACS connection test and links to the relevant operations page.}

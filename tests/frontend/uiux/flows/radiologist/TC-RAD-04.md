@@ -1,24 +1,17 @@
-﻿# TC-RAD-04: Empty Mask Warning
+# TC-RAD-04 — Xử lý Mặt nạ Dự đoán Rỗng (Empty Mask Warning)
 
-* **Hệ thống:** frontend/uiux
-* **Phân hệ:** flows/radiologist
-* **Ưu tiên:** P0–P1 (xem testing_uiux)
-* **Nguồn:** `notes/UIUX/testing_uiux.md`
+P0 · UC · Not run · [TC-EMPTY](../../../../ai-ml/empty-mask/README.md#tc-empty)
 
-## Mục tiêu
-Xác minh: **Empty Mask Warning**.
+Kịch bản UI theo testing_uiux.md §3. Dùng tài khoản thử nghiệm tương ứng. Đối chiếu tiêu chí báo cáo ở liên kết trên khi khác cấu hình.
 
-## Tiền điều kiện
-Theo spec gốc trong `testing_uiux.md` cho `TC-RAD-04`.
+* **Mục tiêu:** Đảm bảo hệ thống cảnh báo đúng mức khi AI không tìm thấy tổn thương ($0.0\,\text{mL}$).
+* **Tiền điều kiện:** AI inference hoàn tất với kết quả mask không có voxel dương tính ($0\,\text{voxel}$).
+* **Các bước thực hiện:**
+  1. Bác sĩ mở ca bệnh có kết quả rỗng.
+* **Kết quả mong đợi:**
+  * Trạng thái ca bệnh vẫn là `AwaitingReview` (không được tự ý kết luận âm tính).
+  * Panel số liệu hiển thị `TotalLesionVolume = 0.000 mL`.
+  * Xuất hiện hộp cảnh báo viền vàng bắt buộc: *"Mặt nạ rỗng là kết quả của model, KHÔNG PHẢI bằng chứng loại trừ đột quỵ. Yêu cầu bác sĩ rà soát toàn bộ lát cắt"*.
+  * Bác sĩ vẫn có toàn quyền dùng `[Brush Tool]` để tự vẽ vùng tổn thương nếu phát hiện AI bỏ sót.
 
-## Các bước
-1. Thực hiện theo kịch bản `TC-RAD-04` trong test plan.
-2. Ghi evidence (screenshot / toast / network nếu có).
-
-## Kết quả mong đợi
-Theo mục *Kết quả mong đợi* của `TC-RAD-04` trong `notes/UIUX/testing_uiux.md`.
-
-## Kết quả chạy
-* **Status:** TODO
-* **Ngày:**
-* **Ghi chú:**
+**Bằng chứng** — Ghi trạng thái trước và sau, ảnh đã che dữ liệu và mã yêu cầu vào [nhật ký](../../../../reports/execution-logs/README.md).

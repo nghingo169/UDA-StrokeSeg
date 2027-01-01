@@ -1,0 +1,32 @@
+\label{sec:workflow-evaluation}
+Each workflow test starts with an isolated study, a named actor and an explicit initial state. The test records the visible result, API response, persisted rows and events for the same action. Negative cases also check that a denied request creates no unauthorized artifact or release. Table~\ref{tab:design-test-sample} summarizes the decisions with the largest effect on the evidence seen by another user.
+
+\begin{table}[H]
+\centering\small\linespread{1.1}\selectfont
+\caption{Representative workflow tests and observable pass conditions.}\label{tab:design-test-sample}
+\begin{tabularx}{\linewidth}{@{}P{3.1cm}Y Y@{}}
+\toprule
+\textbf{Boundary} & \textbf{Stimulus} & \textbf{Required evidence}\\
+\midrule
+Access & Open an out-of-scope study by a direct identifier. & No protected content or changed assignment. Record the denial.\\
+Intake & Omit ADC, then supply a complete transfer. & Preserve the original quarantine event and admit only verified input.\\
+Recalculation & Erase one of two disjoint 1,000-voxel regions at 1\,mm isotropic spacing. & Retain the 2.000\,mL parent and save a 1.000\,mL child with one component and a new suggestion.\\
+Consultation & Reconnect a member and attempt to open the same room as a nonmember. & Restore the saved opinion for the member. Deny the second request without exposing the discussion.\\
+Release & Repeat a successful signing request, then submit a stale correction. & Return one receipt and reject the stale version without changing the release.\\
+Feedback & Send a message from a signed result after saving a private comment. & Only the message reaches the assigned reader. The plan status and signed findings remain unchanged.\\
+Activation & Attempt to enable a version before and after resolving a readiness failure. & Preserve dispatch on failure. On success, record the actor, time and version on the audit trail.\\
+Collaboration & End a live meeting before the chair signs. & Preserve the pending conclusion until the chair authenticates and confirms it.\\
+Recovery & Deliver a late inference result after manual release. & Keep the signed version unchanged and identify the obsolete attempt.\\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{The two-region fixture provides an independent numerical check. Removing one region leaves 1,000 common voxels between masks of 2,000 and 1,000 voxels, giving Dice \(2/3\) and a volume change of \(-1.000\) mL. Reopening both versions detects accidental overwrites even when the displayed volume is correct. A second test changes only the impression, isolating text classification from spatial agreement.}
+\end{table}
+
+\begin{itemize}
+\item Component tests check decoding, affine validity, empty masks, physical volume, normalized text and the sign of the volume difference.
+\item Integration tests exercise duplicate intake, concurrent revision saves, expired credentials, report snapshots, meeting closure and a failed worker.
+\item Workflow tests follow an assigned reader and a receiving physician through review and retrieval. Record task completion, errors, assistance and elapsed time against the interaction requirements.
+\end{itemize}
+
+Performance tests measure the interval from complete receipt to the first available overlay and measurements. NFR-05 sets a 95th-percentile target of at most 180 seconds on the documented workstation. The NFR-09 workload includes at least ten concurrent users and fifty studies per day. Queue delay, execution time and failures are reported separately so a fast failure cannot improve the successful latency distribution. Appendix~\ref{app:design-tests} supplies the fixtures, actions and expected postconditions for repeatable testing.

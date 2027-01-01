@@ -1,0 +1,75 @@
+TASK: PHASE 2 - FIX THE UI, SCREEN BY SCREEN, WITH MEASUREMENT GATES
+
+CONTEXT (already done, do not redo)
+- Tooling exists: ui:sanity, ui:audit, ui:shots, ui:parity, ui:lint, ui:test, ui:check, CI gate. Docs: AGENTS.md, docs/design-skills.md, docs/ui-verification.md, docs/sketch-sanity.md, docs/ui-baseline.md, artifacts/ui/.
+- Login is the canonical color reference. Tokens are final: action/focus #7CC4F2, hover #A5D8F8, action ink #10151A, canvas #0E0F11, surface #161719, raised #202124, divider #3A3B3E, control border #777A81, text #F2F4F1, muted #C4C6C3, warning #F5C451. Semantic tones from DESIGN.md stay: urgent #E1A29B, success #A9C5AD, mask #61B8BE. Be Vietnam Pro 400/500/600. Glass and blur stay scoped to Login/Landing.
+- Login screenshots must remain pixel-identical at all four viewports. Make this a permanent visual-regression test if it is not one already.
+
+DECISIONS (apply, do not re-ask; log if you disagree)
+1. Sketches (<path>/*.dc.html) are the reference for LAYOUT, STRUCTURE, REGION SIZES AND COPY only. All 60 boards failed token and spacing checks and none qualified for strict parity, so never copy a sketch's colors, greys, radii or spacing literals. Colors come from the tokens above; spacing from the scale (4, 8, 12, 16, 24, 32, 48, 64, 96).
+2. Color mapping when reading sketches: sketch #0E0F11 = canvas; #161719 = surface; sketch #26272B / #1F2126 / #2A2B2F / #33363C used as a card, hover or chip fill = raised (#202124) or a defined token, never a new hex; #3A3B3E = divider; #777A81 = control border. Sketch periwinkle buttons (#8DB6EA / #A9C1F0) and slate-blue tints (#1F2A3B, #4C6A94, #232C3F, #1B2331) are NOT tokens: primary buttons, focus and links use #7CC4F2; active nav, the sidebar bottom context card and callouts are derived from tokens (for example color-mix of action blue at low opacity over canvas plus a 1px action-blue border at reduced opacity). Compare the result with the implemented radiologist sidebar screenshot; if it differs visibly, add ONE documented token pair and use it everywhere.
+3. Meeting/consultation right panel: 400px (the sketch value; four tabs need the width). One token or constant, never a per-page number.
+4. Parity scope: ui:parity gates STRUCTURE only: sidebar width (248), page padding, right-panel and detail-panel widths, header/toolbar/content ordering, table column sets, button and tab captions. Remove color and pixel diff from the gate (keep the diff image as a hint). Update ui-parity.json accordingly and note it in docs/ui-verification.md.
+5. Sketch flaws: 19 boards have clipping and all have off-scale spacing. When the sketch itself is broken, do not copy it; fix it in the app and list it under "Sketch deviations".
+
+=====================================================================
+STEP 0 (before editing any product screen)
+=====================================================================
+0a. Fix plan
+- Read docs/ui-baseline.md and docs/sketch-sanity.md. Write docs/ui-fix-plan.md with: the 10 worst screens; root causes grouped by shared component or token (not by screen); every screen-specific color override still in the code (file, selector, value); the PR sequence below with the ERROR counts you expect each PR to clear.
+
+0b. Review coverage (the previous run only inspected a subset of ~812 screenshots; fix that process gap)
+- Extend ui:shots to also generate, per route, one contact sheet PNG (artifacts/ui/contact/<route>.png) laying out all viewports and key states in a labeled grid (label = route, viewport, state), plus a manifest artifacts/ui/manifest.json listing every screenshot (route, viewport, state, path, hash).
+- Create docs/ui-review-log.md and a script ui:review-status that reads the manifest and the log and prints: total screenshots, reviewed, unreviewed, per route. A screenshot counts as reviewed only if the log has an entry with its path, the date, and a one-line description of what you saw (layout, defects, or "no defect found").
+- Rules: you may only write a log entry for an image you actually opened. Never claim a screen was reviewed from audit numbers alone. For every screen you touch: open the contact sheet, then the full-size 1440x900 screenshot, then the other required viewports and states, and log each. Screens you did not touch must be reported as "not reviewed" rather than "ok".
+- Priority for review: the 10 worst screens, then every screen in a PR you touch, then a sample of at least 10 untouched screens per role to check for regressions. State the coverage numbers in every PR description.
+
+0c. Ratchet (no regressions)
+- Create artifacts/ui/baseline.json from the current ui:audit output with this shape: { generatedAt, commit, totals: { error, warn }, routes: { "<route>|<viewport>|<state>": { error, warn, byRule: { "<rule>": n } } } }.
+- Add `npm run ui:ratchet`, included in ui:check and CI: run the audit and compare with baseline.json. FAIL if total ERRORs rise, if any route/viewport/state key has more ERRORs than its baseline entry, if a key that had zero ERRORs now has any, or if a previously present key disappeared without a matching change in ui-audit.config.ts (coverage must not silently shrink). WARN counts may not rise by more than 2 per key without justification.
+- Baseline updates: `npm run ui:ratchet -- --update` may only LOWER counts (it refuses to write higher numbers). Adding new routes or states is allowed and recorded with their initial counts. Commit baseline.json in the same PR that reduces errors. Never edit baseline.json by hand to hide errors.
+- Every PR description must include the ratchet output: before and after totals, and the per-route deltas for the routes touched.
+- Touched screens must reach zero ERRORs at all four viewports and every state; untouched screens must not get worse.
+
+=====================================================================
+PR SEQUENCE (one PR per item; stop and report after each)
+=====================================================================
+PR1 - Shared foundation. Fix at the source, not per page:
+  - AppShell and sidebar template (248px; logo; nav items with icon, label and right-aligned count; active state; bottom context card with pill button; Settings; Help & support; user row with sign-out), per-role nav config including Home and My schedule for every actor (left nav item plus a button on each Home page).
+  - Shared components: PageHeader, StatCard (no sparklines), KPI card, DataTable with selected-row and detail panel, TabChips with count badges, StatusChip (always label plus tone), Dialog (focus trap, Esc, pinned footer, max-height with internal scroll, 16px viewport margin), SidePanel/DetailPanel (fixed width, own scroll, never shifts the page), Toast, PersonRow, Stepper, Timeline, charts (SVG, aria-labels, token colors), ToolRail (shared by Reading Station and consultation room; no "Narrow" button).
+  - Purge: delete screen-specific color overrides, duplicate components, dead CSS and old tokens found in the baseline. Replace with shared pieces. Log every deletion.
+  - Turn the AGENTS.md lint rules into errors.
+  Gate: ui:lint clean; Login pixel-identical; ratchet not violated.
+PR2..PR11 - The 10 worst screens, one per PR, worst first. For each: follow the per-screen loop in AGENTS.md (context, plan with critique/anti-slop on the existing screen and its screenshot, build with shared components, measure, look, polish, evidence). Match the sketch for structure and copy.
+PR12 - Consultation flow: list (status table with Case, Chair, Form, Status, Scheduled, Members, Action; Invitations tab with badge; notifications; empty state), request dialog (all fields; no chair field; "Take chair for this emergency consultation" only for a stroke physician requesting a Critical case), HoD assign-chair dialog, invitation accept/decline, session details and join check, room with Chat/Opinions/Decision/People, invite clinician, add external participant, assign secretary, end meeting, finalize, finalized read-only minutes, duplicate-session handling. Role-based tests: chair-only actions are Start meeting, End meeting, Finalize consensus, Invite clinician, Add external participant, Assign secretary.
+PR13+ - Remaining screens by baseline severity, in batches (physician, HoD, IT, radiologist additions: triage card, request dialog, schedule).
+
+=====================================================================
+PER-PR ACCEPTANCE (all required)
+=====================================================================
+- ui:check passes: zero ERRORs on every route, viewport and state you touched (1440x900, 1280x720, 1024x768, 390x844; default, loading, empty, error, dialogs/drawers, long content, 0/1/many rows); ui:ratchet passes; baseline.json updated downward in the same PR.
+- ui:review-status shows every screenshot of the touched routes as reviewed, each with a log line you wrote after opening the image.
+- Opening a dialog, drawer or right panel causes zero layout shift in the page beneath, except a docked panel resizing the content region by exactly its width.
+- Structure parity within tolerance, or each deviation justified.
+- Login visual regression passes.
+- No new hex, rgb, !important, inline layout style or off-scale spacing; no new component when a shared one exists.
+- Typecheck, build and tests pass. Role-based tests prove each role sees only its permitted actions.
+- PR description contains: routes/viewports/states checked; audit summary before and after; ratchet output; review coverage numbers; screenshot paths with one-line descriptions; parity deltas; skill commands run (accepted or rejected with reasons); legacy code removed; sketch deviations; open questions.
+
+SKILL USAGE (rules in docs/design-skills.md stay)
+- Allowed: audit, critique, polish (scale-only), design-tokens/system, states/interactive, responsive, a11y (contrast computed with the project tokens on dark surfaces), anti-slop, visual-hierarchy, typography (hierarchy and tabular numerals only), color-and-surface (existing tokens and 1px hairlines only), motion (180 ms GSAP fades with power2.out for panels, notices, drawers only).
+- Restricted or rejected: layout recomposition, new palettes or accents, font pairing, glass/glow/gradients/shadows in the workspace, any motion on MRI pixels, slice/sequence controls, overlays, typing or measurements.
+- A skill verdict is never evidence; measurements and viewed screenshots are.
+
+BEHAVIOR RULES (must hold in the implementation)
+- Consultation states: Waiting for chair -> Assigned -> Live -> Awaiting conclusion -> Finalized (the chair may also finalize while Live). Finalized is read-only everywhere. Waiting for chair never shows a chair name. Show created, scheduled and actual start times separately.
+- Session roles (Requester, Chair, Secretary, Member, External) are per session; Requester is not chair by default. One secretary per session. External participants are name and unit only, no account.
+- Invitations: Pending, Accepted, Declined, Expired, Withdrawn; unaccepted invitees see only invitation details; no required decline reason; a stroke physician can only be invited after the report is signed. Duplicate active session: members open it, non-members get a notice.
+- Finalizing a consultation does not sign the diagnostic report.
+- Physician sees signed results only; HoD case view is read-only except Reassign before sign-off; IT admin has no clinical actions; Enable model needs a passed readiness check; Export signed PDF may return a backend error, so keep an explicit error state.
+- Never write "AI" in the UI; status is never color-only; no sparklines anywhere; only HoD and IT have analytic dashboards.
+
+STOP CONDITIONS
+- If a browser run is not possible, stop and say so.
+- If any decision above conflicts with DESIGN.md, do not guess: finish the current PR without that part and list it under Open questions.
+- After each PR, post the report and wait. Do not start the next PR until the previous gate passes.

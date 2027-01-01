@@ -1,0 +1,27 @@
+\label{sec:design-database}
+PostgreSQL uses a study identifier to join clinical, imaging and operational records. A patient can have multiple studies, and each study can contain multiple series from a recorded site and scanner. The accession and DICOM identifiers support intake reconciliation while internal UUIDs remain stable across retries. Figure~\ref{fig:conceptual-erd} shows the relationships that determine who may act on a study and which evidence belongs to it.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{\detokenize{assets/diagrams/ch05-erd.png}}
+\caption{Study ownership, imaging evidence and clinical records in the conceptual data model.}\label{fig:conceptual-erd}
+\ReportAnalysis{The logical model assigns one responsible user through \texttt{study.responsible\_user\_id}. The application records additional responsibilities in \texttt{study\_\allowbreak{}responsibility}. Joining its \texttt{user\_id} to \texttt{app\_user.user\_id} supplies \texttt{app\_\allowbreak{}user.\allowbreak{}department}, the physical representation of \texttt{User.Department}. Department queries select distinct qualifying studies before aggregation, so two responsible clinicians do not double the workload count. The current reader in \texttt{study.\allowbreak{}assigned\_\allowbreak{}user\_\allowbreak{}id} controls editing, while membership of a department alone confers no signing authority.}
+\end{figure}
+
+\begin{table}[H]
+\centering\small\linespread{1.1}\selectfont
+\caption{Application storage and consistency rules for clinical evidence.}\label{tab:clinical-keys}
+\begin{tabularx}{\linewidth}{@{}P{3.1cm}Y Y@{}}
+\toprule
+\textbf{Category} & \textbf{Application mapping} & \textbf{Integrity rule}\\
+\midrule
+Image evidence & \texttt{series} links to \texttt{storage\_object} by series identifier. & Check the object hash and DWI grid before applying a mask.\\
+Mask revision & \texttt{segmentation\_mask} identifies its parent. \texttt{mask\_\allowbreak{}revision\_\allowbreak{}snapshot} shares the mask key. & Retain the old bytes and append the revised measurements against the child.\\
+Suggestion & \texttt{diagnostic\_\allowbreak{}suggestion.\allowbreak{}suggestion\_\allowbreak{}id} represents \texttt{suggestionId}. & The application also stores a generator version beyond the ERD attributes.\\
+Release & \texttt{report} pairs \texttt{study\_id} with \texttt{report\_version}. & Store the signed text, signer and applicable spatial evidence together.\\
+Consultation & \texttt{consultation\_\allowbreak{}member} joins the session to participants. & The ERD allows multiple sets of minutes. The migration limits each session to one set.\\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{Table~\ref{tab:clinical-keys} separates a mutable working selection from a durable release. A correction adds a report version with \texttt{supersedes\_\allowbreak{}report\_\allowbreak{}id} and a reason, so a prior export remains reproducible. A manual report without a mask retains the impression and quality history with absent spatial fields. This distinguishes missing evidence from a measured empty mask with zero volume. Appendix~\ref{app:design-data-model} provides the logical schema (Figure~\ref{fig:dbml-model}), six detailed views (Figures~\ref{fig:dbml-01}--\ref{fig:dbml-06}), the column inventory and migration rules.}
+\end{table}

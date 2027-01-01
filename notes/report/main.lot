@@ -1,0 +1,141 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1}{\ignorespaces Complementary measures of lesion segmentation accuracy.}}{19}{table.caption.23}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2}{\ignorespaces Stroke benchmarks and their suitability for three-channel MRI segmentation}}{24}{table.caption.26}%
+\contentsline {table}{\numberline {3}{\ignorespaces Model design choices and the comparisons they support}}{25}{table.caption.28}%
+\contentsline {table}{\numberline {4}{\ignorespaces Data requirements and potential failure modes of three adaptation approaches}}{27}{table.caption.32}%
+\contentsline {table}{\numberline {5}{\ignorespaces MRI and CT functions in commercial stroke imaging products}}{29}{table.caption.36}%
+\contentsline {table}{\numberline {6}{\ignorespaces Evidence needed to assess segmentation, traceability, and clinical impact}}{30}{table.caption.38}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {7}{\ignorespaces User roles and external systems.}}{34}{table.caption.40}%
+\contentsline {table}{\numberline {8}{\ignorespaces Workflow exceptions and recovery actions.}}{37}{table.caption.42}%
+\contentsline {table}{\numberline {9}{\ignorespaces Summary of functional requirements.}}{40}{table.caption.43}%
+\contentsline {table}{\numberline {10}{\ignorespaces Non-functional requirements across the study workflow.}}{41}{table.caption.44}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {11}{\ignorespaces Handoffs in the study review process.}}{43}{table.caption.45}%
+\contentsline {table}{\numberline {12}{\ignorespaces UC-07 --- Edit the lesion mask}}{48}{table.5.12}%
+\contentsline {table}{\numberline {13}{\ignorespaces UC-18 --- Create a consultation session}}{48}{table.5.13}%
+\contentsline {table}{\numberline {14}{\ignorespaces Comparison of frontend technology options.}}{50}{table.caption.51}%
+\contentsline {table}{\numberline {15}{\ignorespaces Comparison of medical image viewer and annotation options.}}{52}{table.caption.52}%
+\contentsline {table}{\numberline {16}{\ignorespaces Comparison of backend API framework options.}}{53}{table.caption.53}%
+\contentsline {table}{\numberline {17}{\ignorespaces Comparison of AI and medical imaging framework options.}}{54}{table.caption.54}%
+\contentsline {table}{\numberline {18}{\ignorespaces Comparison of segmentation and UDA model architecture options.}}{55}{table.caption.55}%
+\contentsline {table}{\numberline {19}{\ignorespaces Comparison of speech-to-text engine options.}}{56}{table.caption.56}%
+\contentsline {table}{\numberline {20}{\ignorespaces Comparison of real-time communication options.}}{57}{table.caption.57}%
+\contentsline {table}{\numberline {21}{\ignorespaces Comparison of message broker and task queue options.}}{58}{table.caption.58}%
+\contentsline {table}{\numberline {22}{\ignorespaces Comparison of API gateway and authentication options.}}{59}{table.caption.59}%
+\contentsline {table}{\numberline {23}{\ignorespaces Comparison of relational database and audit storage options.}}{60}{table.caption.60}%
+\contentsline {table}{\numberline {24}{\ignorespaces Comparison of object storage and model registry options.}}{61}{table.caption.61}%
+\contentsline {table}{\numberline {25}{\ignorespaces Monitoring and response to delayed inference.}}{62}{table.caption.62}%
+\contentsline {table}{\numberline {26}{\ignorespaces Comparison of version control and deployment options.}}{63}{table.caption.63}%
+\contentsline {table}{\numberline {27}{\ignorespaces From system requirements to design decisions and verification.}}{64}{table.caption.64}%
+\contentsline {table}{\numberline {28}{\ignorespaces System interactions and the records that connect them.}}{68}{table.caption.67}%
+\contentsline {table}{\numberline {29}{\ignorespaces How the eight class groups share responsibility for a study.}}{72}{table.caption.75}%
+\contentsline {table}{\numberline {30}{\ignorespaces Application storage and consistency rules for clinical evidence.}}{74}{table.caption.77}%
+\contentsline {table}{\numberline {31}{\ignorespaces Key AI model design decisions, alternatives, and verification checks for cross-center transfer.}}{76}{table.caption.80}%
+\contentsline {table}{\numberline {32}{\ignorespaces Clinical API operations and their effects on client state.}}{78}{table.caption.81}%
+\contentsline {table}{\numberline {33}{\ignorespaces Workspace entry points and the limits of each role.}}{79}{table.caption.82}%
+\contentsline {table}{\numberline {34}{\ignorespaces Representative workflow tests and observable pass conditions.}}{84}{table.caption.91}%
+\contentsline {table}{\numberline {35}{\ignorespaces Operational signals, immutable incident records and clinical evidence.}}{86}{table.caption.92}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {36}{\ignorespaces Functional and workflow test cases for UDA-StrokeSeg.}}{96}{table.6.36}%
+\contentsline {table}{\numberline {37}{\ignorespaces Regression and workflow results by runner}}{98}{table.caption.99}%
+\contentsline {table}{\numberline {38}{\ignorespaces Native-space checks for ISLES-2022 checkpoint inference.}}{100}{table.caption.102}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {39}{\ignorespaces Reconciled imaging domains and realized case counts across $N=246$ valid ISLES-2022 studies.}}{106}{table.caption.104}%
+\contentsline {table}{\numberline {40}{\ignorespaces The seven controlled experimental conditions evaluated on identical held-out partitions.}}{107}{table.caption.105}%
+\contentsline {table}{\numberline {41}{\ignorespaces Master seven-condition benchmark and ablation study on held-out $D_{3,\mathrm {test}}$ ($n=17$) and zero-shot $D_2$ ($n=45$). HD95 is in mm and AVD is in mL; bold marks the best UDA score per column and * denotes the target-labeled supervised reference.}}{109}{table.caption.106}%
+\contentsline {table}{\numberline {42}{\ignorespaces Paired Wilcoxon signed-rank tests and 95\% bootstrap confidence intervals on $D_{3,\mathrm {test}}$ ($n=17$ pairs). * denotes unadjusted $p_{\mathrm {raw}} < 0.05$.}}{110}{table.caption.108}%
+\contentsline {table}{\numberline {43}{\ignorespaces Stratification of held-out $D_{3,\mathrm {test}}$ ($n=17$) performance by reference lesion volume (HD95 in mm).}}{111}{table.caption.109}%
+\contentsline {table}{\numberline {44}{\ignorespaces Comparison of 2-mm isotropic forward evaluation against native $4.8\,\mathrm {mm}$ DWI space restoration on $D_{3,\mathrm {test}}$ ($n=17$).}}{111}{table.caption.110}%
+\contentsline {table}{\numberline {45}{\ignorespaces Stratification of held-out $D_{3,\mathrm {test}}$ ($n=17$) segmentation metrics by Stage 7 arterial territory.}}{112}{table.caption.111}%
+\contentsline {table}{\numberline {46}{\ignorespaces Lighthouse scores and loading indicators for the sign-in page}}{115}{table.caption.113}%
+\contentsline {table}{\numberline {47}{\ignorespaces Lighthouse scores and transition metrics after authentication}}{116}{table.caption.115}%
+\contentsline {table}{\numberline {48}{\ignorespaces Execution time of the client mask measurement function on synthetic volumes}}{117}{table.caption.123}%
+\contentsline {table}{\numberline {49}{\ignorespaces Worklist response time and throughput by concurrent request stream}}{119}{table.caption.124}%
+\contentsline {table}{\numberline {50}{\ignorespaces Elapsed seconds from intake to authenticated retrieval with trained weights}}{121}{table.caption.126}%
+\contentsline {table}{\numberline {51}{\ignorespaces Latency during the compressed daily workload}}{121}{table.caption.127}%
+\contentsline {table}{\numberline {52}{\ignorespaces Clinical tasks and frontend acceptance targets.}}{123}{table.caption.130}%
+\contentsline {table}{\numberline {53}{\ignorespaces Backend workloads and performance measures.}}{124}{table.caption.131}%
+\contentsline {table}{\numberline {54}{\ignorespaces Expected observations after a synthetic mask correction}}{124}{table.caption.132}%
+\contentsline {table}{\numberline {55}{\ignorespaces Archive transfer and reading station display in seconds}}{125}{table.caption.133}%
+\contentsline {table}{\numberline {56}{\ignorespaces Evidence available for performance and usability requirements}}{126}{table.caption.135}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {57}{\ignorespaces Evidence and remaining questions at the end of the specialized project}}{130}{table.caption.136}%
+\contentsline {table}{\numberline {58}{\ignorespaces Acceptance evidence for the five delivery criteria}}{133}{table.caption.137}%
+\contentsline {table}{\numberline {59}{\ignorespaces Delivery and acceptance schedule for UDA-StrokeSeg.}}{135}{table.8.59}%
+\contentsline {table}{\numberline {60}{\ignorespaces Contingencies and verification required before handover}}{138}{table.caption.139}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {61}{\ignorespaces Requirement coverage and verification methods.}}{153}{table.caption.142}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {62}{\ignorespaces UC-01 --- Log in}}{156}{table.C.62}%
+\contentsline {table}{\numberline {63}{\ignorespaces UC-02 --- Log out}}{156}{table.C.63}%
+\contentsline {table}{\numberline {64}{\ignorespaces UC-03 --- View assigned worklist}}{157}{table.C.64}%
+\contentsline {table}{\numberline {65}{\ignorespaces UC-04 --- Review a study}}{157}{table.C.65}%
+\contentsline {table}{\numberline {66}{\ignorespaces UC-05 --- Adjust image display}}{158}{table.C.66}%
+\contentsline {table}{\numberline {67}{\ignorespaces UC-06 --- View AI segmentation result}}{158}{table.C.67}%
+\contentsline {table}{\numberline {68}{\ignorespaces UC-08 --- Report an AI issue}}{159}{table.C.68}%
+\contentsline {table}{\numberline {69}{\ignorespaces UC-09 --- Write findings}}{160}{table.C.69}%
+\contentsline {table}{\numberline {70}{\ignorespaces UC-10 --- Sign off the report}}{160}{table.C.70}%
+\contentsline {table}{\numberline {71}{\ignorespaces UC-11 --- View patient worklist}}{161}{table.C.71}%
+\contentsline {table}{\numberline {72}{\ignorespaces UC-12 --- View a signed-off result}}{162}{table.C.72}%
+\contentsline {table}{\numberline {73}{\ignorespaces UC-13 --- Add a comment}}{162}{table.C.73}%
+\contentsline {table}{\numberline {74}{\ignorespaces UC-14 --- Send feedback to the radiologist}}{163}{table.C.74}%
+\contentsline {table}{\numberline {75}{\ignorespaces UC-15 --- Record clinical assessment and treatment plan}}{163}{table.C.75}%
+\contentsline {table}{\numberline {76}{\ignorespaces UC-16 --- Export a report}}{164}{table.C.76}%
+\contentsline {table}{\numberline {77}{\ignorespaces UC-17 --- View consultation sessions}}{164}{table.C.77}%
+\contentsline {table}{\numberline {78}{\ignorespaces UC-19 --- View consultation details}}{165}{table.C.78}%
+\contentsline {table}{\numberline {79}{\ignorespaces UC-20 --- Invite doctors to a consultation}}{165}{table.C.79}%
+\contentsline {table}{\numberline {80}{\ignorespaces UC-21 --- Contribute an opinion}}{166}{table.C.80}%
+\contentsline {table}{\numberline {81}{\ignorespaces UC-22 --- Finalize the consensus}}{166}{table.C.81}%
+\contentsline {table}{\numberline {82}{\ignorespaces UC-23 --- View department dashboard}}{167}{table.C.82}%
+\contentsline {table}{\numberline {83}{\ignorespaces UC-24 --- View department case list}}{167}{table.C.83}%
+\contentsline {table}{\numberline {84}{\ignorespaces UC-25 --- View case details}}{168}{table.C.84}%
+\contentsline {table}{\numberline {85}{\ignorespaces UC-26 --- Reassign a case}}{168}{table.C.85}%
+\contentsline {table}{\numberline {86}{\ignorespaces UC-27 --- View doctor list}}{169}{table.C.86}%
+\contentsline {table}{\numberline {87}{\ignorespaces UC-28 --- View doctor details}}{169}{table.C.87}%
+\contentsline {table}{\numberline {88}{\ignorespaces UC-29 --- Configure assignment policy}}{170}{table.C.88}%
+\contentsline {table}{\numberline {89}{\ignorespaces UC-30 --- Monitor system performance}}{171}{table.C.89}%
+\contentsline {table}{\numberline {90}{\ignorespaces UC-31 --- Monitor the AI service}}{171}{table.C.90}%
+\contentsline {table}{\numberline {91}{\ignorespaces UC-32 --- View user activity log}}{171}{table.C.91}%
+\contentsline {table}{\numberline {92}{\ignorespaces UC-33 --- View user account list}}{172}{table.C.92}%
+\contentsline {table}{\numberline {93}{\ignorespaces UC-34 --- Synchronize accounts from HRM}}{172}{table.C.93}%
+\contentsline {table}{\numberline {94}{\ignorespaces UC-35 --- View account details}}{173}{table.C.94}%
+\contentsline {table}{\numberline {95}{\ignorespaces UC-36 --- View model versions}}{173}{table.C.95}%
+\contentsline {table}{\numberline {96}{\ignorespaces UC-37 --- View model version details}}{174}{table.C.96}%
+\contentsline {table}{\numberline {97}{\ignorespaces UC-38 --- Import a model version}}{174}{table.C.97}%
+\contentsline {table}{\numberline {98}{\ignorespaces UC-39 --- Enable a model version}}{175}{table.C.98}%
+\contentsline {table}{\numberline {99}{\ignorespaces UC-40 --- Disable a model version}}{175}{table.C.99}%
+\contentsline {table}{\numberline {100}{\ignorespaces UC-41 --- Reprocess a quarantined study}}{176}{table.C.100}%
+\contentsline {table}{\numberline {101}{\ignorespaces UC-42 --- Monitor backups}}{176}{table.C.101}%
+\contentsline {table}{\numberline {102}{\ignorespaces UC-43 --- Respond to a consultation invitation}}{177}{table.C.102}%
+\contentsline {table}{\numberline {103}{\ignorespaces UC-44 --- Close a consultation meeting}}{178}{table.C.103}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {104}{\ignorespaces PostgreSQL columns, types and key roles by relation.}}{216}{table.E.104}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {105}{\ignorespaces Clinical interpretation of changes at sign-off.}}{222}{table.caption.178}%
+\contentsline {table}{\numberline {106}{\ignorespaces HTTP resources and the consultation event channel.}}{223}{table.F.106}%
+\contentsline {table}{\numberline {107}{\ignorespaces HTTP status codes and their interpretation in the v1 API.}}{225}{table.caption.179}%
+\contentsline {table}{\numberline {108}{\ignorespaces Mask field limits, decoded dimensions and PostgreSQL storage.}}{226}{table.caption.180}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {109}{\ignorespaces Shared fixtures for workflow testing.}}{228}{table.G.109}%
+\contentsline {table}{\numberline {110}{\ignorespaces Test cases for login authentication and authorization.}}{229}{table.G.110}%
+\contentsline {table}{\numberline {111}{\ignorespaces Test cases for image-file integrity checks (QC validation).}}{232}{table.G.111}%
+\contentsline {table}{\numberline {112}{\ignorespaces Test cases for saving edited masks and recalculating volume.}}{235}{table.G.112}%
+\contentsline {table}{\numberline {113}{\ignorespaces Test cases for preventing official report export before sign-off.}}{237}{table.G.113}%
+\contentsline {table}{\numberline {114}{\ignorespaces Test cases for impression suggestion and edit level.}}{240}{table.G.114}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {115}{\ignorespaces Stakeholder user stories and corresponding use cases}}{242}{table.H.115}%
+\contentsline {table}{\numberline {116}{\ignorespaces Access control and audit requirements}}{246}{table.H.116}%
+\contentsline {table}{\numberline {117}{\ignorespaces Study intake and AI processing requirements}}{247}{table.H.117}%
+\contentsline {table}{\numberline {118}{\ignorespaces Radiologist review and sign-off requirements}}{248}{table.H.118}%
+\contentsline {table}{\numberline {119}{\ignorespaces Reporting and clinical follow-up requirements}}{251}{table.H.119}%
+\contentsline {table}{\numberline {120}{\ignorespaces Consultation requirements}}{253}{table.H.120}%
+\contentsline {table}{\numberline {121}{\ignorespaces Department and system administration requirements}}{254}{table.H.121}%
+\contentsline {table}{\numberline {122}{\ignorespaces Non-functional requirements}}{256}{table.H.122}%
+\contentsline {table}{\numberline {123}{\ignorespaces Data requirements}}{258}{table.H.123}%
+\addvspace {10\p@ }

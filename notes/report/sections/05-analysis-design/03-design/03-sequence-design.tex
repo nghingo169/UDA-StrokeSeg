@@ -1,0 +1,57 @@
+\label{sec:design-sequence}
+Table~\ref{tab:sequence-map} follows the messages that change study access, processing status and release authority. The detailed sequences in Appendix~\ref{app:design-diagrams} use the same handoffs. The three sequences below examine the points at which a late response or a competing edit can change the evidence shown to a reader.
+
+\begin{table}[H]
+\centering\small
+\caption{System interactions and the records that connect them.}\label{tab:sequence-map}
+\begin{tabularx}{\linewidth}{@{}P{3cm}YY@{}}
+\toprule
+Stage & Exchange & Evidence for the next step\\
+\midrule
+Access & The client opens or ends a session. & Identity and role constrain subsequent requests (Figures~\ref{fig:seq-supp-01}--\ref{fig:seq-supp-02}).\\
+Intake & The gateway checks the study before dispatch. & Receipt and validation identify the task or quarantine event (Figures~\ref{fig:seq-supp-03} and~\ref{fig:sequence-intake}).\\
+Review & The assigned reader opens the study and submits a revised mask. & The accepted revision determines which measurements can be signed (Figures~\ref{fig:seq-supp-05} and~\ref{fig:sequence-review-edit}).\\
+Consultation & The chair invites clinicians and records their conclusion. & Membership and minutes belong to the consultation (Figures~\ref{fig:seq-supp-10}--\ref{fig:seq-supp-11}).\\
+Release & The radiologist signs and the physician retrieves the result. & The report version connects the findings to follow-up (Figures~\ref{fig:sequence-signoff} and~\ref{fig:seq-supp-08}--\ref{fig:seq-supp-09}).\\
+Oversight & Department staff manage assignments while IT staff manage accounts, jobs and recovery. & Assignment history and operational events explain changes in access and service state (Figures~\ref{fig:seq-supp-12}--\ref{fig:seq-supp-18}).\\
+\bottomrule
+\end{tabularx}
+\ReportAnalysis{A study identifier connects these exchanges, but it cannot identify the contour that a clinician approved. A consultation may end after the radiologist saves another edit. The service therefore checks the mask revision again at sign-off and retains the consultation conclusion separately. A physician reopening the result receives the evidence associated with the signed version.}
+\end{table}
+
+\subsubsection{Receipt and automated processing}
+Intake begins when the shared hospital platform sends a study reference and service credentials. The gateway authenticates the caller, checks read access to the referenced objects and retrieves the DICOM series. It records receipt against the study identity before deciding whether the images qualify for inference. This first stage gives a failed transfer a traceable identity without admitting it to the processing queue.
+
+\begin{enumerate}
+\item Resolve the accession, sanitize identifying metadata and check DWI, ADC and FLAIR for completeness, readability and compatible geometry. Isolate a rejected payload and record its reason.
+\item Convert accepted series to NIfTI, store and verify the objects, persist their geometry and complete quality control. Publish \texttt{StudyValidated} with the study reference only after these checks pass.
+\end{enumerate}
+
+Figure~\ref{fig:sequence-intake} begins at admission to automated processing. The dispatcher binds the task to an eligible model version and records the queue time. A worker claims the task, loads the verified images and restores its prediction to the original DWI grid. Measurement creates the evidence for a \texttt{Diagnostic\allowbreak{}Suggestion}, whose \texttt{suggestionId} accompanies the mask and measurement references in the completion event.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,trim=5bp 0bp 5bp 0bp,clip,height=.71\textheight,keepaspectratio]{\detokenize{assets/diagrams/ch05-sequence-04-asynchronous-ai-processing-sla-timeout-and-manual-fallback.png}}
+\caption{Processing a validated study and routing an overdue task to manual review.}\label{fig:sequence-intake}
+\ReportAnalysis{A successful task moves the study from \texttt{Processing} to \texttt{AwaitingReview}. A timeout or processing error records \texttt{Failed} with a cause and alerts operations. The assigned reader can continue with verified source images when they are readable, even if no model result exists. Quarantined objects remain isolated, and a case without usable originals requires a replacement transfer. Figures~\ref{fig:seq-supp-03} and~\ref{fig:seq-supp-05} detail the two sides of this handoff.}
+\end{figure}
+
+\subsubsection{Revision and clinical release}
+The radiologist opens the assigned case and compares the registered overlay with the source series. An edit carries the expected parent identifier and version, the grid reference and the reason for changing the mask. The review service rejects a stale parent or a signed study before appending a \texttt{MaskRevision}. It persists the revised voxels and updated measurements under the new mask identifier while retaining every earlier version. A fresh suggestion appears beside any clinician-entered impression, preserving both the author's text and its original baseline (Figure~\ref{fig:sequence-review-edit}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,trim=5bp 0bp 5bp 0bp,clip,height=.71\textheight,keepaspectratio]{\detokenize{assets/diagrams/ch05-sequence-06-adjust-mask-and-recompute-lesion-measurements.png}}
+\caption{Adjusting the segmentation mask, recalculating measurements, and updating the suggestion.}\label{fig:sequence-review-edit}
+\ReportAnalysis{Persisting each revision as a new child record keeps prior contours, volumes, and component counts intact for comparison. If measurement recalculation fails or remains pending, the interface blocks release against stale metrics and preserves the saved mask until recalculation succeeds. Only after the reader verifies the active evidence does the workflow advance to the release gate in Figure~\ref{fig:sequence-signoff}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,trim=5bp 0bp 5bp 0bp,clip,height=.71\textheight,keepaspectratio]{\detokenize{assets/diagrams/ch05-sequence-07-confirm-clinical-findings-and-sign-off-report.png}}
+\caption{Confirmation of the clinical impression and release of a signed version.}\label{fig:sequence-signoff}
+\ReportAnalysis{At the release boundary in Figure~\ref{fig:sequence-signoff}, the radiologist confirms a nonempty impression, attests to review and re-enters the password. The service checks assignment, the current source version, measurement readiness and suggestion provenance before committing the signed evidence. It derives \texttt{EditClass} and \texttt{ImplicitEvaluation} from the preserved baseline and confirmed outcome without asking the doctor to rate the AI. The report enters \texttt{SIGNED} and the case becomes \texttt{SignedOff}. An authorized recipient retrieves the report and accompanying mask by the same report version.}
+\end{figure}
+
+\subsubsection{Consultation and conclusion}
+Consultation has its own lifecycle because discussion can continue independently of report release. Members exchange opinions and advisory votes during \texttt{LIVE}. Ending the meeting without a conclusion moves the room to \texttt{AWAITING\_\allowbreak{}CONCLUSION} and closes live participation. From either of these states the chair can authenticate again and confirm a nonempty conclusion, which moves the consultation to \texttt{COMPLETED}. The minutes retain the decision and participants without altering the signed radiology report (Figures~\ref{fig:seq-supp-10} and~\ref{fig:seq-supp-11}).

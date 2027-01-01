@@ -1,0 +1,7 @@
+\section{Summary}
+
+UDA-StrokeSeg covers the imaging and review stages of the hospital stroke pathway. Radiologists need to identify pending studies, inspect the source images and decide whether to revise a draft mask. The ordering physician can inspect the original images before sign-off and use the released findings for follow-up. The department head coordinates assignments and consultations, while IT staff investigate processing failures and maintain service availability.
+
+These responsibilities shape the system requirements. Intake must identify all three MRI sequences and distinguish a failed inference from a valid empty prediction. When inference fails and the images remain readable, the radiologist can proceed manually. Only the assigned radiologist can release the report. Access policies govern who can retrieve it and under what conditions data may be reused for research.
+
+The data requirements preserve original images, native-grid mask revisions and the links between each report and its supporting evidence. The non-functional requirements set measurable targets for processing time, viewer response, usability and recovery. Together, these requirements define what the design must support and what the evaluation must verify.

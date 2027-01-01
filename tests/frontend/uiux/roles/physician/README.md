@@ -1,9 +1,8 @@
-﻿# Role smoke - physician
+# physician · Smoke test
 
-Checklist nhanh theo persona trước khi chạy deep flow.
+P0 · DT · Not run
 
-| Check | Kỳ vọng | Status |
-| :--- | :--- | :---: |
-| Login redirect | Đúng workspace mặc định | TODO |
-| Nav items | Đúng menu `navByRole` | TODO |
-| Deny-by-default | Không thấy CTA của role khác | TODO |
+1. Sign in with the seeded physician identity. Check the [workspace](../../flows/physician/README.md) and role in the profile.
+2. Open released S2 and save a plan. Refresh and verify the same record and status.
+3. Attempt to edit the signed mask. Expect no enabled control or successful service action. Confirm the record is unchanged.
+4. Sign out and use Back. Protected content stays hidden. Record a redacted screenshot and response status.

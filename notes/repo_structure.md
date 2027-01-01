@@ -323,7 +323,7 @@ uda-strokeseg/
 │   │   ├── ai-gpu-worker-daemonset.yaml
 │   │   ├── ingress.yaml
 │   │   └── configmap-secrets.yaml
-│   ├── pacs-simulator/                          # External Systems: PACS / MRI DWI·ADC·FLAIR
+│   ├── pacs-simulator/                          # External Systems: PACS / MRI DWI-ADC-FLAIR
 │   │   ├── send_study_cstore.py
 │   │   └── sample_studies/
 │   └── runbooks/                                # Backup & Restore - server-side only

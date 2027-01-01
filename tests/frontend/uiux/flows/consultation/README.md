@@ -1,13 +1,4 @@
-﻿# FLOW 3 - Multi-Disciplinary Consultation
+# Consultation · Workflow tests
 
-* **Nguồn:** `notes/UIUX/testing_uiux.md`
-* **Layer:** Frontend UI/UX flows (task-level)
-
-## Test cases
-
-| Mã | Tên | Status |
-| :--- | :--- | :---: |
-| `TC-CON-01` | Consultation Canvas Sync | TODO |
-| `TC-CON-02` | Consensus Sign-off | TODO |
-
-Chi tiết từng TC nằm trong file `TC-*.md` cùng thư mục.
+- [TC-CON-01 — Khởi tạo Phiên Hội chẩn & Đồng bộ Canvas Nhiều Người Dùng](TC-CON-01.md)
+- [TC-CON-02 — Biểu quyết Ý kiến Đồng thuận & Ký Biên bản Hội chẩn](TC-CON-02.md)

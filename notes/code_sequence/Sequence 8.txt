@@ -2,7 +2,7 @@
 config:
   theme: base
   themeVariables:
-    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontFamily: "'Be Vietnam Pro', sans-serif"
     fontSize: '15px'
     actorFontSize: '15px'
     messageFontSize: '14px'
@@ -31,7 +31,7 @@ config:
 sequenceDiagram
     actor Physician as Stroke Physician
     participant WebUI as Web UI
-    participant GatewayAuth as API Gateway / Auth and RBAC
+    participant GatewayAuth as API Gateway
     participant Review as Worklist & Review
     participant ReportSvc as Report & Export
     participant DB as PostgreSQL
@@ -42,26 +42,26 @@ sequenceDiagram
 
     Physician->>+WebUI: 1: Open patient worklist(filters)
     WebUI->>+GatewayAuth: 2: List patient studies(sessionId, filters, page)
-    GatewayAuth->>+Review: 3: Authorize physician role and department scope(userId)
+    GatewayAuth->>+Review: 3: List patient studies within session scope(userId, filters, page)
     Review->>+DB: 4: Query Study, Patient, InferenceTask and Report status(userId, filters)
     DB-->>-Review: 5: Studies, clinical context and report readiness state
-    Review-->>-GatewayAuth: 6: Authorized patient worklist
+    Review-->>-GatewayAuth: 6: Patient worklist in session scope
     GatewayAuth-->>-WebUI: 7: Return patient worklist page
     WebUI-->>-Physician: 8: Display patient worklist
 
     Physician->>WebUI: 9: Select study and open signed result(studyId)
     WebUI->>GatewayAuth: 10: Get signed result(sessionId, studyId)
-    GatewayAuth->>ReportSvc: 11: Authorize signed result access(userId, studyId)
+    GatewayAuth->>ReportSvc: 11: Load signed result from the scoped worklist(userId, studyId)
     ReportSvc->>+DB: 12: Load Study, signed Report, approved SegmentationMask and LesionMeasurement(studyId)
     DB-->>-ReportSvc: 13: Signed report metadata, approved mask and measurements
 
     alt No signed report is available
-        ReportSvc-->>GatewayAuth: 14a: 403 / Pending status (no draft or unapproved AI mask exposed)
+        ReportSvc-->>GatewayAuth: 14a: Return current case status only
         GatewayAuth-->>WebUI: 15a: Pending status payload (no draft or unapproved AI mask)
         WebUI-->>Physician: 16a: Show QC, processing or fallback state
     else Signed report is available
-        ReportSvc->>+Storage: 14b: Load authorized MRI series, approved mask and report artifacts(studyId, maskId, reportId)
-        Storage-->>-ReportSvc: 15b: Authorized MRI volumes, mask and report artifacts
+        ReportSvc->>+Storage: 14b: Load MRI series, approved mask and report artifacts(studyId, maskId, reportId)
+        Storage-->>-ReportSvc: 15b: MRI volumes, mask and report artifacts
         ReportSvc->>+DB: 16b: Record SignedResultViewed in AuditLog(userId, studyId, reportId)
         DB-->>-ReportSvc: 17b: AuditLog entry saved
         ReportSvc->>EventBus: 18b: Publish SignedResultViewed(studyId, reportId, userId)
@@ -72,14 +72,14 @@ sequenceDiagram
         opt Export signed report (PDF or DICOM SR)
             Physician->>WebUI: 22: Select export format(studyId, reportId, reportVersion, format)
             WebUI->>GatewayAuth: 23: Request report export(sessionId, studyId, reportId, reportVersion, format)
-            GatewayAuth->>ReportSvc: 24: Authorize export and department/case scope(userId, studyId, reportId)
+            GatewayAuth->>ReportSvc: 24: Build export for selected signed report(userId, studyId, reportId, reportVersion, format)
             ReportSvc->>+DB: 25: Verify signed Report, approved SegmentationMask and LesionMeasurement(reportId, reportVersion)
             DB-->>-ReportSvc: 26: Validated report, signer and measurement record
 
-            alt Report unsigned or export unauthorized
-                ReportSvc-->>GatewayAuth: 27a: 403/409 Reject export - report unsigned or unauthorized
+            alt Report is unsigned or requested version is unavailable
+                ReportSvc-->>GatewayAuth: 27a: 409 Reject export - signed report version unavailable
                 GatewayAuth-->>WebUI: 28a: Export denied
-                WebUI-->>Physician: 29a: Show export not allowed notice
+                WebUI-->>Physician: 29a: Show signed report version unavailable
             else Signed report is valid for export
                 alt Requested artifact already exists in StorageObject
                     ReportSvc->>+Storage: 27b.1: Load existing export StorageObject(reportId, reportVersion, format)

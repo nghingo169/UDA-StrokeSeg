@@ -14,24 +14,43 @@ async function login(request: any, username: string, role: string) {
 }
 
 test.describe("consultation_session lifecycle", () => {
-  test.skip(!DEMO_PASSWORD, "Configure UDA_DEMO_PASSWORD for the seeded database");
+  test.describe.configure({ mode: "serial" });
+  let roomId: string;
   test("API: create → assign → start → join → end → sign", async ({ request }) => {
     const clinicianToken = await login(request, "maya.harris", "physician");
     const chairToken = await login(request, "thomas.nguyen", "hod");
     const memberToken = await login(request, "lena.morgan", "radiologist");
 
+    // FR-58 reuses seeded rooms. Give this lifecycle its own critical examination.
+    const accession = "E2E-CONSULT-001";
+    const intake = await request.post(`${API}/study-intake`, {
+      headers: { Authorization: `Bearer ${memberToken}` },
+      data: {
+        accession, series: ["DWI", "ADC", "FLAIR"], priority: "Critical",
+        ordering_physician_id: "00000000-0000-0000-0000-000000000024",
+      },
+    });
+    expect(intake.ok()).toBeTruthy();
     const create = await request.post(`${API}/consultation`, {
       headers: { Authorization: `Bearer ${clinicianToken}` },
       data: {
-        study_id: "AIS-240913-084",
+        study_id: accession,
         trigger_reason: "E2E clinical-imaging mismatch",
       },
     });
     expect(create.ok()).toBeTruthy();
     const session = await create.json();
+    expect(session.reopened).toBe(false);
+    const repeat = await request.post(`${API}/consultation`, {
+      headers: { Authorization: `Bearer ${clinicianToken}` },
+      data: { study_id: session.study_id, trigger_reason: "Retry" },
+    });
+    expect(await repeat.json()).toMatchObject({
+      id: session.id, reopened: true, trigger_reason: session.trigger_reason,
+    });
+    roomId = session.id;
     expect(session.status).toBe("PENDING_ASSIGNMENT");
-    expect(session.zoom_meeting_number).toBeNull();
-    expect(session.zoom_zak).toBeUndefined();
+    expect(session.livekit).toBeUndefined();
 
     const assign = await request.post(`${API}/consultation/${session.id}/assign`, {
       headers: { Authorization: `Bearer ${chairToken}` },
@@ -49,9 +68,9 @@ test.describe("consultation_session lifecycle", () => {
     expect(start.ok()).toBeTruthy();
     const started = await start.json();
     expect(started.session.status).toBe("LIVE");
-    if (started.zoom) {
-      expect(started.zoom.signature).toBeTruthy();
-      expect(started.zoom.role).toBe(1);
+    if (started.livekit) {
+      expect(started.livekit.token).toBeTruthy();
+      expect(started.livekit.role).toBe("chair");
     }
 
     const join = await request.post(`${API}/consultation/${session.id}/join`, {
@@ -60,7 +79,7 @@ test.describe("consultation_session lifecycle", () => {
     expect(join.ok()).toBeTruthy();
     const joined = await join.json();
     expect(joined.waiting).toBeFalsy();
-    if (joined.zoom) expect(joined.zoom.role).toBe(0);
+    if (joined.livekit) expect(joined.livekit.role).toBe("member");
 
     const vote = await request.post(`${API}/consultation/${session.id}/agreement`, {
       headers: { Authorization: `Bearer ${memberToken}` },
@@ -90,12 +109,15 @@ test.describe("consultation_session lifecycle", () => {
     expect(done.digital_signature).toContain("sig-v1:");
   });
 
-  test("UI: lobby opens seeded session room", async ({ page }) => {
-    await page.goto("/");
-    await page.getByLabel("Username").fill("thomas.nguyen");
-    await page.getByLabel("Password").fill(DEMO_PASSWORD);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await page.getByRole("button", { name: /Consultation rooms/i }).click();
-    await expect(page.getByText("CON-0913-012")).toBeVisible();
+  test("UI: chair can find the completed room after login", async ({ page }) => {
+    await page.route("**/api/**", (route) =>
+      new URL(route.request().url()).origin === process.env.UDA_E2E_WEB_ORIGIN ? route.continue() : route.abort(),
+    );
+    await page.goto("/login");
+    await page.locator("#login-username").fill("thomas.nguyen");
+    await page.locator("#login-password").fill(DEMO_PASSWORD);
+    await page.locator("#login-credentials button[type=submit]").click();
+    await page.getByRole("button", { name: /^Consultation/ }).first().click();
+    await expect(page.getByText(roomId, { exact: false }).first()).toBeVisible();
   });
 });

@@ -69,10 +69,11 @@ def test_rejects_nonbinary_sign_off_masks():
         compute_mask_metrics(b"\x02", b"\x01", (1, 1, 1), (1.0, 1.0, 1.0))
 
 
-def test_sign_off_persists_implicit_text_and_mask_evaluation(seeded_db, monkeypatch):
-    monkeypatch.setattr(sign_off_service, "verify_demo_password", lambda _password: None)
+def test_sign_off_persists_implicit_text_and_mask_evaluation(registered_grid, monkeypatch):
+    monkeypatch.setattr(sign_off_service, "verify_step_up", lambda *_args: None)
     monkeypatch.setattr(sign_off_service, "publish", lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(sign_off_service.store, "audit", lambda *_args, **_kwargs: None)
+    grid = registered_grid("AIS-240913-084")
+    source = domain.get_study("AIS-240913-084")["mask_id"]
     request = SignOffRequest.model_validate(
         {
             "password": "test",
@@ -82,13 +83,17 @@ def test_sign_off_persists_implicit_text_and_mask_evaluation(seeded_db, monkeypa
             "final_mask_base64": "AQABAA==",
             "mask_dimensions": [2, 2, 1],
             "mask_voxel_spacing_mm": [2, 3, 4],
+            "mask_source_id": source,
+            "mask_source_version_no": 1,
+            "mask_baseline_id": source,
+            "dwi_grid": grid,
             "attest": True,
         }
     )
 
     signed = sign_off_service.sign_off(
         "AIS-240913-084",
-        request.model_dump(),
+        request,
         "lena.morgan",
         "Dr. Lena Morgan",
     )
@@ -107,9 +112,9 @@ def test_sign_off_persists_implicit_text_and_mask_evaluation(seeded_db, monkeypa
     assert saved["final_mask_data"] == b"\x01\x00\x01\x00"
 
 
-def test_physician_receives_the_signed_mask_and_older_reports_have_no_overlay(seeded_db, monkeypatch):
-    monkeypatch.setattr("app.core.security.settings.demo_password", "test-password")
+def test_physician_receives_the_signed_mask_and_older_reports_have_no_overlay(registered_grid, monkeypatch):
     study_id = "AIS-240913-084"
+    grid = registered_grid(study_id)
     old_report_id = domain.list_studies("SignedOff")[0]["id"]
     initial = b"\x01\x00\x00\x00"
     final = b"\x00\x01\x01\x00"
@@ -122,14 +127,14 @@ def test_physician_receives_the_signed_mask_and_older_reports_have_no_overlay(se
 
     with TestClient(app) as client:
         def login(username):
-            response = client.post("/api/v1/auth/login", json={"username": username, "password": "test-password"})
+            response = client.post("/api/v1/auth/login", json={"username": username, "password": "Pass@123"})
             assert response.status_code == 200
             return {"Authorization": f"Bearer {response.json()['access_token']}"}
 
         radiologist = login("lena.morgan")
         reference = domain.get_study(study_id)["mask_id"]
         request = {
-            "password": "test-password",
+            "password": "Pass@123",
             "initial_suggested_text": "",
             "final_clinical_note": "Reviewed the supplied image series.",
             "initial_mask_base64": base64.b64encode(gzip.compress(initial)).decode("ascii"),
@@ -139,17 +144,21 @@ def test_physician_receives_the_signed_mask_and_older_reports_have_no_overlay(se
             "mask_voxel_spacing_mm": [2, 3, 4],
             "mask_baseline_id": reference,
             "mask_source_id": reference,
+            "mask_source_version_no": 1,
+            "dwi_grid": grid,
         }
         sign_url = f"/api/v1/sign-offs/{study_id}"
         assert client.post(sign_url, headers=radiologist, json=request).status_code == 409
         revision_url = f"/api/v1/masks/{study_id}/revisions"
         revision_request = {
             "expected_parent_mask_id": reference,
+            "expected_parent_version_no": 1,
             "tool": "Brush",
             "revision_reason": "Explicit working copy from the reference",
             "gzip_base64": request["final_mask_base64"],
             "dimensions": request["mask_dimensions"],
             "voxel_spacing_mm": request["mask_voxel_spacing_mm"],
+            "dwi_grid": grid,
         }
         assert client.post(revision_url, headers=radiologist, json=revision_request).status_code == 409
         revision = client.post(revision_url, headers=radiologist, json={**revision_request, "create_working_copy": True})
@@ -164,6 +173,7 @@ def test_physician_receives_the_signed_mask_and_older_reports_have_no_overlay(se
 
         assert client.post(sign_url, headers=radiologist, json=request).status_code == 409
         request["mask_source_id"] = revision.json()["mask_id"]
+        request["mask_source_version_no"] = revision.json()["version_no"]
         signed = client.post(sign_url, headers=radiologist, json=request)
         assert signed.status_code == 200, signed.text
         assert signed.json()["implicit_evaluation"]["mask_comparison_baseline"] == "DATASET_REFERENCE"

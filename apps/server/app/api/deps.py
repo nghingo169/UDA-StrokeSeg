@@ -1,13 +1,17 @@
-"""Request dependencies for the demo API."""
+"""Request dependencies for the API."""
 
 from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.core.security import parse_token
-from app.db import domain
+from app.services.auth_service import authenticated_user
+
+
+bearer = HTTPBearer(auto_error=False, description="Access token returned by POST /auth/login.")
+Credentials = Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]
 
 
 class CurrentUser(dict):
@@ -24,22 +28,13 @@ class CurrentUser(dict):
         return self["display_name"]
 
 
-def _find_user(role: str, username: str) -> dict | None:
-    return domain.find_user(username, role)
-
-
-def get_current_user(authorization: Annotated[str | None, Header()] = None) -> CurrentUser:
-    if not authorization or not authorization.lower().startswith("bearer "):
+def get_current_user(authorization: Credentials) -> CurrentUser:
+    if not authorization:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing bearer token")
-    token = authorization.split(" ", 1)[1].strip()
-    role, username = parse_token(token)
-    user = _find_user(role, username)
-    if not user:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Unknown user")
-    return CurrentUser(user)
+    return CurrentUser(authenticated_user(authorization.credentials.strip()))
 
 
-def get_optional_user(authorization: Annotated[str | None, Header()] = None) -> CurrentUser | None:
+def get_optional_user(authorization: Credentials) -> CurrentUser | None:
     if not authorization:
         return None
     try:

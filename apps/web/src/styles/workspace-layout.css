@@ -86,6 +86,17 @@ html:has(.sketch-app) body {
   }
 }
 
+.workspace-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-8);
+  margin-block-start: var(--ds-space-12);
+}
+
+.sketch-app :is(.subpage-table-wrap, .gcal-main-grid) {
+  max-width: 100%;
+}
+
 .role-dashboard {
   display: grid;
   gap: var(--ds-space-24);
@@ -221,7 +232,7 @@ html:has(.sketch-app) body {
   display: grid;
   min-width: 0;
   align-content: start;
-  gap: 2px;
+  gap: var(--ds-space-4);
 }
 
 .dark-glass.sketch-app .clinical-facts dd {
@@ -288,5 +299,40 @@ html:has(.sketch-app) body {
 
   .role-dashboard .ops-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+.dark-glass .sketch-studio .no-series .sketch-tools-rail[hidden] {
+  display: none;
+}
+
+.dark-glass .sketch-studio .viewer-layout.no-series {
+  grid-template-columns: minmax(0, 1fr) clamp(276px, 24vw, 348px);
+}
+
+.viewer-unavailable {
+  display: grid;
+  align-content: center;
+  gap: var(--ds-space-8);
+  min-height: 100%;
+  padding: var(--ds-space-24);
+  text-align: center;
+  background: var(--ds-surface);
+}
+
+.viewer-unavailable p {
+  margin: 0;
+  color: var(--ds-text-secondary);
+}
+
+@media (max-width: 1100px) {
+  .dark-glass .sketch-studio .viewer-layout.no-series {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dark-glass .sketch-studio .no-series .viewer {
+    height: auto;
+    min-height: 0;
   }
 }

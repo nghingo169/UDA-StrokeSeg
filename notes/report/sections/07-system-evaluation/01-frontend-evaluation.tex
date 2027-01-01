@@ -1,0 +1,112 @@
+\section{Frontend evaluation}\label{sec:evaluation-frontend}
+
+Even an accurate prediction has limited value during review if the reader cannot display it promptly. Opening an examination and manipulating an image already in view place different demands on the browser. The evaluation therefore separates page loading, transitions between workspaces, and interaction with an image already in memory.
+
+\subsection{Evaluation cohorts and comparison conditions}
+
+The public entry page was tested on the Vite production build in Chrome 159 using the desktop and mobile presets of Lighthouse 12.8.2. Each preset ran five times on loopback. A separate Playwright session compared first and repeat visits at five viewport widths.
+
+After authentication, four role accounts provided access to six workspace states. The four entry tests began with credential submission. The radiologist then opened the worklist and selected a seeded study, so the two subsequent transitions reused an authenticated session. Each test required a visible destination element before the two-second observation period began.
+
+For slice navigation, Playwright mounted three synthetic $140\times180\times72$ arrays in Chrome with reduced motion at $1440\times900$. The script alternated between slices 36 and 37 for 50 actions.
+
+The benchmark calls the same \texttt{measureMask} function used by the web client. It ran under Node.js 22.16.0 on a 13th Gen Intel Core i5-13500H processor. The script \texttt{scripts/benchmark-mask.mjs} in the report directory constructs binary masks with zero, one or two disjoint cubes. Each cube has ten voxels per side. At \(1\,\mathrm{mm}\) isotropic spacing the expected foreground volumes are \(0\), \(1\) and \(2\,\mathrm{mL}\), respectively.
+
+\subsection{Outcome measures and statistical analysis}
+
+For the public page, Table~\ref{tab:login-audit} gives the median of each indicator. Performance, accessibility and best practices use a 100-point scale. First contentful paint (FCP), largest contentful paint (LCP) and speed index (SI) are in seconds. Total blocking time (TBT) is in milliseconds and cumulative layout shift (CLS) is dimensionless. For authenticated pages, Lighthouse measured TBT and CLS during each transition and assessed accessibility and best practices on the resulting screen. Table~\ref{tab:workspace-audits} and Figure~\ref{fig:workspace-timespans} report one observation per workspace from the first Lighthouse run after authentication. The authenticated audits recorded no overall performance or SEO score. The mean uses the unrounded observations and gives each transition equal weight.
+
+The navigation test measured elapsed time from a programmatic click to the animation frame following the slice-label change. The separate measurement benchmark isolated computation by preparing the arrays before timing. After ten warm-up calls per configuration, the runner rotated the order of configurations across 100 rounds. It verified the foreground count, region count and volume after every call. The median averages the middle pair for an even sample, while p95 selects the value at rank $\lceil0.95n\rceil$ in ascending order.
+
+\subsection{Available results}
+
+\subsubsection{Lighthouse results for the sign-in page}
+\begin{table}[H]\centering\small
+\caption{Lighthouse scores and loading indicators for the sign-in page}\label{tab:login-audit}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Preset & Perf. & Access. & Best pr. & FCP & LCP & SI & TBT & CLS\\
+\midrule
+Desktop & 89 & 100 & 96 & 0.37 & 2.24 & 0.84 & 14 & 0\\
+Mobile & 67 & 100 & 96 & 1.50 & 12.53 & 2.67 & 340 & 0\\
+\bottomrule
+\end{tabular}
+
+\ReportAnalysis{Five workspaces scored 100 for accessibility. The mean of 98.3 obscures the lower score at the reading station, where the radiologist interacts with the image controls.}
+\end{table}
+Desktop performance ranged from 57 to 89 and mobile performance from 66 to 67. The median mobile LCP exceeded the desktop value by 10.29~s, whereas the FCP difference was 1.13~s. Both presets recorded zero layout shift. Median blocking time rose from 14~ms on desktop to 340~ms on mobile.
+
+\paragraph{Responsive layout and resource transfer.} No horizontal overflow occurred at widths of 1920, 1440, 1366, 1024 or 390 pixels. At $1920\times1080$, resource transfers totaled 2,199,181 bytes on first load and 3,000 bytes on repeat. The MRI illustration accounted for 1,728,860 bytes on first load.
+
+\subsubsection{Lighthouse results for authenticated workspaces}
+\begin{table}[H]\centering\small
+\caption{Lighthouse scores and transition metrics after authentication}\label{tab:workspace-audits}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+Workspace & Accessibility & Best practices & TBT (ms) & CLS\\
+\midrule
+Radiologist home & 100 & 100 & 643 & 0.138\\
+Worklist & 100 & 100 & 276 & 0.000\\
+Reading station & 90 & 100 & 275 & 0.000\\
+Physician & 100 & 100 & 589 & 0.278\\
+HoD & 100 & 100 & 74 & 0.000\\
+IT & 100 & 100 & 79 & 0.000\\
+\midrule
+\textbf{Mean} & 98.3 & 100 & 322.8 & 0.070\\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{review/lighthouse/workspace-audits.png}
+\caption{Accessibility, total blocking time and layout shift across authenticated workspaces.}
+\label{fig:workspace-timespans}
+\ReportAnalysis{The two home pages with the longest blocking times also showed the largest layout shifts. The worklist and reading station differed by only 1~ms of blocking time, yet the reading station had the lower accessibility score.}
+\end{figure}
+\subsubsection{Detailed analysis by workspace}
+
+\paragraph{Radiologist home.} Entry recorded the highest total blocking time (643~ms) and a layout shift of 0.138. Lighthouse recorded 2,818~ms of main-thread work, including 1,257~ms of JavaScript execution.
+
+\paragraph{Worklist.} Opening the worklist produced 276~ms of blocking time with zero layout shift. This transition reused an authenticated session, which limits direct comparison with the initial sign-in.
+
+\paragraph{Reading station.} Blocking time was 275~ms, within 1~ms of the worklist. Accessibility fell from 100 to 90. Lighthouse flagged missing required child roles, differences between visible labels and accessible names, and small interaction targets.
+
+\paragraph{Physician home.} This transition had the largest layout shift (0.278), about twice the value on radiologist home. Its blocking time was 589~ms. Both home pages scored 100 for accessibility and best practices despite the observed movement.
+
+\paragraph{Department head.} The department dashboard recorded the lowest blocking time (74~ms) and a CLS of 0.00039, rounded to 0.000 in the table. Main-thread work totaled 901~ms, the lowest of the six observations.
+
+\paragraph{IT administrator.} Entry recorded 79~ms of blocking time and zero layout shift. Although the main thread performed 1,389~ms of work, blocking time exceeded the department dashboard value by only 5~ms.
+
+A separate Lighthouse run recorded blocking times from 4,589 to 11,904~ms. The available records do not establish comparable test conditions, so Table~\ref{tab:workspace-audits} summarizes the first run alone. The wide variation warrants repeated measurements under controlled load.
+
+\subsubsection{Slice navigation}
+In the synthetic test the slice label changed on all 50 actions. Time from dispatch to the animation frame following the label change had a median of 73.4 ms and a p95 of 82.5 ms.
+
+\subsubsection{Mask measurement}
+\begin{table}[H]
+\centering\small
+\caption{Execution time of the client mask measurement function on synthetic volumes}\label{tab:mask-benchmark}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\textbf{Grid dimensions} & \textbf{Regions} & \textbf{Volume (mL)} & \textbf{Median (ms)} & \textbf{p95 (ms)}\\
+\midrule
+\(128\times128\times64\) & 0 & 0.000 & 5.78 & 6.63\\
+\(128\times128\times64\) & 1 & 1.000 & 5.85 & 6.20\\
+\(128\times128\times64\) & 2 & 2.000 & 5.93 & 6.70\\
+\midrule
+\(256\times256\times64\) & 0 & 0.000 & 22.96 & 24.76\\
+\(256\times256\times64\) & 1 & 1.000 & 23.24 & 24.22\\
+\(256\times256\times64\) & 2 & 2.000 & 23.43 & 25.34\\
+\bottomrule
+\end{tabularx}
+
+
+\end{table}
+All 600 timed calls returned the expected volume and region count. With two regions, median computation time rose from 5.93 ms to 23.43 ms as the voxel count quadrupled.
+
+\subsection{Interpretation and limitations}
+
+The mobile preset produced the longest interval between initial content and the largest paint. Because the MRI illustration accounted for 78.6\% of first-load resource bytes, measuring an otherwise identical page with a smaller image would help isolate the contribution of image transfer. With one observation per workspace in the primary run, the measurements describe the transitions shown in Figure~\ref{fig:workspace-timespans}. They cannot establish typical blocking times. Reviewing the loading sequence on the radiologist and physician home screens would help identify which elements move as content appears. The reading station findings point to a separate accessibility priority. A keyboard and pointer review should check whether readers can identify and activate adjacent controls reliably.
+
+The slice label responded within 82.5 ms at p95, but the label can update before all three images have been redrawn. Likewise, quadrupling the voxel count nearly quadrupled the cost of measuring two regions because the client scans the entire grid. Saving a correction also requires persistence and regeneration of the findings. Section~\ref{sec:integrated-evaluation} therefore examines where these local operations fall within the complete clinical task.

@@ -1,0 +1,45 @@
+.clinical-note-facts { margin: var(--ds-space-8) 0; }
+.clinical-note-facts > div {
+  display: grid;
+  grid-template-columns: minmax(6rem, 25%) minmax(0, 1fr);
+  gap: var(--ds-space-12);
+  padding: var(--ds-space-8) 0;
+  border-bottom: 1px solid var(--ds-divider);
+}
+.clinical-note-facts dt { color: var(--ds-text-secondary); }
+.clinical-note-facts dd { margin: 0; overflow-wrap: anywhere; }
+.radiologist-portal .signed-reading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(23rem, 33vw, 40rem);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  padding: 0;
+  background: var(--ds-canvas);
+  line-height: 1.45;
+}
+.signed-reading header, .signed-reading .signed-imaging > label {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-16);
+}
+.signed-reading header { grid-column: 1 / -1; padding: var(--ds-space-12) var(--ds-space-16); border-bottom: 1px solid var(--ds-divider); }
+.signed-reading h2, .signed-reading article > h3:first-child { font: var(--ds-type-section); }
+.signed-reading article {
+  grid-area: 2 / 2;
+  padding: var(--ds-space-16);
+  overflow: auto;
+  background: var(--ds-surface);
+  border-left: 1px solid var(--ds-divider);
+}
+.signed-reading article h3:not(:first-child) { margin: var(--ds-space-16) 0 var(--ds-space-4); font-weight: 600; color: var(--ds-text); }
+.signed-reading article .rad-legal { margin-top: var(--ds-space-16); color: var(--ds-text-secondary); }
+.signed-reading .signed-imaging { padding: var(--ds-space-16); min-width: 0; overflow: auto; }
+.signed-reading .signed-imaging > label { margin: var(--ds-space-12) 0; }
+.signed-reading .signed-imaging input[type=range] { flex: 1; accent-color: var(--ds-action-bg); }
+.signed-reading .signed-imaging .rad-report-scans { height: 65dvh; }
+.signed-reading .signed-imaging .rad-report-scans .scan-grid { height: 100%; }
+@media (max-width: 880px) {
+  .radiologist-portal .signed-reading { display: block; overflow: auto; }
+  .signed-reading header { flex-wrap: wrap; }
+  .signed-reading .signed-imaging .rad-report-scans { height: auto; }
+}

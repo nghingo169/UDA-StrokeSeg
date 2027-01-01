@@ -2,7 +2,7 @@
 config:
   theme: base
   themeVariables:
-    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontFamily: "'Be Vietnam Pro', sans-serif"
     fontSize: '15px'
     actorFontSize: '15px'
     messageFontSize: '14px'
@@ -29,75 +29,66 @@ config:
     activationBorderColor: '#111827'
 ---
 sequenceDiagram
-    actor User
+    actor Radiologist
     participant WebUI as Web UI
     participant Gateway as API Gateway
-    participant Auth as Auth & RBAC
+    participant Review as Worklist & Review
     participant DB as PostgreSQL
+    participant Storage as Object Storage
 
-    Note over User,DB: 01 - Sign-in and access control
+    Note over Radiologist,Storage: 05 - Open assigned case and review AI output
+    Note over WebUI,Review: Use the roles and access scope established at sign-in
 
-    alt Hospital SSO sign-in (HRM synced)
-        User->>+WebUI: 1a: Select Hospital SSO sign-in
-        WebUI->>+Gateway: 2a: Initiate SSO sign-in over TLS
-        Gateway->>+Auth: 3a: Authenticate via Hospital SSO(ssoToken)
-        Auth->>+DB: 4a: Find or sync staff profile and roles(staffId)
-        DB-->>-Auth: 5a: User profile, roles, permissions, IsActive
-    else Local username and password sign-in
-        User->>+WebUI: 1b: Enter credentials(username, password)
-        WebUI->>+Gateway: 2b: Sign in(credentials) over TLS
-        Gateway->>+Auth: 3b: Authenticate local(credentials)
-        Auth->>+DB: 4b: Find user credentials and roles(username)
-        DB-->>-Auth: 5b: User record, password hash, roles, permissions, IsActive
+    Radiologist->>WebUI: Open assigned Worklist(filters)
+    WebUI->>Gateway: List assigned studies(sessionId, filters, page)
+    Gateway->>Review: List studies in the session's assigned Worklist
+    Review->>DB: Find assigned studies awaiting review(userId, filters)
+    DB-->>Review: Assigned studies, task status and clinical metadata
+    Review-->>Gateway: Worklist page
+    Gateway-->>WebUI: Return assigned Worklist
+    WebUI-->>Radiologist: Display assigned cases
+
+    Radiologist->>WebUI: Select a case from the Worklist(studyId)
+    WebUI->>Gateway: Open study workspace(sessionId, studyId)
+    Gateway->>Review: Load selected study in the session's Worklist scope
+    Review->>DB: Load clinical text, measurements, AI task and asset metadata(studyId)
+    DB-->>Review: NIHSS, mRS, onset, findings, measurements, AI status and object keys
+    Review->>DB: Record StudyOpened in AuditLog(userId, studyId, timestamp)
+    DB-->>Review: Audit entry saved
+    Review->>Storage: Load DWI, ADC and FLAIR NIfTI series(objectKeys)
+    Storage-->>Review: MRI volumes and affine/voxel spacing
+
+    alt AI inference failed or timed out
+        Review-->>Gateway: Return MRI, clinical context and manual fallback status
+        Gateway-->>WebUI: Load manual reading workspace
+        WebUI-->>Radiologist: Display synchronized MRI views with AI-unavailable notice
+    else AI result available
+        Review->>Storage: Load segmentation mask and probability heatmap(objectKeys)
+        Storage-->>Review: Mask and heatmap arrays
+        Review-->>Gateway: Return MRI, mask, heatmap, measurements and findings
+        Gateway-->>WebUI: Return study workspace payload
+        WebUI->>WebUI: Align mask and heatmap to native MRI space
+        WebUI-->>Radiologist: Display synchronized views, overlays and measurements
+        opt Empty AI prediction
+            WebUI-->>Radiologist: Show info notification (AI detected no lesions)
+        end
     end
 
-    alt Invalid credentials or account inactive (IsActive = false)
-        Auth->>+DB: 6a: Record failed sign-in in AuditLog(user, IP)
-        DB-->>-Auth: 7a: Audit entry saved
-        Auth-->>-Gateway: 8a: Authentication rejected(reason)
-        Gateway-->>-WebUI: 9a: 401 Unauthorized or inactive account
-        WebUI-->>-User: 10a: Show sign-in error
-    else Credentials valid and account active
-        Auth->>+DB: 6b: Check existing active UserSession(userId)
-        DB-->>-Auth: 7b: Active session or none
-
-        alt Active UserSession exists
-            Auth->>+DB: 8b.1: Refresh LastState and ExpiresAt(sessionId)
-            DB-->>-Auth: 9b.1: Session updated
-        else No active UserSession
-            Auth->>+DB: 8b.2: Create new UserSession(userId, tokenHash, expiresAt, status)
-            DB-->>-Auth: 9b.2: New sessionId created
-        end
-
-        Auth->>+DB: 10b: Record sign-in in AuditLog(user, timestamp, IP, device)
-        DB-->>-Auth: 11b: Audit entry saved
-        Auth-->>-Gateway: 12b: Session ready(sessionId, permissions, accessScope)
-        Gateway-->>-WebUI: 13b: Sign-in succeeded(session)
-        WebUI-->>-User: 14b: Show role-based home(role)
+    loop While radiologist inspects slices and overlays
+        Radiologist->>WebUI: Zoom, pan, scroll slices, or adjust window and overlay
+        WebUI->>WebUI: Update synchronized viewport state and redraw UI
+        WebUI-->>Radiologist: Display updated view
     end
 
-    opt A protected resource is requested
-        User->>+WebUI: 15: Open clinical view or resource
-        WebUI->>+Gateway: 16: Request protected resource(sessionId)
-        Gateway->>+Auth: 17: Authorize(sessionId, permission, department)
-        Auth->>+DB: 18: Validate active UserSession and RBAC scope(sessionId)
-        DB-->>-Auth: 19: Session valid, role permissions
-
-        alt Required permission is missing
-            Auth->>+DB: 20a: Record access denied in AuditLog(user, resource)
-            DB-->>-Auth: 21a: Audit entry saved
-            Auth-->>Gateway: 22a: 403 Forbidden - stop request processing
-            Gateway-->>WebUI: 23a: Show access denied
-            WebUI-->>User: 24a: Display restricted notice
-        else Break-glass emergency access (audited)
-            Auth->>+DB: 20b: Record break-glass override in AuditLog(user, studyId, reason)
-            DB-->>-Auth: 21b: Audit entry saved
-            Auth-->>Gateway: 22b: Temporary emergency access granted(accessScope)
-            Gateway-->>WebUI: 23b: Return emergency case view
-            WebUI-->>User: 24b: Render emergency study
-        else Access is allowed
-            Auth-->>-Gateway: 20c: Authorization granted(accessScope)
-            Gateway-->>-WebUI: 21c: Return protected resource
-            WebUI-->>-User: 22c: Render authorized view
-        end
+    opt Radiologist selects another mask revision
+        Radiologist->>WebUI: Select mask revision(maskId)
+        WebUI->>Gateway: Get revision(sessionId, studyId, maskId)
+        Gateway->>Review: Load selected revision
+        Review->>DB: Load revision metadata and measurements(studyId, maskId)
+        DB-->>Review: Object key and revision measurements
+        Review->>Storage: Load revision mask(objectKey)
+        Storage-->>Review: Revision mask file
+        Review-->>Gateway: Return revision mask and measurements
+        Gateway-->>WebUI: Return revision payload
+        WebUI-->>Radiologist: Display selected overlay and its measurements
     end

@@ -2,7 +2,7 @@
 config:
   theme: base
   themeVariables:
-    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontFamily: "'Be Vietnam Pro', sans-serif"
     fontSize: '15px'
     actorFontSize: '15px'
     messageFontSize: '14px'
@@ -32,7 +32,6 @@ sequenceDiagram
     actor Admin as IT Administrator
     participant WebUI as Web UI
     participant APIGateway as API Gateway
-    participant AuthRBAC as Auth & RBAC
     participant OpsDash as Ops Dashboard
     participant StudyIntake as Study Intake & QC
     participant DB as PostgreSQL
@@ -42,61 +41,55 @@ sequenceDiagram
     participant AuditStore as Audit Log Store
 
     Note over Admin,AuditStore: 18 - Infrastructure, quarantine and backup
+    Note over Admin,APIGateway: Infrastructure view uses the signed-in operations scope
 
     alt Inspect infrastructure sources, quarantined study or backup history
         Admin->>+WebUI: 1: Open intake sources, quarantine list or backup monitor view
         WebUI->>+APIGateway: 2: GET /api/v1/ops/infrastructure/overview(accessToken)
-        APIGateway->>+AuthRBAC: 3: Verify JWT and authorize infrastructure operations read permission(accessToken)
-        AuthRBAC-->>-APIGateway: 4: Infrastructure authorization result
 
-        alt Caller lacks infrastructure operations read permission
-            APIGateway-->>WebUI: 5a: 403 Forbidden - infrastructure operations read permission required
-            WebUI-->>Admin: 6a: Show 403 access denied notice
-        else Caller holds infrastructure operations read permission
-            APIGateway->>+OpsDash: 5b.1: Load intake sources, storage status, quarantine records and backup status history
-            OpsDash->>+DB: 5b.2: Query Site, Scanner, Series storage references and QuarantineLog(QCDetails, Reason, QuarantineAt, ResolvedAt)
-            DB-->>-OpsDash: 5b.3: Quarantined cases, QCDetails, Reason, QuarantineAt, ResolvedAt and storage references
-            OpsDash->>+BackupSvc: 5b.4: Read latest backup status and catalog history(backupSetId managed by Backup Service or catalog)
-            BackupSvc-->>-OpsDash: 5b.5: Backup status history and cataloged backupSetId metadata
-            OpsDash-->>-APIGateway: 5b.6: Infrastructure, quarantine and backup status payload
-            APIGateway-->>-WebUI: 5b.7: Return infrastructure, quarantine and backup status
-            WebUI-->>Admin: 6b: Display quarantined studies and read-only backup status history
+        APIGateway->>+OpsDash: 5b.1: Load intake sources, storage status, quarantine records and backup status history
+        OpsDash->>+DB: 5b.2: Query Site, Scanner, Series storage references and QuarantineLog(QCDetails, Reason, QuarantineAt, ResolvedAt)
+        DB-->>-OpsDash: 5b.3: Quarantined cases, QCDetails, Reason, QuarantineAt, ResolvedAt and storage references
+        OpsDash->>+BackupSvc: 5b.4: Read latest backup status and catalog history(backupSetId managed by Backup Service or catalog)
+        BackupSvc-->>-OpsDash: 5b.5: Backup status history and cataloged backupSetId metadata
+        OpsDash-->>-APIGateway: 5b.6: Infrastructure, quarantine and backup status payload
+        APIGateway-->>-WebUI: 5b.7: Return infrastructure, quarantine and backup status
+        WebUI-->>Admin: 6b: Display quarantined studies and read-only backup status history
 
-            opt Inspect PACS and series failure and reprocess corrected source data
-                Admin->>WebUI: 6b.1: Inspect PACS and series failure(studyId)
-                WebUI->>APIGateway: 6b.2: GET /api/v1/ops/infrastructure/quarantine/{studyId}(accessToken, studyId)
-                APIGateway->>+StudyIntake: 6b.3: Validate source configuration and object storage references(studyId)
-                StudyIntake->>+ObjectStore: 6b.4: Check DICOM object availability and checksums(studyId)
-                ObjectStore-->>-StudyIntake: 6b.5: Object reference verification result
-                StudyIntake-->>-APIGateway: 6b.6: Source and storage diagnostic details
-                APIGateway-->>WebUI: 6b.7: Return diagnostic details
-                WebUI-->>Admin: 6b.8: Display PACS and series failure details
+        opt Inspect PACS and series failure and reprocess corrected source data
+            Admin->>WebUI: 6b.1: Inspect PACS and series failure(studyId)
+            WebUI->>APIGateway: 6b.2: GET /api/v1/ops/infrastructure/quarantine/{studyId}(accessToken, studyId)
+            APIGateway->>+StudyIntake: 6b.3: Validate source configuration and object storage references(studyId)
+            StudyIntake->>+ObjectStore: 6b.4: Check DICOM object availability and checksums(studyId)
+            ObjectStore-->>-StudyIntake: 6b.5: Object reference verification result
+            StudyIntake-->>-APIGateway: 6b.6: Source and storage diagnostic details
+            APIGateway-->>WebUI: 6b.7: Return diagnostic details
+            WebUI-->>Admin: 6b.8: Display PACS and series failure details
 
-                opt Corrected source data is resubmitted
-                    Admin->>WebUI: 6b.9: Trigger quarantine reprocessing(studyId)
-                    WebUI->>APIGateway: 6b.10: POST /api/v1/ops/infrastructure/quarantine/{studyId}/reprocess(accessToken, studyId)
-                    APIGateway->>+StudyIntake: 6b.11: Rerun modality completeness and QC checks(studyId)
-                    StudyIntake->>StudyIntake: 6b.12: Evaluate modality completeness and QC rules(studyId)
+            opt Corrected source data is resubmitted
+                Admin->>WebUI: 6b.9: Trigger quarantine reprocessing(studyId)
+                WebUI->>APIGateway: 6b.10: POST /api/v1/ops/infrastructure/quarantine/{studyId}/reprocess(accessToken, studyId)
+                APIGateway->>+StudyIntake: 6b.11: Rerun modality completeness and QC checks(studyId)
+                StudyIntake->>StudyIntake: 6b.12: Evaluate modality completeness and QC rules(studyId)
 
-                    alt QC still fails
-                        StudyIntake->>+DB: 6b.13a.1: Retain quarantine state and update QuarantineLog(QCDetails, Reason, QuarantineAt, studyId)
-                        DB-->>-StudyIntake: 6b.13a.2: QuarantineLog updated
-                        StudyIntake->>+AuditStore: 6b.13a.3: Append QuarantineRetained audit entry with Action, Timestamp, IP, PayloadSnapshot and StudyID
-                        AuditStore-->>-StudyIntake: 6b.13a.4: Audit entry stored
-                        StudyIntake-->>APIGateway: 6b.13a.5: 422 Quarantine retained after QC check
-                        APIGateway-->>WebUI: 6b.13a.6: Return retained quarantine status
-                        WebUI-->>Admin: 6b.13a.7: Show updated QCDetails and Reason
-                    else QC passes after correction
-                        StudyIntake->>+DB: 6b.13b.1: Save passed QC status, verified Series and set QuarantineLog.ResolvedAt(studyId)
-                        DB-->>-StudyIntake: 6b.13b.2: Verified Series and QuarantineLog.ResolvedAt persisted
-                        StudyIntake->>+EventBus: 6b.13b.3: Publish StudyValidated event(studyId)
-                        EventBus-->>-StudyIntake: 6b.13b.4: Event published for downstream processing
-                        StudyIntake->>+AuditStore: 6b.13b.5: Append QuarantineResolved audit entry with Action, Timestamp, IP, PayloadSnapshot and StudyID
-                        AuditStore-->>-StudyIntake: 6b.13b.6: Audit entry stored
-                        StudyIntake-->>-APIGateway: 6b.13b.7: 200 OK study validated and released from quarantine
-                        APIGateway-->>WebUI: 6b.13b.8: Return resolved quarantine status
-                        WebUI-->>Admin: 6b.13b.9: Show study validated and released notice
-                    end
+                alt QC still fails
+                    StudyIntake->>+DB: 6b.13a.1: Retain quarantine state and update QuarantineLog(QCDetails, Reason, QuarantineAt, studyId)
+                    DB-->>-StudyIntake: 6b.13a.2: QuarantineLog updated
+                    StudyIntake->>+AuditStore: 6b.13a.3: Append QuarantineRetained audit entry with Action, Timestamp, IP, PayloadSnapshot and StudyID
+                    AuditStore-->>-StudyIntake: 6b.13a.4: Audit entry stored
+                    StudyIntake-->>APIGateway: 6b.13a.5: 422 Quarantine retained after QC check
+                    APIGateway-->>WebUI: 6b.13a.6: Return retained quarantine status
+                    WebUI-->>Admin: 6b.13a.7: Show updated QCDetails and Reason
+                else QC passes after correction
+                    StudyIntake->>+DB: 6b.13b.1: Save passed QC status, verified Series and set QuarantineLog.ResolvedAt(studyId)
+                    DB-->>-StudyIntake: 6b.13b.2: Verified Series and QuarantineLog.ResolvedAt persisted
+                    StudyIntake->>+EventBus: 6b.13b.3: Publish StudyValidated event(studyId)
+                    EventBus-->>-StudyIntake: 6b.13b.4: Event published for downstream processing
+                    StudyIntake->>+AuditStore: 6b.13b.5: Append QuarantineResolved audit entry with Action, Timestamp, IP, PayloadSnapshot and StudyID
+                    AuditStore-->>-StudyIntake: 6b.13b.6: Audit entry stored
+                    StudyIntake-->>-APIGateway: 6b.13b.7: 200 OK study validated and released from quarantine
+                    APIGateway-->>WebUI: 6b.13b.8: Return resolved quarantine status
+                    WebUI-->>Admin: 6b.13b.9: Show study validated and released notice
                 end
             end
         end

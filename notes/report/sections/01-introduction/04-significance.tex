@@ -1,0 +1,13 @@
+\section{Significance of the project}
+
+\subsection{Practical significance}
+
+\textit{UDA-StrokeSeg} presents a draft mask alongside the estimated lesion volume and the number of connected regions. Radiologists can compare the contour with the source images and revise it before signing the report. When the images support a judgment about laterality, the reader can record it as a reviewed finding.
+
+A later correction raises a practical question. Can a physician still retrieve the evidence behind the earlier report? To make this possible, the system links each release to the study and, where applicable, the mask revision used for its measurements. Reopening an earlier release tests that link. Assessing changes in reporting time or patient outcomes requires separate clinical studies.
+
+\subsection{Scientific significance}
+
+The experimental framework evaluates acquisition simulation, consistency-based adaptation, selective Fourier transfer, and physics-gated contrastive learning under a unified protocol. The ablation estimates the joint contribution of the contrastive objective and its boundary hard-negative samples. A dedicated comparison with all other settings fixed would isolate the effect of boundary sampling.
+
+The Stage~7 arterial territory analysis complements segmentation metrics by characterizing where predicted lesions occur. Interpretation of these anatomical summaries depends on atlas registration, mapped lesion coverage, and the provenance of any fallback metadata.

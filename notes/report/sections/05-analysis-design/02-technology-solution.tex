@@ -1,0 +1,23 @@
+\section{Technology solution}
+
+\begingroup
+\newcommand{\TechnologyTableSetup}{\centering\small\linespread{1.05}\selectfont\renewcommand{\arraystretch}{1.1}}
+\setlength{\tabcolsep}{4pt}
+A radiologist must be able to inspect source images while segmentation is still running. For this reason, the proposed architecture separates interactive requests from computationally intensive processing. The web application handles access, review, consultation and release, while the event backbone routes work to the inference pipeline. Once the worker returns a native-space mask, the storage layer preserves its relationship to the source study and to every subsequent revision. Figure~\ref{fig:target-architecture} shows how these responsibilities fit together.
+
+The hospital deployment processes three-dimensional DWI, ADC and FLAIR volumes inside the clinical network. The gateway assigns \texttt{patient\_pseudo\_id} and keeps the identity mapping separate from processing copies. Workers retrieve authorized objects by reference. NFR-05 sets a 180-second p95 target from complete study receipt to draft availability on the documented workstation. This budget covers the entire automated path, including queueing and image retrieval. A single overdue attempt triggers an alert and a manual review path for readable images, independently of the aggregate percentile.
+
+\input{sections/05-analysis-design/02-technology-solution/01-frontend.tex}
+\input{sections/05-analysis-design/02-technology-solution/02-viewer-and-annotation.tex}
+\input{sections/05-analysis-design/02-technology-solution/03-backend.tex}
+\input{sections/05-analysis-design/02-technology-solution/04-imaging-framework.tex}
+\input{sections/05-analysis-design/02-technology-solution/05-segmentation-and-uda.tex}
+\input{sections/05-analysis-design/02-technology-solution/06-speech-to-text.tex}
+\input{sections/05-analysis-design/02-technology-solution/07-real-time-communication.tex}
+\input{sections/05-analysis-design/02-technology-solution/08-message-broker-and-task-queue.tex}
+\input{sections/05-analysis-design/02-technology-solution/09-gateway-and-authentication.tex}
+\input{sections/05-analysis-design/02-technology-solution/10-database-and-audit.tex}
+\input{sections/05-analysis-design/02-technology-solution/11-object-storage-and-model-registry.tex}
+\input{sections/05-analysis-design/02-technology-solution/12-monitoring-and-sla.tex}
+\input{sections/05-analysis-design/02-technology-solution/13-version-control-and-containers.tex}
+\endgroup

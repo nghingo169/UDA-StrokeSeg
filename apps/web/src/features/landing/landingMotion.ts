@@ -1,91 +1,106 @@
-import { useLayoutEffect, type RefObject } from "react";
+import { useLayoutEffect, useRef, type RefObject } from "react";
 import { gsap } from "gsap";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { fullMotion } from "../../hooks/useWorkspaceMotion";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollToPlugin, ScrollTrigger);
 
-export const fullMotion = "(prefers-reduced-motion: no-preference)";
-
-export function useLandingMotion(root: RefObject<HTMLElement | null>) {
-  useLayoutEffect(() => {
-    const hero = root.current;
-    if (!hero) return;
-    const context = gsap.context(() => {
-      const media = gsap.matchMedia(hero);
-      media.add(fullMotion, () => {
-        const entrance = gsap.timeline({ defaults: { ease: "power3.out" } })
-          .from("[data-hero-line]", { yPercent: 105, duration: .68, stagger: .09 }, 0)
-          .from("[data-hero-copy]", { y: 10, opacity: 0, duration: .48, stagger: .08 }, .23);
-        if (window.location.hash !== "#sign-in") {
-          entrance.from("[data-sign-in-entrance]", {
-            y: 14, opacity: .45, clipPath: "inset(9% 0 0 0)", duration: .58,
-          }, .30);
-        }
-
-        const light = gsap.to(".landing-beam", {
-          opacity: .65, x: 10, y: -4, duration: 3.4, ease: "sine.inOut",
-          repeat: 3, yoyo: true, paused: true,
-        });
-        const art = ScrollTrigger.create({
-          trigger: ".landing-scene",
-          start: "top bottom",
-          end: "bottom top",
-          onToggle: (self) => light.paused(document.hidden || !self.isActive),
-        });
-        const syncVisibility = () => light.paused(document.hidden || !art.isActive);
-        document.addEventListener("visibilitychange", syncVisibility);
-        syncVisibility();
-        return () => document.removeEventListener("visibilitychange", syncVisibility);
-      });
-      return () => media.revert();
-    }, hero);
-    return () => context.revert();
-  }, [root]);
+function focusHeading(target: HTMLElement) {
+  target.focus({ preventScroll: true });
 }
 
-export function usePointerTilt(root: RefObject<HTMLElement | null>) {
+const instantMotion = {
+  scroll(target: HTMLElement) {
+    target.scrollIntoView({ behavior: "instant", block: "start" });
+    focusHeading(target);
+  },
+};
+
+export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
+  const actions = useRef(instantMotion);
+
   useLayoutEffect(() => {
-    const frame = root.current;
-    const surface = frame?.querySelector<HTMLElement>("[data-tilt-surface]");
-    if (!frame || !surface) return;
-    const context = gsap.context(() => {
-      const media = gsap.matchMedia(frame);
-      media.add(`${fullMotion} and (hover: hover) and (pointer: fine)`, () => {
-        const rotateX = gsap.quickTo(surface, "rotationX", { duration: .24, ease: "power3.out" });
-        const rotateY = gsap.quickTo(surface, "rotationY", { duration: .24, ease: "power3.out" });
-        const cap = gsap.utils.clamp(-1, 1);
-        const reset = () => {
-          frame.removeAttribute("data-tilting");
-          rotateX(0);
-          rotateY(0);
-        };
-        const move = (event: PointerEvent) => {
-          if (event.pointerType === "touch" || frame.matches(":focus-within")) return;
-          const bounds = frame.getBoundingClientRect();
-          const x = cap((event.clientX - bounds.left) / bounds.width * 2 - 1);
-          const y = cap((event.clientY - bounds.top) / bounds.height * 2 - 1);
-          frame.style.setProperty("--edge-x", `${(x + 1) * 50}%`);
-          frame.style.setProperty("--edge-y", `${(y + 1) * 50}%`);
-          frame.setAttribute("data-tilting", "");
-          rotateX(-y * 3);
-          rotateY(x * 3);
-        };
-        frame.addEventListener("pointermove", move);
-        frame.addEventListener("pointerleave", reset);
-        frame.addEventListener("pointercancel", reset);
-        frame.addEventListener("focusin", reset);
-        return () => {
-          frame.removeEventListener("pointermove", move);
-          frame.removeEventListener("pointerleave", reset);
-          frame.removeEventListener("pointercancel", reset);
-          frame.removeEventListener("focusin", reset);
-          frame.removeAttribute("data-tilting");
-          frame.style.removeProperty("--edge-x");
-          frame.style.removeProperty("--edge-y");
-        };
+    const page = root.current;
+    if (!page) return;
+    const media = gsap.matchMedia(page);
+
+    media.add(fullMotion, (context) => {
+      if (!page.matches(":focus-within") && !window.location.hash) {
+        gsap.from("[data-hero]", { opacity: .65, y: 12, duration: .48, clearProps: "opacity,transform" });
+      }
+
+      page.querySelectorAll<HTMLElement>("[data-reveal]").forEach((card) => {
+        gsap.from(card, {
+          opacity: .45, y: 15, duration: .38, ease: "power2.out",
+          immediateRender: false, clearProps: "opacity,transform",
+          scrollTrigger: { trigger: card, start: "top 92%", once: true },
+        });
       });
-      return () => media.revert();
-    }, frame);
-    return () => context.revert();
+
+      context.add("scrollToHeading", (target: HTMLElement) => {
+        gsap.to(window, {
+          duration: .65, ease: "power2.out", overwrite: "auto",
+          scrollTo: { y: target, offsetY: 24, autoKill: true },
+          onComplete: () => focusHeading(target),
+        });
+      });
+
+      const answers = [...page.querySelectorAll<HTMLDetailsElement>(".landing-faq details")];
+      context.add("revealAnswer", (details: HTMLDetailsElement) => {
+        const answer = details.querySelector("p");
+        if (!answer) return;
+        gsap.killTweensOf(answer);
+        if (!details.open) {
+          gsap.set(answer, { clearProps: "opacity,transform" });
+          return;
+        }
+        gsap.fromTo(answer, { opacity: .7, y: -4 }, {
+          opacity: 1, y: 0, duration: .25, ease: "power2.out", clearProps: "opacity,transform",
+        });
+      });
+      const revealAnswer = (event: Event) => context.revealAnswer(event.currentTarget as HTMLDetailsElement);
+      answers.forEach((details) => details.addEventListener("toggle", revealAnswer));
+      actions.current = {
+        scroll: (target) => context.scrollToHeading(target),
+      };
+      return () => {
+        answers.forEach((details) => details.removeEventListener("toggle", revealAnswer));
+        actions.current = instantMotion;
+      };
+    });
+
+    media.add(`${fullMotion} and (pointer: fine) and (hover: hover)`, () => {
+      const hero = page.querySelector<HTMLElement>(".landing-hero");
+      const image = page.querySelector<HTMLElement>("[data-parallax]");
+      const signIn = page.querySelector<HTMLElement>("#sign-in");
+      if (!hero || !image) return;
+      const x = gsap.quickTo(image, "x", { duration: .55 });
+      const y = gsap.quickTo(image, "y", { duration: .55 });
+      const reset = () => { x(0); y(0); };
+      const settle = () => {
+        reset();
+        x.tween.progress(1);
+        y.tween.progress(1);
+      };
+      const move = (event: PointerEvent) => {
+        if (event.pointerType === "touch" || signIn?.matches(":focus-within")) return;
+        const bounds = hero.getBoundingClientRect();
+        x((event.clientX - bounds.left) / bounds.width * 14 - 7);
+        y((event.clientY - bounds.top) / bounds.height * 10 - 5);
+      };
+      hero.addEventListener("pointermove", move);
+      hero.addEventListener("pointerleave", reset);
+      signIn?.addEventListener("focusin", settle);
+      return () => {
+        hero.removeEventListener("pointermove", move);
+        hero.removeEventListener("pointerleave", reset);
+        signIn?.removeEventListener("focusin", settle);
+      };
+    });
+
+    return () => media.revert();
   }, [root]);
+
+  return actions;
 }

@@ -1,0 +1,58 @@
+// UDA-StrokeSeg | Identity, auth and access
+
+Table role [headercolor: #4057A5] {
+  role_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'RoleID']
+  role_name varchar(80) [not null, unique, note: 'RoleName']
+  access_level integer [not null, note: 'AccessLevel, nonnegative rank']
+  permission varchar(100) [not null, note: 'Permission, a single attribute of Role']
+  checks {
+    `access_level >= 0`
+  }
+  Note: 'Role. Define a named access level. Staff PII and access controls.'
+}
+
+Table app_user [headercolor: #4057A5] {
+  user_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'UserID, staff PII']
+  username varchar(128) [not null, unique, note: 'Username, normalized login']
+  email varchar(254) [null, note: 'Email, staff PII']
+  full_name varchar(200) [not null, note: 'FullName, staff PII']
+  department varchar(120) [null, note: 'Department']
+  organization varchar(180) [null, note: 'Organization']
+  is_active boolean [not null, default: false, note: 'IsActive, enable explicitly']
+  Note: 'User. Identify staff accounts. Staff PII and access controls.'
+}
+
+Table user_role [headercolor: #4057A5] {
+  user_id uuid [not null, note: 'User assigned']
+  role_id uuid [not null, note: 'Role granted']
+  indexes {
+    (user_id, role_id) [pk]
+    (role_id, user_id)
+  }
+  Note: 'Belongs_to. Resolve account and role membership. Staff PII and access controls.'
+}
+
+Table user_session [headercolor: #4057A5] {
+  user_id uuid [not null, note: 'Has_session owner']
+  session_id uuid [not null, default: `gen_random_uuid()`, note: 'SessionID, local discriminator']
+  token_hash varchar(256) [not null, unique, note: 'TokenHash, sensitive digest only']
+  expires_at timestamptz [not null, note: 'ExpiresAt']
+  last_state varchar(64) [null, note: 'LastState, previous state']
+  status varchar(32) [not null, note: 'Status, current state']
+  indexes {
+    (user_id, session_id) [pk]
+    (user_id, status, expires_at)
+  }
+  Note: 'UserSession. Track an account session. Staff PII and access controls.'
+}
+
+TableGroup "Identity, auth and access" [color: #4057A5] {
+  role
+  app_user
+  user_role
+  user_session
+}
+
+Ref: user_role.user_id > app_user.user_id [delete: restrict, update: restrict]
+Ref: user_role.role_id > role.role_id [delete: restrict, update: restrict]
+Ref: user_session.user_id > app_user.user_id [delete: restrict, update: restrict]

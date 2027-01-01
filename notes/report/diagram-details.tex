@@ -1,0 +1,53 @@
+\documentclass[11pt,a4paper]{article}
+% Run pdflatex diagram-details.tex from the report directory.
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx,graphicx,tikz}
+\usepackage[a4paper,margin=12mm]{geometry}
+\usepackage[hidelinks,pdftitle={UDA-StrokeSeg diagram details}]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+% Each 184 x 244 mm window overlaps adjacent tiles by 10 mm.
+% Reuse the original PNG at full resolution across all windows.
+\newsavebox{\Overview}
+\newcommand{\Sheets}[5]{%
+  \clearpage
+  \pdfbookmark[1]{#2}{#1}%
+  \pgfmathsetmacro{\OverallWidth}{174*#4+10}%
+  \pgfmathsetmacro{\OverallHeight}{234*#5+10}%
+  \sbox{\Overview}{\includegraphics[width=\OverallWidth mm,height=\OverallHeight mm,keepaspectratio]{assets/diagrams/#3.png}}%
+  \ifnum#5=1 \def\Rows{1}\else\def\Rows{1,...,#5}\fi
+  \foreach \Row in \Rows{%
+    \foreach \Col in {1,...,#4}{%
+      {\small\sffamily UDA-StrokeSeg\hfill #1\quad/\quad Row \Row\ of #5\quad Column \Col\ of #4}\par
+      \vspace{2mm}{\Large\bfseries #2}\par\vspace{2mm}
+      \begin{tikzpicture}[x=1mm,y=1mm]
+        \useasboundingbox (0,0) rectangle (184,244);
+        \begin{scope}
+          \clip (0,0) rectangle (184,244);
+          \node[inner sep=0pt,outer sep=0pt] at
+            ({\OverallWidth/2-174*(\Col-1)},{244-\OverallHeight/2+234*(\Row-1)})
+            {\usebox{\Overview}};
+        \end{scope}
+        \draw[black!45,thin] (0,0) rectangle (184,244);
+      \end{tikzpicture}\par
+      \vspace{1mm}{\small\sffamily Read left to right, then down. Adjacent sheets overlap by 10 mm.\hfill\thepage}
+      \clearpage
+    }%
+  }%
+}
+\begin{document}
+\Sheets{5.3.3 / 04}{Inference, timeout and manual review}{ch05-sequence-04-asynchronous-ai-processing-sla-timeout-and-manual-fallback}{3}{2}
+\Sheets{5.3.3 / 06}{Mask revision and measurement}{ch05-sequence-06-adjust-mask-and-recompute-lesion-measurements}{3}{2}
+\Sheets{5.3.3 / 07}{Clinical confirmation and report release}{ch05-sequence-07-confirm-clinical-findings-and-sign-off-report}{3}{2}
+\Sheets{5.3.5}{Conceptual data model}{ch05-erd}{3}{2}
+\Sheets{D.2 / 01}{Identity and access}{app-d-class-01-identity-access}{4}{1}
+\Sheets{D.2 / 02}{Study intake and imaging}{app-d-class-02-study-intake-imaging}{5}{2}
+\Sheets{D.2 / 03}{AI models and inference}{app-d-class-03-ai-models-inference}{4}{2}
+\Sheets{D.2 / 04}{Segmentation and review}{app-d-class-04-segmentation-review}{4}{2}
+\Sheets{D.2 / 05}{Reporting and clinical care}{app-d-class-05-reporting-clinical-care}{5}{2}
+\Sheets{D.2 / 06}{Consultation and consensus}{app-d-class-06-consultation-consensus}{5}{2}
+\Sheets{D.2 / 07}{Assignment and worklists}{app-d-class-07-assignment-worklists}{4}{2}
+\Sheets{D.2 / 08}{Operations and integration}{app-d-class-08-operations-integration}{4}{2}
+\Sheets{E.1}{Relational schema and stored keys}{app-e-dbml}{3}{2}
+\end{document}
+

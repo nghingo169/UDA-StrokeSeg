@@ -29,21 +29,27 @@ from dataclasses import dataclass
 from typing import Dict, List, Tuple, Optional
 
 import numpy as np
-import pandas as pd
-import scipy.ndimage as ndi
-from scipy.stats import wilcoxon
-import nibabel as nib
-import SimpleITK as sitk
-import matplotlib.pyplot as plt
-
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
-from torch.utils.data import Dataset, DataLoader
-from tqdm.auto import tqdm
+_stage = os.getenv("UDA_INFERENCE_STAGE")
+if _stage not in {"image", "network"}:
+    import pandas as pd
+    from scipy.stats import wilcoxon
+    import matplotlib.pyplot as plt
+    from tqdm.auto import tqdm
+if _stage != "network":
+    import scipy.ndimage as ndi
+    import nibabel as nib
+    import SimpleITK as sitk
+    sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(2)
+if _stage != "image":
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+    from torch.utils.data import Dataset, DataLoader
+else:
+    # Only image preparation is used by this short-lived subprocess.
+    Dataset = object
 
 warnings.filterwarnings("ignore")
-sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(2)
 
 def seed_everything(seed: int = 42):
     np.random.seed(seed)
@@ -54,7 +60,8 @@ def seed_everything(seed: int = 42):
         torch.backends.cudnn.benchmark = False
 
 
-DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+if _stage != "image":
+    DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
 def _resolve_environment_paths():

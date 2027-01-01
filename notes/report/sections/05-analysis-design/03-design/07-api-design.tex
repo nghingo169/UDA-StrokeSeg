@@ -1,0 +1,30 @@
+\label{sec:api-design}
+FastAPI exposes versioned resources under \texttt{/api/v1} and provides Swagger UI at \texttt{/docs} using the contract at \texttt{/openapi.json}~\cite{fastapidocs2026}. The client presents a signed, expiring bearer token in the \texttt{Authorization} header. Request dependencies resolve the active account and check the role before a service evaluates study access, membership or ownership. Schema validation checks field types and geometry, while the write transaction checks the current version. Table~\ref{tab:api-access} identifies the decisions a client must handle at each workflow boundary.
+
+\begin{table}[H]
+\centering\small\linespread{1.1}\selectfont
+\caption{Clinical API operations and their effects on client state.}\label{tab:api-access}
+\begin{tabularx}{\linewidth}{@{}P{3.2cm}Y Y@{}}
+\toprule
+\textbf{Operation} & \textbf{Request context} & \textbf{Response and client action}\\
+\midrule
+Intake & Authorized accession and sequence list through \texttt{/study-intake}. & Inspect \texttt{validated} or \texttt{quarantined} even on successful creation.\\
+Inference & Eligible study and registered model under \texttt{/studies}. & Acknowledgement identifies queued work. Refresh the case on completion.\\
+Mask revision & Parent key, expected version, grid, compressed mask and reason under \texttt{/masks}. & Adopt the new identity and measurements together or reconcile a conflict.\\
+Sign-off & Attestation, password, confirmed note and applicable mask pair under \texttt{/sign-offs}. & Retain the receipt and pin subsequent report and mask reads to \texttt{report\_version}.\\
+Consultation & Request or reopen a session under \texttt{/consultation}. & Select the returned room by identifier. On HTTP~409, display the notice without opening a room.\\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{A successful transport response alone cannot establish clinical readiness. For example, \texttt{HTTP~201} may identify a newly recorded quarantine event, and \texttt{HTTP~202} acknowledges work whose outcome is still pending. A lost response after signing presents a different problem because the transaction may already have committed. An identical request by the same signer returns the previous receipt with \texttt{replayed} set to true, preventing a second release.}
+\end{table}
+
+\begin{itemize}
+\item Supply \texttt{expected\_\allowbreak{}parent\_\allowbreak{}mask\_\allowbreak{}id} and \texttt{expected\_\allowbreak{}parent\_\allowbreak{}version\_\allowbreak{}no} for an edit. A correction supplies \texttt{expected\_\allowbreak{}report\_\allowbreak{}version} and a reason. \texttt{HTTP~409} requires a fresh read before resubmission.
+\item Report release, correction and chair confirmation each verify the password within the operation. A previous \texttt{/auth/step-up} response grants no continuing authority.
+\item A WebSocket delivers room updates to members. The session record supplies the current state if a participant misses a message.
+\end{itemize}
+
+The report viewer requests the signed document and signed mask with one explicit version number. Otherwise, a correction between requests could pair the previous text with a later contour. An absent signed mask leaves the reader with the released text and available source images. Appendix~\ref{app:design-contracts} lists the complete route inventory in Table~\ref{tab:api-endpoints}, the response rules in Table~\ref{tab:api-status} and the payload limits in Table~\ref{tab:api-mask-limits}.
+
+The proposed Report \& Export service reads the authorized snapshot for the requested release. A controlled HTML template supplies the findings, signer and version to a server-side PDF renderer such as WeasyPrint~\cite{weasyprintdocs}. DICOM SR uses the same findings and study references. Browser printing depends on the open page and local settings, so the signed database record remains authoritative. A rendering error leaves that record and its linked mask intact. Chapter~\ref{ch:implementation} distinguishes version retrieval from document export in the evaluated API.

@@ -1,0 +1,184 @@
+\section{System delivery and acceptance plan}\label{sec:delivery-plan}
+
+The capstone phase covers 15 working weeks from 11 January to 9 May 2027. Calendar weeks W4 and W5 are reserved for the Lunar New Year break (1--14 February). The schedule connects the research work to the clinical workflow through a common set of study, checkpoint and release identifiers. The team can develop the interface and prepare the test environment while the model comparisons run. Load testing depends on a working path from receipt to review, and the final usability sessions depend on stable controls for editing, signing and retrieving a result.
+
+\subsection{Acceptance criteria}\label{sec:acceptance-criteria}
+
+The five criteria below translate the outstanding questions in Section~\ref{sec:conclusion-future-work} into observations that the team can collect during delivery. Each criterion has its own unit of observation. An examination supplies a model comparison, a processing attempt supplies a timing record, and a user session supplies evidence about the work required to complete a task.
+
+\begin{table}[H]
+\centering\small
+\caption{Acceptance evidence for the five delivery criteria}\label{tab:acceptance-evidence}
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}YY@{}}
+\toprule
+\textbf{Criterion} & \textbf{Evidence to retain} & \textbf{Decision rule}\\
+\midrule
+L1. Cross-center generalization & Split manifest, seven configurations, paired scores, exclusions and uncertainty intervals. & Report the direction and uncertainty of each paired difference. Record an inconclusive comparison if the evidence cannot distinguish the methods.\\
+L2. Availability & Receipt, claim and completion times, timeout alert and record of manual review. & Check the 180-second p95 target under load. Independently verify that an overdue task permits manual review and preserves later edits.\\
+L3. Review consistency & Parent and child revisions, saved measurements, consultation opinions and feedback received in a second session. & Reject stale edits. Recover the saved state after reconnection and match the message to its intended release and reader.\\
+L4. Access and recovery & Allowed and denied requests, exported report, registry audit entries and restored object digests. & Reproduce the selected release after restoration. Verify denial outside scope and unchanged dispatch after a failed readiness check.\\
+L5. Clinical workflow & Browser timings, workload, interaction counts and assisted and unassisted task attempts. & Apply NFR-06--NFR-12 at the specified workload and with the required participants. Report each unmet target separately.\\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{L1 can yield a complete experiment even if adaptation provides no measurable benefit. The team must report that outcome and retain the baseline comparison. For L2--L5, a missing observation leaves the corresponding check unresolved. A measured failure, such as a stale edit that overwrites a newer revision, requires a correction and a repeat of the affected scenario.}
+\end{table}
+
+\subsection{Task assignment and dependencies}
+
+The first person listed each week coordinates the work and collects evidence from the other contributors. {\fontencoding{T5}\selectfont Lê Phước Minh Thiện} leads AI development and evaluation. {\fontencoding{T5}\selectfont Ngô Tiểu Nghi} manages data, backend services and infrastructure. {\fontencoding{T5}\selectfont Phạm Thanh Bảo Ngân} leads interface development and user testing. The acceptance column specifies the checks required for handover.
+
+The data and backend work connects the other two assignments. The model evaluator needs a stable case identifier to pair predictions with references. The interface developer needs the study identifier, the selected mask revision and the report version to reconstruct the same case after a reload. Before integration, the three contributors will use one de-identified study to verify the mapping between these identifiers.
+
+\begin{figure}[H]
+\centering
+\selectcolormodel{natural}
+\definecolor{planbar}{HTML}{CAD5F6}
+\definecolor{planline}{HTML}{CDD5E0}
+\definecolor{planink}{HTML}{283950}
+\definecolor{planrange}{HTML}{A7D58F}
+\definecolor{planhead}{HTML}{F2F5F9}
+\begin{tikzpicture}[x=.96cm,y=.66cm,font=\sffamily\footnotesize,text=planink]
+    \fill[planhead] (0,0) rectangle (17,1);
+    \foreach \x/\w/\heading in {0/3/January,3/4/February,7/5/March,12/4/April,16/1/May}{
+      \draw[planline] (\x,0) rectangle (\x+\w,1);
+      \node[font=\sffamily\footnotesize\bfseries] at (\x+.5*\w,.5) {\heading};
+    }
+    \fill[orange!12] (3,0) rectangle (5,-17.3);
+    \foreach \w/\day in {1/11,2/18,3/25,4/1,5/8,6/15,7/22,8/1,9/8,10/15,11/22,12/29,13/5,14/12,15/19,16/26,17/3}{
+      \node[font=\sffamily\bfseries\scriptsize] at (\w-.5,-.42) {W\w};
+      \node[font=\sffamily\scriptsize] at (\w-.5,-1.1) {\day};
+      \draw[planline,densely dotted] (\w,-1.6) -- (\w,-17.3);
+      \draw[planline] (\w,0)--(\w,-1.6);
+    }
+    \draw[planline] (0,0)--(0,-17.3)--(17,-17.3)--(17,0);
+    \draw[planline] (0,-1.6)--(17,-1.6);
+    \foreach \start/\finish in {0/3,5/17}
+      \fill[planrange,rounded corners=2pt] (\start+.07,-1.95) rectangle (\finish-.07,-2.22);
+    \node[font=\sffamily\scriptsize\bfseries] at (4,-2.1) {T\^et};
+    \foreach \row/\start/\finish/\name in {
+       1/1/1/{Cohort and split manifest -- {\fontencoding{T5}\selectfont Nghi}},
+       2/2/2/{Services and test accounts -- {\fontencoding{T5}\selectfont Nghi}},
+       3/3/3/{Reference inference run -- {\fontencoding{T5}\selectfont Thiện}},
+       4/6/7/{Comparators and ablations -- {\fontencoding{T5}\selectfont Thiện}},
+       5/8/8/{Study intake and dispatch -- {\fontencoding{T5}\selectfont Nghi}},
+       6/9/9/{Timeout and manual review -- {\fontencoding{T5}\selectfont Nghi}},
+       7/10/10/{Signed PDF export -- {\fontencoding{T5}\selectfont Nghi}},
+       8/11/11/{Physician home and feedback -- {\fontencoding{T5}\selectfont Ngân, Nghi}},
+       9/12/12/{Consultation and revision conflicts -- {\fontencoding{T5}\selectfont Ngân}},
+       10/13/13/{Viewer timing and model readiness -- {\fontencoding{T5}\selectfont Ngân, Nghi}},
+       11/14/14/{Load, access and recovery -- {\fontencoding{T5}\selectfont Nghi, Ngân}},
+       12/15/15/{Clinical task sessions -- {\fontencoding{T5}\selectfont Ngân}},
+       13/16/16/{Acceptance review -- {\fontencoding{T5}\selectfont Thiện, Nghi, Ngân}},
+       14/17/17/{Release package and defense -- {\fontencoding{T5}\selectfont Nghi, Thiện, Ngân}}}{
+      \filldraw[draw=planbar!85!planink,fill=planbar,rounded corners=2.5pt]
+        (\start-.92,-\row-2) rectangle (\finish-.08,-\row-2.65);
+      \ifnum\row<8
+        \node[anchor=west] at (\finish+.07,-\row-2.325) {\name};
+      \else
+        \node[anchor=east] at (\start-1.07,-\row-2.325) {\name};
+      \fi
+    }
+\end{tikzpicture}
+\caption{Gantt chart for UDA-StrokeSeg, 11 January to 9 May 2027}\label{fig:capstone-timeline}
+\ReportAnalysis{The numbers below the week labels give the Monday start dates. The green line covers 15 working weeks separated by the Lunar New Year break in W4 and W5. Names beside each task identify its contributors, with the coordinator first. The blue bars show when each deliverable is due. The reference run in W3 provides the inputs for comparisons in W6 and W7, so the team must preserve the checkpoint and split manifest across the break.}
+\end{figure}
+
+\subsection{Weekly milestones}\label{sec:weekly-milestones}
+
+Table~\ref{tab:capstone-plan} identifies the coordinator, deliverable and acceptance evidence for each week. W1 starts on Monday, 11 January 2027, corresponding to academic week 21. The semester dates used here extend to W12, starting 29 March. Dates from W13 onward follow the same Monday--Sunday convention and are proposed project dates.
+
+{\small\linespread{1.05}\selectfont
+\setlength{\tabcolsep}{4pt}
+\newcommand{\PlanHead}{\toprule
+\textbf{Week} & \textbf{Team} & \textbf{Work and deliverables} & \textbf{Acceptance evidence} \\ \midrule}
+\begin{longtable}{@{}P{.075\linewidth}P{.10\linewidth}P{.355\linewidth}P{\dimexpr.47\linewidth-6\tabcolsep\relax}@{}}
+\caption{Delivery and acceptance schedule for UDA-StrokeSeg.}\label{tab:capstone-plan}\\*
+\PlanHead\endfirsthead
+\PlanHead\endhead
+\midrule\multicolumn{4}{r@{}}{\textit{Continued on the next page}} \\
+\endfoot
+\endlastfoot
+W1\newline{\scriptsize 11 Jan} & {\fontencoding{T5}\selectfont Nghi} & Produce a fixed split manifest with case counts, acquisition metadata and disjoint training and evaluation partitions. & L1: Reconcile cohort counts and verify zero overlap between adaptation and held-out cases. \\[4pt]
+W2\newline{\scriptsize 18 Jan} & {\fontencoding{T5}\selectfont Nghi} & Configure PostgreSQL, workers, storage and LiveKit dependencies. Repeat the isolated database suite and archive the results. & L2, L4, L5: Run a worker job in isolation and verify allowed and denied requests for each of the four roles. \\[4pt]
+W3\newline{\scriptsize 25 Jan} & {\fontencoding{T5}\selectfont Thiện} & Save a native-grid reference prediction with stage timings, the ISLES-2022 case ID and a documented hardware profile. & L1, L2, L5: Match the reference grid and mask voxel for voxel. Record cold and warm stage times separately. \\[4pt]
+\mbox{\footnotesize W4--W5} & --- & Lunar New Year break, 1--14 February 2027. & No project delivery is scheduled. \\[4pt]
+W6\newline{\scriptsize 15 Feb} & {\fontencoding{T5}\selectfont Thiện} & Score held-out predictions against expert masks for the source-only, augmented-source, Mean Teacher and supervised target conditions. & L1: Export case IDs and scores. Exclude simulated values and flag missing references. \\[4pt]
+W7\newline{\scriptsize 22 Feb} & {\fontencoding{T5}\selectfont Thiện} & Replace sample scores with measured differences for the full method and two ablations, with lesion-size strata and atlas provenance. & L1: Complete seven conditions on the same split. Report paired DSC and HD95 on \(D_3\) and DSC on \(D_2\). \\[4pt]
+W8\newline{\scriptsize 01 Mar} & {\fontencoding{T5}\selectfont Nghi} & Connect automated intake and dispatch. Trace complete, incomplete and duplicate PACS transfers. & L2, L4: Verify one dispatch per valid study, quarantine incomplete transfers and reject duplicate work. \\[4pt]
+W9\newline{\scriptsize 08 Mar} & {\fontencoding{T5}\selectfont Nghi} & Implement timeout monitoring and suspension. Test manual fallback and log dispatch before and after recovery. & L2, L4: At 180 seconds without a draft, verify the alert and manual path. A late result must preserve the reader's revision. \\[4pt]
+W10\newline{\scriptsize 15 Mar} & {\fontencoding{T5}\selectfont Nghi} & Implement the UC-16 PDF endpoint. Archive a rendered report, its signed snapshot and access tests. & L4: Match signer, version, findings and mask. Reject unauthorized exports. Verify DICOM SR separately. \\[4pt]
+W11\newline{\scriptsize 22 Mar} & {\fontencoding{T5}\selectfont Ngân, Nghi} & Finalize \emph{Home} and \emph{Send feedback}. Link the message to the signed result and test delivery in a second session. & L3, L4, L5: Verify UC-11--UC-15. Confirm reader receipt, comment privacy and unchanged plan status after feedback. \\[4pt]
+W12\newline{\scriptsize 29 Mar} & {\fontencoding{T5}\selectfont Ngân} & Trace conflicting edits, revised volumes, sign-off and reconnection with and without LiveKit. & L3: Reject stale edits. Recover opinions and the approved conclusion after reconnecting in both media configurations. \\[4pt]
+W13\newline{\scriptsize 05 Apr} & {\fontencoding{T5}\selectfont Ngân, Nghi} & Time study opening, viewer actions and revision refresh. Connect IT activation to readiness checks and retire the obsolete departmental control. & L2--L5: Trace accepted and blocked activations. Check p95 limits of 3~s for opening, 200~ms for viewer actions and 5~s for updates. \\[4pt]
+W14\newline{\scriptsize 12 Apr} & {\fontencoding{T5}\selectfont Nghi, Ngân} & Measure workload and failures. Restore signed records and linked objects. Check access, transport and log redaction. & L2, L4, L5: Verify receipt-to-draft p95 \(\leq 180\) s at 10 concurrent users and 50 studies/day. Compare restored digests. \\[4pt]
+W15\newline{\scriptsize 19 Apr} & {\fontencoding{T5}\selectfont Ngân} & Run the approved protocol with representative users. Record interaction counts and unaided completion rates. & L3, L5: At least five users, at most 15 minutes of orientation and at least 90\% unaided task completion (NFR-12). \\[4pt]
+W16\newline{\scriptsize 26 Apr} & {\fontencoding{T5}\selectfont Thiện, Nghi, Ngân} & Recheck outstanding failures. Map UC-01--UC-44 and research questions to results, owners and unresolved defects. & L1--L5: Link every acceptance decision to evidence or a recorded gap. Separate failed and unmeasured criteria. \\*
+W17\newline{\scriptsize 03 May} & {\fontencoding{T5}\selectfont Nghi, Thiện, Ngân} & Deliver a versioned release package with reproducible setup instructions, test records, operating procedures and a de-identified example. & L1--L5: Reproduce the example from the package and verify that the released report resolves to the reviewed mask. \\*
+\bottomrule
+\LastTableAnalysis{4}{The order of the checks makes failures easier to interpret. A missing study in Week~7 can be traced to the Week~1 manifest. A different measurement after export can be traced to the revision saved during review. Week~16 brings these records together so that the team can identify the earliest point at which the observed result diverged from the expected one.}
+\end{longtable}
+}
+
+\section{Coordination and integration milestones}
+
+The schedule in Table~\ref{tab:capstone-plan} assigns weekly responsibility, but acceptance depends on what the next contributor can reproduce. For that reason, each handover carries a study identifier, a model version and the artifacts needed to repeat the check. The model comparison establishes the reference output, which the application team can then follow through review and release.
+
+\subsection{Reference run and model comparison}
+
+At the end of Week~3, the data and AI leads will reconcile the filtered case list and verify that the adaptation and held-out partitions do not overlap. They will exchange a reference input, its native geometry, the checkpoint digest and an expected prediction. A second run should reproduce the stored mask under the documented settings. If the grids differ, the team will resolve orientation, spacing and resampling before comparing performance.
+
+At the end of Week~7, the team will review the seven case lists side by side. Each missing prediction must have an explanation, such as an unreadable input or a failed model run. The evaluation will retain the number of eligible cases and the number of complete pairs for each comparison. The selected checkpoint and its preprocessing settings then become the reference configuration for integration tests.
+
+\subsection{Release, consultation and workload checks}
+
+During Weeks~10--12, the backend and interface leads will follow one study through two sessions. The radiologist will save a corrected mask and sign a report. The physician will open the signed result, send a message and retrieve the corresponding document. Both leads will compare the release identifiers and measurements visible in the two sessions. They will repeat the check after a consultation reconnect and after a corrected release has been issued.
+
+Before the Week~14 load run, the team will record the build, workstation, active model and test data. The run will include both successful and delayed processing attempts. If a change to caching, polling or the viewer alters the timing path, the team will repeat the affected measurements under the same workload. This preserves a meaningful basis for comparing response times before and after the change.
+
+\section{Risk mitigation and handover}
+
+A delayed dataset, an unavailable reader or a failed restore can leave different parts of the acceptance case unresolved. Table~\ref{tab:delivery-risks} links each contingency to the evidence needed before the corresponding activity can resume. This allows the hospital team to distinguish a completed engineering test from a clinical assessment that still requires participants.
+
+\subsection{Data, infrastructure and participant availability}
+
+The main risks affect different parts of the evidence. Losing access to target annotations prevents a performance comparison. Losing a media service affects consultation testing, while a delayed usability study affects the interpretation of task completion rates. Table~\ref{tab:delivery-risks} specifies what the team can still verify in each situation and what must remain open.
+
+\begin{table}[H]
+\centering\small
+\caption{Contingencies and verification required before handover}\label{tab:delivery-risks}
+\begin{tabularx}{\linewidth}{@{}P{3.5cm}YY@{}}
+\toprule
+\textbf{Observed problem} & \textbf{Immediate action} & \textbf{Condition for closing the issue}\\
+\midrule
+Cohort counts differ & Reconcile study identifiers and preprocessing exclusions before training. & Archive a disjoint split and reproduce the final counts from the manifest.\\
+Compute time runs short & Preserve completed runs and resume outstanding conditions with the original split and settings. & Reconcile all expected case pairs or mark the affected contrast incomplete.\\
+A worker finishes late & Keep the source series available and preserve the revision selected by the reader. & Repeat the delayed completion test and verify the saved report and mask references.\\
+The media service fails & Exercise shared review without video and retain the room state. & Reconnect with room-scoped credentials and verify media and saved opinions separately.\\
+A restored object is missing & Identify the affected release and recover its referenced mask from the backup. & Match its digest and reopen the signed release as an authorized physician.\\
+Participant recruitment is delayed & Rehearse the script with fixtures and record ambiguities in task wording. & Run the approved sessions with representative users before reporting NFR-12.\\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{A fallback preserves only the part of the workflow it actually exercises. For example, a successful discussion without video establishes that participants can exchange opinions during an outage. A separate reconnection test must still establish media recovery. The acceptance record will identify the environment and outcome of each attempt so that a later reviewer can distinguish these two findings.}
+\end{table}
+
+\clearpage
+\subsection{Final acceptance and handover}
+
+In Week~16, the team will review each research question and use case against the evidence collected for L1--L5. Each record will identify the requirement, software revision, test environment, expected result, observed result and responsible contributor. A failed check will retain the original observation alongside the result of any repeat. An unexecuted check will retain the reason it could not be completed and the action required to resume it.
+
+The final handover will include the installation procedure, database migrations, checkpoint and split identifiers, test records and a de-identified demonstration study. A reviewer should be able to reproduce the reference prediction, inspect a saved correction and retrieve the signed findings from a second account. The handover will also identify any function that still requires a simulator or external service and explain which results depend on that configuration.
+
+The handover exercise will start from a clean database and a separate artifact directory. The receiving reviewer will follow the supplied procedure without access to the development environment. The sequence below checks that the package contains enough information to reconstruct a result and explain its origin.
+
+\begin{enumerate}
+    \item Register the demonstration study and check its sequence identifiers, image geometry and input digests against the supplied manifest.
+    \item Run the documented checkpoint and compare the restored prediction with the archived reference output. Record any difference in geometry or foreground voxels before continuing.
+    \item Save a correction as the assigned radiologist, verify the revised measurements and sign the report. Retrieve the release as the ordering physician and compare the two views.
+    \item Restore the database and linked objects in isolation. Repeat the authorized retrieval and verify that an unrelated account cannot obtain the same release.
+\end{enumerate}
+
+A discrepancy during this exercise should be traceable to a specific step. For example, an identical prediction followed by an incorrect historical overlay points to the revision or retrieval path. A mismatch before the first edit instead directs attention to the inputs, preprocessing or checkpoint. Keeping the intermediate records permits the receiving team to investigate either outcome without reconstructing the entire development history.
+
+The central contribution of \textit{UDA-StrokeSeg} is a review process in which the initial prediction, the reader's changes and the released interpretation can be examined together. The specialized project established this relationship for selected components and supplied a protocol for testing it across the complete workflow. The capstone phase will determine how reliably the relationship survives operational failures and whether adaptation improves segmentation on independent target studies.

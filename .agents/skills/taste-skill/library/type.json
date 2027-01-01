@@ -407,7 +407,7 @@
    "trusted"
   ],
   "display": {
-   "family": "IBM Plex Sans",
+   "family": "Be Vietnam Pro",
    "w": [
     400,
     600
@@ -424,7 +424,7 @@
    "letters": "wght"
   },
   "text": {
-   "family": "IBM Plex Sans",
+   "family": "Be Vietnam Pro",
    "w": [
     400,
     600
@@ -435,7 +435,7 @@
    ]
   },
   "mono": {
-   "family": "IBM Plex Mono",
+   "family": "Be Vietnam Pro",
    "s": [
     400,
     500
@@ -663,7 +663,7 @@
   },
   "suits": "trades, finance advice, health and schools: steady and approachable",
   "mono": {
-   "family": "IBM Plex Mono",
+   "family": "Be Vietnam Pro",
    "s": [
     400,
     500
@@ -872,7 +872,7 @@
   },
   "suits": "software with an editorial edge, creative tools",
   "mono": {
-   "family": "IBM Plex Mono",
+   "family": "Be Vietnam Pro",
    "s": [
     400,
     500

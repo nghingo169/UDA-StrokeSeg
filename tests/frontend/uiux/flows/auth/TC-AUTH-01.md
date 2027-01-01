@@ -1,24 +1,26 @@
-﻿# TC-AUTH-01: Role-Based Login Redirect
+# TC-AUTH-01 — Đăng nhập thành công và Phân hướng theo Vai trò (Role-Based Redirect)
 
-* **Hệ thống:** frontend/uiux
-* **Phân hệ:** flows/auth
-* **Ưu tiên:** P0–P1 (xem testing_uiux)
-* **Nguồn:** `notes/UIUX/testing_uiux.md`
+P0 · UC · Not run · [TC-LOGIN](../../../../backend/api-gateway/auth/README.md#tc-login)
 
-## Mục tiêu
-Xác minh: **Role-Based Login Redirect**.
+Kịch bản UI theo testing_uiux.md §3. Dùng tài khoản thử nghiệm tương ứng. Đối chiếu tiêu chí báo cáo ở liên kết trên khi khác cấu hình.
 
-## Tiền điều kiện
-Theo spec gốc trong `testing_uiux.md` cho `TC-AUTH-01`.
+* **Mục tiêu:** Xác minh quá trình đăng nhập cấp phát đúng JWT Token và điều hướng đúng Workspace chuyên môn.
+* **Dữ liệu đầu vào:**
+  * User A: `rad_user01` / `<test-password>` (Role: `Radiologist`).
+  * User B: `phys_user01` / `<test-password>` (Role: `Stroke_Physician`).
+  * User C: `hod_user01` / `<test-password>` (Role: `Head_Of_Department`).
+  * User D: `admin_user01` / `<test-password>` (Role: `IT_Administrator`).
+* **Các bước thực hiện:**
+  1. Truy cập URL `/auth/login`.
+  2. Nhập thông tin đăng nhập tương ứng của từng người dùng.
+  3. Nhấn nút `[Sign In]`.
+* **Kết quả mong đợi:**
+  * Xác thực thành công: Nhận JWT Bearer Token có thời hạn $900\,\text{s}$ ($15\,\text{phút}$).
+  * Điều hướng tự động:
+    * User A $\to$ `/radiologist/worklist/emergency`.
+    * User B $\to$ `/physician/dashboard`.
+    * User C $\to$ `/governance/clinical-overview`.
+    * User D $\to$ `/admin/telemetry-events/event-bus`.
+  * Cơ sở dữ liệu: Sinh một bản ghi mới trong bảng `AuditLog` với `Action = 'LOGIN'`, lưu kèm IP và User-Agent.
 
-## Các bước
-1. Thực hiện theo kịch bản `TC-AUTH-01` trong test plan.
-2. Ghi evidence (screenshot / toast / network nếu có).
-
-## Kết quả mong đợi
-Theo mục *Kết quả mong đợi* của `TC-AUTH-01` trong `notes/UIUX/testing_uiux.md`.
-
-## Kết quả chạy
-* **Status:** TODO
-* **Ngày:**
-* **Ghi chú:**
+**Bằng chứng** — Ghi trạng thái trước và sau, ảnh đã che dữ liệu và mã yêu cầu vào [nhật ký](../../../../reports/execution-logs/README.md).

@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS app_user (
     full_name varchar(200) NOT NULL,
     department varchar(160),
     employee_id varchar(80) UNIQUE,
+    password_hash text,
     is_active boolean NOT NULL DEFAULT true,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now()
@@ -38,6 +39,17 @@ CREATE TABLE IF NOT EXISTS user_role (
     role_id uuid NOT NULL REFERENCES role(role_id) ON DELETE CASCADE,
     PRIMARY KEY (user_id, role_id)
 );
+
+CREATE TABLE IF NOT EXISTS user_session (
+    session_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id uuid NOT NULL REFERENCES app_user(user_id) ON DELETE CASCADE,
+    token_hash varchar(64) NOT NULL UNIQUE,
+    expires_at timestamptz NOT NULL,
+    status varchar(40) NOT NULL DEFAULT 'ACTIVE',
+    last_state jsonb NOT NULL DEFAULT '{}'::jsonb
+);
+
+CREATE INDEX IF NOT EXISTS ix_user_session_user_expires ON user_session(user_id, expires_at DESC);
 
 CREATE TABLE IF NOT EXISTS site_source (
     site_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -181,8 +193,34 @@ CREATE TABLE IF NOT EXISTS report (
     signed_by uuid REFERENCES app_user(user_id),
     signed_at timestamptz,
     pdf_object_key text,
+    initial_suggested_text text,
+    final_clinical_note text,
+    implicit_text_classification varchar(16),
+    initial_mask_data bytea,
+    final_mask_data bytea,
+    mask_dimensions integer[],
+    mask_voxel_spacing_mm numeric[],
+    mask_dice_score numeric(8,6),
+    mask_volume_delta_ml numeric(12,6),
+    signed_mask_measurements jsonb,
+    signed_mask_grid jsonb,
+    signoff_request_sha256 varchar(64),
+    supersedes_report_id uuid REFERENCES report(report_id) ON DELETE SET NULL,
+    correction_reason text,
     UNIQUE (study_id, report_version)
 );
+
+CREATE TABLE IF NOT EXISTS diagnostic_suggestion (
+    suggestion_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    study_id uuid NOT NULL REFERENCES study(study_id) ON DELETE CASCADE,
+    mask_id uuid REFERENCES segmentation_mask(mask_id) ON DELETE SET NULL,
+    suggested_text text NOT NULL,
+    generated_at timestamptz NOT NULL DEFAULT now(),
+    generated_version varchar(80)
+);
+
+CREATE INDEX IF NOT EXISTS ix_diagnostic_suggestion_study ON diagnostic_suggestion(study_id, generated_at DESC);
+CREATE INDEX IF NOT EXISTS ix_diagnostic_suggestion_mask ON diagnostic_suggestion(mask_id);
 
 CREATE TABLE IF NOT EXISTS consultation_session (
     consultation_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -1,0 +1,32 @@
+\subsection{Speech-to-text engine}
+
+\textbf{System role and requirements.} Within the Web Application \& Services layer, the speech-to-text component converts a radiologist's spoken findings into editable report text. Clinical audio must remain within the hospital's processing boundary and travel separately from MRI data. Dictation takes place during review, outside the 180-second interval from study receipt to draft segmentation.
+
+\textbf{Technology overview.} The proposed hospital deployment uses \texttt{faster-whisper} to run Whisper models on a hospital-controlled host~\cite{fasterwhisperdocs}. The report editor also supports the Web Speech API~\cite{webspeechdocs}. Browser recognition is suitable for clinical use only when the hospital can verify where the browser processes audio.
+
+\begin{itemize}
+    \item \textbf{Recording control.} The radiologist selects a report field and explicitly starts dictation. Consultation recording requires separate authorization.
+    \item \textbf{Audio handling.} The transcription service receives speech from the active session without receiving MRI volumes or lesion masks.
+    \item \textbf{Text review.} The radiologist can correct the transcript alongside the lesion measurements before signing the report.
+    \item \textbf{Manual entry.} If microphone access is denied or transcription fails, the editor must preserve existing findings and allow keyboard entry.
+\end{itemize}
+
+\begin{table}[H]
+    \textbf{Comparative analysis.} Table~\ref{tab:tech-stt} compares three ways to deliver editable transcripts while controlling where clinical audio is processed.\par\vspace{\ReportGap}
+    \TechnologyTableSetup
+    \caption{Comparison of speech-to-text engine options.}\label{tab:tech-stt}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}YYY@{}}
+        \toprule
+        \textbf{Criteria} & \textbf{Local faster-whisper} & \textbf{Web Speech API} & \textbf{Google Cloud Speech-to-Text} \\
+        \midrule
+        Processing site & Hospital server & Browser-dependent & Provider service \\
+        Integration & Internal audio API & Browser events & Provider API \\
+        Audio transfer & Hospital network & Browser-managed & External network \\
+        Resources & Model storage and compute & Compatible browser & Provider account \\
+        Availability & Internal service & Recognition support & Internet access \\
+        Policy check & Verify internal routing & Verify engine location & External processing excluded \\
+        \bottomrule
+    \end{tabularx}
+
+    \ReportAnalysis{\textbf{Selection justification.} Hosting \texttt{faster-whisper} gives the hospital control over the transcription host and audio route. Browser recognition integrates directly with the editor, but browser support alone cannot establish where processing occurs. Google Cloud Speech-to-Text requires sending audio outside the hospital network. Local inference requires computing capacity for concurrent sessions. To size the service, the hospital should measure transcription latency and resource use under the expected peak number of simultaneous dictations. If the processing location cannot be verified, the editor must disable dictation and retain keyboard entry.}
+\end{table}

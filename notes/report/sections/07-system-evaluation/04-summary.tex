@@ -1,0 +1,162 @@
+\section{Integrated workflow evaluation}\label{sec:integrated-evaluation}
+
+A published mask becomes useful to the reader only when the application displays it alongside the correct examination. The integrated test therefore follows the same accession from the archive into the three image panels. A separate acceptance scenario extends this chain to the signed report.
+
+\subsection{Evaluation cohorts and comparison conditions}
+
+The archive simulator served the DWI, ADC and FLAIR volumes for ISLES-2022 cases 0001--0005 as NIfTI files over HTTP on loopback. After checking the transferred bytes, the receiving script registered each file against its series and requested inference. For every case, a radiologist account opened a fresh Chrome page at $1920\times1080$, selected the study from the worklist and navigated to a slice containing a predicted lesion.
+
+The correction scenario instead uses two disjoint synthetic regions. Their known volumes allow a reviewer to check whether the measurement, impression and signed release all refer to the same revision. This scenario specifies the acceptance procedure for the next stage of clinical integration.
+
+\subsection{Outcome measures and statistical analysis}
+
+The archive timer starts before the first request for a source file. It continues through file registration, dispatch, inference, a verification download, sign-in and worklist navigation. Chrome must retrieve the registered mask and all three MRI volumes. On the selected slice each visible canvas must contain more than 500 grayscale pixels, at least 17 gray levels and more than five pixels matching the overlay color. The timer stops when the runner receives confirmation for all three panels. The report gives individual times and the median across five studies.
+
+Figure~\ref{fig:evaluation-frontend-timing} defines the shorter intervals used to assess opening and revision actions. These intervals exclude steps such as sign-in that are included in the archive experiment.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        node distance=6mm,
+        workflow node/.style={draw, align=center, minimum height=10mm, text width=32mm, font=\small},
+        timing/.style={font=\footnotesize, align=center}
+    ]
+        \node[workflow node] (open) {Select assigned\\study};
+        \node[workflow node, right=of open] (series) {Display DWI,\\ADC, and FLAIR};
+        \node[workflow node, right=of series] (save) {Save edited\\mask};
+        \node[workflow node, right=of save] (update) {Show measures\\and suggestion};
+        \draw[-{Stealth}] (open) -- (series);
+        \draw[-{Stealth}] (series) -- (save);
+        \draw[-{Stealth}] (save) -- (update);
+        \draw[|-|] ([yshift=-5mm]open.south) -- node[timing,below] {Study opening (NFR-06)} ([yshift=-5mm]series.south);
+        \draw[|-|] ([yshift=-5mm]save.south) -- node[timing,below] {Revision refresh (NFR-08)} ([yshift=-5mm]update.south);
+    \end{tikzpicture}
+    \caption{Browser timing boundaries for opening a study and saving a mask revision.}
+    \label{fig:evaluation-frontend-timing}
+\ReportAnalysis{Figure~\ref{fig:evaluation-frontend-timing} locates the latency measurements on the review sequence in Figure~\ref{fig:sequence-review-edit}. The loading path starts with series metadata, followed by volume transfer, NIfTI decoding and alignment in \texttt{niftiDataset.ts}, and viewer rendering. A trace that separates these intervals can distinguish network and file-processing costs from browser rendering. Timings during repeated slice navigation should also record dropped frames and verify that the series remain synchronized at the visible slice.}
+\end{figure}
+
+The acceptance criteria in Tables~\ref{tab:evaluation-frontend-criteria} and~\ref{tab:evaluation-backend-measurements} connect the visible outcome to its service dependencies. For task completion, the denominator includes assisted and abandoned attempts. Only unaided completions count toward the numerator.
+
+\begin{table}[H]
+    \centering
+    \small\linespread{1.1}\selectfont
+    \caption{Clinical tasks and frontend acceptance targets.}
+    \label{tab:evaluation-frontend-criteria}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+        \toprule
+        \textbf{NFR} & \textbf{Measurement endpoint} & \textbf{Acceptance target} \\
+        \midrule
+        NFR-06 & Worklist selection to first visible DWI, ADC, and FLAIR & p95 \(\leq 3\) s \\
+        NFR-07 & Action to visible update for slice, sequence, window/level, or overlay controls & p95 \(\leq 200\) ms per action \\
+        NFR-08 & Mask save to refreshed measurements and suggested impression & p95 \(\leq 5\) s \\
+        NFR-10 & Actions to open the next study and sign an unchanged draft & One action to open and at most five to sign, excluding password entry \\
+        NFR-11 & Actions to open the signed result and see key findings & At most two actions. Impression, volume, and laterality visible where available without scrolling at \(1920\times1080\) \\
+        NFR-12 & Unaided completion of review, editing, sign-off, and retrieval & At least 90\% of attempts by at least five representative clinical users after at most 15 minutes of orientation \\
+        \bottomrule
+    \end{tabularx}
+
+
+\ReportAnalysis{A reader can change the slice label before the browser finishes drawing the corresponding images. The timing check must therefore observe the synchronized panels as well as the control that initiated the change.}
+\end{table}
+\begin{table}[H]
+    \centering
+    \small\linespread{1.1}\selectfont
+    \caption{Backend workloads and performance measures.}
+    \label{tab:evaluation-backend-measurements}
+\begin{tabularx}{\linewidth}{@{}YY@{}}
+        \toprule
+        \textbf{Scenario} & \textbf{Measurement and expected behavior} \\
+        \midrule
+        Intake via \texttt{/study-intake} & API latency, RPS, and errors. Missing sequences enter quarantine. \\
+        Worklist and imaging via \texttt{/studies} and \texttt{/series/\{study\_id\}} & Metadata latency, RPS, and errors. Track volume downloads separately. \\
+        Revision via \texttt{/masks/\{study\_id\}/revisions} & Save latency and errors. Reject stale revisions without replacing the accepted mask. \\
+        Release via \texttt{/sign-offs/\{study\_id\}} and reads via \texttt{/reports/\{study\_id\}} & Sign-off and read latency, RPS, and errors. Check draft denial and signed access by role. \\
+        Inference via \texttt{/studies/\{study\_id\}/inference} & Time to \texttt{HTTP~202}, queue wait, runner time, and receipt-to-draft p95. Inspect failure and fallback outcomes. \\
+        \bottomrule
+    \end{tabularx}
+
+
+\end{table}
+
+For the correction check, removing one of two equal regions should halve the volume. The signed result must preserve that revised measurement when a second authorized clinician opens it. Table~\ref{tab:integrated-revision} specifies the expected values at each handover.
+
+\begin{table}[H]
+\centering\small
+\caption{Expected observations after a synthetic mask correction}\label{tab:integrated-revision}
+\begin{tabularx}{\linewidth}{@{}P{3.1cm}YY@{}}
+\toprule
+\textbf{Observation point} & \textbf{Expected state in the fixture} & \textbf{Possible cause of a discrepancy}\\
+\midrule
+Initial display & Two regions, 2,000 foreground voxels and \(2.000\,\mathrm{mL}\). & The viewer may have loaded a different mask or interpreted the spacing incorrectly.\\
+Saved revision & One region, 1,000 foreground voxels and \(1.000\,\mathrm{mL}\). The parent remains available. & The service may have recalculated the parent or the client may still display the previous response.\\
+Draft impression & The generated measurement reflects the new volume. The reader's own text remains available. & The editor may have retained a stale suggestion or replaced a passage the reader had edited.\\
+Signed result & The release identifies the selected revision and reproduces its findings on a second account. & The retrieval path may have selected the most recent working revision instead of the signed one.\\
+\bottomrule
+\end{tabularx}
+
+
+\ReportAnalysis{The expected volume falls by half after the edit. A correct volume alone cannot establish that the service retained the parent mask or linked the new revision to the report. Reopening the release from a second account checks that relationship.}
+\end{table}
+
+\subsection{Available results}
+
+All five cases displayed DWI, ADC and FLAIR with a visible draft overlay in each panel. Median time from the first archive request to browser confirmation was 48.974 s. The total includes an independent verification download and mask checks between publication and opening the browser page.
+
+\begin{table}[H]\centering\small
+\caption{Archive transfer and reading station display in seconds}\label{tab:station-run}
+\begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}
+\toprule
+Case & Transfer & Receipt to draft & Browser & Total & Slice\\
+\midrule
+0001 & 3.599 & 17.546 & 29.467 & 50.922 & 30 / 73\\
+0002 & 2.503 & 15.127 & 26.141 & 43.948 & 39 / 72\\
+0003 & 2.098 & 15.385 & 26.634 & 44.267 & 34 / 72\\
+0004 & 2.982 & 19.753 & 30.234 & 53.142 & 38 / 72\\
+0005 & 2.891 & 18.276 & 27.596 & 48.974 & 48 / 72\\
+\bottomrule
+\end{tabularx}
+\ReportAnalysis{The browser interval exceeded the receipt-to-draft interval in every case. This interval covers more than the first image display, so the totals cannot establish compliance with the viewer response target.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{review/QA-MRI-0001.png}
+\caption{Three MRI sequences and the trained model overlay for ISLES-2022 case 0001}\label{fig:station-capture}
+\ReportAnalysis{The three panels show how a reader can compare the same contour with the underlying sequences. This observation confirms delivery and display for the selected case. Assessing contour accuracy requires the independent annotations used in the segmentation evaluation.}
+\end{figure}
+
+\subsection{Interpretation and limitations}
+
+The overlays in Figure~\ref{fig:station-capture} establish that the browser displayed the predicted region on a selected slice. This check complements the geometry and voxel-count assertions in Chapter~\ref{ch:implementation}. It does not assess whether a clinician would accept the contour. The distinction matters when comparing region counts, since the viewer uses face connectivity while the offline evaluator also joins edge and corner neighbors.
+
+The 48.974 s median includes archive transfer, an independent verification download and sign-in. Because NFR-06 starts at worklist selection, that median cannot determine whether the three-second target is met. A dedicated trace must start at selection and end when all three images appear.
+
+The remaining release checks concern a different risk. Even when the viewer displays the correct mask, a later correction could leave the physician looking at a measurement from an earlier revision. The acceptance test must therefore compare the release identifier, volume and mask after reconnection and restoration. Representative clinicians must also complete the tasks without assistance before the usability targets can be assessed.
+
+\begin{table}[H]\centering\small
+\caption{Evidence available for performance and usability requirements}\label{tab:phase-nfr}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Requirement & Observation & Outstanding acceptance check\\
+\midrule
+NFR-05 & Intake to draft p95 was 27.681 s in the compressed run. & Verify the 180 s limit under scheduled dispatch and realistic arrivals.\\
+NFR-06 & All three images and overlays appeared in five cases. & Isolate selection to first display and test the 3 s target at p95.\\
+NFR-07 & Slice label p95 was 82.5 ms on synthetic data. & Visible response within 200 ms at p95 per action.\\
+NFR-08 & TC-04 checks stale revision rejection. & Save through refreshed findings within 5 s at p95.\\
+NFR-09 & 50 studies completed with ten reader sessions. & Verify sustained operation over a full day.\\
+NFR-10--11 & Role-specific workflow checks. & Count actions and inspect the signed view at full resolution.\\
+NFR-12 & No representative reader sessions. & At least 90\% unaided completion under the protocol in Table~\ref{tab:evaluation-frontend-criteria}.\\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{The compressed workload establishes that the service completed the required study count with ten reader sessions. A full-day run must still capture changes in queue depth and service availability. Representative readers are also needed to establish how often the core tasks can be completed without assistance.}
+\end{table}
+
+\clearpage
+\section{Summary}\label{sec:evaluation-summary}
+
+The full adaptation method achieved the lowest mean HD95 (8.74~mm) and highest lesion-level $F_1$ (0.7375) on the held-out target subset. Removing selective Fourier adaptation increased HD95 to 12.90~mm. Removing the contrastive term yielded the highest Dice (0.8005) and lowest absolute volume error (1.414~mL). The full method also achieved the highest Dice (0.7011) on the 45 zero-shot cases. Its boundary accuracy and transfer performance motivated its selection as the default model, although the preferred variant depends on the outcome being prioritized.
+
+Lighthouse recorded median sign-in performance scores of 89 on desktop and 67 on mobile. In the first authenticated run, the reading station scored 90 for accessibility, with issues involving control names, child roles and target size. Blocking times varied substantially across runs. The synthetic slice test recorded a p95 of 82.5~ms for the label update, which can precede the complete image redraw.
+
+With ten reader sessions, the backend completed 50 studies in a compressed run. The p95 time from intake to draft was 27.681~s. The simulated archive test confirmed that all three sequences and their overlays appeared in five studies. Sustained performance over a full day, recovery of signed revisions and unassisted task completion by representative readers remain open acceptance questions.

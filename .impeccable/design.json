@@ -115,7 +115,7 @@
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Clinical labels and notes in IBM Plex Sans"
+        "purpose": "Clinical labels and notes in Be Vietnam Pro"
       },
       "label": {
         "displayName": "Label",
@@ -160,7 +160,7 @@
       "refersTo": "button-primary",
       "description": "Primary action",
       "html": "<button class=\"ds-btn-primary\">Sign and release</button>",
-      "css": ".ds-btn-primary { min-height: 40px; padding: 0 12px; border-radius: 6px; font: 600 12px \"IBM Plex Sans\", \"Segoe UI\", sans-serif; border: 1px solid #3B4248; background: #BFCBCE; color: #151B1D; } .ds-btn-primary:hover { background: #D3DDE0; } .ds-btn-primary:focus-visible { outline: 2px solid #82BDC0; outline-offset: 2px; }"
+      "css": ".ds-btn-primary { min-height: 40px; padding: 0 12px; border-radius: 6px; font: 600 12px \"Be Vietnam Pro\", \"Segoe UI\", sans-serif; border: 1px solid #3B4248; background: #BFCBCE; color: #151B1D; } .ds-btn-primary:hover { background: #D3DDE0; } .ds-btn-primary:focus-visible { outline: 2px solid #82BDC0; outline-offset: 2px; }"
     },
     {
       "name": "Secondary action",
@@ -168,7 +168,7 @@
       "refersTo": "button-secondary",
       "description": "Secondary action",
       "html": "<button class=\"ds-btn-secondary\">Back to worklist</button>",
-      "css": ".ds-btn-secondary { min-height: 40px; padding: 0 12px; border-radius: 6px; font: 600 12px \"IBM Plex Sans\", \"Segoe UI\", sans-serif; border: 1px solid #3B4248; background: #1E2124; color: #D7DDE0; } .ds-btn-secondary:hover { background: #272C30; } .ds-btn-secondary:focus-visible { outline: 2px solid #82BDC0; outline-offset: 2px; }"
+      "css": ".ds-btn-secondary { min-height: 40px; padding: 0 12px; border-radius: 6px; font: 600 12px \"Be Vietnam Pro\", \"Segoe UI\", sans-serif; border: 1px solid #3B4248; background: #1E2124; color: #D7DDE0; } .ds-btn-secondary:hover { background: #272C30; } .ds-btn-secondary:focus-visible { outline: 2px solid #82BDC0; outline-offset: 2px; }"
     },
     {
       "name": "Text field",
@@ -176,7 +176,7 @@
       "refersTo": "input-field",
       "description": "Text field",
       "html": "<label class=\"ds-field\"><span>Study</span><input placeholder=\"AIS-000000\" /></label>",
-      "css": ".ds-field { display: grid; gap: 4px; color: #D7DDE0; font: 600 12px \"IBM Plex Sans\", \"Segoe UI\", sans-serif; } .ds-field input { min-height: 40px; border: 1px solid #68757C; border-radius: 6px; background: #1E2124; color: #D7DDE0; font: 400 14px \"IBM Plex Mono\", monospace; } .ds-field input::placeholder { color: #A8B1B7; } .ds-field input:focus-visible { outline: 2px solid #82BDC0; outline-offset: 2px; }"
+      "css": ".ds-field { display: grid; gap: 4px; color: #D7DDE0; font: 600 12px \"Be Vietnam Pro\", \"Segoe UI\", sans-serif; } .ds-field input { min-height: 40px; border: 1px solid #68757C; border-radius: 6px; background: #1E2124; color: #D7DDE0; font: 400 14px \"Be Vietnam Pro\", monospace; } .ds-field input::placeholder { color: #A8B1B7; } .ds-field input:focus-visible { outline: 2px solid #82BDC0; outline-offset: 2px; }"
     },
     {
       "name": "Active state",
@@ -184,7 +184,7 @@
       "refersTo": "chip-info",
       "description": "Active state",
       "html": "<span class=\"ds-chip\">Awaiting review</span>",
-      "css": ".ds-chip { display: inline-flex; padding: 4px 8px; border: 1px solid #82BDC0; border-radius: 6px; background: #263A3D; color: #D7DDE0; font: 600 12px \"IBM Plex Sans\", \"Segoe UI\", sans-serif; }"
+      "css": ".ds-chip { display: inline-flex; padding: 4px 8px; border: 1px solid #82BDC0; border-radius: 6px; background: #263A3D; color: #D7DDE0; font: 600 12px \"Be Vietnam Pro\", \"Segoe UI\", sans-serif; }"
     },
     {
       "name": "Clinical panel",
@@ -192,7 +192,7 @@
       "refersTo": "card-panel",
       "description": "Clinical panel",
       "html": "<article class=\"ds-panel\"><h2>Case</h2><p>Restricted diffusion in the left MCA territory.</p></article>",
-      "css": ".ds-panel { padding: 16px; border: 1px solid #3B4248; border-radius: 9px; background: #1E2124; color: #D7DDE0; font: 400 14px \"IBM Plex Sans\", \"Segoe UI\", sans-serif; } .ds-panel h2 { margin: 0 0 8px; font-size: 16px; }"
+      "css": ".ds-panel { padding: 16px; border: 1px solid #3B4248; border-radius: 9px; background: #1E2124; color: #D7DDE0; font: 400 14px \"Be Vietnam Pro\", \"Segoe UI\", sans-serif; } .ds-panel h2 { margin: 0 0 8px; font-size: 16px; }"
     },
     {
       "name": "Workspace navigation",
@@ -200,7 +200,7 @@
       "refersTo": "nav-item",
       "description": "Workspace navigation",
       "html": "<nav class=\"ds-rail\"><button class=\"ds-rail-item is-active\">Worklist</button><button class=\"ds-rail-item\">Report</button></nav>",
-      "css": ".ds-rail { display: grid; gap: 4px; padding: 8px; background: #1E2124; } .ds-rail-item { min-height: 40px; padding: 0 12px; border-radius: 6px; font: 600 12px \"IBM Plex Sans\", \"Segoe UI\", sans-serif; background: #1E2124; color: #D7DDE0; border: 1px solid transparent; text-align: start; } .ds-rail-item.is-active { background: #263A3D; border-color: #82BDC0; } .ds-rail-item:focus-visible { outline: 2px solid #82BDC0; outline-offset: 2px; }"
+      "css": ".ds-rail { display: grid; gap: 4px; padding: 8px; background: #1E2124; } .ds-rail-item { min-height: 40px; padding: 0 12px; border-radius: 6px; font: 600 12px \"Be Vietnam Pro\", \"Segoe UI\", sans-serif; background: #1E2124; color: #D7DDE0; border: 1px solid transparent; text-align: start; } .ds-rail-item.is-active { background: #263A3D; border-color: #82BDC0; } .ds-rail-item:focus-visible { outline: 2px solid #82BDC0; outline-offset: 2px; }"
     },
     {
       "name": "Clinical figures",
@@ -208,7 +208,7 @@
       "refersTo": "data-figure",
       "description": "Clinical figures",
       "html": "<p class=\"ds-data\"><span>AIS-240913-084</span><span>18 / 34</span><span>12.4 mL</span></p>",
-      "css": ".ds-data { display: flex; gap: 12px; color: #D7DDE0; font: 400 14px \"IBM Plex Mono\", monospace; font-variant-numeric: tabular-nums slashed-zero; }"
+      "css": ".ds-data { display: flex; gap: 12px; color: #D7DDE0; font: 400 14px \"Be Vietnam Pro\", monospace; font-variant-numeric: tabular-nums slashed-zero; }"
     },
     {
       "name": "Imaging well",
@@ -216,7 +216,7 @@
       "refersTo": "imaging-viewport",
       "description": "Imaging well",
       "html": "<div class=\"ds-well\"><span class=\"ds-slice\">18</span><i class=\"ds-mask\"></i></div>",
-      "css": ".ds-viewport, .ds-scan { background: #000000; color: #D7DDE0; border: 1px solid #3B4248; padding: 8px; font: 400 14px \"IBM Plex Mono\", monospace; }"
+      "css": ".ds-viewport, .ds-scan { background: #000000; color: #D7DDE0; border: 1px solid #3B4248; padding: 8px; font: 400 14px \"Be Vietnam Pro\", monospace; }"
     }
   ],
   "narrative": {
@@ -225,7 +225,7 @@
     "keyCharacteristics": [
       "Quiet 1px dividers",
       "Teal active states and mask overlay",
-      "IBM Plex Sans and tabular IBM Plex Mono"
+      "Be Vietnam Pro and tabular Be Vietnam Pro"
     ],
     "rules": [
       {

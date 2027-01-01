@@ -1,0 +1,992 @@
+/* Station controls share a single frame. Only the note body scrolls on desktop. */
+:is(.radiologist-portal.reading-mode .workspace.sketch-studio, .cx-room .cx-station, .cx-room .consult-rail) {
+  --station-action: var(--ds-action-bg);
+  --station-edge: var(--rad-input-line);
+  --station-bg: var(--ds-canvas-edge);
+  --station-panel: var(--ds-surface-raised);
+  --station-active: var(--ds-selection-fill);
+  --station-gap: 16px;
+}
+
+:is(.radiologist-portal.reading-mode .workspace.sketch-studio, .cx-room .cx-station) {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--station-bg);
+  color: var(--ds-text);
+  font: 500 14px/1.4 var(--ds-font-sans);
+  font-variant-numeric: tabular-nums slashed-zero;
+
+  &.station-fullscreen .sketch-studio-bar, & [hidden] { display: none; }
+
+  & :is(.sketch-studio-bar, .viewer-layout) button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-space-4);
+    min-width: 0;
+    min-height: var(--workspace-control, var(--ds-control-min));
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0 var(--ds-space-12);
+    border: 1px solid var(--station-edge);
+    border-radius: var(--ds-radius-control);
+    background: transparent;
+    box-shadow: none;
+    color: var(--ds-text);
+    font: 500 14px/18px var(--ds-font-sans);
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    transform: none;
+  }
+  & :is(.sketch-studio-bar, .viewer-layout) button:not(:disabled):hover {
+    background-color: var(--ds-selected-bg);
+    border-color: var(--ds-control-border);
+  }
+  & :is(.sketch-studio-bar, .viewer-layout) button:disabled { opacity: 1; color: var(--rad-muted); }
+  & :is(.sketch-studio-bar, .viewer-layout) :is(button, summary, input, select, textarea):focus-visible {
+    outline: 2px solid var(--station-action);
+    outline-offset: 1px;
+  }
+  & .viewer-layout :is(button[aria-pressed="true"], button[aria-expanded="true"]) {
+    background: var(--station-active);
+    border-color: var(--station-action);
+    color: var(--ds-text);
+  }
+
+  /* Top Header Bar */
+  & .sketch-studio-bar, & .studio-meta, & .studio-bar-actions, & .studio-deadline {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: var(--station-gap);
+    white-space: nowrap;
+  }
+  & .sketch-studio-bar {
+    flex: none;
+    min-height: 56px;
+    height: auto;
+    padding: var(--ds-space-8) var(--ds-space-16);
+    border-bottom: 1px solid var(--rad-line);
+    background: var(--station-bg);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  & .studio-case-heading { flex: none; }
+  & .studio-case-heading h1 { margin: 0; font: 600 18px/26px var(--ds-font-sans); letter-spacing: normal; }
+  & .sketch-studio-bar .priority {
+    flex: none;
+    padding: var(--ds-space-4) var(--ds-space-8);
+    border: 0;
+    border-radius: 6px;
+    font: 600 14px/17px var(--ds-font-sans);
+    text-transform: none;
+  }
+  & .sketch-studio-bar .priority.critical { background: var(--ds-status-critical-bg); }
+  & .studio-meta { gap: 0; flex: 1 0 auto; }
+  & .studio-meta > span {
+    display: block;
+    padding: 0 var(--station-gap);
+    border: 0;
+    border-left: 1px solid var(--ds-divider);
+    border-radius: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    line-height: 18px;
+  }
+  & .studio-meta small { display: block; color: var(--rad-muted); font: 400 13px/17px var(--ds-font-sans); }
+  & .studio-meta .patient-name { display: inline; padding: 0; margin: 0; border: 0; background: transparent; font: inherit; }
+  & .studio-bar-actions { flex: none; }
+  & .sketch-studio-bar > button { flex: none; }
+  & .studio-deadline { padding: 0 var(--station-gap) 0 0; gap: var(--ds-space-8); border-right: 1px solid var(--ds-divider); font-size: 14px; }
+  & .studio-deadline .data-figure { font-size: 24px; line-height: 29px; font-weight: 600; color: inherit; }
+  & .sketch-studio-bar .station-next { border-color: var(--station-action); }
+
+  /* Main 3-Column Grid */
+  & .viewer-layout {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0;
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  & .sketch-tools-rail, & .clinical-panel, & .viewer {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 0;
+    max-height: none;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    gap: 0;
+    box-shadow: none;
+    overflow: hidden;
+  }
+  & .sketch-tools-rail[hidden] { display: none; }
+
+  /* Left Tools Rail */
+  & .sketch-tools-rail {
+    position: static;
+    padding: var(--ds-space-8);
+    gap: var(--ds-space-8);
+    background: var(--station-bg);
+    border-right: 1px solid var(--rad-line);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  & .sketch-tools-rail > *, & .sketch-tools-rail .station-tool-menu > button { flex: none; width: 100%; }
+  & .rad-edit-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-space-4); }
+  & .rad-edit-tools button {
+    grid-column: auto;
+    min-height: 40px;
+    padding: 0 var(--ds-space-4);
+    font-size: 13px;
+    letter-spacing: -0.02em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & .sketch-tools-rail .station-reset { margin-top: 0; }
+  &.tools-narrow .sketch-tools-rail { gap: var(--ds-space-4); padding-inline: var(--ds-space-4); }
+  &.tools-narrow .rad-edit-tools { grid-template-columns: minmax(0, 1fr); }
+  &.tools-narrow .sketch-tools-rail button { padding: 0; min-height: var(--workspace-control, var(--ds-control-min)); font-size: 13px; }
+
+  /* Flyouts */
+  & .station-flyout {
+    position: absolute;
+    inset: 8px auto auto calc(var(--station-rail) + var(--split-width, 0px) + var(--ds-space-4));
+    z-index: 30;
+    display: grid;
+    width: min(225px, 100% - var(--station-rail) - 10px);
+    max-height: calc(100% - 16px);
+    overflow-y: auto;
+    gap: var(--ds-space-4);
+    padding: var(--ds-space-8);
+    border: 1px solid var(--ds-control-border);
+    border-radius: 8px;
+    background: var(--station-panel);
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--ds-scan) 45%, transparent);
+    white-space: normal;
+  }
+  & .station-flyout strong, & .station-flyout small { padding: var(--ds-space-4); }
+  & .station-flyout small { color: var(--rad-muted); font-size: 13px; }
+  & .station-tool-menu .station-flyout button { justify-content: flex-start; padding: 0 var(--ds-space-8); min-height: 32px; }
+  & .station-flyout .viewer-toggles { display: grid; gap: var(--ds-space-4); padding: 0; }
+  & .station-flyout label { display: flex; align-items: center; flex-wrap: wrap; min-height: 32px; gap: var(--ds-space-4); font-size: 13px; }
+  & .station-flyout input[type="range"] { width: 125px; }
+
+  /* Center Viewer */
+  & .viewer { position: relative; background: var(--ds-scan); }
+  & .viewer-toolbar, & .slice-control {
+    display: flex;
+    flex: none;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--ds-space-8);
+    min-height: 52px;
+    height: auto;
+    padding: var(--ds-space-8) var(--ds-space-12) var(--ds-space-8);
+    background: var(--station-bg);
+    border: 0;
+    border-bottom: 1px solid var(--rad-line);
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+  }
+  & .viewer-toolbar {
+    position: relative;
+    z-index: 10;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  & .viewer-toolbar > * { flex: none; }
+  & .viewer-toolbar strong, & .station-radius > button { font-weight: 600; font-size: 14px; }
+  & .station-radius > button { padding: 0 var(--ds-space-4); border-color: transparent; }
+  & .station-radius .station-flyout {
+    position: fixed;
+    inset: auto;
+    top: auto;
+    margin-top: var(--ds-space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-8);
+    width: auto;
+  }
+  & .viewer-toolbar :is(input[type="number"], select) {
+    background: var(--station-panel);
+    color: inherit;
+    font: inherit;
+    border: 1px solid var(--station-edge);
+    border-radius: 6px;
+    padding: var(--ds-space-4);
+    min-height: var(--workspace-control, var(--ds-control-min));
+  }
+  & .viewer-toolbar input[type="number"] { width: 58px; }
+  & .viewport-layout-toggle { display: flex; flex: none; gap: var(--ds-space-4); padding: 0; margin: 0; background: none; border: none; }
+  & .viewport-layout-toggle[role="group"] { flex: 1 1 auto; justify-content: flex-end; }
+  & .viewport-layout-toggle button { min-width: 35px; padding: 0 var(--ds-space-8); }
+  & .viewport-layout-toggle[role="group"] button { min-width: 44px; padding: 0 var(--ds-space-8); }
+  & .sequence-tabs:not(.force-visible) { display: none; }
+  & .sequence-tabs.force-visible { display: flex; flex: none; padding: var(--ds-space-4) var(--ds-space-12); gap: var(--ds-space-8); border-bottom: 1px solid var(--rad-line); }
+  & .sequence-tabs [aria-selected="true"] { border-color: var(--station-action); }
+
+  & .scan-grid {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    background: var(--rad-line);
+    gap: var(--ds-space-4);
+    overflow: hidden;
+  }
+  & .scan-grid.layout-single { grid-template-columns: minmax(0, 1fr); }
+  & .scan-grid .scan { position: relative; min-width: 0; min-height: 0; background: var(--ds-scan); border: 0; overflow: hidden; }
+  & .scan-grid:not(.layout-single) .scan { display: block; }
+  & .scan .sequence-label {
+    position: absolute;
+    z-index: 3;
+    inset: 8px auto auto 8px;
+    padding: 0 var(--ds-space-12);
+    pointer-events: auto;
+    background: var(--ds-scan);
+  }
+  & .scan-hud, & .scan-side { color: var(--rad-muted); font: 400 14px/18px var(--ds-font-sans); pointer-events: none; }
+  & .scan-hud { position: absolute; bottom: 10px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: var(--ds-space-4); }
+  & .scan-hud > span:last-child { display: none; }
+  & .scan:hover .scan-hud > span:last-child { display: inline; font-size: 13px; }
+
+  & .slice-control { gap: var(--ds-space-8); padding: var(--ds-space-8) var(--ds-space-12) var(--ds-space-8); border: 0; border-top: 1px solid var(--rad-line); }
+  & .slice-control > * { flex: none; }
+  & .slice-control button { min-width: 34px; }
+  & .slice-control input[type="range"] { min-width: 60px; flex: 1 1 auto; width: auto; margin: 0 var(--ds-space-4); color-scheme: light; accent-color: auto; }
+  & .slice-control span { font: inherit; color: inherit; }
+
+  /* Right Clinical Panel */
+  & .clinical-panel {
+    border-radius:var(--ds-radius-panel);
+    position: relative;
+    grid-column: auto;
+    background: var(--station-panel);
+    border-left: 1px solid var(--rad-line);
+    scrollbar-color: var(--ds-control-border) transparent;
+    scrollbar-width: thin;
+  }
+  & .station-metrics { container-type: inline-size; flex: none; border-bottom: 1px solid var(--rad-line); }
+  & .clinical-facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--ds-space-8);
+    padding: var(--ds-space-8) var(--ds-space-16);
+    min-height: 53px;
+    margin: 0;
+    border: 0;
+  }
+  @container (width < 390px) {
+    & .clinical-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  & .clinical-facts > div { display: block; min-width: 0; min-height: 0; padding: 0; background: none; border: none; }
+  & .clinical-facts dt {
+    margin: 0;
+    padding: 0;
+    color: var(--rad-muted);
+    font: var(--ds-type-label);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  & .clinical-facts dd {
+    margin: 0;
+    padding: 0;
+    color: var(--ds-text);
+    font: var(--ds-type-compact);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums slashed-zero;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  & .note-title {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-space-8);
+    padding: var(--ds-space-8) var(--ds-space-16);
+    margin: 0;
+  }
+  & .note-title h2 { margin: 0; flex: 1; font: 600 18px/24px var(--ds-font-sans); white-space: nowrap; }
+  & .rad-note-gap, & .note-narrow-summary > span { color: var(--ds-amber); font-size: 14px; font-weight: 400; white-space: nowrap; }
+  & .clinical-panel .note-collapse { flex: none; width: var(--ds-control-touch); padding: 0; font-size: 18px; }
+
+  /* Scrollable Diagnostic Note Area */
+  & .review-scroll {
+    display: block;
+    flex: 1 1 0;
+    min-height: 110px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  & .studio-note { display: block; flex: none; height: auto; overflow: visible; padding: 0 var(--ds-space-16) var(--ds-space-12); }
+  & .rad-note-editor, & .rad-note-box, & .rad-note-boxes { display: block; min-width: 0; color: inherit; font: inherit; }
+  & .clinical-panel h3 { margin: 0 0 var(--ds-space-4); font: 600 14px/20px var(--ds-font-sans); }
+  & .rad-note-box-heading { display: flex; align-items: center; gap: var(--ds-space-8); margin: var(--ds-space-12) 0 var(--ds-space-4); }
+  & .rad-note-line { min-width: 0; }
+  & .clinical-panel :is(.rad-note-line-value, .rad-add-finding) { border: none; padding-inline: 0; }
+  & .findings .rad-note-line { border-bottom: 1px solid var(--rad-line); }
+
+  & .clinical-panel .rad-note-line-value {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 0;
+    padding: var(--ds-space-4) 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-align: left;
+    cursor: pointer;
+    font: 400 14px/18.5px var(--ds-font-sans);
+  }
+  & .findings .rad-note-line-value { padding: var(--ds-space-4) 0; gap: var(--ds-space-8); font-weight: 500; }
+  & .rad-note-line-value.needs-review { color: var(--ds-amber); }
+  & .rad-note-line-label {
+    flex: 0 0 92px;
+    width: 92px;
+    color: var(--rad-muted);
+    font-weight: 400;
+  }
+  & .rad-note-bullet { flex: none; width: 14px; text-align: right; }
+  & .clinical-panel .rad-add-finding { margin-block: var(--ds-space-4); color: var(--station-action); }
+
+  & .rad-note-technique { margin: var(--ds-space-16) 0 0; color: var(--rad-muted); font-size: 13px; }
+  & .rad-note-technique summary { padding-block: var(--ds-space-4); cursor: pointer; }
+  & .rad-note-technique summary span { margin-left: var(--ds-space-4); font-weight: 400; }
+
+  /* Inline Editor */
+  & .rad-line-editor { display: grid; gap: var(--ds-space-4); width: 100%; padding: var(--ds-space-8) var(--ds-space-4); }
+  & .rad-review-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-space-8); }
+  & .rad-review-fields:empty { display: none; }
+  & .rad-review-field { display: grid; gap: var(--ds-space-4); min-width: 0; color: var(--rad-muted); font-size: 13px; }
+  & .rad-review-wide, & .rad-review-field:only-child { grid-column: 1 / -1; }
+  & .rad-aspects { margin: 0; min-width: 0; padding: var(--ds-space-4); border: 1px solid var(--station-edge); font-size: 13px; }
+  & .rad-aspects label { display: inline-flex; align-items: center; gap: var(--ds-space-4); padding: var(--ds-space-4); }
+  & .rad-line-editor :is(textarea, select, input:not([type="checkbox"])), & .rad-critical-card textarea {
+    display: block;
+    resize: vertical;
+    min-height: var(--workspace-control, var(--ds-control-min));
+    width: 100%;
+    min-width: 0;
+    max-height: 180px;
+    padding: var(--ds-space-4);
+    border-radius: 5px;
+    border: 1px solid var(--ds-control-border);
+    background: var(--station-bg);
+    color: var(--ds-text);
+    font: 400 13px/18px var(--ds-font-sans);
+  }
+  & .rad-note-stale { display: grid; gap: var(--ds-space-4); padding: var(--ds-space-8); margin-block: var(--ds-space-4); border-radius: 6px; background: var(--ds-status-warning-bg); color: var(--ds-amber); }
+  & .clinical-panel .rad-note-reset { min-height: 28px; margin-block: var(--ds-space-4); padding: var(--ds-space-4) var(--ds-space-4); font-size: 13px; }
+
+  /* Recommendation Box */
+  & .station-recommendation {
+    margin-top: var(--ds-space-12);
+    padding: var(--ds-space-12);
+    border: var(--ds-border-width) solid var(--station-action);
+    border-radius: var(--ds-radius-panel);
+    background: var(--station-active);
+  }
+  & .station-recommendation h3 { margin: 0 0 var(--ds-space-4); font-size: 16px; line-height: 20px; }
+  & .station-recommendation .rad-note-line-value { padding: var(--ds-space-4) var(--ds-space-4); font-weight: 500; line-height: 19px; }
+
+  & .rad-note-conflict {
+    display: grid;
+    gap: var(--ds-space-4);
+    margin-bottom: var(--ds-space-12);
+    color: var(--ds-status-warning);
+  }
+  & .rad-critical-card {
+    display: grid;
+    justify-items: start;
+    gap: var(--ds-space-4);
+    padding: var(--ds-space-12);
+    margin: 0 0 var(--ds-space-12);
+    border: 1px solid var(--ds-divider);
+    border-radius: var(--ds-radius-panel);
+    background: var(--ds-surface);
+    overflow-wrap: anywhere;
+  }
+  & .rad-critical-card.is-detected {
+    border-color: var(--ds-status-critical);
+    background: var(--ds-surface-raised);
+    color: var(--ds-text);
+  }
+  & .rad-critical-card.is-sent { border-color: var(--ds-status-success); }
+  & .rad-critical-heading {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--ds-space-8);
+    margin-bottom: var(--ds-space-4);
+    font: 600 14px/20px var(--ds-font-sans);
+  }
+  & .rad-critical-card p { margin: 0; }
+  & .rad-critical-meta strong { margin-inline-start: var(--ds-space-4); color: var(--ds-text); }
+  & .rad-critical-badge { color: var(--ds-status-critical); }
+  & .rad-critical-error { color: var(--ds-status-critical); }
+  & .rad-critical-receipt { color: var(--ds-status-success); }
+  & .rad-critical-reasons {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .rad-critical-meta { color: var(--ds-text-secondary); font-size: 13px; }
+  & .rad-critical-card label { width: 100%; }
+  & .rad-critical-actions { display: flex; flex-wrap: wrap; gap: var(--ds-space-8); }
+  & .clinical-panel :is(.rad-critical-trigger, .rad-critical-notify, .rad-critical-dismiss) {
+    min-height: var(--workspace-control, var(--ds-control-min));
+    padding-inline: var(--ds-space-12);
+    white-space: normal;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  & .clinical-panel .rad-critical-notify:not(:disabled) {
+    background: var(--ds-status-critical);
+    border-color: var(--ds-status-critical);
+    color: var(--ds-action-ink);
+  }
+  & .clinical-panel .rad-critical-notify:not(:disabled):hover {
+    background: color-mix(in srgb, var(--ds-status-critical) 88%, black);
+  }
+  & .clinical-panel .rad-critical-dismiss {
+    border-color: transparent;
+    color: var(--ds-text-secondary);
+  }
+  & .clinical-panel .rad-critical-dismiss:not(:disabled):hover {
+    border-color: transparent;
+    color: var(--ds-text);
+  }
+  & .clinical-panel .rad-add-finding:not(:disabled):hover { text-decoration: underline; }
+
+  /* Bottom Review Dock */
+  & .review-dock {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: center;
+    flex: none;
+    padding: var(--ds-space-8) var(--ds-space-16) var(--ds-space-12);
+    gap: var(--ds-space-8);
+    background: var(--station-panel);
+    border-top: var(--ds-border-width) solid var(--rad-line);
+  }
+  & .review-dock :is(.rad-note-dock-slot, .rad-note-foot) { display: contents; }
+  & .review-dock .rad-note-foot > span, & .review-dock-status {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--rad-muted);
+    font: 400 13px/16px var(--ds-font-sans);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & .review-dock-status { color: var(--ds-amber); }
+  & .review-dock-actions { display: block; min-width: 0; width: 100%; }
+  & .review-dock .rad-note-foot button { width: var(--ds-control-touch); padding: 0; }
+  & .rad-note-foot button svg { width: 18px; height: 18px; }
+  & .review-dock .primary-button {
+    width: 100%;
+    border-color: var(--station-action);
+    padding: 0 var(--ds-space-12);
+    color: var(--ds-action-ink);
+    background: var(--station-action);
+    font-weight: 600;
+    white-space: normal;
+  }
+  & .review-dock .primary-button:not(:disabled):hover { background: var(--ds-action-bg-hover); }
+  & .review-dock .primary-button:disabled { opacity: 0.6; color: var(--ds-action-ink); }
+
+  /* Narrow Note Rail (Full Screen Mode) */
+  &.note-narrow :is(.station-metrics, .note-title, .review-scroll, .review-dock-status, .rad-note-foot > span) {
+    display: none;
+  }
+  &.note-narrow .clinical-panel > .note-collapse {
+    flex: none;
+    width: 48px;
+    min-height: var(--workspace-control, var(--ds-control-min));
+    padding: 0 var(--ds-space-4);
+    margin: 8px auto;
+    font-size: 13px;
+  }
+  & .note-narrow-summary {
+    display: grid;
+    gap: var(--ds-space-8);
+    text-align: center;
+    padding: var(--ds-space-4) var(--ds-space-4);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  & .note-narrow-summary button { padding: 0; font-size: 13px; color: var(--ds-status-critical); }
+  &.note-narrow .review-dock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: auto;
+    border: 0;
+    padding: var(--ds-space-8);
+    gap: var(--ds-space-8);
+  }
+  &.note-narrow .review-dock button,
+  &.note-narrow .review-dock .primary-button {
+    width: 48px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 var(--ds-space-4);
+    font-size: 13px;
+  }
+  & .rad-sign-modal .rad-note-gap { white-space: normal; overflow-wrap: anywhere; }
+  & .rad-sign-modal .rad-sign-impression {
+    width: 100%;
+    height: 30dvh;
+    min-height: var(--ds-space-64);
+    overflow: auto;
+    resize: none;
+    font: inherit;
+    color: inherit;
+    padding: var(--ds-space-8);
+    background: var(--ds-surface);
+    border: var(--ds-border-width) solid var(--ds-control-border);
+    border-radius: var(--ds-radius-control);
+  }
+
+  & .studio-case-heading .reading-study-id, & #sign-dialog-title {
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  & .modal-wrap:has(> .rad-sign-modal) {
+    background: transparent;
+    isolation: isolate;
+    &::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--ds-scan);
+      opacity: 0.68;
+      pointer-events: none;
+    }
+  }
+  & .no-series .viewer {
+    align-items: center;
+    justify-content: center;
+    background: var(--ds-surface);
+  }
+  & .viewer-unavailable {
+    min-height: 0;
+    max-width: calc(100% - var(--ds-space-48));
+    padding: 0;
+  }
+  & .rad-sign-modal {
+    display: flex;
+    gap: var(--ds-space-12);
+    & > :not(.modal-close) { margin-block: 0; }
+    & .rad-sign-password .password-toggle { position: relative; inset: auto; transform: none; }
+    flex-direction: column;
+    overflow-y: auto;
+    & > :not(.rad-sign-impression) { flex: none; }
+    & .confirm-check input {
+      width: var(--ds-control-touch);
+      height: var(--ds-control-touch);
+      flex: none;
+    }
+    & .rad-sign-password { display: flex; align-items: center; gap: var(--ds-space-8); }
+    & .sign-password-field {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      padding-block: calc((var(--ds-control-touch) - var(--workspace-control)) / 2);
+    }
+    & .sign-password-field input { margin: 0; width: 100%; min-width: 0; height: var(--workspace-control); }
+  }
+  & :is(.sketch-studio-bar, .review-dock, .rad-sign-modal, .note-title) button,
+  & .clinical-panel :is(.rad-add-finding, .rad-critical-trigger) {
+    min-width: var(--ds-control-touch);
+    height: var(--workspace-control);
+    min-height: var(--workspace-control);
+    border-radius: var(--ds-radius-control);
+    @media (pointer: fine) and (width > 390px) {
+      &:not(.modal-close) { position: relative; }
+      &::after {
+        content: "";
+        position: absolute;
+        pointer-events: auto;
+        inset-inline: calc(-1 * var(--ds-border-width));
+        inset-block: calc((var(--ds-control-min) - var(--ds-control-touch)) / 2 - var(--ds-border-width));
+      }
+    }
+  }
+  @media (max-width: 1000px) {
+    &.sketch-studio { gap: var(--ds-space-24); }
+    & .sketch-studio-bar, & .studio-bar-actions { flex-wrap: wrap; }
+    & .studio-bar-actions { flex: 1 0 auto; max-width: 100%; }
+  }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 1250px) {
+    --station-gap: 8px;
+    & .sketch-studio-bar { padding-inline: var(--ds-space-8); }
+    & .sketch-studio-bar button { padding-inline: var(--ds-space-8); }
+    & .studio-case-heading h1 { font-size: 18px; }
+    & .viewer-toolbar, & .slice-control { gap: var(--ds-space-4); padding-inline: var(--ds-space-8); }
+  }
+  @media (max-width: 1000px) {
+
+    & .clinical-facts { padding-inline: var(--ds-space-8); }
+    & .clinical-facts dd { font-size: 13px; }
+    & .viewer-toolbar button, & .slice-control button { padding-inline: var(--ds-space-4); font-size: 13px; }
+  }
+  @media (max-width: 820px), (max-height: 560px) {
+    overflow: auto;
+    & .viewer-layout, & .viewer-layout.no-series {
+      flex: none;
+      height: auto;
+      grid-template-rows: minmax(560px, 80dvh) auto;
+      overflow: visible;
+    }
+    & .viewer-layout.no-series {
+      flex: 1 0 auto;
+      min-height: min-content;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(min-content, 1fr);
+    }
+    & .no-series .viewer { height: auto; padding-block: var(--ds-space-24); }
+    & .no-series .clinical-panel { min-height: 0; }
+    & .clinical-panel { grid-column: 1 / -1; height: auto; min-height: 620px; }
+    &.note-narrow .clinical-panel { flex-direction: row; align-items: center; height: auto; min-height: 0; }
+    &.note-narrow .review-dock { flex-direction: row; margin: 0 0 0 auto; }
+    & .station-flyout { max-height: min(65dvh, 500px); }
+  }
+  @media (max-width: 560px) {
+    & .viewer-layout:not(.no-series) { display: flex; flex-direction: column; }
+    & .sketch-tools-rail { height: auto; display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--ds-space-4); }
+    & .sketch-tools-rail > *, &.tools-narrow .sketch-tools-rail > * { width: auto; flex: auto; }
+    & .sketch-tools-rail .rad-edit-tools, &.tools-narrow .sketch-tools-rail .rad-edit-tools { display: contents; }
+    & .sketch-tools-rail button { flex: auto; padding: 0 var(--ds-space-4); font-size: 13px; }
+    & .station-flyout, & .station-radius .station-flyout { left: 8px; top: 130px; width: calc(100% - 16px); }
+    & .viewer-layout:not(.no-series) .viewer { height: 78dvh; min-height: 460px; }
+    & .viewer .scan-grid { min-height: 0; }
+    & .scan .sequence-label { padding: 0 var(--ds-space-4); }
+    & .scan-hud { font-size: 13px; left: 4px; right: 4px; }
+    & .clinical-facts { grid-template-columns: repeat(2, 1fr); row-gap: var(--ds-space-4); }
+    & .note-title { padding-inline: var(--ds-space-8); }
+    & .note-title h2 { font-size: 16px; }
+    & .rad-note-gap { font-size: 13px; }
+  }
+}
+
+.cx-room .consult-rail {
+  .rad-note-editor,
+  .rad-note-box,
+  .rad-note-boxes {
+    display: block;
+    min-width: 0;
+    color: var(--ds-text);
+    font: 500 14px/1.4 var(--ds-font-sans);
+  }
+
+  h3 {
+    margin: var(--ds-space-12) 0 var(--ds-space-4);
+    font: 600 14px/20px var(--ds-font-sans);
+    color: var(--ds-text);
+  }
+
+  .rad-note-box-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-8);
+    margin: var(--ds-space-12) 0 var(--ds-space-4);
+  }
+
+  .rad-note-line {
+    min-width: 0;
+  }
+
+  .findings .rad-note-line {
+    border-bottom: 1px solid var(--rad-line, var(--ds-divider));
+  }
+
+  .rad-note-line-value {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: var(--ds-space-8);
+    width: 100%;
+    min-height: 0;
+    padding: var(--ds-space-4) 0;
+    background: transparent;
+    border: 0;
+    border-radius: 3px;
+    color: var(--ds-text);
+    font: 500 14px/18.5px var(--ds-font-sans);
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    cursor: text;
+  }
+
+  .rad-note-line-value > span:last-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .rad-note-line-value:hover {
+    background-color: var(--ds-selected-bg);
+  }
+
+  .rad-note-line-value.needs-review {
+    color: var(--ds-amber);
+  }
+
+  .rad-note-line-label {
+    flex: 0 0 112px;
+    width: 112px;
+    color: var(--rad-muted, var(--ds-text-secondary));
+    font-weight: 400;
+  }
+
+  .rad-note-bullet {
+    flex: none;
+    width: 14px;
+    text-align: right;
+  }
+
+  .rad-add-finding,
+  .rad-note-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: auto;
+    min-height: 28px;
+    margin: var(--ds-space-4) 0 0;
+    padding: 0 var(--ds-space-4);
+    border: 0;
+    background: transparent;
+    color: var(--station-action);
+    font: 500 13px/18px var(--ds-font-sans);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .rad-add-finding:hover,
+  .rad-note-reset:hover {
+    text-decoration: underline;
+  }
+
+  .rad-line-editor {
+    display: grid;
+    gap: var(--ds-space-4);
+    width: 100%;
+    padding: var(--ds-space-8) var(--ds-space-4);
+  }
+
+  .rad-line-editor textarea,
+  .rad-critical-card textarea {
+    display: block;
+    resize: vertical;
+    min-height: var(--workspace-control, var(--ds-control-min));
+    max-height: 180px;
+    width: 100%;
+    min-width: 0;
+    padding: var(--ds-space-4) var(--ds-space-8);
+    border-radius: 5px;
+    border: 1px solid var(--ds-control-border);
+    background: var(--station-bg);
+    color: var(--ds-text);
+    font: 400 13px/18px var(--ds-font-sans);
+  }
+
+  .station-recommendation {
+    margin-top: var(--ds-space-12);
+    padding: var(--ds-space-12) var(--ds-space-12) var(--ds-space-12);
+    border: 2px solid var(--station-action);
+    border-radius: 10px;
+    background: var(--station-active);
+  }
+
+  .station-recommendation h3 {
+    margin: 0 0 var(--ds-space-4);
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  .rad-critical-card {
+    display: grid;
+    justify-items: start;
+    gap: var(--ds-space-4);
+    padding: var(--ds-space-8) var(--ds-space-12);
+    margin: 0 0 var(--ds-space-12);
+    border: 1px solid var(--ds-divider);
+    border-radius: var(--ds-radius-panel);
+    background: var(--ds-surface);
+    overflow-wrap: anywhere;
+  }
+
+  .rad-critical-card.is-detected {
+    border-color: var(--ds-status-critical);
+    background: var(--ds-surface-raised);
+    color: var(--ds-text);
+  }
+
+  .rad-critical-card.is-sent {
+    border-color: var(--ds-status-success);
+  }
+
+  .rad-critical-heading {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--ds-space-8);
+    font: 600 14px/20px var(--ds-font-sans);
+  }
+
+  .rad-critical-badge { color: var(--ds-status-critical); }
+  .rad-critical-error { color: var(--ds-status-critical); }
+  .rad-critical-receipt { color: var(--ds-status-success); }
+  .rad-critical-reasons { margin: 0; padding: 0; list-style: none; }
+  .rad-critical-meta { color: var(--ds-text-secondary); font-size: 13px; }
+  .rad-critical-actions { display: flex; flex-wrap: wrap; gap: var(--ds-space-8); }
+
+  .rad-critical-trigger,
+  .rad-critical-notify,
+  .rad-critical-dismiss {
+    min-height: var(--workspace-control, var(--ds-control-min));
+    padding: 0 var(--ds-space-12);
+    border: 1px solid var(--station-edge);
+    border-radius: var(--ds-radius-panel);
+    background: transparent;
+    color: var(--ds-text);
+    font: 600 13px/18px var(--ds-font-sans);
+    cursor: pointer;
+  }
+
+  .rad-critical-notify:not(:disabled) {
+    background: var(--ds-status-critical);
+    border-color: var(--ds-status-critical);
+    color: var(--ds-action-ink);
+  }
+
+  .rad-critical-dismiss {
+    border-color: transparent;
+    color: var(--ds-text-secondary);
+  }
+
+  .rad-note-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-8);
+    margin-top: var(--ds-space-12);
+    padding-top: var(--ds-space-8);
+    border-top: 1px solid var(--rad-line, var(--ds-divider));
+    color: var(--rad-muted, var(--ds-text-secondary));
+    font-size: 13px;
+  }
+
+  .rad-note-foot button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    min-height: var(--workspace-control, var(--ds-control-min));
+    padding: 0;
+    border: 1px solid var(--station-edge);
+    border-radius: var(--ds-radius-panel);
+    background: transparent;
+    color: var(--ds-text);
+    cursor: pointer;
+  }
+}
+/* A separate column keeps the visibility button out of the input's hit area. */
+.radiologist-portal .modal .password-input {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) var(--ds-control-touch);
+  align-items:center;
+  gap:var(--ds-space-8);
+}
+.radiologist-portal .modal .password-input input {
+  min-width:0;
+  width:100%;
+  padding-inline:var(--ds-space-12);
+}
+.radiologist-portal .modal .password-input .password-toggle {
+  position:static;
+  transform:none;
+  width:var(--ds-control-touch);
+  height:var(--ds-control-min);
+  padding:0;
+  color:var(--ds-text);
+  border:1px solid var(--ds-control-border);
+  border-radius:var(--ds-radius-control);
+}
+
+.radiologist-portal :is(.cx-station,.sketch-studio) :is(.rad-edit-tools,.slice-control,.viewer-toolbar) {
+  gap:var(--ds-space-8);
+}
+@media (max-width:390px),(pointer:coarse) {
+ .radiologist-portal :is(.cx-station,.sketch-studio) .viewer-layout :is(.rad-edit-tools,.slice-control,.viewer-toolbar) button {
+  min-height:var(--ds-control-touch);
+  min-width:var(--ds-control-touch);
+ }
+}
+
+.radiologist-portal.reading-mode .workspace.sketch-studio {
+  & .viewer-layout {
+    --split-width: var(--ds-space-8);
+    --station-rail: clamp(152px, var(--tools-width, 152px), 300px);
+    --station-note: clamp(var(--ds-side-width), var(--note-width, var(--ds-meeting-width)),
+      100% - var(--station-rail) - 2 * var(--split-width) - var(--ds-side-width));
+    grid-template-columns: var(--station-rail) var(--split-width) minmax(0, 1fr) var(--split-width) var(--station-note);
+  }
+  &.tools-narrow .viewer-layout { --station-rail: var(--compact-tools-width, 56px); }
+  &.note-narrow .viewer-layout { --station-note: var(--ds-space-64); }
+  & .viewer-layout.no-series {
+    --station-rail: 0px;
+    grid-template-columns: minmax(0, 1fr) var(--split-width) var(--station-note);
+  }
+  & .station-splitter {
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+  }
+  & .station-splitter:is(:hover, :active, :focus-visible) { background: var(--ds-action-bg); }
+  & .station-splitter-tools { border-inline-start: 1px solid var(--ds-divider); }
+  & .station-splitter-note { border-inline-end: 1px solid var(--ds-divider); }
+  & .sketch-tools-rail { border-right: 0; }
+  & .clinical-panel { border-left: 0; }
+
+  @media (max-width: 820px), (max-height: 560px) {
+    & .station-splitter-note { display: none; }
+    & .viewer-layout { grid-template-columns: var(--station-rail) var(--split-width) minmax(0, 1fr); }
+    & .viewer-layout.no-series { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    & .station-splitter-tools { display: none; }
+  }
+}

@@ -1,0 +1,34 @@
+\subsection{Backend technology}
+
+The API Gateway coordinates Study Intake \& Validation, Mask Review \& Revision and Report \& Export. Each request requires a documented payload and a check of the actor, study and workflow state before the service accepts a clinical change. The API must acknowledge admission independently of inference. Queue time still counts toward the receipt-to-draft deadline. Admission must preserve the timestamp used to evaluate NFR-05.
+
+FastAPI maps typed Python handlers to HTTP routes and derives OpenAPI descriptions from their declarations~\cite{fastapidocs2026}. Pydantic validates incoming fields before application services evaluate the clinical rules. The same Python environment supports the imaging libraries used to inspect study metadata. Long-running segmentation runs in a separate process so the request handler can acknowledge a queued study independently of its completion.
+
+\begin{itemize}
+    \item Schema checks precede the application checks for required study sequences.
+    \item Dependencies resolve identity and enforce role constraints before a handler acts.
+    \item The API reports validation errors, authorization denials, and revision conflicts using distinct status codes.
+    \item When the expected parent differs from the latest revision, \texttt{HTTP~409} allows the editor to recover the saved state without silently overwriting another reader's work.
+\end{itemize}
+
+\begin{table}[H]
+    Table~\ref{tab:tech-backend} compares how each framework handles validated study requests and the boundary between interactive work and inference.\par\vspace{\ReportGap}
+    \TechnologyTableSetup
+    \caption{Comparison of backend API framework options.}\label{tab:tech-backend}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}YYY@{}}
+        \toprule
+        \textbf{Criteria} & \textbf{FastAPI} & \textbf{Django} & \textbf{Express} \\
+        \midrule
+        Intake schemas & Pydantic models & Serializers with Django REST Framework & Validation middleware \\
+        API contracts & Generated OpenAPI & OpenAPI integration & OpenAPI integration \\
+        Python imaging & Direct calls & Direct calls & Service boundary to Python \\
+        Request lifecycle & ASGI & ASGI or WSGI & Node.js event loop \\
+        Inference tasks & Separate worker & Separate worker & Separate Python worker or service \\
+        \bottomrule
+    \end{tabularx}
+
+\par\vspace{\ReportGap}
+    \begin{minipage}{\linewidth}\linespread{1.22}\normalsize\selectfont
+    FastAPI keeps validation and study-level decisions in a single Python service. Django offers a broader application framework, although adapting the existing routes would require changes to service dependencies. Express supports asynchronous requests but would separate JavaScript handlers from Python image processing. The team must maintain case authorization alongside the FastAPI dependencies~\cite{fastapidocs2026,nistRbac}. Schema validation alone cannot establish assignment or review of the latest mask. The release service therefore checks assignment, report state and the selected revision within the operation that records the signed findings. Tests must cover reassignment and stale revisions.
+    \end{minipage}
+\end{table}

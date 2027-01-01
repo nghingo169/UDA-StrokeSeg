@@ -1,24 +1,21 @@
-﻿# TC-PHY-02: Treatment Plan Decision
+# TC-PHY-02 — Xem Kết quả Hình ảnh Ký duyệt & Đánh giá Phác đồ Can thiệp (r-tPA / EVT)
 
-* **Hệ thống:** frontend/uiux
-* **Phân hệ:** flows/physician
-* **Ưu tiên:** P0–P1 (xem testing_uiux)
-* **Nguồn:** `notes/UIUX/testing_uiux.md`
+P0 · UC · Not run · [TC-PLAN](../../../../backend/api-gateway/treatment-plans/README.md#tc-plan)
 
-## Mục tiêu
-Xác minh: **Treatment Plan Decision**.
+Kịch bản UI theo testing_uiux.md §3. Dùng tài khoản thử nghiệm tương ứng. Đối chiếu tiêu chí báo cáo ở liên kết trên khi khác cấu hình.
 
-## Tiền điều kiện
-Theo spec gốc trong `testing_uiux.md` cho `TC-PHY-02`.
+* **Mục tiêu:** Xác minh bác sĩ lâm sàng tiếp nhận đầy đủ thông số đã duyệt để ra quyết định điều trị.
+* **Tiền điều kiện:** Ca bệnh $Y$ đã được ký duyệt (`CaseStatus = 'SignedOff'`).
+* **Các bước thực hiện:**
+  1. Bác sĩ điều trị mở ca bệnh $Y$ tại `/physician/cases/{Y_id}`.
+  2. Chuyển sang tab `/treatment-plan`.
+  3. Kiểm tra các tiêu chuẩn: Thời gian khởi phát $< 4.5\,\text{h}$, không có chống chỉ định xuất huyết.
+  4. Tích chọn `[Chỉ định Tiêu sợi huyết r-tPA]`.
+  5. Chọn `TreatmentDecision = 'Thrombolysis'`.
+  6. Nhấn `[Lưu phác đồ điều trị]`.
+* **Kết quả mong đợi:**
+  * Màn hình hiển thị đúng `ApprovedMask` và các chỉ số thể tích tổn thương do Radiologist đã ký.
+  * Phác đồ can thiệp được lưu vào bảng `ClinicalFeedback` gắn với ca bệnh.
+  * Cho phép bấm `[Tải Báo cáo Y khoa Chính thức (Signed PDF)]` để tải về bản PDF chuẩn có chữ ký số.
 
-## Các bước
-1. Thực hiện theo kịch bản `TC-PHY-02` trong test plan.
-2. Ghi evidence (screenshot / toast / network nếu có).
-
-## Kết quả mong đợi
-Theo mục *Kết quả mong đợi* của `TC-PHY-02` trong `notes/UIUX/testing_uiux.md`.
-
-## Kết quả chạy
-* **Status:** TODO
-* **Ngày:**
-* **Ghi chú:**
+**Bằng chứng** — Ghi trạng thái trước và sau, ảnh đã che dữ liệu và mã yêu cầu vào [nhật ký](../../../../reports/execution-logs/README.md).

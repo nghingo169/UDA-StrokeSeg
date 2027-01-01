@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends
 
+from app.schemas import responses as out
 from app.api.deps import CurrentUser, require_roles
 from app.db.session import SessionLocal
 from sqlalchemy import text
@@ -7,7 +8,13 @@ from sqlalchemy import text
 router = APIRouter(prefix="/quarantine", tags=["quarantine"])
 
 
-@router.get("")
+@router.get(
+    "",
+    summary="List quarantine records",
+    description="IT and department heads can inspect the latest 200 intake exceptions and resolution times.",
+    response_model=list[out.QuarantineRecord],
+    responses=out.errors(401, 403, 503),
+)
 def list_quarantine(_user: CurrentUser = Depends(require_roles("it", "hod"))):
     with SessionLocal() as db:
         rows = db.execute(text("""

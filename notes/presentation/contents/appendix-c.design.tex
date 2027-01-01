@@ -1,0 +1,76 @@
+% Speaker note: Distinguish persisted consultation records from live navigation events and optional media.
+\begin{frame}[label=detail55]{Consultation and Dictation}
+\small
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item \textbf{Shared review.} FastAPI WebSockets synchronize slice changes. The REST API restores saved opinions and the chair's conclusion from PostgreSQL after a reconnect.
+\item \textbf{Audio and video.} The hospital design uses LiveKit for WebRTC media in rooms where staff enable calls. Shared navigation can run independently of a call.
+\item \textbf{Dictation.} The editor supports the Web Speech API where available. The proposal uses hospital-hosted faster-whisper to control where audio goes. Clinicians can always type and revise their notes.
+\end{itemize}
+\end{frame}
+
+% Speaker note: The prototype dispatches through PostgreSQL. Kafka notifications, hospital storage and continuous timeout monitoring need separate integration checks.
+\begin{frame}[label=detail56]{Storage and Operations}
+\small
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item \textbf{PostgreSQL.} Workers claim jobs from a database queue. Version records connect the model, mask and signed report. The hospital design adds Kafka notifications.
+\item \textbf{File storage.} The API can resolve local files or configured storage URLs. The proposed MinIO service stores MRI files under object keys linked to the registry.
+\item \textbf{Monitoring.} The operations API exposes task counts and timestamps. The proposed watchdog measures the 180-second limit from receipt, including queue time.
+\item \textbf{Git and Docker Compose.} Git tracks source changes. Compose defines the development services. Restoring a release also requires the data and model checkpoints.
+\end{itemize}
+\end{frame}
+
+% Speaker note: Start with the role shown at sign-in. Opening a consultation never changes who may sign.
+\begin{frame}[label=detail57]{Sitemap and Role-Based Navigation}
+\centering
+\includegraphics[height=.59\textheight,width=\linewidth,keepaspectratio]{figures/fig27}
+\par\smallskip\small
+Each role has a separate home view. Consultation participants can share a case, but only the assigned radiologist can edit its mask and sign the report.
+\end{frame}
+
+% Speaker note: Follow the model version through the inference task. A later activation cannot change the origin of this draft.
+\begin{frame}[label=detail58]{Class Design and Mask Revisions}
+\centering
+\includegraphics[width=.78\linewidth,height=.47\textheight,keepaspectratio]{figures/fig31}
+\par\smallskip
+\begin{itemize}\small
+\item Each inference task identifies the study and the model version that produced the draft.
+\item Each mask revision records its parent, author and reason. The report keeps the approved revision and its measurements.
+\end{itemize}
+\end{frame}
+
+% Speaker note: If a response is lost, an identical sign-off by the same signer retrieves the earlier receipt.
+\begin{frame}[label=detail59]{API Design}
+\small
+FastAPI checks the caller's identity, role and study access for each request under \textbf{/api/v1}.
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{/study-intake.} HTTP 201 confirms that the service created a record. The client still checks whether the study passed validation or entered quarantine.
+\item \textbf{/masks.} Each edit supplies the parent ID and expected version. On HTTP 409, the viewer reloads the current revision before the reader retries.
+\item \textbf{/sign-offs.} The radiologist confirms the findings and password. The physician's viewer requests the report and mask with the same report version.
+\end{itemize}
+\end{frame}
+
+% Speaker note: Treat these as test specifications. The evaluation reports which paths have evidence.
+\begin{frame}[label=detail60]{Test Case Design}
+\footnotesize
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}p{.18\linewidth}p{.34\linewidth}p{.41\linewidth}@{}}
+\toprule
+\rowcolor{BKTemplate!13}\textbf{Test level} & \textbf{Test input or action} & \textbf{Expected result}\\\midrule
+Component & Measure an empty mask and a single voxel. & The empty mask has zero volume. One voxel has the volume given by its spacing.\\
+Integration & Submit two edits from the same parent revision. & The service accepts one edit and rejects the stale write without changing the saved volume.\\
+Workflow & Sign a report and retrieve it in a physician session. & The report and overlay refer to the same approved mask version.\\
+Performance & Run 50 studies in one day with ten concurrent users. & At least 95\% of drafts arrive within 180 seconds of complete receipt, including queue time.\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% Speaker note: Explain why the hospital must verify the audio route before enabling speech recognition.
+\begin{frame}[label=detail61]{Processing and Third-Party Policies}
+\small
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item \textbf{Service access.} Approve the integration's purpose, permitted fields, processing location and retention period. Limit meeting credentials to the authorized room.
+\item \textbf{Dictation.} Send audio only after an explicit recording action. If the hospital cannot verify the processing location, disable dictation and keep keyboard entry available.
+\item \textbf{Research reuse.} Require institutional approval and de-identification before reusing studies or corrections. A signed edit never triggers retraining.
+\item \textbf{Model changes.} Record the administrator, version and activation time. A rollback changes future jobs while preserving past findings.
+\end{itemize}
+\end{frame}

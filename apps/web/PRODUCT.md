@@ -20,9 +20,7 @@ PACS and HRM are external systems the product is designed to meet. They are not 
 
 ## Product Purpose
 
-UDA-StrokeSeg is a human-in-the-loop clinical decision-support prototype: an assistive radiologist reading workstation for acute ischemic stroke lesion segmentation on multi-center MRI. It exists so a radiologist can review a domain-adapted draft, correct it, and release a signed result that a stroke physician can then use.
-
-The prototype uses PostgreSQL for its role-based workflows. Demo instances can seed a separate database with synthetic accounts and studies.
+UDA-StrokeSeg is a clinical decision-support product for radiologists reviewing acute ischemic stroke on multi-center MRI. It brings DWI, ADC and FLAIR together with a domain-adapted draft lesion mask, measurements and a suggested diagnosis. The radiologist reviews the source images, corrects the draft and signs the report for the stroke physician. PostgreSQL stores the role-based workflow and release records.
 
 ## Positioning
 
@@ -36,7 +34,7 @@ The scene is acute ischemic stroke MRI, sequences DWI, ADC, and FLAIR, moving fr
 
 Specified path: a hospital PACS pushes the study in; intake checks it; inference drafts a mask, measurements, and a suggested diagnosis; the assigned radiologist reads and signs; the stroke physician reads only the signed result; disputed or complex cases can go to consultation, which the radiologist can close with a consensus. The Head of Department assigns and reassigns work. IT keeps the service and the model catalog running.
 
-The demo adapter stands in for that hospital edge today: synthetic users (password only in demo mode), an in-memory or seeded API, and no live PACS or HRM. That adapter is meant to be replaced by DICOMweb/PACS, hospital SSO/HRM, and a live inference queue without redesigning the reading workflow or the data model.
+Hospital deployments require a PACS or DICOMweb intake connection, hospital identity and account recovery, a live inference worker, and an approved model checkpoint. These dependencies sit at the edges of the reading workflow and use server-managed credentials.
 
 Consultation can include a video room. Backup and restore of the system of record stay outside the web UI (command line / bastion), as specified.
 
@@ -61,9 +59,18 @@ Binding constraints:
 - Separation of duties stays strict, as in Users.
 - The product UI is English. The written specification may stay bilingual.
 
-Implementation state: many modules under `apps/web/src/features/` and `apps/web/src/components/` are still scaffolds. The running client is concentrated in `apps/web/src/App.tsx`. Specified capabilities above are the product, including where the screen is not built yet.
-
 Not claimed, and not to be invented: a connected hospital, regulatory clearance, patient outcomes, or a named clearance regime. Traceability means the specification's record: who signed, which model version, which mask version, and an audit trail. No clearance standard was chosen.
+
+## Release Dependencies
+
+| Dependency | Repository support and release requirement |
+| --- | --- |
+| Hospital PACS intake | Supply the hospital DICOMweb endpoint or C-STORE route, service credentials, and an authenticated intake adapter that validates and registers incoming series. This repository has no working hospital intake endpoint. |
+| Hospital identity | Set `VITE_SSO_START_URL` to the hospital sign-in start path. Supply the provider configuration, callback and server session validation, authorized role mapping, and hospital credential verification for `POST /api/v1/auth/login` and session step-up. The repository's local auth adapter is gated by `UDA_DEMO_MODE`; leave it false and omit the local password in clinical deployments. A redirect URL alone cannot create a workspace session. |
+| Password recovery | Set `VITE_HOSPITAL_PASSWORD_RESET_URL` to the hospital's account recovery URL. Without it, the interface directs staff to their IT service desk. |
+| Inference queue | The API queues requests at `POST /api/v1/studies/{study_id}/inference`. Deploy the dispatch worker with a PostgreSQL connection, approved checkpoint, imaging source and accessible artifact storage. Enforce and verify the 180-second cutoff, manual-reading handoff, and dual-approval gate before clinical use. |
+| PDF export | `GET /api/v1/Report/{study_id}/pdf` currently returns 501. Implement and verify DRAFT watermarking before enabling unsigned exports. |
+| Privacy | Supply the hospital-approved policy URL in `VITE_PRIVACY_POLICY_URL`. Keep identity credentials, database secrets and storage credentials outside browser build variables. |
 
 ## Brand Commitments
 
@@ -76,7 +83,7 @@ The workstation uses a single dark scheme with opaque slate surfaces, quiet divi
 - System specification: `notes/uda_strokeseg_system_context_specification.md`
 - Use cases: `notes/use_case_uda_strokeseg.md`
 - Repository blueprint: `notes/repo_structure.md`
-- Demo role map and synthetic accounts: `README.md` (demo mode only)
+- Role map and isolated synthetic test accounts: `README.md`
 
 Absent, and must not be fabricated: live hospital or PACS evidence, HRM directory data, outcome studies, testimonials, regulatory filings, and clearance marks.
 
@@ -85,5 +92,5 @@ Absent, and must not be fabricated: live hospital or PACS evidence, HRM director
 1. The radiologist's path from assigned case to signed report is the product. Other roles consume or govern that result and do not take the signature.
 2. The AI suggests a diagnosis, a mask, and measurements. The radiologist decides what is released.
 3. Safety rules are behavior: no skip to signed-off, signed cases stay immutable, unsigned exports stay draft, an empty mask is not a negative study, inference fails closed at 180 seconds, models need both gates, and duties stay separated.
-4. The demo adapter is replaceable. A real PACS, hospital sign-in, HRM sync, and live inference queue must be able to attach without redesigning the reading workflow or the data model.
-5. Show only what the specification and the running demo can support. Synthetic activity is not hospital evidence.
+4. Connect PACS, hospital identity and inference without changing clinical roles or the reading workflow.
+5. Make deployment and evidence claims only when independently verified.

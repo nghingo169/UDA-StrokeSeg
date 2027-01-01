@@ -4,6 +4,7 @@ export function useFocusTrap(active: boolean, containerRef: RefObject<HTMLElemen
   useEffect(() => {
     if (!active || !containerRef.current) return;
     const root = containerRef.current;
+    const opener = document.activeElement;
     const focusable = () =>
       Array.from(
         root.querySelectorAll<HTMLElement>(
@@ -29,6 +30,12 @@ export function useFocusTrap(active: boolean, containerRef: RefObject<HTMLElemen
       }
     };
     root.addEventListener("keydown", onKeyDown);
-    return () => root.removeEventListener("keydown", onKeyDown);
+    return () => {
+      root.removeEventListener("keydown", onKeyDown);
+      const current = document.activeElement;
+      if (opener instanceof HTMLElement && opener.isConnected && (current === document.body || root.contains(current))) {
+        opener.focus({ preventScroll: true });
+      }
+    };
   }, [active, containerRef]);
 }

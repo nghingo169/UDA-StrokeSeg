@@ -1,9 +1,8 @@
-﻿# Role smoke - radiologist
+# radiologist · Smoke test
 
-Checklist nhanh theo persona trước khi chạy deep flow.
+P0 · DT · Not run
 
-| Check | Kỳ vọng | Status |
-| :--- | :--- | :---: |
-| Login redirect | Đúng workspace mặc định | TODO |
-| Nav items | Đúng menu `navByRole` | TODO |
-| Deny-by-default | Không thấy CTA của role khác | TODO |
+1. Sign in with the seeded radiologist identity. Check the [workspace](../../flows/radiologist/README.md) and role in the profile.
+2. Open assigned S1 and save a revision. Refresh and verify the same record and status.
+3. Attempt to activate a model. Expect no enabled control or successful service action. Confirm the record is unchanged.
+4. Sign out and use Back. Protected content stays hidden. Record a redacted screenshot and response status.

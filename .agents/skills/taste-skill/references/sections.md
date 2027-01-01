@@ -127,8 +127,8 @@ the client's screens as live HTML, else fragments from `assets/ui` rewritten to 
 showing the product's own subject (`cards.md`, The fragment on it: a code-review tool shows a red
 and green diff with its Accept action); diagram cards for how things connect; real icons for the
 tools it works with. The effect, moments and scene as `effects-usage.md` deals them.
-Nav `nav-mega|nav-cards|nav-centre` · footer `footer-dark|footer-statement|footer-columns` · close
-`close-type|close-word` · rhythm `dark-band|surface-pairs|space` · buttons `solid|pill|tonal|arrow`.
+Nav `nav-mega|nav-cards|nav-centre` - footer `footer-dark|footer-statement|footer-columns` - close
+`close-type|close-word` - rhythm `dark-band|surface-pairs|space` - buttons `solid|pill|tonal|arrow`.
 Never: stock people at screens; an object render in place of the product; a page whose product
 shows only as small fragments centred on coloured panels (in testing: about 3.5 points under Linear).
 
@@ -169,8 +169,8 @@ game's world, feature cards and real platform icons. So:
   world (`effects-objects.md`, Product renders) only when the brief asks for 3D or a render.
 - **Platforms:** the real Steam, PlayStation and Epic Games marks (`icons.mjs apps --tag gaming`);
   Xbox and Nintendo named in type, never a drawn mark.
-Nav `nav-mega|nav-centre|nav-cards` · footer `footer-dark|footer-statement` · close
-`close-word|close-type` · rhythm `dark-band|media-band|space` · buttons `solid|pill|block`.
+Nav `nav-mega|nav-centre|nav-cards` - footer `footer-dark|footer-statement` - close
+`close-word|close-type` - rhythm `dark-band|media-band|space` - buttons `solid|pill|block`.
 Never: a hero that never names the game; an abstract effect, pattern or `statement` hero in place
 of key art; UI fragments from `assets/ui` (no UI kit on gaming), a dashboard, SaaS widgets on
 panels; a toy object of another kind, a drawn SVG or an empty panel in place of the world; stock
@@ -271,9 +271,9 @@ either only when the brief asks for 3D or a render (below).
   calls it a render, model or illustration (house rule 1). Never a drawn SVG, a model of loose
   primitives the helper did not compose, mood stock, a photograph of another maker's product
   passed off as the client's, or an object of another kind.
-Nav `nav-cards|nav-split|nav-mega` · footer `footer-columns|footer-dark` · close
-`close-photo|close-type|close-word` · rhythm `dark-band|brand-band` (one contrasting ground,
-rule 4) · buttons `arrow|solid|block|pill`.
+Nav `nav-cards|nav-split|nav-mega` - footer `footer-columns|footer-dark` - close
+`close-photo|close-type|close-word` - rhythm `dark-band|brand-band` (one contrasting ground,
+rule 4) - buttons `arrow|solid|block|pill`.
 Never: a photograph of something else; screens of an app the product does not have; logo rows;
 tabs; anything that apologises for what is missing; the product mid-size in a grey panel; the
 product whole in more than three sections; one
@@ -285,8 +285,8 @@ project photographs, or photo-pair, one per case), steps, people-row, proof (a q
 gives), [pricing-two or a `rows` price list], [faq], booking-form with the address, footer.closing.
 Pictures: photographs of the work, the team at work and the rooms, one or two a screen; real icons
 for tools a studio really uses.
-Nav `nav-mega|nav-split|nav-centre` · footer `footer-visit|footer-dark|footer-columns` · close
-`close-type|close-photo` · rhythm `surface-pairs|dark-band|space` · buttons `solid|tonal|block|arrow`.
+Nav `nav-mega|nav-split|nav-centre` - footer `footer-visit|footer-dark|footer-columns` - close
+`close-type|close-photo` - rhythm `surface-pairs|dark-band|space` - buttons `solid|tonal|block|arrow`.
 Never: product UI the firm does not run; stock handshakes; logos of invented clients; tabs.
 
 ## 4. Place
@@ -454,7 +454,7 @@ to 4.5 because every section was text beside one picture and nothing answered th
     the first group.
   - **Rooms:** h2 "Rooms and prices", the side line "Breakfast 8 to 10. Check-in from 15, check-out
     by 11." Each room: a 4:3 photograph of the whole room, straight-on, window light; 20px; the name
-    (`h3.t-card`, 20/28); the facts at 16/24 muted ("2 guests · 18 m² · garden side"); the price
+    (`h3.t-card`, 20/28); the facts at 16/24 muted ("2 guests - 18 m² - garden side"); the price
     from with its season at 16/24; a "Book this room" link. `row`: three rooms on span-4 (384x288)
     or four on span-3 (282x212); two rooms always `side`. `side`: the head as the first cell at the
     left line, top-aligned with the tiles (two rooms span-4; three span-3; four: rooms 2x2 on span-4,

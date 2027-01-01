@@ -210,10 +210,10 @@ const subPages: Record<Role, SubPage[]> = {
       action: "Export activity",
       columns: ["Study", "Patient", "Released", "Disposition", "Turnaround"],
       rows: [
-        ["AIS-240913-063", "BN-1E74", "Today · 08:18", "AI accepted", "13 min"],
-        ["AIS-240913-052", "BN-6A31", "Today · 07:42", "AI adjusted", "18 min"],
-        ["AIS-240912-184", "BN-4D77", "Yesterday · 22:08", "AI accepted", "11 min"],
-        ["AIS-240912-171", "BN-8F02", "Yesterday · 20:31", "Not used", "21 min"],
+        ["AIS-240913-063", "BN-1E74", "Today - 08:18", "AI accepted", "13 min"],
+        ["AIS-240913-052", "BN-6A31", "Today - 07:42", "AI adjusted", "18 min"],
+        ["AIS-240912-184", "BN-4D77", "Yesterday - 22:08", "AI accepted", "11 min"],
+        ["AIS-240912-171", "BN-8F02", "Yesterday - 20:31", "Not used", "21 min"],
       ],
     },
     {
@@ -353,9 +353,9 @@ const subPages: Record<Role, SubPage[]> = {
       action: "Back up now",
       columns: ["Resource", "Usage", "Last backup", "Integrity", "Retention"],
       rows: [
-        ["PostgreSQL", "68 GB", "Today · 02:00", "Verified", "30 days"],
-        ["Object Storage", "1.8 TB", "Today · 02:00", "Verified", "30 days"],
-        ["Audit Store", "42 GB", "Today · 02:04", "Verified", "7 years"],
+        ["PostgreSQL", "68 GB", "Today - 02:00", "Verified", "30 days"],
+        ["Object Storage", "1.8 TB", "Today - 02:00", "Verified", "30 days"],
+        ["Audit Store", "42 GB", "Today - 02:04", "Verified", "7 years"],
       ],
     },
     {
@@ -379,9 +379,9 @@ const subPages: Record<Role, SubPage[]> = {
       action: "Export incidents",
       columns: ["Incident", "Technical reason", "Task", "Received", "Fallback"],
       rows: [
-        ["INC-0913-028", "SLA timeout · 184s", "TASK-028", "08:41", "Manual reading"],
-        ["INC-0913-027", "Missing FLAIR · C000", "TASK-027", "08:29", "PACS notified"],
-        ["INC-0913-024", "Affine mismatch · Q102", "TASK-024", "07:58", "PACS notified"],
+        ["INC-0913-028", "SLA timeout - 184s", "TASK-028", "08:41", "Manual reading"],
+        ["INC-0913-027", "Missing FLAIR - C000", "TASK-027", "08:29", "PACS notified"],
+        ["INC-0913-024", "Affine mismatch - Q102", "TASK-024", "07:58", "PACS notified"],
       ],
     },
   ],
@@ -807,7 +807,7 @@ function SubWorkspaceView({
       {page.title === "Model registry" && (
         <div className="workflow-callout">
           <div>
-            <span className="section-kicker">DUAL-GATE ACTIVATION · v2.5.0</span>
+            <span className="section-kicker">DUAL-GATE ACTIVATION - v2.5.0</span>
             <strong>Activation is blocked until both approvals are complete</strong>
           </div>
           <span className="gate-status done">
@@ -824,13 +824,13 @@ function SubWorkspaceView({
       {page.title === "Quarantine log" && (
         <div className="workflow-callout quarantine-detail">
           <div>
-            <span className="section-kicker">LATEST FAILURE · INC-0913-027</span>
+            <span className="section-kicker">LATEST FAILURE - INC-0913-027</span>
             <strong>Missing mandatory sequence: FLAIR</strong>
-            <small>AE Title ER_MRI_02 · Received 08:29 · DICOM response 0xC000</small>
+            <small>AE Title ER_MRI_02 - Received 08:29 - DICOM response 0xC000</small>
           </div>
           <button
             className="secondary-button"
-            onClick={() => notify("Rescan request sent to PACS workstation · 0xC000")}
+            onClick={() => notify("Rescan request sent to PACS workstation - 0xC000")}
           >
             Request rescan
           </button>
@@ -993,7 +993,7 @@ function RadiologistView({ notify }: { notify: (message: string) => void }) {
   return (
     <>
       <PageIntro
-        eyebrow="FRIDAY, SEPTEMBER 13 · MORNING SHIFT"
+        eyebrow="FRIDAY, SEPTEMBER 13 - MORNING SHIFT"
         title="Good morning, Dr. Morgan"
         description="Four studies need review. We have placed the most time-sensitive case first."
       >
@@ -1008,7 +1008,7 @@ function RadiologistView({ notify }: { notify: (message: string) => void }) {
         <div className="focus-copy">
           <span>YOUR NEXT PRIORITY</span>
           <h2>Review the critical study received at 08:42</h2>
-          <p>AIS-240913-084 · 11 minutes remaining · All three MRI sequences are ready.</p>
+          <p>AIS-240913-084 - 11 minutes remaining - All three MRI sequences are ready.</p>
         </div>
         <div className="focus-stats">
           <span>
@@ -1019,7 +1019,7 @@ function RadiologistView({ notify }: { notify: (message: string) => void }) {
           </span>
         </div>
         <button className="primary-button" onClick={() => openStudy(cases[0])}>
-          Start review <Icon name="arrow" size={15} />
+          Start reviewing <Icon name="arrow" size={15} />
         </button>
       </section>
       <section className="panel worklist-panel">
@@ -1071,8 +1071,8 @@ function RadiologistView({ notify }: { notify: (message: string) => void }) {
             <Icon name="brain" size={17} />
           </span>
           <div>
-            <strong>AIS-240913-091 · AI inference in progress</strong>
-            <small>DWI, ADC and FLAIR validated · Siemens 3.0T</small>
+            <strong>AIS-240913-091 - AI inference in progress</strong>
+            <small>DWI, ADC and FLAIR validated - Siemens 3.0T</small>
           </div>
           <span className="processing-stage">Segmenting lesion</span>
           <div className="processing-timer">
@@ -1100,7 +1100,7 @@ function RadiologistView({ notify }: { notify: (message: string) => void }) {
               <span className="case-identity">
                 <strong>{study.id}</strong>
                 <small>
-                  {study.patient} · {study.age} years · {study.sex}
+                  {study.patient} - {study.age} years - {study.sex}
                 </small>
               </span>
               <span>{study.onset === "Unknown" ? study.onset : `${study.onset} ago`}</span>
@@ -1201,7 +1201,7 @@ function ClinicalComposer({
     <div className={`clinical-composer ${recording ? "recording" : ""}`}>
       <div className="composer-heading">
         <label>{label}</label>
-        <span>{voiceAdded ? "VOICE TRANSCRIPT · DRAFT" : "TYPE OR DICTATE"}</span>
+        <span>{voiceAdded ? "VOICE TRANSCRIPT - DRAFT" : "TYPE OR DICTATE"}</span>
       </div>
       <textarea
         aria-label={label}
@@ -1301,7 +1301,7 @@ function CaseWorkspace({
         <span className="success-icon">
           <Icon name="check" size={30} />
         </span>
-        <span className="section-kicker">SIGNED OFF · IMMUTABLE</span>
+        <span className="section-kicker">SIGNED OFF - IMMUTABLE</span>
         <h1>Report released successfully</h1>
         <p>{study.id} is locked and safely available to the stroke care team.</p>
         <div className="success-meta">
@@ -1335,7 +1335,7 @@ function CaseWorkspace({
           <PriorityBadge status={study.status} />
           <strong>{study.id}</strong>
           <span>
-            {study.patient} · {study.age} years · {study.sex}
+            {study.patient} - {study.age} years - {study.sex}
           </span>
         </div>
         <div className="workspace-actions">
@@ -1375,7 +1375,7 @@ function CaseWorkspace({
             <span className="viewer-sync-label">
               <Icon name="layers" size={14} /> Synchronized series
             </span>
-            <span>Axial · {slice + 1} / 34</span>
+            <span>Axial - {slice + 1} / 34</span>
             <div className="viewer-toggles">
               <label>
                 <input type="checkbox" checked={overlay} onChange={() => setOverlay(!overlay)} />{" "}
@@ -1407,10 +1407,10 @@ function CaseWorkspace({
                   <i className="crosshair-y" />
                 </div>
                 <span className="scan-coordinates">
-                  x 42.0 · y 68.0 · z {(slice * 4).toFixed(1)} mm
+                  x 42.0 - y 68.0 - z {(slice * 4).toFixed(1)} mm
                 </span>
                 <small>
-                  W: {index === 1 ? 1350 : 980} · L: {index === 1 ? 680 : 460}
+                  W: {index === 1 ? 1350 : 980} - L: {index === 1 ? 680 : 460}
                 </small>
               </div>
             ))}
@@ -1491,7 +1491,7 @@ function CaseWorkspace({
           <div className="clinical-section">
             <div className="section-title">
               <span>Lesion measurements</span>
-              <em>AI · v2.4.1</em>
+              <em>AI - v2.4.1</em>
             </div>
             {study.volume === 0 ? (
               <div className="empty-mask-warning">
@@ -1545,17 +1545,17 @@ function CaseWorkspace({
                   <strong>Lesion parameters</strong>
                   <ul>
                     <li>
-                      Volume: <b>{study.volume.toFixed(1)} mL</b> · Clusters:{" "}
+                      Volume: <b>{study.volume.toFixed(1)} mL</b> - Clusters:{" "}
                       <b>{study.clusters}</b>
                     </li>
                     <li>
-                      Laterality: <b>{study.side}</b> · Territory: <b>{study.territory}</b>
+                      Laterality: <b>{study.side}</b> - Territory: <b>{study.territory}</b>
                     </li>
                     <li>
                       Native voxel spacing: <b>2.0 × 2.0 × 4.0 mm</b>
                     </li>
                     <li>
-                      Model / mask: <b>v2.4.1 · AI Original 01</b>
+                      Model / mask: <b>v2.4.1 - AI Original 01</b>
                     </li>
                   </ul>
                 </div>
@@ -1589,7 +1589,7 @@ function CaseWorkspace({
                   <ol>
                     <li>Powers WJ et al. AHA/ASA Acute Ischemic Stroke Guideline, 2019.</li>
                     <li>ISLES 2022: Ischemic Stroke Lesion Segmentation challenge definition.</li>
-                    <li>Model v2.4.1 validation card · Site-specific release evidence.</li>
+                    <li>Model v2.4.1 validation card - Site-specific release evidence.</li>
                   </ol>
                 </div>
               </section>
@@ -1752,7 +1752,7 @@ function CaseWorkspace({
               </p>
             )}
             <small className="modal-foot">
-              Verification is valid for 5 minutes · This action is recorded in the audit log
+              Verification is valid for 5 minutes - This action is recorded in the audit log
             </small>
           </div>
         </div>
@@ -1768,7 +1768,7 @@ function PhysicianView({ notify }: { notify: (message: string) => void }) {
   return (
     <>
       <PageIntro
-        eyebrow="STROKE TEAM · RELEASED RESULTS"
+        eyebrow="STROKE TEAM - RELEASED RESULTS"
         title="Released cases"
         description="Only finalized radiology Report are available in this workspace."
       >
@@ -1823,7 +1823,7 @@ function PhysicianView({ notify }: { notify: (message: string) => void }) {
                 <span>
                   <strong>{item.id}</strong>
                   <small>
-                    {item.patient} · {item.age} years · {item.sex}
+                    {item.patient} - {item.age} years - {item.sex}
                   </small>
                 </span>
                 <span>
@@ -1843,7 +1843,7 @@ function PhysicianView({ notify }: { notify: (message: string) => void }) {
               </span>
               <h2>{selected.id}</h2>
               <p>
-                {selected.patient} · {selected.age} years · {selected.sex} · NIHSS {selected.nihss}
+                {selected.patient} - {selected.age} years - {selected.sex} - NIHSS {selected.nihss}
               </p>
             </div>
             <button
@@ -1895,13 +1895,13 @@ function PhysicianView({ notify }: { notify: (message: string) => void }) {
               </div>
             </div>
             <div className="approved-scan">
-              <span>APPROVED MASK · DWI</span>
+              <span>APPROVED MASK - DWI</span>
               <div className="brain-scan">
                 <i className="hemisphere left" />
                 <i className="hemisphere right" />
                 <i className="lesion" />
               </div>
-              <small>Mask Revision 01 · Model v2.4.1</small>
+              <small>Mask Revision 01 - Model v2.4.1</small>
             </div>
           </div>
           <div className="signer-row">
@@ -1912,7 +1912,7 @@ function PhysicianView({ notify }: { notify: (message: string) => void }) {
             </div>
             <div>
               <small>Released</small>
-              <strong>13/09/2026 · {selected.signed}</strong>
+              <strong>13/09/2026 - {selected.signed}</strong>
             </div>
             <span className="immutable">
               <Icon name="lock" size={14} /> Locked
@@ -2005,7 +2005,7 @@ function HodView({
   return (
     <>
       <PageIntro
-        eyebrow="CLINICAL GOVERNANCE · HOTL"
+        eyebrow="CLINICAL GOVERNANCE - HOTL"
         title="Clinical overview"
         description="A calm, department-level view of workload, turnaround, and AI safety."
       >
@@ -2066,8 +2066,8 @@ function HodView({
             <Icon name="alert" size={16} />
           </span>
           <p>
-            <strong>Emergency manual fallback · AIS-240913-091</strong>
-            <small>AI inference exceeded 180s · PACS study is available for manual reading</small>
+            <strong>Emergency manual fallback - AIS-240913-091</strong>
+            <small>AI inference exceeded 180s - PACS study is available for manual reading</small>
           </p>
         </div>
         <label>
@@ -2077,8 +2077,8 @@ function HodView({
             onChange={(event) => setFallbackAssignee(event.target.value)}
           >
             <option value="">Select on-duty radiologist</option>
-            <option value="Dr. Lena Morgan">Dr. Lena Morgan · 4 waiting</option>
-            <option value="Dr. Priya Shah">Dr. Priya Shah · 3 waiting</option>
+            <option value="Dr. Lena Morgan">Dr. Lena Morgan - 4 waiting</option>
+            <option value="Dr. Priya Shah">Dr. Priya Shah - 3 waiting</option>
           </select>
         </label>
         <button
@@ -2180,7 +2180,7 @@ function HodView({
                 <span>
                   <strong>{person.name}</strong>
                   <small>
-                    {person.shift} · {person.load} studies waiting
+                    {person.shift} - {person.load} studies waiting
                   </small>
                 </span>
                 <span className={`availability ${person.status ? "" : "off"}`}>
@@ -2213,7 +2213,7 @@ function HodView({
             <span className="review-badge">Pending review</span>
           </div>
           <p>
-            UDA update for Siemens 1.5T · Target Dice improved <strong>+6.8%</strong>
+            UDA update for Siemens 1.5T - Target Dice improved <strong>+6.8%</strong>
           </p>
           <div className="gate-row done">
             <span>
@@ -2221,7 +2221,7 @@ function HodView({
             </span>
             <div>
               <strong>Technical gate</strong>
-              <small>Approved by IT Admin · Sep 11</small>
+              <small>Approved by IT Admin - Sep 11</small>
             </div>
           </div>
           <div className="gate-row">
@@ -2304,7 +2304,7 @@ function ItView({
   return (
     <>
       <PageIntro
-        eyebrow="SYSTEM OPERATIONS · LIVE"
+        eyebrow="SYSTEM OPERATIONS - LIVE"
         title="System operations"
         description="Technical telemetry only - no images or clinical content are visible here."
       >
@@ -2373,7 +2373,7 @@ function ItView({
           tone="amber"
           value="03"
           label="Quarantine"
-          note="2 validation · 1 timeout"
+          note="2 validation - 1 timeout"
         />
       </section>
       <div className="ops-grid">
@@ -2422,7 +2422,7 @@ function ItView({
             </div>
           </div>
           {[
-            ["GPU 0 · A10", 72, "#2f6fed"],
+            ["GPU 0 - A10", 72, "#2f6fed"],
             ["CPU cluster", 38, "#18a07a"],
             ["RAM", 61, "#7259d9"],
             ["Object storage", 68, "#d88a17"],
@@ -2452,8 +2452,8 @@ function ItView({
                 <Icon name="alert" size={15} />
               </span>
               <p>
-                <strong>INC-0913-028 · SLA timeout</strong>
-                <small>AI worker · 08:41 · 184s</small>
+                <strong>INC-0913-028 - SLA timeout</strong>
+                <small>AI worker - 08:41 - 184s</small>
               </p>
               <button onClick={() => notify("Study moved to manual reading")}>Fallback</button>
             </div>
@@ -2462,8 +2462,8 @@ function ItView({
                 <Icon name="alert" size={15} />
               </span>
               <p>
-                <strong>INC-0913-027 · Missing FLAIR</strong>
-                <small>Intake QC · 08:29 · C000</small>
+                <strong>INC-0913-027 - Missing FLAIR</strong>
+                <small>Intake QC - 08:29 - C000</small>
               </p>
               <button onClick={() => notify("QC issue details opened")}>Details</button>
             </div>
@@ -2472,8 +2472,8 @@ function ItView({
                 <Icon name="alert" size={15} />
               </span>
               <p>
-                <strong>INC-0913-024 · Affine mismatch</strong>
-                <small>Intake QC · 07:58 · Q102</small>
+                <strong>INC-0913-024 - Affine mismatch</strong>
+                <small>Intake QC - 07:58 - Q102</small>
               </p>
               <button onClick={() => notify("QC issue details opened")}>Details</button>
             </div>
@@ -2492,8 +2492,8 @@ function ItView({
           <div className="backup-time">
             <Icon name="database" size={24} />
             <div>
-              <strong>13/09/2026 · 02:00</strong>
-              <span>PostgreSQL + Object Storage · 1.8 TB</span>
+              <strong>13/09/2026 - 02:00</strong>
+              <span>PostgreSQL + Object Storage - 1.8 TB</span>
             </div>
           </div>
           <div className="backup-meta">

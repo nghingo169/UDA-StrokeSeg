@@ -1,7 +1,12 @@
+import { Icon } from "../shared/WorkspacePrimitives";
+import { useEntrance } from "./useEntrance";
 import { useRef, useState } from "react";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
 
+import { Review } from "./ConsultationPanel";
+import type { Consultationession } from "../../types/consultation.types";
 type Props = {
+  session: Consultationession;
   open: boolean;
   notes: string;
   onNotesChange: (value: string) => void;
@@ -13,6 +18,7 @@ type Props = {
 
 export function ConsensusFinalizeModal({
   open,
+  session,
   notes,
   onNotesChange,
   onClose,
@@ -23,11 +29,27 @@ export function ConsensusFinalizeModal({
   const [error, setError] = useState("");
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(open, dialogRef);
-
+  const external = session.external?.length || 0;
+  const participants = session.members.length + external;
+  const opinions = session.opinions?.length || 0;
+  const assessments = (session.opinions ?? []).reduce<Record<string, number>>((counts, { choice }) => {
+    if (choice) counts[choice] = (counts[choice] || 0) + 1;
+    return counts;
+  }, {});
+  const assessmentSummary =
+    Object.entries(assessments)
+      .map(([response, count]) => `${count} ${response.toLowerCase()}`)
+      .join(" · ") || "None submitted";
+  const entrance = useEntrance<HTMLDivElement>(open);
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop" role="presentation" onClick={() => !busy && onClose()}>
+    <div
+      ref={entrance}
+      className="modal-backdrop"
+      role="presentation"
+      onClick={() => !busy && onClose()}
+    >
       <div
         className="modal-card consensus-finalize-modal"
         ref={dialogRef}
@@ -39,27 +61,57 @@ export function ConsensusFinalizeModal({
           if (event.key === "Escape" && !busy) onClose();
         }}
       >
-        <h2 id="consensus-finalize-title">Sign the consultation conclusion</h2>
-        <p>Signing releases the consultation conclusion to the chart.</p>
+        <h2 id="consensus-finalize-title">
+          <Icon name="shield" />
+          Finalize consensus
+        </h2>
+        <p>
+          Once finalized, the consultation minutes will become read-only. The imaging report
+          requires a separate signature.
+        </p>
+        <dl className="cx-finalize-stats">
+          <div>
+            <dt>Participants</dt>
+            <dd>
+              {participants}
+              {external > 0 && ` · ${external} external`}
+            </dd>
+          </div>
+          <div>
+            <dt>Opinions submitted</dt>
+            <dd>{opinions}</dd>
+          </div>
+          <div>
+            <dt>Outline opinions</dt>
+            <dd>{assessmentSummary}</dd>
+          </div>
+        </dl>
+        <Review s={session} />
         <label>
           Conclusion
           <textarea
+            disabled={busy}
             value={notes}
             onChange={(event) => onNotesChange(event.target.value)}
             rows={5}
             placeholder="Record the panel conclusion for the electronic chart…"
           />
         </label>
-        <label>
+        <label className="cx-dialog-field">
           Current password
           <input
             type="password"
+            disabled={busy}
             value={password}
             autoComplete="current-password"
             onChange={(event) => setPassword(event.target.value)}
           />
         </label>
-        {error && <p className="form-error" role="alert">{error}</p>}
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
         <div className="modal-actions">
           <button type="button" className="ghost-button" onClick={onClose} disabled={busy}>
             Cancel
@@ -74,13 +126,17 @@ export function ConsensusFinalizeModal({
               try {
                 await onConfirm(password);
               } catch (err) {
-                setError(err instanceof Error ? err.message : "Could not sign the consultation conclusion. Try again.");
+                setError(
+                  err instanceof Error
+                    ? err.message
+                    : "Could not sign the consultation conclusion. Try again.",
+                );
               } finally {
                 setBusy(false);
               }
             }}
           >
-            {busy ? "Signing…" : "Sign conclusion"}
+            {busy ? "Signing…" : "Confirm and finalize"}
           </button>
         </div>
       </div>

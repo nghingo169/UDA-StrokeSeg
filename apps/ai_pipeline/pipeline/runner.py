@@ -8,12 +8,13 @@ from uuid import uuid4
 
 import nibabel as nib
 import numpy as np
-import torch
 from scipy import ndimage
 
 from ..scientific_strokeseg.data import TargetMaskVault, brain_crop_slices, preprocess_case_rigorous
 from ..scientific_strokeseg.metrics import remove_small_components
-from .inference.model_loader import LoadedModel, load_model
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from .inference.model_loader import LoadedModel
 
 
 def restore_native_mask(
@@ -39,6 +40,13 @@ def restore_native_mask(
 
 
 def run_inference(model: LoadedModel, dwi: Path, adc: Path, flair: Path, output: Path) -> dict:
+    import torch
+    native, canonical, prepared = prepare_images(model, dwi, adc, flair, output)
+    probability = predict(model, prepared["image"])
+    return write_prediction(model, native, canonical, prepared, probability, output)
+
+
+def prepare_images(model, dwi, adc, flair, output):
     inputs = (dwi, adc, flair)
     if not output.name.endswith(".nii.gz") or output.resolve() in {path.resolve() for path in inputs}:
         raise ValueError("The output must be a separate .nii.gz file.")
@@ -69,9 +77,17 @@ def run_inference(model: LoadedModel, dwi: Path, adc: Path, flair: Path, output:
         "flair_path": flair,
     }, model.preprocessing, TargetMaskVault())
 
-    inputs_tensor = torch.from_numpy(prepared["image"]).to(device=model.device, dtype=torch.float32).unsqueeze(0)
+    return native, canonical, prepared
+
+
+def predict(model, image):
+    import torch
+    inputs_tensor = torch.from_numpy(image).to(device=model.device, dtype=torch.float32).unsqueeze(0)
     with torch.inference_mode():
-        probability = model.network(inputs_tensor).sigmoid()[0, 0].cpu().numpy()
+        return model.network(inputs_tensor).sigmoid()[0, 0].cpu().numpy()
+
+
+def write_prediction(model, native, canonical, prepared, probability, output):
     if not np.isfinite(probability).all():
         raise ValueError("The checkpoint returned non-finite probabilities.")
     binary = (probability >= model.threshold).astype(np.uint8)
@@ -92,14 +108,14 @@ def run_inference(model: LoadedModel, dwi: Path, adc: Path, flair: Path, output:
         temporary.unlink(missing_ok=True)
 
     foreground = int(np.count_nonzero(mask))
-    _, cluster_count = ndimage.label(mask, structure=np.ones((3, 3, 3), dtype=bool))
+    _, cluster_count = ndimage.label(mask, structure=ndimage.generate_binary_structure(3, 1))
     voxel_volume_ml = abs(np.linalg.det(native.affine[:3, :3])) / 1000
-    voxel_spacing_mm = np.linalg.norm(native.affine[:3, :3], axis=0).tolist()
+    voxel_spacing_mm = native.header.get_zooms()[:3]
     return {
         "shape": list(mask.shape),
         "voxel_spacing_mm": [round(float(value), 6) for value in voxel_spacing_mm],
         "lesion_voxels": foreground,
-        "lesion_volume_ml": round(float(foreground * voxel_volume_ml), 4),
+        "lesion_volume_ml": round(float(foreground * voxel_volume_ml), 6),
         "cluster_count": int(cluster_count),
         "condition": model.condition,
         "threshold": model.threshold,
@@ -109,6 +125,7 @@ def run_inference(model: LoadedModel, dwi: Path, adc: Path, flair: Path, output:
 
 
 def main() -> None:
+    from .inference.model_loader import load_model
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True, type=Path)
     parser.add_argument("--sha256", help="Expected checkpoint SHA-256")
@@ -118,6 +135,8 @@ def main() -> None:
     args = parser.parse_args()
     model = load_model(args.checkpoint, args.device, args.sha256)
     result = run_inference(model, args.dwi, args.adc, args.flair, args.output)
+    from .clinical_output import enrich
+    result = enrich(args.output, result, source_paths=(args.dwi, args.adc, args.flair))
     print(json.dumps({"output": str(args.output), **result}, indent=2))
 
 

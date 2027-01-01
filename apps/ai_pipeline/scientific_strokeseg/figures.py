@@ -304,7 +304,7 @@ def quantify_lesion_anatomy_and_territory(
 ========================================================================================
 • Mã Bệnh nhân (Case ID):         {case_id}
 • Nguồn định danh giải phẫu:      {source_mode}
-• Thể tích lõi tổn thương (Core): {total_vol_ml:.2f} mL  ({num_lesions} ổ tổn thương)
+• Thể tích lõi tổn thương (Core): {total_vol_ml:.2f} ml  ({num_lesions} ổ tổn thương)
 • Bán cầu tổn thương:             {hemi}
 • Động mạch tổn thương chính:     {terr_display}
 • Phân bố lưu vực tưới máu (Arterial Breakdown từ pred_bin):
@@ -376,7 +376,7 @@ def generate_clinical_overlay_visualization(
     
     # Banner tiêu đề lâm sàng với định danh vị trí động mạch
     fig.suptitle(
-        f"UDA-StrokeSeg Clinical Review | Case: {case_id} | Vol: {anatomy_info['volume_ml']:.2f} mL | Territory: {anatomy_info['dominant_territory']}\n"
+        f"UDA-StrokeSeg Clinical Review | Case: {case_id} | Vol: {anatomy_info['volume_ml']:.2f} ml | Territory: {anatomy_info['dominant_territory']}\n"
         f"Bán cầu: {anatomy_info['hemisphere']} | Khuyến nghị: {anatomy_info['dawn_status']}",
         fontsize=11, fontweight="bold", y=1.03
     )

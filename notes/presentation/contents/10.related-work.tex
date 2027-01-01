@@ -1,0 +1,24 @@
+\section{Related Work}
+
+% Speaker note: The studies differ in data access and tasks. Their published scores would make a poor ranking for this cohort.
+\begin{frame}{Related Work -- Scientific Studies}
+\centering\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.34}
+\footnotesize
+\begin{tabular}{@{}p{0.219\linewidth}p{0.331\linewidth}p{0.374\linewidth}@{}}\toprule
+\rowcolor{BKTemplate!13}\textbf{Study} & \textbf{What the authors studied} & \textbf{Our design choice} \\\midrule
+Alis et al. (2021) & How scanner vendor affects lesion segmentation & Test on a separate group of thick-slice scans. \\
+Perone et al. (2019) & Self-ensembling with unlabeled target images & Include Mean Teacher as a comparator. \\
+Yang and Soatto (2020) & Fourier transfer of image appearance & Change DWI and FLAIR while preserving ADC. \\
+Wang et al. (2023) & Stroke adaptation without access to source images & Use labeled source scans because this study has access to them. \\
+\bottomrule\end{tabular}\par\medskip\raggedright\small We compare methods on the same exams so the case mix stays fixed.
+\end{frame}
+
+% Speaker note: Limit claims to documented modules. We did not benchmark these products against the prototype.
+\begin{frame}{Related Work -- Software and Clinical Systems}
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{RapidAI.} The perfusion module compares estimated ischemic core with regions of delayed perfusion. [61]
+\item \textbf{Brainomix 360 Stroke MRI.} The module presents DWI, ADC and perfusion images together and assesses DWI--FLAIR mismatch. [62]
+\item \textbf{Viz CTP.} Teams use Viz CTP to share CT perfusion maps. Our study focuses on lesion contours in MRI scans. [63]
+\end{itemize}
+\end{frame}

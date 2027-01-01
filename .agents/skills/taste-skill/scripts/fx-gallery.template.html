@@ -649,7 +649,7 @@
     const m = byId[hero.id];
     if (!m) return;
     $('#dock-name').textContent = m.name;
-    $('#dock-meta').textContent = `${famName(m.family)} · seed ${hero.seed}`;
+    $('#dock-meta').textContent = `${famName(m.family)} - seed ${hero.seed}`;
     $('#dock-code').textContent = `<div data-fx="${m.id}" data-fx-seed="${hero.seed}"></div>`;
     const P = FXP[kind];
     $('#dock-pal').innerHTML = ['bg', 'surface', 'ink', 'accent'].map(k => `<i style="background:${P[k]}" title="${k}"></i>`).join('') + `<span style="margin-left:4px">${upper(kind)}</span>`;

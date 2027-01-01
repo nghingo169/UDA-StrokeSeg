@@ -1,0 +1,133 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1}{\ignorespaces Ischemic and hemorrhagic stroke}}{7}{figure.caption.10}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Infarct core and penumbra}}{7}{figure.caption.11}%
+\contentsline {figure}{\numberline {3}{\ignorespaces DWI, ADC, and FLAIR}}{9}{figure.caption.12}%
+\contentsline {figure}{\numberline {4}{\ignorespaces DWI--FLAIR mismatch}}{9}{figure.caption.13}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Orthogonal DWI views}}{10}{figure.caption.14}%
+\contentsline {figure}{\numberline {6}{\ignorespaces Arterial territory overlap}}{11}{figure.caption.15}%
+\contentsline {figure}{\numberline {7}{\ignorespaces Classification, detection, and segmentation}}{12}{figure.caption.16}%
+\contentsline {figure}{\numberline {8}{\ignorespaces 3D U-Net}}{13}{figure.caption.17}%
+\contentsline {figure}{\numberline {9}{\ignorespaces Signed distance function}}{14}{figure.caption.18}%
+\contentsline {figure}{\numberline {10}{\ignorespaces DWI slice spacing}}{15}{figure.caption.19}%
+\contentsline {figure}{\numberline {11}{\ignorespaces Fourier domain adaptation}}{16}{figure.caption.20}%
+\contentsline {figure}{\numberline {12}{\ignorespaces Mean Teacher}}{17}{figure.caption.21}%
+\contentsline {figure}{\numberline {13}{\ignorespaces Boundary hard negatives}}{18}{figure.caption.22}%
+\contentsline {figure}{\numberline {14}{\ignorespaces Segmentation errors}}{19}{figure.caption.24}%
+\contentsline {figure}{\numberline {15}{\ignorespaces HITL and HOTL}}{22}{figure.caption.25}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {16}{\ignorespaces Equal Dice scores with different lesion counts}}{25}{figure.caption.29}%
+\contentsline {figure}{\numberline {17}{\ignorespaces Cross-vendor performance on diffusion MRI}}{26}{figure.caption.30}%
+\contentsline {figure}{\numberline {18}{\ignorespaces Effect of a contour error on contrastive sampling}}{28}{figure.caption.33}%
+\contentsline {figure}{\numberline {19}{\ignorespaces Roles of segmentation and review software}}{30}{figure.caption.37}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {20}{\ignorespaces Hospital stroke services within the wider health system}}{32}{figure.caption.39}%
+\contentsline {figure}{\numberline {21}{\ignorespaces Patient journey and escalation across hospital roles}}{35}{figure.caption.41}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {22}{\ignorespaces Activity diagram for MRI intake, validation and placement on the radiologist's worklist.}}{44}{figure.caption.46}%
+\contentsline {figure}{\numberline {23}{\ignorespaces Activity diagram for image review, mask revision and radiologist sign-off.}}{45}{figure.caption.47}%
+\contentsline {figure}{\numberline {24}{\ignorespaces Activity diagram for physician review, feedback and treatment planning.}}{46}{figure.caption.48}%
+\contentsline {figure}{\numberline {25}{\ignorespaces Use-case diagram of UDA-StrokeSeg.}}{47}{figure.caption.49}%
+\contentsline {figure}{\numberline {26}{\ignorespaces Clinical services, asynchronous processing and storage boundaries in the target architecture.}}{65}{figure.caption.65}%
+\contentsline {figure}{\numberline {27}{\ignorespaces Role entry points, shared session controls and consultation paths.}}{66}{figure.caption.66}%
+\contentsline {figure}{\numberline {28}{\ignorespaces Processing a validated study and routing an overdue task to manual review.}}{69}{figure.caption.69}%
+\contentsline {figure}{\numberline {29}{\ignorespaces Adjusting the segmentation mask, recalculating measurements, and updating the suggestion.}}{70}{figure.caption.71}%
+\contentsline {figure}{\numberline {30}{\ignorespaces Confirmation of the clinical impression and release of a signed version.}}{71}{figure.caption.72}%
+\contentsline {figure}{\numberline {31}{\ignorespaces Core class relationships for an assisted read with a revised mask.}}{72}{figure.caption.74}%
+\contentsline {figure}{\numberline {32}{\ignorespaces Study ownership, imaging evidence and clinical records in the conceptual data model.}}{73}{figure.caption.76}%
+\contentsline {figure}{\numberline {33}{\ignorespaces Offline unsupervised domain adaptation and single-study clinical inference linked by a versioned checkpoint.}}{75}{figure.caption.78}%
+\contentsline {figure}{\numberline {34}{\ignorespaces Multi-branch supervision and adaptation signals for the proposed Physics-Gated Dual-Task UDA model.}}{75}{figure.caption.79}%
+\contentsline {figure}{\numberline {35}{\ignorespaces Login page for hospital staff}}{80}{figure.caption.83}%
+\contentsline {figure}{\numberline {36}{\ignorespaces Radiologist home page showing priority studies and pending drafts}}{80}{figure.caption.84}%
+\contentsline {figure}{\numberline {37}{\ignorespaces Stroke physician home page showing results and pending treatment plans}}{81}{figure.caption.85}%
+\contentsline {figure}{\numberline {38}{\ignorespaces Head of department home page showing overdue cases and reviewer workload}}{81}{figure.caption.86}%
+\contentsline {figure}{\numberline {39}{\ignorespaces IT administrator home page showing failed jobs and account issues}}{82}{figure.caption.87}%
+\contentsline {figure}{\numberline {40}{\ignorespaces Radiologist worklist with a preview of the selected study}}{82}{figure.caption.88}%
+\contentsline {figure}{\numberline {41}{\ignorespaces Reading station with linked DWI, ADC and FLAIR views}}{83}{figure.caption.89}%
+\contentsline {figure}{\numberline {42}{\ignorespaces Shared consultation room for multidisciplinary MRI review}}{83}{figure.caption.90}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {43}{\ignorespaces Frontend source files and clinical workspaces.}}{87}{figure.caption.93}%
+\contentsline {figure}{\numberline {44}{\ignorespaces FastAPI application modules.}}{88}{figure.caption.94}%
+\contentsline {figure}{\numberline {45}{\ignorespaces Inference dispatch and supporting worker files.}}{90}{figure.caption.95}%
+\contentsline {figure}{\numberline {46}{\ignorespaces Research modules and checkpoint inference code.}}{91}{figure.caption.96}%
+\contentsline {figure}{\numberline {47}{\ignorespaces PostgreSQL schema, seed data, and migrations.}}{93}{figure.caption.97}%
+\contentsline {figure}{\numberline {48}{\ignorespaces Test suites and frontend regression tests.}}{95}{figure.caption.98}%
+\contentsline {figure}{\numberline {49}{\ignorespaces Axial DWI and the predicted lesion contour}}{100}{figure.caption.101}%
+\contentsline {figure}{\numberline {50}{\ignorespaces Reading station display for ISLES-2022 case 0002 after authenticated retrieval}}{102}{figure.caption.103}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {51}{\ignorespaces Comparison of the seven experimental conditions on (a) held-out $D_{3,\mathrm {test}}$ boundary displacement (HD95, lower is better) and (b) held-out $D_{3,\mathrm {test}}$ lesion-wise $F_1$ paired with zero-shot $D_2$ DSC (higher is better).}}{109}{figure.caption.107}%
+\contentsline {figure}{\numberline {52}{\ignorespaces Representative held-out $D_{3,\mathrm {test}}$ qualitative overlays from \texttt {proposed\_uda\_strokeseg} showing co-registered DWI ($b=1000$), physical ADC, registered FLAIR, and ground-truth/prediction comparison (green: ground truth only; red: prediction only; yellow: true positive overlap) for (top) \texttt {sub-strokecase0154} (deep lenticulostriate, $2.16\,\mathrm {mL}$), (middle) \texttt {sub-strokecase0155} (MCA territorial, $26.68\,\mathrm {mL}$), and (bottom) \texttt {sub-strokecase0159} (multi-focal MCA, $4.47\,\mathrm {mL}$).}}{113}{figure.caption.112}%
+\contentsline {figure}{\numberline {53}{\ignorespaces Accessibility, total blocking time and layout shift across authenticated workspaces.}}{116}{figure.caption.116}%
+\contentsline {figure}{\numberline {54}{\ignorespaces Worklist response during short bursts with one account (top) and paced reads by ten distinct accounts (bottom).}}{120}{figure.caption.125}%
+\contentsline {figure}{\numberline {55}{\ignorespaces Time to publication and download for fifty consecutive studies}}{121}{figure.caption.128}%
+\contentsline {figure}{\numberline {56}{\ignorespaces Browser timing boundaries for opening a study and saving a mask revision.}}{123}{figure.caption.129}%
+\contentsline {figure}{\numberline {57}{\ignorespaces Three MRI sequences and the trained model overlay for ISLES-2022 case 0001}}{125}{figure.caption.134}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {58}{\ignorespaces Gantt chart for UDA-StrokeSeg, 11 January to 9 May 2027}}{134}{figure.caption.138}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {59}{\ignorespaces Sign-in and access control.}}{181}{figure.caption.143}%
+\contentsline {figure}{\numberline {60}{\ignorespaces Sign-out and session expiry.}}{182}{figure.caption.144}%
+\contentsline {figure}{\numberline {61}{\ignorespaces Study intake and quality validation.}}{183}{figure.caption.145}%
+\contentsline {figure}{\numberline {62}{\ignorespaces Open assigned case and review AI output.}}{184}{figure.caption.146}%
+\contentsline {figure}{\numberline {63}{\ignorespaces View and export signed-off results.}}{185}{figure.caption.147}%
+\contentsline {figure}{\numberline {64}{\ignorespaces Clinical feedback and treatment planning.}}{186}{figure.caption.148}%
+\contentsline {figure}{\numberline {65}{\ignorespaces Create consultation and invite doctors.}}{187}{figure.caption.149}%
+\contentsline {figure}{\numberline {66}{\ignorespaces Contribute opinions and finalize consensus.}}{188}{figure.caption.150}%
+\contentsline {figure}{\numberline {67}{\ignorespaces Department dashboard and case details.}}{189}{figure.caption.151}%
+\contentsline {figure}{\numberline {68}{\ignorespaces Reassign case and doctor directory.}}{190}{figure.caption.152}%
+\contentsline {figure}{\numberline {69}{\ignorespaces Configure reviewers, assignment and queue monitoring.}}{191}{figure.caption.153}%
+\contentsline {figure}{\numberline {70}{\ignorespaces Monitor operations, AI processing and audit events.}}{192}{figure.caption.154}%
+\contentsline {figure}{\numberline {71}{\ignorespaces User accounts and HRM synchronization.}}{193}{figure.caption.155}%
+\contentsline {figure}{\numberline {72}{\ignorespaces Model lifecycle versions, import and deployment.}}{194}{figure.caption.156}%
+\contentsline {figure}{\numberline {73}{\ignorespaces Infrastructure, quarantine and backup.}}{195}{figure.caption.157}%
+\contentsline {figure}{\numberline {74}{\ignorespaces Identity and access.}}{197}{figure.caption.158}%
+\contentsline {figure}{\numberline {75}{\ignorespaces Study intake and imaging.}}{198}{figure.caption.159}%
+\contentsline {figure}{\numberline {76}{\ignorespaces AI models and inference.}}{199}{figure.caption.160}%
+\contentsline {figure}{\numberline {77}{\ignorespaces Segmentation and review.}}{200}{figure.caption.161}%
+\contentsline {figure}{\numberline {78}{\ignorespaces Reporting and clinical care.}}{201}{figure.caption.162}%
+\contentsline {figure}{\numberline {79}{\ignorespaces Consultation and consensus.}}{202}{figure.caption.163}%
+\contentsline {figure}{\numberline {80}{\ignorespaces Assignment and worklists.}}{203}{figure.caption.164}%
+\contentsline {figure}{\numberline {81}{\ignorespaces Operations and integration.}}{204}{figure.caption.165}%
+\contentsline {figure}{\numberline {82}{\ignorespaces Head of department sitemap.}}{205}{figure.caption.166}%
+\contentsline {figure}{\numberline {83}{\ignorespaces IT administrator sitemap.}}{206}{figure.caption.167}%
+\contentsline {figure}{\numberline {84}{\ignorespaces Radiologist sitemap.}}{207}{figure.caption.168}%
+\contentsline {figure}{\numberline {85}{\ignorespaces Stroke physician sitemap.}}{208}{figure.caption.169}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {86}{\ignorespaces Logical relationships between study data, clinical records and operations.}}{210}{figure.caption.170}%
+\contentsline {figure}{\numberline {87}{\ignorespaces Identity, authentication and access.}}{211}{figure.caption.171}%
+\contentsline {figure}{\numberline {88}{\ignorespaces Clinical records and imaging acquisition.}}{212}{figure.caption.172}%
+\contentsline {figure}{\numberline {89}{\ignorespaces AI models and domain adaptation.}}{213}{figure.caption.173}%
+\contentsline {figure}{\numberline {90}{\ignorespaces Segmentation, feedback and lesion measurements.}}{214}{figure.caption.174}%
+\contentsline {figure}{\numberline {91}{\ignorespaces Reporting and consultation.}}{215}{figure.caption.175}%
+\contentsline {figure}{\numberline {92}{\ignorespaces Governance and audit.}}{215}{figure.caption.176}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {93}{\ignorespaces Pending drafts on the radiologist's home page}}{259}{figure.caption.181}%
+\contentsline {figure}{\numberline {94}{\ignorespaces Study details in the radiologist's worklist}}{260}{figure.caption.182}%
+\contentsline {figure}{\numberline {95}{\ignorespaces Radiologist's report archive with no matching reports}}{260}{figure.caption.183}%
+\contentsline {figure}{\numberline {96}{\ignorespaces Radiologist's consultation list and selected session}}{261}{figure.caption.184}%
+\contentsline {figure}{\numberline {97}{\ignorespaces Consultation progress and participant roles}}{261}{figure.caption.185}%
+\contentsline {figure}{\numberline {98}{\ignorespaces Patient worklist and result availability}}{262}{figure.caption.186}%
+\contentsline {figure}{\numberline {99}{\ignorespaces Signed cases and recorded treatment decisions}}{262}{figure.caption.187}%
+\contentsline {figure}{\numberline {100}{\ignorespaces Signed MRI result and physician assessment}}{263}{figure.caption.188}%
+\contentsline {figure}{\numberline {101}{\ignorespaces Stroke physician's consultation requests and discussion}}{263}{figure.caption.189}%
+\contentsline {figure}{\numberline {102}{\ignorespaces Stroke physician's weekly consultation schedule}}{264}{figure.caption.190}%
+\contentsline {figure}{\numberline {103}{\ignorespaces Department workload and turnaround times}}{265}{figure.caption.191}%
+\contentsline {figure}{\numberline {104}{\ignorespaces Department case queue and reassignment options}}{265}{figure.caption.192}%
+\contentsline {figure}{\numberline {105}{\ignorespaces Doctor directory and individual workload}}{266}{figure.caption.193}%
+\contentsline {figure}{\numberline {106}{\ignorespaces Department organization chart by specialty}}{266}{figure.caption.194}%
+\contentsline {figure}{\numberline {107}{\ignorespaces Leave requests and projected staffing coverage}}{267}{figure.caption.195}%
+\contentsline {figure}{\numberline {108}{\ignorespaces Case assignment rules and escalation threshold}}{267}{figure.caption.196}%
+\contentsline {figure}{\numberline {109}{\ignorespaces Weekly schedule for the consultation chair}}{268}{figure.caption.197}%
+\contentsline {figure}{\numberline {110}{\ignorespaces Operations dashboard and segmentation service status}}{269}{figure.caption.198}%
+\contentsline {figure}{\numberline {111}{\ignorespaces Hospital accounts and HRM synchronization}}{269}{figure.caption.199}%
+\contentsline {figure}{\numberline {112}{\ignorespaces Registered segmentation models and active version}}{270}{figure.caption.200}%
+\contentsline {figure}{\numberline {113}{\ignorespaces Quarantined studies and backup history}}{270}{figure.caption.201}%
+\contentsline {figure}{\numberline {114}{\ignorespaces Audit log and details of a case reassignment}}{271}{figure.caption.202}%
+\contentsline {figure}{\numberline {115}{\ignorespaces IT maintenance and service checks}}{271}{figure.caption.203}%

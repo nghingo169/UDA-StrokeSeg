@@ -1,0 +1,34 @@
+\subsection{Monitoring, telemetry, and SLA handling}
+
+The Ops Dashboard and Circuit Breaker \& Telemetry blocks must detect a study that exceeds 180 seconds from complete receipt to draft availability. A timeout must preserve access to readable images and identify the failed processing attempt. The watchdog uses the receipt timestamp even when a worker starts late. A browser lock must leave that clock running. L2 evaluates the per-attempt response separately from the p95 target in NFR-05.
+
+The operations API exposes database health, task counts, quarantine records and audit summaries. PostgreSQL task timestamps distinguish time spent waiting from time spent executing an inference request~\cite{postgresdocs}. Prometheus and Grafana provide a comparison for metric collection and visualization~\cite{prometheusdocs,grafanadocs}. The proposed watchdog uses the study receipt time to evaluate the full service interval. The circuit breaker uses the resulting failure state to control dispatch while the reading station continues to request source images.
+
+\begin{itemize}
+    \item Receipt, claim and publication times isolate queue delay from worker execution.
+    \item The proposed watchdog records \texttt{SLATimeout} and directs the study to manual review.
+    \item The operator checks service health and outstanding attempts before resuming dispatch.
+    \item The dashboard identifies the affected task and cause of failure without copying the source image or diagnostic narrative into telemetry.
+\end{itemize}
+
+\begin{table}[H]
+    Table~\ref{tab:tech-monitor} shows which signals are available to an operator and where the decision to suspend automated processing belongs.\par\vspace{\ReportGap}
+    \TechnologyTableSetup
+    \caption{Monitoring and response to delayed inference.}\label{tab:tech-monitor}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}YYY@{}}
+        \toprule
+        \textbf{Criteria} & \textbf{Operations API and watchdog} & \textbf{Prometheus and Grafana} & \textbf{Centralized logging} \\
+        \midrule
+        Task evidence & Study and task records & Scraped metrics & Service logs \\
+        Draft latency & Receipt to draft availability & Latency histograms & Correlated timestamps \\
+        Failed attempt & Task and attempt & Metric labels & Indexed events \\
+        Timeout action & Application state transition & Alert to service & Rule to service \\
+        Recovery check & Reconcile task state & Observe health trends & Inspect event history \\
+        \bottomrule
+    \end{tabularx}
+
+\par\vspace{\ReportGap}
+    \begin{minipage}{\linewidth}\linespread{1.22}\normalsize\selectfont
+    The operations API links each timeout to the study and attempt that triggered it. Prometheus and Grafana can expose a delay but require an application handler to change dispatch. Centralized logs support investigation after a failure but cannot establish the current attempt without a database lookup. An application dashboard can also lose visibility when the database becomes unreachable. The design separates connectivity checks from task counts, records the last confirmed transition and requires reconciliation of overdue attempts before dispatch resumes. A delayed result cannot overwrite a clinician's revision.
+    \end{minipage}
+\end{table}

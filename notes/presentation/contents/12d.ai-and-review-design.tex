@@ -1,0 +1,17 @@
+\begin{frame}{Which voxels belong to an ischemic lesion?}
+\small
+\begin{itemize}\setlength{\itemsep}{7pt}
+\item \textbf{Input.} Each 3D study has three aligned channels. Diffusion-weighted imaging (DWI) and apparent diffusion coefficient (ADC) maps provide diffusion information. FLAIR adds tissue context.
+\item \textbf{Learning task.} During offline training, the model learns to classify each voxel as lesion or background using labeled source scans and unlabeled target scans.
+\item \textbf{Output.} At review time, the trained model estimates the probability that each voxel belongs to a lesion. The worker returns a draft mask on the original DWI grid for the radiologist to review.
+\end{itemize}
+\end{frame}
+\begin{frame}{Sequence Design for Revision and Sign-Off}
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{Open.} Two sessions open the same draft. Both start with revision 1.
+\item \textbf{Edit.} When the first reader saves revision 2, the service recalculates the volume and counts connected regions.
+\item \textbf{Conflict.} The second reader still has revision 1. The API rejects this edit with HTTP 409 to protect revision 2.
+\item \textbf{Sign.} The assigned reader signs revision 2. The physician retrieves that specific mask with the signed report.
+\end{itemize}
+\end{frame}

@@ -1,0 +1,72 @@
+A stroke MRI examination can produce several plausible contours over the course of a review. The model supplies an initial mask, a radiologist may correct its extent, and a consultation may change how the findings are interpreted. When the treating physician opens the result, the displayed contour and measurements must explain the interpretation that the radiologist signed. This requirement connects the segmentation research and the software design of \textit{UDA-StrokeSeg}.
+
+The project examines two sources of uncertainty in that process. Differences in acquisition can affect predictions when a model moves between centers. Changes made during review can also separate the evidence shown in a viewer from the findings recorded in a report. The first problem calls for controlled comparisons against independent annotations. The second calls for a traceable sequence of actions from image receipt to release. The evidence collected so far supports different conclusions for each problem.
+
+\section{Achievements}\label{sec:achievements}
+
+\subsection{System delivered in this phase}
+
+The proposed service gives the reader a way to correct a predicted contour without losing the evidence behind an earlier decision. In the revision test, a save from a stale tab could not replace the accepted mask. In the physician workflow, the treatment plan remained available after a new sign-in. Table~\ref{tab:implementation-test-results} identifies the verification boundary for each action.
+
+These checks establish persistence and access control. To examine what users actually see, the browser campaign followed four roles into six authenticated workspaces (Table~\ref{tab:workspace-audits}). The reading station audit identified specific changes to control names, grouping and target size. Their effect on task completion requires observation with clinical users.
+
+The processing and display experiments answer two further questions. First, the trained worker published a mask for each of 50 studies while ten reader sessions generated background traffic (Table~\ref{tab:day-run}). Second, the archive experiment verified that the corresponding contours appeared alongside all three MRI sequences. Across five cases, the median interval from the first file request to visible confirmation was 48.974 s (Table~\ref{tab:station-run}). Figures~\ref{fig:second-display} and~\ref{fig:station-capture} illustrate the display checks. Table~\ref{tab:phase-nfr} distinguishes these observations from the remaining hospital acceptance criteria.
+
+\subsection{Segmentation and image geometry}
+
+The seven training conditions were evaluated using 246 ISLES-2022 studies across three acquisition groups~\cite{hernandez2022isles}. The source group contained 147 studies, and the target group contained 54, of which 17 were held out for testing. On these 17 studies, mean HD95 fell from $19.51$ to $8.74\,\mathrm{mm}$ and lesion $F_1$ rose from $0.6316$ to $0.7375$ when the full method replaced source-only training. On the remaining 45 studies with a different FLAIR protocol, the full method achieved the highest zero-shot DSC of $0.7011$ (Table~\ref{tab:ai-master-benchmark}).
+
+The best training condition depended on the measurement. On the 2-mm grid, the full method had the lowest mean HD95. Removing the contrastive objective gave the highest DSC ($0.8005$) and the lowest absolute volume difference ($1.414\,\mathrm{mL}$). These advantages persisted on the native DWI grid, but the ordering of the two methods changed for lesion $F_1$. After restoration, the variant without contrastive learning scored $0.6983$ and the full method scored $0.6947$ (Table~\ref{tab:ai-native-vs-2mm}).
+
+The standalone CPU run provided a separate check of the inference implementation. For study \texttt{sub-strokecase0001}, the runner reproduced the saved prediction voxel for voxel on the original DWI grid (Table~\ref{tab:implementation-inference-result}). This comparison checks the path from checkpoint loading to mask export for one study. Agreement with a saved prediction alone cannot establish accuracy against independent annotations or completion within the end-to-end time budget.
+
+\subsection{Clinical review and reporting}
+
+The reading station supports the transition from a preliminary segmentation to a reviewed interpretation. The radiologist inspects corresponding locations on the MRI sequences, adjusts the mask and reviews the resulting measurements. Saving an edit creates a revision with a reference to its parent. If a second session submits changes against an outdated parent, the service can identify the conflict before either reader signs findings based on an obsolete contour.
+
+The reporting workflow gives this revision history a practical purpose. A revised measurement can change the generated impression while the radiologist retains control of the text already entered. Sign-off records a snapshot of the reviewed findings and the selected mask. The physician can subsequently retrieve the corresponding result even if the study has acquired a newer working revision. The distinction between working and released versions also gives the team a precise way to test future export and recovery functions.
+
+The consultation workspace allows participants to discuss a common examination, follow shared viewer actions and record their opinions. The chair confirms the conclusion of the discussion. The assigned radiologist remains responsible for signing the imaging report. Separating these decisions preserves the contribution of each participant while keeping the authority to release findings with the assigned reader.
+
+\subsection{Evidence for the research questions}
+
+Table~\ref{tab:rq-conclusions} relates the four questions in Chapter~\ref{ch:introduction} to the evidence collected during the specialized project. For the model comparisons, the decisive observation is a pair of predictions for the same held-out study. For the workflow question, it is a sequence of authorized actions whose final state can be recovered from the stored records.
+
+\begin{table}[H]
+\centering\small
+\caption{Evidence and remaining questions at the end of the specialized project}\label{tab:rq-conclusions}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}YY@{}}
+\toprule
+\textbf{Question} & \textbf{Available evidence} & \textbf{Conclusion and outstanding check}\\
+\midrule
+RQ1. Transfer & The full method reduced mean HD95 and increased lesion $F_1$ relative to source-only training on 17 target studies. & The observed gains warrant replication across centers and acquisition protocols.\\
+RQ2. Fourier adaptation & Removing Fourier transfer reduced target DSC from $0.7883$ to $0.7786$ and zero-shot DSC from $0.7011$ to $0.6851$. & Both comparisons favored selective transfer. The size of the effect may vary with lesion size and acquisition.\\
+RQ3. Contrastive learning & Removing the contrastive term increased mean HD95 from $8.74$ to $11.25\,\mathrm{mm}$ but improved overlap and volume estimates. & The ablation removed the sampling rule with the loss. Its effect on boundary errors cannot be isolated from this comparison.\\
+RQ4. Access and traceability & Isolated database tests exercised selected revision conflicts and signed retrieval. Component tests covered measurement and note updates. & The tested paths support revision traceability. Cross-session access, export and restoration still require integrated verification.\\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{The choice of model depends on the type of error that matters for review. The full method produced smaller boundary errors on average, whereas the variant without contrastive learning estimated lesion volume more accurately. A reader may still revise the contour from either method. The release tests address a separate requirement by checking that retrieval identifies the mask used when the radiologist signed the report.}
+\end{table}
+
+\section{Limitations}\label{sec:conclusion-limitations}
+
+\subsection{Generalization across imaging centers}
+
+The paired evaluation used only 17 held-out target studies. Some individual Wilcoxon tests yielded unadjusted $p$-values below $0.05$. After Holm correction across 20 comparisons, the smallest adjusted $p$-value was $0.0594$~\cite{wilcoxon1945,holm1979}. None of these comparisons met the family-wise significance threshold of $0.05$. The observed differences describe the tested cohort, and their magnitude remains uncertain for other centers.
+
+All three acquisition groups came from ISLES-2022. The zero-shot evaluation tested a change in FLAIR acquisition within that dataset, leaving performance on other scanner vendors and field strengths open. The protocol also distinguishes inspection of adaptation labels during the diffusion-gate audit from their use in optimization (Appendix~\ref{app:research-protocol}). Replication should preserve a record of label access and freeze the gate settings before inspecting diagnostic results.
+
+\subsection{Integration and operational reliability}
+
+The isolated runs in Table~\ref{tab:rerun-results} verified database-backed workflows alongside client logic. The outstanding task is to link the same release across a browser correction, a second session and a restore drill.
+
+A hospital archive can advertise a series before the corresponding files are available. The receiving service must therefore reconcile the metadata, object references and image geometry before dispatch. The simulator verified the transferred bytes on loopback, whereas the hospital acceptance run must include production routing, scheduled polling and recovery from missing objects. This distinction also determines when the 180-second clock starts.
+
+\subsection{Clinical follow-up and deployment readiness}
+
+The physician workspace currently saves feedback against a study. A physician reviewing an earlier report needs to identify the release that prompted the message, especially after a correction. UC-14 therefore remains open until the responsible radiologist can retrieve the intended message against that release. The private comment, message and treatment plan also need separate visibility and handling checks.
+
+Two release decisions require additional verification. Under UC-16, the PDF must reproduce the selected signed snapshot even after a correction. Under UC-39, IT may activate a model only after its readiness check succeeds. A failed check must preserve the previous dispatch configuration, and the audit history must identify the actor and version involved.
+
+The remaining clinical question is whether staff can complete the entire reading and retrieval sequence unaided. Answering it requires representative users and observation of the points at which assistance becomes necessary. The delivery plan therefore separates engineering acceptance from claims about diagnostic accuracy, reading time or patient outcomes.

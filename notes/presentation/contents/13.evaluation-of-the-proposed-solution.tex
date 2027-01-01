@@ -1,0 +1,56 @@
+\section{Evaluation of the Proposed Solution}
+
+% Speaker note: HD95 measures a high percentile of boundary distances. Lower is better. Lesion F1 counts separate foci, while Dice measures voxel overlap.
+\begin{frame}{Boundary error on 17 held-out D3 studies}
+\centering\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.34}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}\toprule
+\rowcolor{BKTemplate!13}\textbf{Training condition} & \textbf{HD95 (mm)} & \textbf{Lesion F1} & \textbf{Mean Dice} \\\midrule
+Source only & 19.51 & 0.6316 & 0.7841 \\
+Source with thick slices & 13.17 & 0.6871 & 0.7895 \\
+Mean Teacher with thick slices & 14.21 & 0.6664 & 0.7855 \\
+\rowcolor{BKTemplate!9}Full UDA & 8.74 & 0.7375 & 0.7883 \\
+\bottomrule\end{tabular}\par\medskip\raggedright\small On 17 target studies, mean 95th-percentile boundary distance (HD95) fell from 19.51 to 8.74 mm. None of the 20 non-oracle comparisons met the 0.05 threshold after Holm correction.
+\end{frame}
+
+% Speaker note: Removing Fourier adaptation worsens both Dice scores. The second ablation removes sampling and loss together, so it cannot identify their individual effects.
+\begin{frame}{The best contour and volume scores differ}
+\centering\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.34}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}\toprule
+\rowcolor{BKTemplate!13}\textbf{Variant} & \textbf{D3 Dice} & \textbf{D3 HD95 (mm)} & \textbf{D3 AVD (mL)} & \textbf{D2 Dice} \\\midrule
+\rowcolor{BKTemplate!9}Full UDA & 0.7883 & 8.74 & 2.361 & 0.7011 \\
+No Fourier transfer & 0.7786 & 12.90 & 2.769 & 0.6851 \\
+No contrastive term & 0.8005 & 11.25 & 1.414 & 0.6956 \\
+\bottomrule\end{tabular}\par\medskip\raggedright\small Without the contrastive term, Dice improved and absolute volume difference (AVD) fell. Mean boundary error rose by 2.51 mm.
+\end{frame}
+
+% Speaker note: Compare the deep lesion with the multifocal case. A single slice cannot summarize the entire prediction.
+\begin{frame}{A large overlap can hide missed lesions}
+\begin{columns}[c,onlytextwidth]\begin{column}{0.61\linewidth}\centering \includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{figures/fig52}\end{column}\begin{column}{0.36\linewidth}\footnotesize
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item In cases 0154, 0155 and 0159, yellow shows overlap between the model and reference.
+\item Green marks missed regions. Red marks extra predictions.
+\item In the bottom row, check the smaller foci separately from the largest lesion.
+\end{itemize}\end{column}\end{columns}
+\end{frame}
+
+% Speaker note: TC-11 relies on a prior checkpoint run. The other scenarios include component and isolated service checks. A single continuous clinical workflow remains to be tested.
+\begin{frame}{What the prototype tests establish}
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{15 scenarios.} Checks included incomplete intake, access denial, stale edits and signed retrieval. The checkpoint result came from an earlier run.
+\item \textbf{27.681 seconds.} This was the 95th percentile time from intake to draft in a compressed test of 50 studies and 10 reader sessions. We still need a full-day run.
+\item \textbf{82.5 milliseconds.} We timed slice label updates on synthetic data. This 95th percentile excludes the time needed to redraw the image.
+\item \textbf{Still open.} Verify access across sessions, PDF export and restoration. Measure unaided task completion with representative readers.
+\end{itemize}
+\end{frame}
+\begin{frame}{What remains uncertain after Phase 1?}
+\small
+\begin{itemize}\setlength{\itemsep}{7pt}
+\item \textbf{Generalization.} All acquisition groups come from ISLES 2022. The 17 D3 test cases cannot establish performance across scanner vendors or field strengths.
+\item \textbf{Attribution.} One ablation removed both the contrastive loss and its sampling rule. We cannot tell which change drove the volume difference.
+\item \textbf{Clinical workflow.} Feedback identifies the study. If it has two signed reports, the radiologist cannot tell which one the physician reviewed.
+\item \textbf{Clinical benefit.} We have yet to measure unaided use by representative readers or any effect on patient outcomes.
+\end{itemize}
+\end{frame}

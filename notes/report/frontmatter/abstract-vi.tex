@@ -1,0 +1,18 @@
+\begingroup
+\def\encodingdefault{T5}
+\chapter*{Tóm tắt}
+\addcontentsline{toc}{chapter}{\texorpdfstring{{\fontencoding{T5}\selectfont Tóm tắt}}{Tóm tắt}}
+\fontencoding{T5}\selectfont
+
+UDA-StrokeSeg hỗ trợ bác sĩ chẩn đoán hình ảnh xác định và đánh giá vùng tổn thương trên ảnh cộng hưởng từ (MRI) của bệnh nhân đột quỵ thiếu máu cục bộ cấp. Khi đọc phim, bác sĩ cần đối chiếu nhiều chuỗi ảnh, kiểm tra ranh giới tổn thương và ghi nhận các số đo trong báo cáo. Hệ thống kết hợp các thao tác này trong cùng một không gian làm việc, từ lúc bác sĩ mở ca được phân công đến khi ký kết quả.
+
+Sự khác biệt về thiết bị và quy trình chụp giữa các bệnh viện có thể làm thay đổi đặc trưng ảnh mà mô hình sử dụng để nhận diện tổn thương. Đề tài nghiên cứu phương pháp thích nghi miền không giám sát (UDA), kết hợp ảnh có nhãn tại cơ sở nguồn với ảnh chưa gán nhãn tại cơ sở đích. Mô hình sử dụng ảnh khuếch tán (DWI), bản đồ hệ số khuếch tán biểu kiến (ADC) và ảnh FLAIR. Quá trình huấn luyện kết hợp thích nghi Fourier có chọn lọc, học nhất quán theo mô hình Mean Teacher và học tương phản dựa trên đặc tính khuếch tán.
+
+Từ danh sách ca được phân công, bác sĩ có thể mở một ca và xem cùng vị trí giải phẫu trên ba chuỗi ảnh. Hệ thống hiển thị mặt nạ phân đoạn do mô hình đề xuất dưới dạng lớp phủ trên ảnh gốc. Bác sĩ có thể bật hoặc tắt lớp phủ, di chuyển giữa các lát cắt và điều chỉnh độ sáng, độ tương phản để kiểm tra đường viền. Khi phát hiện vùng bị bỏ sót hoặc vùng được khoanh dư, bác sĩ có thể dùng cọ vẽ, công cụ tẩy và ngưỡng cường độ để chỉnh sửa mặt nạ.
+
+Mỗi lần lưu, hệ thống tạo một phiên bản mặt nạ mới, tính lại thể tích tổn thương và đếm số vùng liên thông. Bác sĩ có thể đối chiếu các số đo với phiên bản trước và xem lại lý do chỉnh sửa. Hệ thống cập nhật phần văn bản gợi ý theo số đo mới và giữ lại nội dung bác sĩ đã tự soạn. Bác sĩ có thể nhập nhận xét bằng bàn phím hoặc giọng nói nếu trình duyệt hỗ trợ.
+
+Bác sĩ có thể đề nghị hội chẩn. Chủ tọa gửi lời mời và người nhận có thể đồng ý hoặc từ chối. Các thành viên cùng xem một lát cắt và ghi nhận ý kiến. Chủ tọa xác nhận kết luận hội chẩn. Bác sĩ chẩn đoán hình ảnh chịu trách nhiệm kiểm tra nội dung cuối cùng và ký báo cáo. Khi có mặt nạ, báo cáo đã ký liên kết với phiên bản được duyệt và các số đo tương ứng. Bác sĩ điều trị có thể xem kết quả, gửi phản hồi và lập kế hoạch điều trị.
+
+\noindent\emph{Từ khóa:} đột quỵ thiếu máu cục bộ cấp, phân đoạn tổn thương trên MRI, thích nghi miền không giám sát, chỉnh sửa mặt nạ, hội chẩn trực tuyến
+\endgroup

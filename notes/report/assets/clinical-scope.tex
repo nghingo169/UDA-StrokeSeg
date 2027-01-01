@@ -1,0 +1,29 @@
+\begin{tikzpicture}[font=\sffamily\small,
+ box/.style={draw=blue!45!black,fill=white,rounded corners=2pt,align=center,minimum height=1.1cm,text width=3cm},
+ flow/.style={-{Latex[length=2.1mm]},thick,draw=blue!45!black},
+ alt/.style={flow,dashed,draw=orange!60!black},
+ title/.style={font=\sffamily\bfseries,text=blue!45!black}]
+
+\filldraw[rounded corners,fill=blue!4,draw=blue!30!black] (0,0) rectangle (13.5,-7.4);
+\node[title,anchor=west] at (.2,-.46) {Receiving hospital};
+\node[box,text width=4.1cm] (gov) at (3.25,2) {Government and health authorities};
+\node[box,text width=4.1cm] (govh) at (10.25,2) {Hospital leadership and governance board};
+\draw[flow] (gov)--node[above]{Policy}(govh);
+\draw[flow] (govh)--node[right]{Oversight}(10.25,0);
+\draw[flow] (3.25,0)--node[left]{Aggregate reporting}(gov);
+\node[box] (ref) at (-2.55,-1.65) {Patient or\\referring facility};
+\node[box] (tri) at (2.2,-1.65) {Emergency unit\\Assessment};
+\node[box] (mri) at (6.75,-1.65) {Imaging unit\\MRI and PACS};
+\node[box] (unit) at (11.3,-1.65) {Stroke unit\\Treatment plan};
+\node[box] (out) at (15.95,-1.65) {Discharge, transfer\\or follow-up};
+\draw[flow] (ref)--(tri);\draw[flow] (tri)--(mri);\draw[flow] (unit)--(out);
+\draw[blue!55!black,dashed,thick,rounded corners,fill=white] (4.55,-3.05) rectangle (13.1,-6.97);
+\node[title] at (8.8,-3.51) {UDA-StrokeSeg};
+\node[box,fill=blue!6] (pred) at (6.75,-4.78) {Validated study\\Draft mask};
+\node[box,fill=blue!6] (review) at (11.3,-4.78) {Radiologist review\\Signed findings};
+\node[box,text width=6.8cm,minimum height=.78cm] (log) at (9,-6.21) {Mask revisions, report versions and audit history};
+\node[box] (ops) at (2.2,-4.78) {Head of department\\and IT administrator};
+\draw[flow] (ops)--(4.55,-4.78);
+\draw[flow] (mri)--(pred);\draw[flow] (pred)--(review);\draw[flow] (review)--(unit);
+\draw[flow] (pred)--(6.75,-5.82);\draw[flow] (review)--(11.3,-5.82);
+\end{tikzpicture}

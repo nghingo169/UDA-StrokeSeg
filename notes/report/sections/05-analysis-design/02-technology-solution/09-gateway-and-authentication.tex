@@ -1,0 +1,34 @@
+\subsection{API gateway and authentication}
+
+The API Gateway and Auth \& RBAC Sessions blocks restrict access by role and study relationship. Sign-off involves a separate password confirmation. The browser locks after 15 idle minutes outside active emergency reading. The exception applies only to a selected study in the \texttt{Critical} state and leaves server authorization in force. The five-minute unlock window governs browser recovery independently of the 180-second processing deadline.
+
+The FastAPI service issues HS256-signed bearer tokens using the JSON Web Token claim format~\cite{jwtrfc}. It resolves the account and assigned role from PostgreSQL when evaluating a protected request. Password verification uses PBKDF2 with SHA-256. A release also requires the radiologist to confirm the password at the point where the selected findings become a signed record.
+
+\begin{itemize}
+    \item FastAPI dependencies enforce roles on protected routes.
+    \item Review and release depend on the user's relationship to the study and its state.
+    \item The signer re-enters the password before the service commits a release.
+    \item A consultation invitation grants access to the corresponding discussion. It does not transfer responsibility for signing the radiology report from the assigned reader.
+\end{itemize}
+
+\begin{table}[H]
+    Table~\ref{tab:tech-auth} compares the division of responsibility for identity verification, session expiry and authorization of a particular study.\par\vspace{\ReportGap}
+    \TechnologyTableSetup
+    \caption{Comparison of API gateway and authentication options.}\label{tab:tech-auth}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}YYY@{}}
+        \toprule
+        \textbf{Criteria} & \textbf{FastAPI session and access checks} & \textbf{Institutional SSO} & \textbf{External API gateway} \\
+        \midrule
+        Staff identity & Application accounts & Identity provider and identity mapping & Gateway token validation \\
+        Role policy & FastAPI dependency checks & Claims plus application mapping & Gateway policy plus application checks \\
+        Study access & Application checks current records & Application policy required & Application policy required \\
+        Sign-off check & Password verification for signing & Requires provider or local flow & Requires application coordination \\
+        Session policy & Application configuration and UI behavior & Provider and app coordination & Gateway and app coordination \\
+        \bottomrule
+    \end{tabularx}
+
+\par\vspace{\ReportGap}
+    \begin{minipage}{\linewidth}\linespread{1.22}\normalsize\selectfont
+    FastAPI can evaluate the latest assignment and release state alongside the request that changes a clinical record. Institutional single sign-on simplifies centralized identity management but requires a mapping to local accounts. A gateway can validate credentials at entry yet lacks the study context needed to authorize a correction. Local session management places responsibility for expiry on the application. The proposed policy limits the browser idle exception to an active critical study and retains the password check for sign-off. A change in assignment requires a fresh authorization decision.
+    \end{minipage}
+\end{table}

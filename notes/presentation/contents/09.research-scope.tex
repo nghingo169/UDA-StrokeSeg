@@ -1,0 +1,24 @@
+\section{Research Scope}
+
+% Speaker note: Of 54 D3 studies, 37 contributed unlabeled images and 17 stayed sealed for testing. The three groups total 246 studies.
+\begin{frame}{Research Scope -- Data and Evaluation}
+\centering\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.34}
+\footnotesize
+\begin{tabular}{@{}p{0.295\linewidth}p{0.119\linewidth}p{0.510\linewidth}@{}}\toprule
+\rowcolor{BKTemplate!13}\textbf{ISLES 2022 group} & \textbf{Studies} & \textbf{How we used the scans} \\\midrule
+D1, thin slices & 147 & 118 labeled training scans and 29 validation scans \\
+D3, adaptation subset & 37 & Unlabeled scans for adaptation \\
+D3, test subset & 17 & Independent test on 4.8 mm diffusion scans \\
+D2, different FLAIR & 45 & Zero-shot test on 2D FLAIR with no adaptation to D2 \\
+\bottomrule\end{tabular}\par\medskip\raggedright\small All seven conditions use the same test cases. Only the supervised reference trains on target labels.
+\end{frame}
+
+% Speaker note: The system segments lesions visible on the current study. It does not predict a future infarct.
+\begin{frame}{Research Scope -- Clinical Scope}
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{Included.} The prototype supports MRI review, draft correction and controlled report release. Tests use public data and simulated services.
+\item \textbf{Clinical responsibility.} The radiologist approves findings. The stroke physician retains responsibility for treatment decisions.
+\item \textbf{Outside this phase.} Prospective clinical validation, regulatory assessment and sustained hospital deployment require separate studies.
+\end{itemize}
+\end{frame}

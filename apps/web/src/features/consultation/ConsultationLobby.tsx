@@ -1,5 +1,8 @@
+import { useEntrance } from "./useEntrance";
+import "./consultation.css";
+import "./consultation-lobby.css";
 import { useEffect, useMemo, useState } from "react";
-import type { ClinicalRole, Consultationession, DirectoryUser } from "../../types/consultation.types";
+import type { ClinicalRole, Consultationession } from "../../types/consultation.types";
 import {
   CLOSED_CONSULTATION_STATUSES,
   displayTriggerReason,
@@ -7,7 +10,6 @@ import {
 } from "../../types/consultation.types";
 import {
   assignConsultation,
-  createConsultation,
   enterConsultationLobby,
   fetchCurrentUser,
   listConsultation,
@@ -15,7 +17,8 @@ import {
   listSignedStudies,
   listStudies,
 } from "../../services/workspaceApi";
-import { ClinicalComposer } from "../shared/ClinicalComposer";
+import type { DirectoryUser, SessionProfile } from "../../types/account.types";
+import { ConsultationRequestForm, StudyCaseField } from "./ConsultationRequestForm";
 
 type Props = {
   role: ClinicalRole;
@@ -26,6 +29,7 @@ type Props = {
 };
 
 type StudyOption = {
+  series_urls?: Record<string, string>;
   id: string;
   patient?: string;
   volume?: number;
@@ -34,69 +38,52 @@ type StudyOption = {
   status?: string;
 };
 
-type SessionFilter = "all" | "needs" | "live" | "closed";
+type SessionFilter = "all" | "assigned" | "sign" | "needs" | "live" | "closed";
 
-const QUICK_REASONS = [
-  "Clinical–imaging mismatch",
-  "Hemorrhagic transformation risk",
-  "Borderline thrombectomy window",
-];
-
-function studyLabel(study: StudyOption) {
-  const volume = typeof study.volume === "number" ? `${study.volume} mL` : "";
-  const side = study.side?.startsWith("Left") ? "Left" : study.side?.startsWith("Right") ? "Right" : "";
-  const territory =
-    study.territory && study.territory !== "-"
-      ? side
-        ? `${side} ${study.territory}`
-        : study.territory
-      : study.volume === 0
-        ? "No territory detected"
-        : "";
-  const detail = [volume, territory].filter(Boolean).join(", ");
-  const identity = [study.patient?.trim(), detail ? `(${detail})` : ""].filter(Boolean).join(" ");
-  return [study.id, identity].filter(Boolean).join(" — ");
+function hasSeries(study: StudyOption) {
+  return !study.series_urls || ["dwi", "adc", "flair"].every(key => study.series_urls?.[key]);
 }
 
 function isClosed(status: Consultationession["status"]) {
   return CLOSED_CONSULTATION_STATUSES.includes(status);
 }
 
-function sessionBucket(status: Consultationession["status"]): SessionFilter {
+function sessionBucket(status: Consultationession["status"]): SessionFilter | undefined {
   if (status === "PENDING_ASSIGNMENT") return "needs";
   if (isClosed(status)) return "closed";
-  return "live";
+  if (status === "LIVE") return "live";
+  if (status === "AWAITING_CONCLUSION") return "sign";
+  if (["ASSIGNED", "WAITING", "SCHEDULED"].includes(status)) return "assigned";
 }
 
 export function ConsultationLobby({
   role,
   onOpenSession,
   notify,
-  canStartEmergency = false,
+
 }: Props) {
   const [sessions, setSessions] = useState<Consultationession[]>([]);
   const [doctors, setDoctors] = useState<DirectoryUser[]>([]);
   const [studies, setStudies] = useState<StudyOption[]>([]);
   const [studyId, setStudyId] = useState("");
-  const [urgency, setUrgency] = useState("Critical");
-  const [reasons, setReasons] = useState<string[]>(["Clinical–imaging mismatch"]);
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [sessionsError, setSessionsError] = useState("");
+  const [studiesLoading, setStudiesLoading] = useState(true);
+  const [directoryLoading, setDirectoryLoading] = useState(true);
   const [studiesError, setStudiesError] = useState("");
   const [directoryError, setDirectoryError] = useState("");
   const [currentUserError, setCurrentUserError] = useState("");
   const [studyReload, setStudyReload] = useState(0);
-  const [currentUser, setCurrentUser] = useState<Record<string, unknown> | null>(null);
+  const [currentUser, setCurrentUser] = useState<SessionProfile | null>(null);
   const [filter, setFilter] = useState<SessionFilter>("all");
   const [assigningId, setAssigningId] = useState<string | null>(null);
+  const [assignmentBusy, setAssignmentBusy] = useState(false);
   const [chairmanId, setChairmanId] = useState("");
   const [participantIds, setParticipantIds] = useState<string[]>([]);
   const actor = {
-    id: String(currentUser?.id || currentUser?.user_id || ""),
-    username: String(currentUser?.username || ""),
-    employeeId: String(currentUser?.employee_id || currentUser?.employeeId || ""),
+    id: currentUser?.id ?? "",
+    username: currentUser?.username ?? "",
+    employeeId: currentUser?.employee_id ?? "",
   };
   // Only radiologists request rooms (UC-13). Physicians join; the Head of Department assigns.
   const canCreate = role === "radiologist";
@@ -118,10 +105,22 @@ export function ConsultationLobby({
 
   useEffect(() => {
     void refresh();
+    const update = () => {
+      if (document.hidden) return;
+      void listConsultation<Consultationession>().then(rows => {
+        if (Array.isArray(rows)) { setSessions(rows); setSessionsError(""); }
+      }).catch(() => setSessionsError("Could not refresh sessions."));
+    };
+    const timer = window.setInterval(update, 15000);
+    window.addEventListener("focus", update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", update);
+    };
   }, []);
 
   useEffect(() => {
-    void fetchCurrentUser<Record<string, unknown>>()
+    void fetchCurrentUser()
       .then(setCurrentUser)
       .catch((cause: unknown) => {
         setCurrentUserError(
@@ -131,7 +130,9 @@ export function ConsultationLobby({
   }, []);
 
   useEffect(() => {
+    if (!canCreate) return;
     let active = true;
+    setStudiesLoading(true);
     setStudiesError("");
     void Promise.all([listStudies<StudyOption>(), listSignedStudies<StudyOption>()])
       .then(([activeStudies, signed]) => {
@@ -142,7 +143,7 @@ export function ConsultationLobby({
         const rows = [...merged.values()];
         if (active) {
           setStudies(rows);
-          setStudyId((current) => rows.some((study) => study.id === current) ? current : rows[0]?.id ?? "");
+          setStudyId((current) => rows.some((study) => study.id === current) ? current : rows.find(hasSeries)?.id ?? rows[0]?.id ?? "");
         }
       })
       .catch((cause: unknown) => {
@@ -151,207 +152,90 @@ export function ConsultationLobby({
           setStudyId("");
           setStudiesError(cause instanceof Error ? cause.message : "Could not load studies from the API.");
         }
+      }).finally(() => {
+        if (active) setStudiesLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [studyReload]);
+  }, [canCreate, studyReload]);
 
   useEffect(() => {
     if (!canAssign) return;
-    void listDirectoryUsers<DirectoryUser>()
+    let active = true;
+    void listDirectoryUsers()
       .then((rows) => {
-        const clinicians = (rows || []).filter((user) => /radiolog|physician/i.test(user.role));
-        setDoctors(clinicians);
+        const clinicians = (rows || []).filter((user) => /radiolog|physician/i.test(user.role ?? ""));
+        if (active) setDoctors(clinicians);
       })
       .catch((cause: unknown) => {
+        if (!active) return;
         setDoctors([]);
         setDirectoryError(cause instanceof Error ? cause.message : "Could not load the hospital directory.");
+      }).finally(() => {
+        if (active) setDirectoryLoading(false);
       });
+    return () => { active = false; };
   }, [canAssign]);
 
   const visible = useMemo(
-    () => sessions.filter((session) => filter === "all" || sessionBucket(session.status) === filter),
+    () => sessions
+      .filter((session) => filter === "all" || sessionBucket(session.status) === filter)
+      .sort((a, b) => Number(b.status === "LIVE") - Number(a.status === "LIVE")),
     [sessions, filter],
   );
 
-  const hasReason = reasons.length > 0 || note.trim().length > 0;
-  const selectedStudy = studies.find((study) => study.id === studyId);
-  const selectedStudyLabel = selectedStudy ? studyLabel(selectedStudy) : undefined;
-  const triggerReason = [urgency, ...reasons, note.trim()].filter(Boolean).join(". ");
   const openSession = async (session: Consultationession) => {
-    if (!isClosed(session.status) && session.status !== "PENDING_ASSIGNMENT") {
+    if (!isClosed(session.status) && session.status !== "AWAITING_CONCLUSION" && session.status !== "PENDING_ASSIGNMENT") {
       try {
         await enterConsultationLobby(session.id);
       } catch (cause) {
         notify?.(cause instanceof Error ? cause.message : "Could not enter the consultation lobby.");
+        return;
       }
     }
     onOpenSession(session.id);
   };
 
-  const intro =
-    role === "radiologist"
-      ? "Request a stroke consultation or open an assigned room."
-      : role === "hod"
-        ? "Assign a chair and panel to requested rooms."
-        : "Open your assigned consultations.";
+  const lobby = useEntrance<HTMLDivElement>();
+  const sessionFilters = (
+    <div className="cx-filters" role="group" aria-label="Filter sessions">
+      {([
+        ["all", "All"], ["needs", "Waiting for chair"], ["assigned", "Assigned"], ["live", "Live"], ["sign", "Awaiting sign-off"], ["closed", sessions.some(s => s.status === "CANCELLED" || s.status === "ENDED_WITHOUT_CONSENSUS") ? "Closed" : "Finalized"],
+      ] as const).filter(([id]) => id === filter || !["assigned","sign"].includes(id) || sessions.some(item => sessionBucket(item.status) === id)).map(([id, label]) => (
+        <button key={id} type="button" className={filter === id ? "active" : ""}
+          aria-pressed={filter === id} onClick={() => setFilter(id)}>
+          {label}
+          {!loading && !sessionsError && <span>{id === "all" ? sessions.length : sessions.filter(item => sessionBucket(item.status) === id).length}</span>}
+        </button>
+      ))}
+    </div>
+  );
+
+  const intro = role === "hod" ? "Assign a chair and panel to requested rooms."
+    : canCreate ? "Join a live session or request a review of an MRI study."
+    : "Open your assigned consultations.";
 
   return (
-    <div className="consultation-lobby sketch-rooms">
-      <div className="sketch-top">
-        <div>
-          <h1>Consultation rooms</h1>
-          <span className="sketch-muted">{intro}</span>
+    <div ref={lobby} className="cx-lobby">
+      <header data-cx-enter className="rad-page-head">
+        <div className="rad-page-heading">
+          <h1>Consultation</h1>
+          <p>{intro}</p>
         </div>
-      </div>
-
-      {canStartEmergency && (
-        <section className="panel emergency-room-panel" role="status">
-          <div className="panel-head compact">
-            <h2>Emergency room</h2>
-          </div>
-          <div className="panel-body">
-            <p className="muted-line">
-              Emergency self-assignment is unavailable because the live API does not expose an on-duty roster.
-              Request a consultation below instead.
-            </p>
-          </div>
-        </section>
-      )}
-
-      <div className="consultation-lobby-grid">
-        <section className="panel">
-          {canCreate ? (
-            <>
-              <div className="panel-head compact">
-                <h2>Request consultation</h2>
-              </div>
-              <form
-                className="panel-body create-consultation-panel request-consultation-form"
-                onSubmit={async (event) => {
-                  event.preventDefault();
-                  if (!hasReason || !studyId) return;
-                  setBusy(true);
-                  try {
-                    const created = (await createConsultation({
-                      study_id: studyId,
-                      trigger_reason: triggerReason.trim(),
-                    })) as Consultationession | null;
-                    if (!created) throw new Error("API offline");
-                    notify?.(`${created.id} created. Waiting for the Head of Department to assign a Chairman.`);
-                    setNote("");
-                    await refresh();
-                  } catch (err) {
-                    notify?.(err instanceof Error ? err.message : "Create failed");
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-              >
-                <label>
-                  Study
-                  <select
-                    value={studyId}
-                    onChange={(event) => setStudyId(event.target.value)}
-                    required
-                    disabled={!studies.length || busy}
-                    title={selectedStudyLabel}
-                  >
-                    {!studies.length && <option value="">No studies available</option>}
-                    {studies.map((study) => {
-                      const label = studyLabel(study);
-                      return (
-                        <option key={study.id} value={study.id} title={label}>
-                          {label}
-                        </option>
-                      );
-                    })}
-                  </select>
-                </label>
-                {studiesError && (
-                  <p className="muted-line" role="alert">
-                    Could not load studies: {studiesError}
-                    <button
-                      type="button"
-                      className="secondary-button small"
-                      onClick={() => setStudyReload((value) => value + 1)}
-                    >
-                      Retry
-                    </button>
-                  </p>
-                )}
-                <label>
-                  Urgency
-                  <select value={urgency} onChange={(event) => setUrgency(event.target.value)}>
-                    <option>Critical</option>
-                    <option>Priority</option>
-                    <option>Routine</option>
-                  </select>
-                </label>
-                <fieldset>
-                  <legend>Common reasons</legend>
-                  <ul className="reason-chips">
-                    {QUICK_REASONS.map((item) => (
-                      <li key={item}>
-                        <label>
-                          <input
-                            type="checkbox"
-                            checked={reasons.includes(item)}
-                            onChange={(event) => {
-                              setReasons((current) =>
-                                event.target.checked
-                                  ? [...current, item]
-                                  : current.filter((reason) => reason !== item),
-                              );
-                            }}
-                          />
-                          <span>{item}</span>
-                        </label>
-                      </li>
-                    ))}
-                  </ul>
-                </fieldset>
-                <label>
-                  Additional note
-                  <textarea
-                    rows={3}
-                    value={note}
-                    onChange={(event) => setNote(event.target.value)}
-                    placeholder="Optional clinical context for the panel…"
-                  />
-                </label>
-                <button type="submit" className="primary-button" disabled={busy || !hasReason || !studyId}>
-                  {busy ? "Sending…" : "Create consultation room"}
-                </button>
-                {!hasReason && (
-                  <p className="muted-line">Pick a common reason or add a note to enable the request.</p>
-                )}
-              </form>
-            </>
-          ) : (
-            <>
-              <div className="panel-head compact">
-                <h2>Clinician availability</h2>
-              </div>
-              <p className="panel-body muted-line">
-                Shift schedules are not exposed by the connected database API.
-              </p>
-            </>
-          )}
-        </section>
-
-        <section className="panel">
-          <div className="panel-head compact">
-            <div className="session-heading">
-              <h2>Consultation sessions</h2>
-              <span className="count-badge" aria-label={loading ? "Loading sessions" : `${visible.length} sessions`}>
-                {loading ? "…" : visible.length}
-              </span>
-            </div>
-          </div>
-          <div className="panel-body">
+        {canCreate && <a className="cx-jump" href="#cx-request">Request consultation</a>}
+      </header>
+      <div data-cx-enter className="cx-columns">
+        <section className="cx-panel cx-sessions" aria-labelledby="consultation-sessions-title">
+          <h2 id="consultation-sessions-title">Consultation sessions</h2>
+          {sessionFilters}
+          <div aria-busy={loading}>
             {currentUserError && <p className="muted-line" role="alert">{currentUserError}</p>}
+            {loading && <div className="cx-loading" role="status">Loading consultation sessions…</div>}
+            {canAssign && directoryLoading && <p className="muted-line" role="status">Loading clinicians…</p>}
+            {canAssign && !directoryLoading && !directoryError && !doctors.length && (
+              <p className="muted-line" role="status">No clinicians available for assignment.</p>
+            )}
             {canAssign && directoryError && (
               <p className="muted-line" role="alert">
                 Could not load clinicians for assignment: {directoryError}
@@ -365,27 +249,9 @@ export function ConsultationLobby({
                 </button>
               </p>
             )}
-            <div className="session-filters" role="tablist" aria-label="Filter sessions">
-              {(
-                [
-                  ["all", "All"],
-                  ["needs", "Needs HoD assignment"],
-                  ["live", "Live / waiting"],
-                  ["closed", "Finalized"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={filter === id ? "active" : ""}
-                  onClick={() => setFilter(id)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <ul className="consultation-session-list">
-              {visible.map((session) => (
+
+            <ul className="cx-rows">
+              {!loading && !sessionsError && visible.map((session) => (
                 <SessionCard
                   key={session.id}
                   session={session}
@@ -396,7 +262,7 @@ export function ConsultationLobby({
                   doctors={doctors}
                   chairmanId={chairmanId}
                   participantIds={participantIds}
-                  busy={busy}
+                  busy={assignmentBusy}
                   onAssign={() => {
                     setAssigningId(session.id);
                     setChairmanId("");
@@ -410,8 +276,8 @@ export function ConsultationLobby({
                     );
                   }}
                   onConfirmAssign={async () => {
-                    if (!chairmanId) return;
-                    setBusy(true);
+                    if (!chairmanId || assignmentBusy) return;
+                    setAssignmentBusy(true);
                     try {
                       const updated = (await assignConsultation(session.id, {
                         chairman_user_id: chairmanId,
@@ -424,22 +290,72 @@ export function ConsultationLobby({
                     } catch (err) {
                       notify?.(err instanceof Error ? err.message : "Assignment failed");
                     } finally {
-                      setBusy(false);
+                      setAssignmentBusy(false);
                     }
                   }}
                   onOpen={() => void openSession(session)}
                 />
               ))}
               {!loading && !sessionsError && visible.length === 0 && (
-                <li className="empty-row">
-                  {sessions.length ? "No sessions in this filter." : "No consultation sessions in the database."}
+                <li className="cx-empty" role="status">
+                  {sessions.length ? "No sessions match this filter." : "No consultations yet."}
                 </li>
               )}
             </ul>
           </div>
         </section>
+        {canCreate && <section className="cx-panel" id="cx-request" tabIndex={-1}>
+          <h2>Request consultation</h2>
+          <ConsultationRequestForm
+            studyId={studyId}
+            variant="lobby"
+            notify={notify}
+            onCreated={async (created) => {
+              if (created.reopened) return openSession(created);
+              notify?.(`${created.id} created. Waiting for the Head of Department to assign a Chairman.`);
+              await refresh();
+            }}
+            studyField={(busy, invalid) => (
+              <StudyCaseField
+                studies={studies}
+                value={studyId}
+                onChange={setStudyId}
+                busy={busy}
+                invalid={invalid}
+                loading={studiesLoading}
+                error={studiesError}
+                onRetry={() => setStudyReload((value) => value + 1)}
+              />
+            )}
+          />
+        </section>}
       </div>
     </div>
+  );
+}
+
+function urgencyOf(session: Consultationession) {
+  return session.trigger_reason.match(/^(Critical|Priority|Routine)\. /)?.[1] || session.study_priority;
+}
+
+function Urgency({session}: {session: Consultationession}) {
+  const urgency = urgencyOf(session);
+  return urgency ? <span className="cx-urgency" data-level={urgency}>{urgency === "Critical" ? "Emergency" : urgency === "Priority" ? "Urgent" : urgency}</span> : null;
+}
+
+const sessionDate = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+const sessionTime = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+function SessionTime({ session }: { session: Consultationession }) {
+  const value = session.started_at || session.scheduled_at || session.created_at;
+  if (!value || !Number.isFinite(Date.parse(value))) return <span className="cx-time">Time unavailable</span>;
+  const date = new Date(value);
+  return (
+    <time className="cx-time" dateTime={value}>
+      <span>{session.started_at ? "Started" : session.scheduled_at ? "Scheduled" : "Requested"}</span>
+      <strong>{sessionTime.format(date)}</strong>
+      <span>{sessionDate.format(date)}</span>
+    </time>
   );
 }
 
@@ -487,28 +403,34 @@ function SessionCard({
   const closed = isClosed(session.status);
   const needsChair = session.status === "PENDING_ASSIGNMENT";
   const live = session.status === "LIVE";
+  const steps = ["Requested", "Chair assigned", "Live", "Consensus"];
+  const reached = session.status === "COMPLETED" || session.status === "FINALIZED" ? 4
+    : live || session.status === "AWAITING_CONCLUSION" ? 3
+    : chair && !needsChair ? 2 : 1;
+
 
   let actionLabel = "Enter waiting room";
   let actionClass = "secondary-button";
   let action: (() => void) | null = onOpen;
-  let pendingAssignment = false;
+
   if (closed) {
-    actionLabel = "View consensus report";
+    actionLabel = "View summary";
+  } else if (session.status === "AWAITING_CONCLUSION" && (isMember || canAssign)) {
+    actionLabel = isChair ? "Review and sign" : "View summary";
   } else if (needsChair && canAssign) {
     actionLabel = "Assign chair and invite";
     actionClass = "primary-button";
     action = onAssign;
   } else if (needsChair) {
-    pendingAssignment = true;
-    action = null;
+    actionLabel = "Open";
   } else if (live && isChair) {
-    actionLabel = "Join Zoom room";
+    actionLabel = "Join consultation";
     actionClass = "primary-button";
   } else if (!live && isChair) {
     actionLabel = "Start as chair";
     actionClass = "primary-button";
-  } else if (isMember || role === "hod") {
-    actionLabel = live ? "Join Zoom room" : "Enter waiting room";
+  } else if (isMember) {
+    actionLabel = live ? "Join consultation" : "Enter waiting room";
     actionClass = live ? "primary-button" : "secondary-button";
   } else {
     actionLabel = "Not invited";
@@ -517,33 +439,40 @@ function SessionCard({
 
   return (
     <li className="consultation-card">
-      <div className="consultation-card-head">
-        <strong>{session.id}</strong>
-        <SessionBadge status={session.status} inRoom={inRoom} />
-      </div>
-      <p>
-        {session.study_id} — {displayTriggerReason(session.trigger_reason).replace(/ · /g, " — ")}
-      </p>
-      <p className="chair-line">
-        {chair ? `Chair: ${chair.display_name}` : "Chair: Unassigned"}
-      </p>
-      <div className="panel-avatars" aria-label="Invited doctors">
-        {session.members.map((member) => (
-          <span key={member.user_id} className="duty-avatar" title={member.display_name}>
-            <span className="avatar">{member.initials}</span>
+      <SessionTime session={session} />
+      <div className="cx-case">
+        <div className="cx-case-heading">
+          <strong>{session.study_id}</strong>
+          <Urgency session={session} />
+        </div>
+        <span>{session.id}</span>
+        <p>{session.conclusion ? "Consensus: " + session.conclusion : displayTriggerReason(session.trigger_reason).replace(/^(Critical|Priority|Routine)\. /, "")}</p>
+        <div className="cx-panelists">
+          <span>{chair && !needsChair ? "Chair: " + chair.display_name : "No chair assigned"}</span>
+          <span className="cx-invited">
+            {session.members.slice(0, 3).map(member => (
+              <span key={member.user_id} title={member.display_name}>{member.initials}</span>
+            ))}
+            {session.members.length} invited
           </span>
-        ))}
-        <small>{session.members.length} invited</small>
+        </div>
       </div>
-      <div className="consultation-card-actions">
-        {pendingAssignment ? (
-          <span className="assignment-status">Pending HoD assignment</span>
-        ) : (
-          <button type="button" className={actionClass} disabled={!action} onClick={() => action?.()}>
-            {actionLabel}
-          </button>
-        )}
+      <div className="cx-action">
+        <SessionBadge status={session.status} inRoom={inRoom} />
+        <button type="button" className={actionClass} disabled={!action} onClick={() => action?.()}>
+          {actionLabel}
+        </button>
       </div>
+      {session.status !== "DRAFT" && session.status !== "CANCELLED" && session.status !== "ENDED_WITHOUT_CONSENSUS" && (
+        <details className="cx-progress">
+          <summary>Session progress</summary>
+          <ol>
+            {steps.map((step, index) => (
+              <li key={step} data-reached={index < reached} aria-current={index === reached - 1 ? "step" : undefined}>{step}</li>
+            ))}
+          </ol>
+        </details>
+      )}
       {assigning && (
         <form
           className="assign-chairman-form"
@@ -558,7 +487,7 @@ function SessionCard({
               <option value="">Select the Chairman</option>
               {doctors.map((doctor) => (
                 <option key={doctor.id} value={doctor.id}>
-                  {doctor.display_name} · {doctor.employee_id}
+                  {doctor.display_name} - {doctor.employee_id}
                 </option>
               ))}
             </select>
@@ -599,122 +528,16 @@ function SessionCard({
 }
 
 function SessionBadge({ status, inRoom }: { status: Consultationession["status"]; inRoom: number }) {
-  if (status === "PENDING_ASSIGNMENT") return <span className="progress-pill waiting">Needs chairman</span>;
+  if (status === "PENDING_ASSIGNMENT") return <span className="cx-waiting">Waiting for chair</span>;
   if (status === "LIVE") {
     return (
-      <span className="live-label">
+      <span className="cx-live">
         <i />
-        Zoom live, {inRoom} in room
+        Live, {inRoom} in room
       </span>
     );
   }
-  if (isClosed(status)) return <span className="session-badge finalized">Finalized</span>;
-  if (status === "AWAITING_CONCLUSION") return <span className="progress-pill waiting">Awaiting sign-off</span>;
-  return <span className="progress-pill in_progress">Waiting</span>;
-}
-
-type RequestDialogProps = {
-  studyId: string;
-  defaultUrgency?: "Critical" | "Priority" | "Routine";
-  onClose: () => void;
-  notify?: (message: string) => void;
-};
-
-/** Radiologist request from inside the Mask Studio. Same API call as the lobby form. */
-export function RequestConsultationDialog({
-  studyId,
-  defaultUrgency = "Priority",
-  onClose,
-  notify,
-}: RequestDialogProps) {
-  const [urgency, setUrgency] = useState<string>(defaultUrgency);
-  const [reasons, setReasons] = useState<string[]>([]);
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
-  const hasReason = reasons.length > 0 || note.trim().length > 0;
-
-  return (
-    <div className="modal-wrap">
-      <div
-        className="modal consultation-request-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="request-consultation-title"
-        onKeyDown={(event) => {
-          if (event.key === "Escape") onClose();
-        }}
-      >
-        <button type="button" className="modal-close" aria-label="Close" onClick={onClose}>
-          ×
-        </button>
-        <span className="section-kicker">Consultation</span>
-        <h2 id="request-consultation-title">Request a consultation for {studyId}</h2>
-        <p>The head of department assigns the chair and panel.</p>
-        <form
-          className="create-consultation-panel"
-          onSubmit={async (event) => {
-            event.preventDefault();
-            if (!hasReason) return;
-            setBusy(true);
-            try {
-              const created = (await createConsultation({
-                study_id: studyId,
-                trigger_reason: [urgency, ...reasons, note.trim()].filter(Boolean).join(". "),
-              })) as Consultationession | null;
-              if (!created) throw new Error("API offline");
-              notify?.(`${created.id} requested. Waiting for the Head of Department to assign a Chairman.`);
-              onClose();
-            } catch (err) {
-              notify?.(err instanceof Error ? err.message : "Request failed");
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          <label>
-            Urgency
-            <select value={urgency} onChange={(event) => setUrgency(event.target.value)}>
-              <option>Critical</option>
-              <option>Priority</option>
-              <option>Routine</option>
-            </select>
-          </label>
-          <fieldset>
-            <legend>Common reasons</legend>
-            <ul className="reason-chips">
-              {QUICK_REASONS.map((item) => (
-                <li key={item}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={reasons.includes(item)}
-                      onChange={(event) =>
-                        setReasons((current) =>
-                          event.target.checked ? [...current, item] : current.filter((reason) => reason !== item),
-                        )
-                      }
-                    />
-                    <span>{item}</span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
-          <ClinicalComposer
-            label="Additional note"
-            value={note}
-            onChange={setNote}
-            notify={notify ?? (() => undefined)}
-            draftKey={`${studyId}:consultation-request`}
-            syncStudyNote={false}
-            placeholder="Optional clinical context for the panel…"
-          />
-          <button type="submit" className="primary-button full" disabled={busy || !hasReason}>
-            {busy ? "Sending…" : "Send request"}
-          </button>
-          {!hasReason && <p className="muted-line">Pick a common reason or add a note to enable the request.</p>}
-        </form>
-      </div>
-    </div>
-  );
+  if (isClosed(status)) return <span className="cx-closed">{status === "CANCELLED" ? "Cancelled" : status === "ENDED_WITHOUT_CONSENSUS" ? "No consensus" : "Finalized"}</span>;
+  if (status === "AWAITING_CONCLUSION") return <span className="cx-waiting">Awaiting sign-off</span>;
+  return <span>{status === "ASSIGNED" ? "Assigned" : status === "SCHEDULED" ? "Scheduled" : status === "DRAFT" ? "Draft" : "Waiting"}</span>;
 }

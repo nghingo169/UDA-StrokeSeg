@@ -2,7 +2,7 @@
 config:
   theme: base
   themeVariables:
-    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontFamily: "'Be Vietnam Pro', sans-serif"
     fontSize: '15px'
     actorFontSize: '15px'
     messageFontSize: '14px'
@@ -29,50 +29,48 @@ config:
     activationBorderColor: '#111827'
 ---
 sequenceDiagram
-    participant PACS as PACS
     participant SharedPlatform as Shared Platform
     participant Intake as Study Intake & Validation
-    participant Auth as Auth and RBAC
     participant DB as PostgreSQL
     participant Storage as Object Storage
     participant EventBus as Event Bus
+    actor IT as IT Staff
 
-    Note over PACS,EventBus: 03 - Study intake and quality validation
+    Note over SharedPlatform,IT: 03 - Study intake and quality validation
 
-    PACS->>+SharedPlatform: 1: Push multi-center study batch(centerId, studyUid, dicomSeries)
-    SharedPlatform-->>-PACS: 2: Acknowledge staged study(studyUid)
+    Intake->>SharedPlatform: Request staged study objects(studyRef, service credentials)
+    SharedPlatform->>SharedPlatform: Authenticate the requesting service
 
-    Intake->>+Auth: 3: Verify service identity and center scope(serviceToken, centerId)
+    alt Service credentials are invalid
+        SharedPlatform-->>Intake: Reject request (authentication failed)
+        Intake->>Intake: Log pull failure and stop
+    else Service is authenticated
+        SharedPlatform->>SharedPlatform: Authorize reads for the requested study objects
+        alt Service lacks read access
+            SharedPlatform-->>Intake: Reject request (access denied)
+            Intake->>Intake: Log pull failure and stop
+        else Read access granted
+            SharedPlatform-->>Intake: Return staged DICOM objects (DWI, ADC, FLAIR)
+            Intake->>DB: Resolve center and scanner, reserve Study idempotently (status = Received)
+            DB-->>Intake: Study ID and scanner metadata
+            Intake->>Intake: Sanitize PHI and tags, validate series completeness and geometry
 
-    alt Service identity invalid or center scope unauthorized
-        Auth-->>Intake: 4a: Reject service access(reason)
-        Intake->>Intake: 5a: Abort pull and log authorization failure(centerId)
-    else Service identity and center scope verified
-        Auth-->>-Intake: 4b: Service identity verified(centerId)
-
-        Intake->>+SharedPlatform: 5: Pull staged study series via DICOMweb QIDO-RS/WADO-RS(centerId, studyUid)
-        SharedPlatform-->>-Intake: 6: Study series payload(DWI, ADC, FLAIR)
-
-        Intake->>+DB: 7: Find center/scanner and idempotently create or reserve Study(centerId, studyUid, status = Received)
-        DB-->>-Intake: 8: Resolved studyId and scanner metadata
-
-        Intake->>Intake: 9: Sanitize PHI/tags and validate series completeness(DWI, ADC, FLAIR)
-        Intake->>Intake: 10: Validate geometry, modalities and required series
-
-        alt Validation or QC fails
-            Intake->>+DB: 11a: Update Study status = Failed (validation_failed) and create QuarantineLog(studyId, reason)
-            DB-->>-Intake: 12a: Failed status and quarantine log saved
-            Intake->>EventBus: 13a: Publish StudyQuarantined(studyId, reason)
-            Intake->>+SharedPlatform: 14a: Mark study ingestion failed(studyUid, HTTP 422)
-            SharedPlatform-->>-Intake: 15a: Failure status acknowledged
-        else Validation and QC pass
-            Intake->>Intake: 11b.1: Convert DICOM series to NIfTI(DWI, ADC, FLAIR)
-            Intake->>+Storage: 11b.2: Store NIfTI objects and verify checksum
-            Storage-->>-Intake: 11b.3: Stored object keys and verified checksums
-            Intake->>+DB: 11b.4: Save series/storage metadata and update Study status = Processing(studyId)
-            DB-->>-Intake: 11b.5: Study marked Processing (not ready for review)
-            Intake->>EventBus: 11b.6: Publish StudyValidated(studyId, enqueueInference)
-            Intake->>+SharedPlatform: 11b.7: Acknowledge study ingested(studyUid, HTTP 202)
-            SharedPlatform-->>-Intake: 11b.8: Ingestion state updated
+            alt Fail QC
+                Intake->>Storage: Move invalid payload to isolated Quarantine storage
+                Storage-->>Intake: Quarantine object reference
+                Intake->>DB: Set Study status = Failed (validation_failed) and create QuarantineLog(reason, objectRef)
+                DB-->>Intake: Failed status and quarantine entry saved
+                Intake->>EventBus: Publish StudyQuarantined(studyId, reason)
+                EventBus-->>IT: Notify IT of QC failure and quarantine entry
+                Intake-)SharedPlatform: Publish failed ingestion receipt(studyUid, reason)
+            else Pass QC
+                Intake->>Intake: Convert DWI, ADC and FLAIR from DICOM to NIfTI
+                Intake->>Storage: Store NIfTI objects and verify checksums
+                Storage-->>Intake: Stored object keys and verified checksums
+                Intake->>DB: Save series and storage metadata, set Study status = Processing
+                DB-->>Intake: Study marked Processing
+                Intake->>EventBus: Publish StudyValidated(studyId) for inference
+                Intake-)SharedPlatform: Publish ingestion acknowledgement(studyUid)
+            end
         end
     end

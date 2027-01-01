@@ -1,0 +1,34 @@
+\subsection{Relational database and audit storage}
+
+The Relational DB and Audit Log Store hold clinical records and their provenance. A report release must refer to the exact reviewed mask and must preserve earlier versions when a correction is issued. A late inference result must leave the signed association intact. The audit trail must identify the attempt that produced each draft. To assess NFR-05, the service must distinguish the time a draft becomes available from the time a clinician signs it.
+
+PostgreSQL~16 provides relational constraints, transactions and row locks for updates that involve several clinical records~\cite{postgresdocs}. The Python service uses \texttt{psycopg} to execute parameterized queries. Schema migrations define the relationships among examinations, revisions, report versions and consultation records. Separate audit and quarantine entries allow an operator to distinguish a rejected transfer from an examination that entered the reading queue.
+
+\begin{itemize}
+    \item A report version retains the mask and measurements used at release.
+    \item The inference worker uses row locking to claim queued tasks.
+    \item Application services record named actions, including intake and quarantine outcomes.
+    \item A rejected submission retains its reason and accession. A corrected transfer can then enter the worklist without erasing evidence of the earlier validation failure.
+\end{itemize}
+
+\begin{table}[H]
+    Table~\ref{tab:tech-database} compares how each database represents version relationships and handles competing updates to the same study.\par\vspace{\ReportGap}
+    \TechnologyTableSetup
+    \caption{Comparison of relational database and audit storage options.}\label{tab:tech-database}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}YYY@{}}
+        \toprule
+        \textbf{Criteria} & \textbf{PostgreSQL} & \textbf{MySQL} & \textbf{MongoDB} \\
+        \midrule
+        Clinical keys & Native constraints & Native constraints & Application-defined document references \\
+        Worker claims & Row locks with skip-locked selection & Comparable locking requires query validation & Document-level claim design \\
+        Report snapshots & Versioned schemas and version checks & Requires SQL adaptation & Requires document and reference mapping \\
+        Audit queries & SQL over stored audit records & SQL after schema migration & Document queries after remapping \\
+        Schema changes & Versioned project SQL & Port and verify project SQL & Design a new migration path \\
+        \bottomrule
+    \end{tabularx}
+
+\par\vspace{\ReportGap}
+    \begin{minipage}{\linewidth}\linespread{1.22}\normalsize\selectfont
+    PostgreSQL lets the service verify a mask reference and record the corresponding release within one transaction. MySQL also offers transactional storage, although task claims and migrations would need equivalent locking tests. MongoDB would require explicit decisions about embedding or referencing successive versions. Sharing the database with inference tasks creates contention when multiple workers claim jobs during clinical activity. Short claim transactions release locks before image processing begins. The migration checks reopen historical reports and compare their mask references with the records preserved before the schema change.
+    \end{minipage}
+\end{table}

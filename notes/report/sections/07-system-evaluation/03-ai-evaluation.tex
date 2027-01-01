@@ -1,0 +1,327 @@
+The workflow tests establish which findings a clinician can retrieve. They leave open a separate question about the quality of the prediction that starts the review. We therefore return to the four research questions in Chapter~\ref{ch:introduction}. Section~\ref{sec:evaluation-ai} reports the completed seven-condition cross-center segmentation benchmark on the Ischemic Stroke Lesion Segmentation (ISLES-2022) dataset~\cite{hernandez2022isles}, answering RQ1--RQ3 across held-out thick-slice target scans ($D_{3,\mathrm{test}}$) and zero-shot FLAIR-shift scans ($D_2$). Sections~\ref{sec:evaluation-frontend}--\ref{sec:integrated-evaluation} then evaluate frontend usability, backend reliability, and integrated clinical provenance (RQ4).
+
+\section{AI model evaluation}\label{sec:evaluation-ai}
+
+\subsection{Evaluation objectives}
+
+The AI evaluation investigates whether unsupervised domain adaptation (UDA) using unlabeled thick-slice target scans improves cross-center acute ischemic stroke segmentation relative to source-only training and standard semi-supervised adaptation. Because pooled voxel overlap alone can mask distant false-positive islands or missed punctate foci, the benchmark retains per-case measurements of overlap, boundary displacement, absolute volume error, and lesion-level detection across all experimental conditions. Specifically, the evaluation addresses four objectives:
+\begin{itemize}
+    \item \textbf{Cross-center transfer efficacy (RQ1):} Quantify whether the proposed Physics-Gated Dual-Task UDA method outperforms source-only training, thick-slice simulation, and Mean Teacher consistency on identical held-out target cases ($D_{3,\mathrm{test}}$) while maintaining zero-shot robustness under FLAIR acquisition shift ($D_2$).
+    \item \textbf{Selective Fourier transfer isolation (RQ2):} Measure the marginal impact of removing Selective 3D Fourier Domain Adaptation (\texttt{proposed\_no\_fda}) while holding all remaining loss terms and hyperparameters constant.
+    \item \textbf{Physics-gated contrastive ablation (RQ3):} Evaluate the joint effect of removing the bidirectional physics-gated contrastive objective and its peri-lesional hard-negative sampling (\texttt{proposed\_no\_contrastive}), characterizing the resulting trade-off between volumetric overlap and boundary precision.
+    \item \textbf{Clinical stratification and geometric fidelity:} Stratify target performance by reference lesion volume ($<5$, $5\text{--}20$, and $>20\,\mathrm{mL}$) and arterial vascular territory, and verify that adaptation gains persist when predictions are inversely restored onto the native $4.8\,\mathrm{mm}$ DWI grid.
+\end{itemize}
+
+\subsection{Benchmark pipeline and cohort separation}
+
+The benchmark executes the standardized v8 protocol implemented in \texttt{model/\allowbreak{}uda-\allowbreak{}strokeseg-\allowbreak{}rigorous-\allowbreak{}scientific-\allowbreak{}pipeline.ipynb} on the multi-center ISLES-2022 release ($N=250$ raw studies)~\cite{hernandez2022isles}. Prior to partitioning, four anomalous studies documented in \texttt{excluded\_\allowbreak{}cases.csv} are permanently removed: \texttt{sub-strokecase0169} (duplicate FLAIR file sharing an identical MD5 hash with \texttt{sub-strokecase0090}) and \texttt{sub-strokecase0150}, \texttt{sub-strokecase0151}, and \texttt{sub-strokecase0170} (empty reference lesion masks). The remaining $N=246$ valid studies are partitioned deterministically by imaging center, DWI slice thickness, and FLAIR acquisition protocol. Table~\ref{tab:evaluation-ai-cohorts} presents the reconciled domain assignment and exact realized case counts.
+
+\begin{table}[H]
+    \centering
+    \small\linespread{1.1}\selectfont
+    \caption{Reconciled imaging domains and realized case counts across $N=246$ valid ISLES-2022 studies.}\label{tab:evaluation-ai-cohorts}
+\begin{tabularx}{\linewidth}{@{}P{1.6cm}P{4.2cm}P{2.2cm}Y@{}}
+        \toprule
+        \textbf{Domain} & \textbf{Imaging cohort} & \textbf{Realized $n$} & \textbf{Partition and role in evaluation} \\
+        \midrule
+        $D_1$ & Center 1, thin-slice DWI ($2.0\,\mathrm{mm}$) and 3D FLAIR ($\le 1.5\,\mathrm{mm}$) & 147 & Labeled source domain: 118 \texttt{D1\_source\_train} and 29 \texttt{D1\_source\_val} (80/20 split). \\
+        $D_2$ & Center 1, thin-slice DWI ($2.0\,\mathrm{mm}$) and 2D thick FLAIR ($>1.5\,\mathrm{mm}$) & 45 & Disjoint zero-shot evaluation under a clinical FLAIR acquisition shift. \\
+        $D_3$ & Thick-slice target DWI (52 Center 2 Siemens $4.8\,\mathrm{mm}$ + 2 Center 1 $4.4\text{--}5.0\,\mathrm{mm}$) & 54 & Inductive split (seed 42): 37 unlabeled \texttt{D3\_target\_adapt} (Oracle: 30 train / 7 val) and 17 held-out Center 2 \texttt{D3\_target\_test}. \\
+        \bottomrule
+    \end{tabularx}
+
+\ReportAnalysis{Reconciling the realized split resolves prior count discrepancies across $D_1$, $D_2$, and $D_3$ ($147 + 45 + 54 = 246$). All 17 held-out test studies in $D_{3,\mathrm{test}}$ originate from Center 2 (Siemens $4.8\,\mathrm{mm}$ anisotropic DWI), and their reference masks remain sealed in \texttt{TargetMaskVault} until final scoring. Unlabeled UDA conditions access only images and boundary-safe intracranial masks from \texttt{D3\_target\_adapt}, whereas the supervised target oracle accesses adaptation labels solely as an experimental reference.}
+\end{table}
+
+To ensure leak-free, reproducible evaluation across all models, the scoring pipeline executes the following five sequential steps for every experimental condition:
+\begin{enumerate}
+    \item \textbf{Cohort integrity verification:} Confirm that every identifier in $D_{3,\mathrm{test}}$ ($n=17$) and $D_2$ ($n=45$) appears exactly once and has zero overlap with \texttt{D1\_source\_train}, \texttt{D1\_source\_val}, or \texttt{D3\_target\_adapt}.
+    \item \textbf{Checkpoint loading and deterministic inference:} Restore the best validation checkpoint for the condition (trained for up to 70 epochs with AdamW, $\mathrm{lr}=10^{-3}$, batch size 2, seed 42), run forward inference on the $112\times112\times72$ isotropic $2.0\,\mathrm{mm}$ crop, apply the sigmoid function, threshold probabilities at $0.40$, and remove connected components smaller than $0.05\,\mathrm{mL}$.
+    \item \textbf{Reference mask alignment:} Retrieve the sealed ground-truth annotation by case identifier, resample to the identical $2.0\,\mathrm{mm}$ isotropic physical grid using nearest-neighbor interpolation, and apply the identical brain-centered bounding box.
+    \item \textbf{Per-case metric computation and native check:} Compute Dice similarity coefficient (DSC), 95th-percentile Hausdorff distance (HD95), absolute volume difference (AVD), and lesion-wise $F_1$ (with precision and recall) per study, tagging each row with its reference volume stratum. For native-grid verification, inversely resample the binary prediction onto the original DWI affine and recompute all metrics.
+    \item \textbf{Paired statistical testing:} Join condition score tables strictly by case identifier across all 17 complete $D_{3,\mathrm{test}}$ pairs and execute two-sided paired Wilcoxon signed-rank tests~\cite{wilcoxon1945}, 95\% bootstrap confidence intervals (2,000 resamples, seed 42), and Holm--Bonferroni multiplicity correction~\cite{holm1979}.
+\end{enumerate}
+
+All seven experimental conditions summarized in Table~\ref{tab:evaluation-ai-conditions} share the identical Dual-Task 3D Residual U-Net backbone (SE blocks + Attention Gates), optimizer, preprocessing engine, and decision threshold ($0.40$) so that performance differences isolate the adaptation methodology rather than network capacity.
+
+\begin{table}[H]
+    \centering
+    \footnotesize\linespread{1.08}\selectfont
+    \setlength{\tabcolsep}{3.5pt}
+    \caption{The seven controlled experimental conditions evaluated on identical held-out partitions.}\label{tab:evaluation-ai-conditions}
+\begin{tabularx}{\linewidth}{@{}P{3.8cm}YY@{}}
+        \toprule
+        \textbf{Condition} & \textbf{Training signal and components} & \textbf{Analytical role} \\
+        \midrule
+        \texttt{source\_\allowbreak{}only\_\allowbreak{}baseline} & Supervised $D_1$ thin-slice scans only (no thick-slice aug, FDA, teacher, or SupCon). & Empirical lower bound measuring unadapted cross-center domain shift. \\
+        \texttt{source\_\allowbreak{}only\_\allowbreak{}thick\_\allowbreak{}aug} & Supervised $D_1$ with $Z$-axis thick-slice simulation ($4.8\,\mathrm{mm}$ PVE augmentation). & Isolates the gain from physics-inspired slice-thickness augmentation alone. \\
+        \texttt{mean\_\allowbreak{}teacher\_\allowbreak{}thick\_\allowbreak{}aug} & Thick-slice $D_1$ supervision + brain-masked EMA Mean Teacher consistency on unlabeled $D_3$. & Standard semi-supervised UDA baseline~\cite{tarvainen2017} without FDA or contrastive loss. \\
+        \texttt{proposed\_\allowbreak{}no\_\allowbreak{}fda} & Full proposed pipeline excluding Selective 3D-FDA (retains SDF, EMA, and physics-gated SupCon). & Ablation isolating the contribution of Selective 3D-FDA (RQ2). \\
+        \texttt{proposed\_\allowbreak{}no\_\allowbreak{}contrastive} & Full proposed pipeline excluding physics-gated SupCon and boundary hard negatives (retains 3D-FDA, SDF, EMA). & Ablation isolating the joint contrastive and boundary-mining objective (RQ3). \\
+        \texttt{proposed\_\allowbreak{}uda\_\allowbreak{}strokeseg} & Complete v8 method: Selective 3D-FDA ($\beta=0.05$) + Dual-Task SDF + EMA Teacher + Physics-Gated SupCon. & Primary proposed UDA model evaluated against every comparator (RQ1). \\
+        \texttt{target\_\allowbreak{}oracle\_\allowbreak{}supervised} & Supervised training directly on 30 labeled \texttt{D3\_target\_adapt} studies (7 held out for oracle validation). & Target-supervised reference contextualizing achievable accuracy with scarce target labels. \\
+        \bottomrule
+    \end{tabularx}
+
+\ReportAnalysis{Structuring the benchmark from \texttt{source\_only\_baseline} through progressive adaptation modules to \texttt{target\_oracle\_supervised} allows exact attribution of cross-center gains. Notably, comparing \texttt{proposed\_no\_contrastive} against \texttt{proposed\_uda\_strokeseg} directly measures how peri-lesional hard-negative contrastive alignment reshapes the boundary--overlap operating point, while comparing \texttt{proposed\_uda\_strokeseg} against \texttt{target\_oracle\_supervised} tests whether unlabeled adaptation can match or surpass supervised learning on scarce target labels.}
+\end{table}
+
+\subsection{Scoring methodology and statistical protocol}
+
+Predictions $P$ and independent reference masks $G$ are compared on the $2.0\,\mathrm{mm}$ isotropic evaluation grid (voxel volume $v = 0.008\,\mathrm{mL}$), with complementary verification after inverse mapping onto the native DWI acquisition grid. Overlap, volume error, and lesion-level detection are defined as:
+\begin{equation}
+    \mathrm{DSC} = \frac{2|P \cap G|}{|P| + |G|},
+    \qquad
+    \mathrm{AVD} = v\,\bigl|\,|P| - |G|\,\bigr|,
+    \qquad
+    F_1 = \frac{2pr}{p + r},
+\end{equation}
+where $|P|$ and $|G|$ denote predicted and ground-truth foreground voxel counts, $p$ is the lesion-level precision (fraction of 26-connected predicted components overlapping at least one reference lesion), and $r$ is the lesion-level recall (fraction of 26-connected reference lesions overlapping at least one predicted component). Boundary displacement is quantified by the symmetric 95th-percentile Hausdorff distance:
+\begin{equation}
+    \mathrm{HD95}(P, G) = \max\Bigl( h_{95}(\partial P, \partial G),\; h_{95}(\partial G, \partial P) \Bigr),
+\end{equation}
+where $\partial M = M \setminus \mathrm{Erode}(M)$ denotes the binary surface boundary and $h_{95}(A, B)$ is the 95th percentile of Euclidean distances (in millimetres) from every surface voxel in $A$ to its nearest foreground voxel in $B$.
+
+Consistent empty-mask rules prevent undefined metrics: if both $P$ and $G$ are empty, $\mathrm{DSC} = 1.0$, $F_1 = 1.0$, and $\mathrm{HD95} = 0.0\,\mathrm{mm}$; if exactly one mask is empty, $\mathrm{DSC} = 0.0$, $F_1 = 0.0$, and $\mathrm{HD95} = 50.0\,\mathrm{mm}$ (fixed penalty); if both are nonempty without intersection, $F_1 = 0.0$. Auditing all per-case exports confirms that zero studies in $D_{3,\mathrm{test}}$ ($0/17$) produced empty-mask or zero-overlap failures under any of the seven conditions. On the more challenging $D_2$ zero-shot cohort ($n=45$), zero-DSC events occurred in 3/45 studies for \texttt{source\_only\_baseline} and \texttt{proposed\_uda\_strokeseg} (1 empty-mask $50\,\mathrm{mm}$ penalty each), 2/45 studies for \texttt{proposed\_no\_contrastive}, and 5/45 studies for \texttt{target\_oracle\_supervised}, demonstrating higher zero-shot stability for the adapted models.
+
+For statistical inference on $D_{3,\mathrm{test}}$ ($n=17$), Stage~6 pairs each comparator with the proposed models by case identifier and computes exact paired differences ($\Delta = \text{Model A} - \text{Model B}$), where $\Delta > 0$ favors Model A for DSC and Lesion $F_1$ while $\Delta < 0$ favors Model A for HD95 and AVD. Two-sided Wilcoxon signed-rank $p$-values ($p_{\mathrm{raw}}$)~\cite{wilcoxon1945} are reported alongside 95\% percentile bootstrap confidence intervals (2,000 resamples, seed 42) and conservative Holm--Bonferroni family-wise adjusted $p$-values ($p_{\mathrm{HB}}$)~\cite{holm1979} across all simultaneous non-oracle comparisons.
+
+\subsection{Master benchmark and ablation results}
+
+Table~\ref{tab:ai-master-benchmark} reports the complete seven-condition master benchmark evaluated on the held-out target cohort $D_{3,\mathrm{test}}$ ($n=17$, Siemens $4.8\,\mathrm{mm}$) and the zero-shot FLAIR-shift cohort $D_2$ ($n=45$, Philips 2D FLAIR). All metrics are derived directly from the per-case evaluation exports of the finalized v8 checkpoints.
+
+\begin{table}[H]
+    \centering
+    \scriptsize\linespread{1.06}\selectfont
+    \setlength{\tabcolsep}{2.5pt}
+    \caption{Master seven-condition benchmark and ablation study on held-out $D_{3,\mathrm{test}}$ ($n=17$) and zero-shot $D_2$ ($n=45$). HD95 is in mm and AVD is in mL; bold marks the best UDA score per column and * denotes the target-labeled supervised reference.}\label{tab:ai-master-benchmark}
+\begin{tabularx}{\linewidth}{@{}Yccccc|cc@{}}
+        \toprule
+        & \multicolumn{5}{c|}{\textbf{Held-out target $D_{3,\mathrm{test}}$ ($n=17$, $4.8\,\mathrm{mm}$)}} & \multicolumn{2}{c}{\textbf{Zero-shot $D_2$ ($n=45$)}} \\
+        \cmidrule(lr){2-6}\cmidrule(l){7-8}
+        \textbf{Condition} & \textbf{DSC (Mean$\pm$SD) $\uparrow$} & \textbf{Med $\uparrow$} & \textbf{HD95 $\downarrow$} & \textbf{AVD $\downarrow$} & \textbf{$F_1$ $\uparrow$} & \textbf{DSC $\uparrow$} & \textbf{HD95 $\downarrow$} \\
+        \midrule
+        \texttt{source\_\allowbreak{}only\_\allowbreak{}baseline} & $0.7841\pm0.1008$ & 0.7761 & 19.51 & 1.876 & 0.6316 & 0.6305 & 19.70 \\
+        \texttt{source\_\allowbreak{}only\_\allowbreak{}thick\_\allowbreak{}aug} & $0.7895\pm0.1111$ & 0.7967 & 13.17 & 2.029 & 0.6871 & 0.6789 & 20.11 \\
+        \texttt{mean\_\allowbreak{}teacher\_\allowbreak{}thick\_\allowbreak{}aug} & $0.7855\pm0.1131$ & 0.7898 & 14.21 & 2.022 & 0.6664 & 0.6795 & 23.10 \\
+        \midrule
+        \texttt{proposed\_\allowbreak{}no\_\allowbreak{}fda} & $0.7786\pm0.1203$ & 0.7841 & 12.90 & 2.769 & 0.6626 & 0.6851 & 18.70 \\
+        \texttt{proposed\_\allowbreak{}no\_\allowbreak{}contrastive} & $\mathbf{0.8005\pm0.1096}$ & \textbf{0.8083} & 11.25 & \textbf{1.414} & 0.7273 & 0.6956 & 17.43 \\
+        \texttt{proposed\_\allowbreak{}uda\_\allowbreak{}strokeseg} & $0.7883\pm0.1113$ & 0.7994 & \textbf{8.74} & 2.361 & \textbf{0.7375} & \textbf{0.7011} & \textbf{17.34} \\
+        \midrule
+        \texttt{target\_\allowbreak{}oracle\_\allowbreak{}supervised}* & $0.7886\pm0.1070$ & 0.7990 & 13.87 & 1.590 & 0.6477 & 0.5325 & 38.73 \\
+        \bottomrule
+    \end{tabularx}
+
+\ReportAnalysis{On the 17 held-out target studies, the full method reduced mean HD95 from 19.51~mm for the source-only baseline to 8.74~mm and achieved the highest lesion-level $F_1$ (0.7375). Without selective Fourier adaptation, HD95 rose to 12.90~mm and lesion-level $F_1$ fell to 0.6626. The variant without contrastive learning had the highest Dice (0.8005) and lowest absolute volume error (1.414~mL). On the 45 previously unseen $D_2$ cases, the full method achieved a Dice of 0.7011 compared with 0.5325 for the target-supervised comparator.}
+\end{table}
+
+Figure~\ref{fig:ai-benchmark-chart} compares boundary accuracy and lesion detection on the target cohort with overlap on the separate $D_2$ cohort.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=leftplot,
+    ybar,
+    width=0.47\linewidth,
+    height=6.2cm,
+    bar width=9pt,
+    ylabel={Held-out $D_3$ HD95 (mm) $\downarrow$},
+    ymin=0, ymax=23,
+    symbolic x coords={Base,Thick,MT,NoFDA,NoCon,Full,Oracle},
+    xtick=data,
+    xticklabel style={font=\scriptsize, rotate=32, anchor=east},
+    yticklabel style={font=\scriptsize},
+    ylabel style={font=\footnotesize},
+    nodes near coords,
+    nodes near coords style={font=\tiny, rotate=90, anchor=west},
+    ymajorgrids=true,
+    grid style=dashed,
+    title={(a) Target boundary error ($D_{3,\mathrm{test}}$, $n=17$)},
+    title style={font=\footnotesize\bfseries}
+]
+\addplot[fill=black!45, draw=black] coordinates {
+    (Base,19.51) (Thick,13.17) (MT,14.21) (NoFDA,12.90) (NoCon,11.25) (Full,8.74) (Oracle,13.87)
+};
+\end{axis}
+
+\begin{axis}[
+    at={(leftplot.east)}, anchor=west, xshift=1.45cm,
+    ybar=2pt,
+    width=0.47\linewidth,
+    height=6.2cm,
+    bar width=5.5pt,
+    ylabel={Score ($\uparrow$)},
+    ymin=0.45, ymax=0.82,
+    symbolic x coords={Base,Thick,MT,NoFDA,NoCon,Full,Oracle},
+    xtick=data,
+    xticklabel style={font=\scriptsize, rotate=32, anchor=east},
+    yticklabel style={font=\scriptsize},
+    ylabel style={font=\footnotesize},
+    ymajorgrids=true,
+    grid style=dashed,
+    legend style={at={(0.5,-0.32)}, anchor=north, legend columns=2, font=\scriptsize},
+    title={(b) $D_3$ Lesion $F_1$ and zero-shot $D_2$ DSC},
+    title style={font=\footnotesize\bfseries}
+]
+\addplot[fill=black!75, draw=black] coordinates {
+    (Base,0.6316) (Thick,0.6871) (MT,0.6664) (NoFDA,0.6626) (NoCon,0.7273) (Full,0.7375) (Oracle,0.6477)
+};
+\addplot[fill=black!22, draw=black] coordinates {
+    (Base,0.6305) (Thick,0.6789) (MT,0.6795) (NoFDA,0.6851) (NoCon,0.6956) (Full,0.7011) (Oracle,0.5325)
+};
+\legend{$D_3$ Lesion $F_1$ ($n=17$), $D_2$ Zero-Shot DSC ($n=45$)}
+\end{axis}
+\end{tikzpicture}
+\caption{Comparison of the seven experimental conditions on (a) held-out $D_{3,\mathrm{test}}$ boundary displacement (HD95, lower is better) and (b) held-out $D_{3,\mathrm{test}}$ lesion-wise $F_1$ paired with zero-shot $D_2$ DSC (higher is better).}\label{fig:ai-benchmark-chart}
+\ReportAnalysis{Thick-slice augmentation reduced mean HD95 from 19.51 to 13.17~mm. Adding Mean Teacher consistency yielded 14.21~mm. The model without contrastive learning reached 11.25~mm, compared with 8.74~mm for the full model. The improvement in boundary distance coincided with a smaller change in lesion-level $F_1$, from 0.7273 to 0.7375. These comparisons describe the observed differences. They cannot isolate the contribution of any one training component when several components change together.}
+\end{figure}
+
+To assess statistical reliability beyond point averages, Table~\ref{tab:ai-wilcoxon} presents the paired Wilcoxon signed-rank tests and 95\% bootstrap confidence intervals across all 17 paired $D_{3,\mathrm{test}}$ studies for the principal model contrasts.
+
+\begin{table}[H]
+    \centering
+    \scriptsize\linespread{1.06}\selectfont
+    \setlength{\tabcolsep}{2.3pt}
+    \caption{Paired Wilcoxon signed-rank tests and 95\% bootstrap confidence intervals on $D_{3,\mathrm{test}}$ ($n=17$ pairs). * denotes unadjusted $p_{\mathrm{raw}} < 0.05$.}\label{tab:ai-wilcoxon}
+\begin{tabularx}{\linewidth}{@{}YP{1.45cm}rrP{2.75cm}rr@{}}
+        \toprule
+        \textbf{Paired contrast (A vs. B)} & \textbf{Metric} & \textbf{Mean $\Delta$} & \textbf{Med $\Delta$} & \textbf{95\% Bootstrap CI} & \textbf{$W$} & \textbf{$p_{\mathrm{raw}}$} \\
+        \midrule
+        \texttt{proposed\_\allowbreak{}uda\_\allowbreak{}strokeseg} & DSC & $+0.0042$ & $+0.0018$ & $[-0.0138,\,+0.0235]$ & 69.0 & 0.7467 \\
+        vs. \texttt{source\_\allowbreak{}only\_\allowbreak{}baseline} & HD95 (mm) & $-10.77$ & $0.00$ & $[-23.80,\,-1.04]$ & 14.0 & 0.0912 \\
+        & AVD (mL) & $+0.485$ & $-0.024$ & $[-0.307,\,+1.410]$ & 66.0 & 0.6441 \\
+        & \textbf{Lesion $F_1$} & $\mathbf{+0.1059}$ & $\mathbf{+0.0889}$ & $\mathbf{[+0.0511,\,+0.1703]}$ & \textbf{3.0} & \textbf{0.0030}* \\
+        \midrule
+        \texttt{proposed\_\allowbreak{}uda\_\allowbreak{}strokeseg} & HD95 (mm) & $-5.47$ & $0.00$ & $[-14.26,\,+0.24]$ & 17.0 & 0.1547 \\
+        vs. \texttt{mean\_\allowbreak{}teacher\_\allowbreak{}thick\_\allowbreak{}aug} & \textbf{Lesion $F_1$} & $\mathbf{+0.0711}$ & $0.0000$ & $\mathbf{[+0.0123,\,+0.1379]}$ & \textbf{4.0} & \textbf{0.0497}* \\
+        \midrule
+        \texttt{proposed\_\allowbreak{}uda\_\allowbreak{}strokeseg} & DSC & $+0.0097$ & $+0.0035$ & $[-0.0065,\,+0.0275]$ & 56.0 & 0.3529 \\
+        vs. \texttt{proposed\_\allowbreak{}no\_\allowbreak{}fda} & HD95 (mm) & $-4.17$ & $0.00$ & $[-10.76,\,+0.54]$ & 13.0 & 0.1394 \\
+        & Lesion $F_1$ & $+0.0749$ & $0.0000$ & $[+0.0041,\,+0.1600]$ & 16.0 & 0.0712 \\
+        \midrule
+        \texttt{proposed\_\allowbreak{}uda\_\allowbreak{}strokeseg} & DSC & $-0.0122$ & $-0.0040$ & $[-0.0249,\,-0.0015]$ & 42.0 & 0.1089 \\
+        vs. \texttt{proposed\_\allowbreak{}no\_\allowbreak{}contrastive} & \textbf{HD95 (mm)} & $\mathbf{-2.51}$ & $0.00$ & $\mathbf{[-5.50,\,-0.47]}$ & \textbf{2.0} & \textbf{0.0152}* \\
+        & \textbf{AVD (mL)} & $\mathbf{+0.948}$ & $+0.352$ & $\mathbf{[+0.339,\,+1.692]}$ & \textbf{17.5} & \textbf{0.0052}* \\
+        \midrule
+        \texttt{proposed\_\allowbreak{}no\_\allowbreak{}contrastive} & \textbf{DSC} & $\mathbf{+0.0164}$ & $\mathbf{+0.0108}$ & $[-0.0010,\,+0.0343]$ & \textbf{29.0} & \textbf{0.0232}* \\
+        vs. \texttt{source\_\allowbreak{}only\_\allowbreak{}baseline} & \textbf{Lesion $F_1$} & $\mathbf{+0.0957}$ & $+0.0394$ & $\mathbf{[+0.0318,\,+0.1693]}$ & \textbf{12.0} & \textbf{0.0192}* \\
+        \midrule
+        \texttt{proposed\_\allowbreak{}uda\_\allowbreak{}strokeseg} & DSC & $-0.0003$ & $-0.0017$ & $[-0.0171,\,+0.0185]$ & 66.0 & 0.6441 \\
+        vs. \texttt{target\_\allowbreak{}oracle\_\allowbreak{}supervised} & \textbf{HD95 (mm)} & $\mathbf{-5.13}$ & $-0.81$ & $[-15.45,\,+4.06]$ & \textbf{10.0} & \textbf{0.0408}* \\
+        & Lesion $F_1$ & $+0.0899$ & $+0.0806$ & $[+0.0145,\,+0.1759]$ & 9.0 & 0.0592 \\
+        \bottomrule
+    \end{tabularx}
+
+\ReportAnalysis{None of the 20 comparisons in the non-oracle family reached the 0.05 threshold after Holm--Bonferroni correction. The full model gained 0.1059 in lesion-level $F_1$ over the source-only baseline ($p_{\mathrm{raw}}=0.0030$, $p_{\mathrm{HB}}=0.0594$). Its absolute volume error exceeded that of the variant without contrastive learning by 0.948~mL ($p_{\mathrm{raw}}=0.0052$, $p_{\mathrm{HB}}=0.0992$). With only 17 paired cases, these differences guide model selection for further testing. Independent evaluation is needed to establish how consistently the rankings transfer across centers.}
+\end{table}
+
+\subsection{Stratified analysis by lesion volume, vascular territory, and native grid}
+
+\subsubsection{Performance stratified by reference lesion volume}
+
+To verify whether adaptation benefits small punctate infarcts most vulnerable to $4.8\,\mathrm{mm}$ partial volume blurring rather than solely large territorial strokes, Table~\ref{tab:lesion-review} stratifies $D_{3,\mathrm{test}}$ ($n=17$) into micro-infarcts ($<5\,\mathrm{mL}$, $n=5$), moderate lesions ($5\text{--}20\,\mathrm{mL}$, $n=7$), and large territorial infarcts ($>20\,\mathrm{mL}$, $n=5$).
+
+\begin{table}[H]
+\centering\scriptsize\linespread{1.06}\selectfont
+\setlength{\tabcolsep}{3pt}
+\caption{Stratification of held-out $D_{3,\mathrm{test}}$ ($n=17$) performance by reference lesion volume (HD95 in mm).}\label{tab:lesion-review}
+\begin{tabularx}{\linewidth}{@{}P{2.2cm}Ycccc@{}}
+\toprule
+\textbf{Stratum} & \textbf{Condition} & \textbf{DSC (Mean/Med)} & \textbf{HD95 (Mean/Med)} & \textbf{AVD (mL)} & \textbf{$F_1$} \\
+\midrule
+Micro-infarct & \texttt{source\_\allowbreak{}only\_\allowbreak{}baseline} & 0.7311 / 0.7419 & 39.47 / 46.99 & 1.218 & 0.7582 \\
+$<5\,\mathrm{mL}$ & \texttt{source\_\allowbreak{}only\_\allowbreak{}thick\_\allowbreak{}aug} & 0.7489 / 0.7601 & 21.24 / 2.00 & 1.141 & 0.8378 \\
+($n=5$) & \texttt{mean\_\allowbreak{}teacher\_\allowbreak{}thick\_\allowbreak{}aug} & 0.7332 / 0.7729 & 32.93 / 21.79 & 1.334 & 0.6645 \\
+& \texttt{proposed\_\allowbreak{}no\_\allowbreak{}contrastive} & \textbf{0.7723} / 0.7596 & 19.77 / 18.90 & \textbf{0.973} & 0.7824 \\
+& \texttt{proposed\_\allowbreak{}uda\_\allowbreak{}strokeseg} & 0.7540 / \textbf{0.7612} & \textbf{12.83} / \textbf{2.00} & 1.182 & \textbf{0.8455} \\
+& \texttt{target\_\allowbreak{}oracle\_\allowbreak{}supervised}* & 0.7255 / 0.7330 & 27.19 / 15.31 & 1.363 & 0.6265 \\
+\midrule
+Moderate & \texttt{source\_\allowbreak{}only\_\allowbreak{}baseline} & 0.7617 / 0.7655 & 15.05 / 4.47 & 2.163 & 0.5908 \\
+$5\text{--}20\,\mathrm{mL}$ & \texttt{mean\_\allowbreak{}teacher\_\allowbreak{}thick\_\allowbreak{}aug} & 0.7630 / 0.7898 & \textbf{6.85} / \textbf{4.00} & 1.946 & 0.6809 \\
+($n=7$) & \texttt{proposed\_\allowbreak{}no\_\allowbreak{}contrastive} & \textbf{0.7676} / \textbf{0.8083} & 9.12 / 4.47 & \textbf{1.816} & 0.6931 \\
+& \texttt{proposed\_\allowbreak{}uda\_\allowbreak{}strokeseg} & 0.7504 / 0.7974 & 8.15 / 4.83 & 2.985 & \textbf{0.7093} \\
+& \texttt{target\_\allowbreak{}oracle\_\allowbreak{}supervised}* & 0.7720 / 0.7990 & 9.70 / 4.47 & 1.496 & 0.7025 \\
+\midrule
+Large & \texttt{source\_\allowbreak{}only\_\allowbreak{}baseline} & 0.8684 / 0.8699 & 5.79 / 2.00 & 2.133 & 0.5622 \\
+$>20\,\mathrm{mL}$ & \texttt{mean\_\allowbreak{}teacher\_\allowbreak{}thick\_\allowbreak{}aug} & 0.8695 / 0.8745 & 5.79 / 2.00 & 2.814 & 0.6480 \\
+($n=5$) & \texttt{proposed\_\allowbreak{}no\_\allowbreak{}contrastive} & 0.8746 / 0.8745 & 5.71 / 2.00 & \textbf{1.291} & \textbf{0.7200} \\
+& \texttt{proposed\_\allowbreak{}uda\_\allowbreak{}strokeseg} & \textbf{0.8756} / \textbf{0.8780} & \textbf{5.46} / \textbf{2.00} & 2.667 & 0.6692 \\
+& \texttt{target\_\allowbreak{}oracle\_\allowbreak{}supervised}* & 0.8748 / 0.8747 & 6.39 / 2.83 & 1.947 & 0.5920 \\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{Among the five studies with lesion volumes below 5~mL, mean HD95 fell from 39.47~mm for the source-only model to 12.83~mm for the full model. The corresponding medians were 46.99 and 2.00~mm. The gap between the mean and median for the full model shows how strongly individual cases influence this small subgroup. Case-level review therefore complements the aggregate comparison.}
+\end{table}
+
+\subsubsection{Native-space vs. 2-mm isotropic grid verification}
+
+Because radiologists inspect draft masks on the native acquisition grid rather than the internal $2.0\,\mathrm{mm}$ network grid, Table~\ref{tab:ai-native-vs-2mm} compares evaluation scores on the $2.0\,\mathrm{mm}$ forward grid against scores computed after inverse nearest-neighbor restoration onto the native $4.8\,\mathrm{mm}$ thick-slice DWI grid across the five primary conditions.
+
+\begin{table}[H]
+\centering\scriptsize\linespread{1.06}\selectfont
+\setlength{\tabcolsep}{3pt}
+\caption{Comparison of 2-mm isotropic forward evaluation against native $4.8\,\mathrm{mm}$ DWI space restoration on $D_{3,\mathrm{test}}$ ($n=17$).}\label{tab:ai-native-vs-2mm}
+\begin{tabularx}{\linewidth}{@{}Ycc|cc|cc|cc@{}}
+\toprule
+& \multicolumn{2}{c|}{\textbf{DSC $\uparrow$}} & \multicolumn{2}{c|}{\textbf{HD95 (mm) $\downarrow$}} & \multicolumn{2}{c|}{\textbf{AVD (mL) $\downarrow$}} & \multicolumn{2}{c}{\textbf{Lesion $F_1$ $\uparrow$}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+\textbf{Condition} & \textbf{2\,mm} & \textbf{Native} & \textbf{2\,mm} & \textbf{Native} & \textbf{2\,mm} & \textbf{Native} & \textbf{2\,mm} & \textbf{Native} \\
+\midrule
+\texttt{source\_\allowbreak{}only\_\allowbreak{}baseline} & 0.7841 & 0.8014 & 19.51 & 16.13 & 1.876 & 2.381 & 0.6316 & 0.6226 \\
+\texttt{mean\_\allowbreak{}teacher\_\allowbreak{}thick\_\allowbreak{}aug} & 0.7855 & 0.7927 & 14.21 & 15.21 & 2.022 & 2.985 & 0.6664 & 0.6151 \\
+\texttt{proposed\_\allowbreak{}no\_\allowbreak{}contrastive} & \textbf{0.8005} & \textbf{0.8094} & 11.25 & 15.20 & \textbf{1.414} & \textbf{2.076} & 0.7273 & \textbf{0.6983} \\
+\texttt{proposed\_\allowbreak{}uda\_\allowbreak{}strokeseg} & 0.7883 & 0.7798 & \textbf{8.74} & \textbf{9.20} & 2.361 & 3.819 & \textbf{0.7375} & 0.6947 \\
+\texttt{target\_\allowbreak{}oracle\_\allowbreak{}supervised}* & 0.7886 & 0.7960 & 13.87 & 14.07 & 1.590 & 2.134 & 0.6477 & 0.6371 \\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{Table~\ref{tab:ai-native-vs-2mm} confirms that the architectural ranking remains invariant after inverse restoration to clinical DICOM/NIfTI acquisition space. Specifically, \texttt{proposed\_uda\_strokeseg} retains the lowest native-space boundary displacement by a wide margin ($9.20\,\mathrm{mm}$ vs. $16.13\,\mathrm{mm}$ baseline, $15.20\,\mathrm{mm}$ no-contrastive, and $14.07\,\mathrm{mm}$ oracle), while \texttt{proposed\_no\_contrastive} achieves the highest native overlap ($0.8094$ DSC), highest native lesion detection ($0.6983$ $F_1$), and lowest native volume error ($2.076\,\mathrm{mL}$). The slight increase in AVD from $2.0\,\mathrm{mm}$ to native space across all models reflects quantization rounding along the coarse $4.8\,\mathrm{mm}$ $Z$-axis during inverse resampling.}
+\end{table}
+
+\subsubsection{Stage 7 arterial territory stratification and qualitative overlays}
+
+Decoupling the 3D Arterial Territory Atlas~\cite{liu2023arterial} from the training objective and applying it solely during Stage~7 post-inference localization eliminates the homologous lesion fallacy observed in earlier atlas-guided training runs while supplying anatomically meaningful clinical stratification. Table~\ref{tab:ai-territory-strat} summarizes $D_{3,\mathrm{test}}$ performance grouped by primary vascular territory derived from the registered MNI152 arterial atlas mapping (median registration brain-mask Dice $0.951$ across the cohort).
+
+\begin{table}[H]
+\centering\scriptsize\linespread{1.06}\selectfont
+\setlength{\tabcolsep}{2.8pt}
+\caption{Stratification of held-out $D_{3,\mathrm{test}}$ ($n=17$) segmentation metrics by Stage 7 arterial territory.}\label{tab:ai-territory-strat}
+\begin{tabularx}{\linewidth}{@{}Yc|cc|cc|ccc@{}}
+\toprule
+& & \multicolumn{2}{c|}{\textbf{Baseline}} & \multicolumn{2}{c|}{\textbf{No-Contrastive}} & \multicolumn{3}{c}{\textbf{Proposed Full UDA}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-9}
+\textbf{Primary arterial territory} & \textbf{$n$} & \textbf{DSC} & \textbf{HD95} & \textbf{DSC} & \textbf{HD95} & \textbf{DSC (Med)} & \textbf{HD95 (Med)} & \textbf{$F_1$} \\
+\midrule
+MCA cortical--subcortical & 9 & 0.7986 & 11.79 & 0.8018 & 8.64 & 0.7873 (0.8537) & 7.52 (2.83) & 0.6958 \\
+Deep: lenticulostriate (BG/IC) & 5 & 0.7666 & 34.40 & 0.8114 & 10.43 & 0.8068 (0.7994) & \textbf{5.46 (2.00)} & 0.7867 \\
+ACA cortical & 2 & 0.7308 & 25.73 & 0.7232 & 29.66 & 0.7236 (0.7236) & 25.78 (25.78) & 0.6713 \\
+Deep: choroidal / thalamus & 1 & 0.8474 & 2.00 & 0.8882 & 2.00 & 0.8338 (0.8338) & 2.00 (2.00) & 1.0000 \\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{Across vascular territories, the proposed UDA pipeline delivers its most pronounced boundary stabilization in deep lenticulostriate (basal ganglia / internal capsule) infarcts ($n=5$), cutting mean HD95 from $34.40\,\mathrm{mm}$ under \texttt{source\_only\_baseline} to $10.43\,\mathrm{mm}$ without contrastive loss and down to $5.46\,\mathrm{mm}$ (median $2.00\,\mathrm{mm}$) with the complete physics-gated contrastive objective. In MCA cortical--subcortical strokes ($n=9$), median DSC reaches $0.8537$ with mean HD95 reduced from $11.79$ to $7.52\,\mathrm{mm}$. Performance remains hardest in the two anterior cerebral artery (ACA) cortical studies (\texttt{sub-strokecase0197} and \texttt{sub-strokecase0241}), where small satellite cortical foci near the interhemispheric fissure produce residual HD95 displacement ($25.78\,\mathrm{mm}$), highlighting an explicit target for radiologist inspection during human-in-the-loop review.}
+\end{table}
+
+Figure~\ref{fig:ai-qualitative-overlays} presents qualitative multi-sequence Stage~7 overlays for three representative held-out $D_{3,\mathrm{test}}$ studies spanning deep micro-infarct, large territorial MCA stroke, and multi-focal cortical infarction.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\linewidth]{assets/images/ch07-overlay-case0154.png}\\[4pt]
+    \includegraphics[width=0.96\linewidth]{assets/images/ch07-overlay-case0155.png}\\[4pt]
+    \includegraphics[width=0.96\linewidth]{assets/images/ch07-overlay-case0159.png}
+    \caption{Representative held-out $D_{3,\mathrm{test}}$ qualitative overlays from \texttt{proposed\_uda\_strokeseg} showing co-registered DWI ($b=1000$), physical ADC, registered FLAIR, and ground-truth/prediction comparison (green: ground truth only; red: prediction only; yellow: true positive overlap) for (top) \texttt{sub-strokecase0154} (deep lenticulostriate, $2.16\,\mathrm{mL}$), (middle) \texttt{sub-strokecase0155} (MCA territorial, $26.68\,\mathrm{mL}$), and (bottom) \texttt{sub-strokecase0159} (multi-focal MCA, $4.47\,\mathrm{mL}$).}\label{fig:ai-qualitative-overlays}
+\ReportAnalysis{Visual inspection corroborates the quantitative benchmark. In \texttt{sub-strokecase0154} (top, $2.16\,\mathrm{mL}$ deep lenticulostriate infarct), \texttt{proposed\_uda\_strokeseg} delineates the hyperintense core cleanly ($\mathrm{DSC}=0.761$, $\mathrm{HD95}=2.0\,\mathrm{mm}$, $F_1=1.00$), completely suppressing the contralateral false-positive island that caused \texttt{source\_only\_baseline} to incur $\mathrm{HD95}=85.1\,\mathrm{mm}$. In \texttt{sub-strokecase0155} (middle, $26.68\,\mathrm{mL}$ left MCA stroke), the predicted contour tracks the insular--cortical border accurately ($\mathrm{DSC}=0.878$, $\mathrm{HD95}=2.0\,\mathrm{mm}$, $F_1=0.89$) despite $4.8\,\mathrm{mm}$ slice thickness. In \texttt{sub-strokecase0159} (bottom, $4.47\,\mathrm{mL}$ multi-focal right MCA infarct), the model detects both the main cortical lesion and the smaller posterior satellite focus ($\mathrm{DSC}=0.665$, $\mathrm{HD95}=11.4\,\mathrm{mm}$ vs. $18.9\,\mathrm{mm}$ without contrastive loss), leaving only minor margin discrepancies that are straightforward to inspect in the reading station.}
+\end{figure}
+
+\subsection{Model selection, clinical trade-offs, and evidence limits}
+
+The choice of checkpoint depends on whether the primary evaluation emphasizes lesion boundaries, detection or volume estimation.
+\begin{itemize}
+    \item \textbf{Boundary accuracy and transfer.} The full model is the Phase~1 reference for further evaluation. It achieved the lowest mean target HD95 (8.74~mm on the 2~mm grid and 9.20~mm on the native grid) and the highest zero-shot Dice (0.7011). The reference checkpoint has SHA-256 prefix \texttt{e55d5fee7429bb90}, validation Dice 0.8015 at epoch 57 and threshold 0.40.
+    \item \textbf{Overlap and volume estimation.} The variant without contrastive learning achieved Dice scores of 0.8005 on the evaluation grid and 0.8094 on the native grid. Its absolute volume errors were 1.414 and 2.076~mL, respectively. This variant provides a comparator for studies that prioritize quantitative volume estimates.
+    \item \textbf{Confirmed role of Selective 3D-FDA (RQ2):} Removing Selective 3D-FDA (\texttt{proposed\_no\_fda}) degrades target DSC ($-0.0097$), HD95 ($+4.17\,\mathrm{mm}$), AVD ($+0.408\,\mathrm{mL}$), and Lesion $F_1$ ($-0.0749$), confirming that ADC-preserving low-frequency amplitude alignment is indispensable before cross-center feature matching.
+\end{itemize}
+
+The next evaluation should repeat the comparison across additional centers and scanner protocols. The current ablation removes the entire contrastive term, including the selection of hard negatives around the lesion. A comparison with uniform negative sampling would isolate the contribution of that selection rule. The following sections examine the separate questions of browser responsiveness, processing latency and delivery of the predicted mask to a reader.

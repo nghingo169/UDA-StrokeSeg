@@ -1,0 +1,169 @@
+// UDA-StrokeSeg | Clinical and imaging acquisition
+
+Table patient [headercolor: #087962] {
+  patient_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'PatientID, internal identity']
+  patient_name varchar(200) [null, note: 'PatientName, direct identifier']
+  gender varchar(32) [null, note: 'Gender, source value']
+  dob date [null, note: 'DOB, input to age']
+  citizen_id varchar(64) [null, note: 'CitizenID, restricted identifier']
+  phone varchar(32) [null, note: 'ContactInformation.Phone']
+  email varchar(254) [null, note: 'ContactInformation.Email']
+  address text [null, note: 'Address, direct identifier']
+  medical_record_no varchar(80) [null, note: 'MedicalRecordNo, issuer scope unresolved']
+  current_status varchar(64) [null, note: 'CurrentStatus']
+  allergies text [null, note: 'Allergies, source narrative']
+  blood_group varchar(16) [null, note: 'BloodGroup']
+  Note: 'Patient. Maintain patient demographics. Protect patient-linked PHI. Age is derived from DOB.'
+}
+
+Table site_source [headercolor: #087962] {
+  site_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'SiteID']
+  site_code varchar(64) [not null, unique, note: 'SiteCode']
+  site_name varchar(180) [not null, note: 'SiteName']
+  site_type varchar(64) [null, note: 'SiteType']
+  timezone varchar(80) [not null, note: 'Timezone, named zone for local dates']
+  description text [null, note: 'Description']
+  Note: 'SiteSource. Identify an acquisition center. Protect patient-linked PHI.'
+}
+
+Table scanner [headercolor: #087962] {
+  scanner_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'ScannerID']
+  site_id uuid [not null, note: 'Has, installation site']
+  vendor varchar(120) [null, note: 'Vendor']
+  model_name varchar(120) [null, note: 'ModelName, scanner hardware']
+  field_strength numeric(6,3) [null, note: 'FieldStrength in T']
+  protocol_config jsonb [null, note: 'ProtocolConfig, structured settings']
+  indexes {
+    (site_id, scanner_id)
+  }
+  checks {
+    `field_strength > 0`
+  }
+  Note: 'Scanner. Record equipment and protocol. Protect patient-linked PHI.'
+}
+
+Table object_storage [headercolor: #087962] {
+  storage_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'StorageID']
+  file_url text [not null, unique, note: 'FileURL, stable version-specific URI without credentials']
+  location varchar(255) [not null, note: 'Location, storage namespace']
+  file_type varchar(80) [not null, note: 'FileType, format']
+  file_size bigint [not null, note: 'FileSize in bytes']
+  checksum varchar(160) [not null, note: 'Checksum, algorithm and digest']
+  voxel_spacing numeric[] [null, note: 'VoxelSpacing in mm for volumes']
+  checks {
+    `file_size >= 0`
+    `cardinality(voxel_spacing) = 3 AND array_ndims(voxel_spacing) = 1 AND array_position(voxel_spacing, NULL) IS NULL AND 0 < ALL(voxel_spacing)`
+  }
+  Note: 'ObjectStorage. Locate one immutable artifact or bundle. Protect patient-linked PHI.'
+}
+
+Table app_user [headercolor: #4057A5] {
+  user_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'UserID, staff PII']
+  Note: 'User. External key only.'
+}
+
+Table study [headercolor: #087962] {
+  study_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'StudyID']
+  patient_id uuid [not null, note: 'Undergoes']
+  scanner_id uuid [not null, note: 'Acquires']
+  responsible_user_id uuid [not null, note: 'Responsible_for, assigned reviewer']
+  accession_no varchar(80) [not null, note: 'AccessionNo, source identifier']
+  acquired_at timestamptz [not null, note: 'AcquiredAt, examination instant']
+  admission_at timestamptz [null, note: 'AdmissionAt']
+  symptom_onset_time timestamptz [null, note: 'SymptomOnsetTime, unknown allowed']
+  clinical_diagnosis text [null, note: 'ClinicalDiagnosis']
+  stroke_type varchar(64) [null, note: 'StrokeType']
+  baseline_nihss integer [null, note: 'BaselineNIHSS']
+  pre_stroke_mrs integer [null, note: 'PreStroke_mRS']
+  ward_bed varchar(48) [null, note: 'WardLocation.Bed']
+  ward_room varchar(48) [null, note: 'WardLocation.Room']
+  ward_block varchar(48) [null, note: 'WardLocation.Block']
+  qc_status varchar(32) [not null, note: 'QCStatus, current assessment']
+  qc_details jsonb [null, note: 'QCDetails, current findings']
+  indexes {
+    (responsible_user_id, qc_status, acquired_at)
+    (patient_id, acquired_at)
+    scanner_id
+  }
+  checks {
+    `baseline_nihss >= 0`
+    `pre_stroke_mrs >= 0`
+  }
+  Note: 'Study. Anchor the examination and clinical context. Protect patient-linked PHI. TimeFromOnset_Hours is derived at acquisition.'
+}
+
+Table series [headercolor: #087962] {
+  series_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'SeriesID']
+  study_id uuid [not null, note: 'Contains']
+  storage_id uuid [not null, note: 'Stored_in, shared container allowed']
+  series_number integer [not null, note: 'SeriesNumber, source order']
+  sequence_type varchar(64) [not null, note: 'SequenceType']
+  slice_thickness numeric(10,5) [null, note: 'SliceThickness in mm']
+  echo_time_te numeric(12,5) [null, note: 'EchoTime_TE in ms']
+  repetition_time_tr numeric(12,5) [null, note: 'RepetitionTime_TR in ms']
+  pixel_spacing numeric[] [null, note: 'PixelSpacing, numeric pair in mm']
+  affine_matrix numeric[][] [null, note: 'AffineMatrix, numeric transform']
+  indexes {
+    (study_id, series_number)
+    storage_id
+  }
+  checks {
+    `slice_thickness > 0`
+    `echo_time_te >= 0`
+    `repetition_time_tr > 0`
+    `cardinality(pixel_spacing) = 2 AND array_ndims(pixel_spacing) = 1 AND array_position(pixel_spacing, NULL) IS NULL AND 0 < ALL(pixel_spacing)`
+    `cardinality(affine_matrix) = 16 AND array_ndims(affine_matrix) = 2 AND array_length(affine_matrix,1) = 4`
+  }
+  Note: 'Series. Describe MRI sequence and geometry. Protect patient-linked PHI.'
+}
+
+Table quarantine_log [headercolor: #087962] {
+  study_id uuid [not null, note: 'Logged_in owner']
+  log_number integer [not null, note: 'LogNumber, study-local sequence']
+  qc_details jsonb [not null, note: 'QCDetails, frozen failure evidence']
+  quarantine_at timestamptz [not null, note: 'QuarantineAt, original hold time']
+  resolved_at timestamptz [null, note: 'ResolvedAt, set once at closure']
+  indexes {
+    (study_id, log_number) [pk]
+  }
+  checks {
+    `log_number > 0`
+    `resolved_at >= quarantine_at`
+  }
+  Note: 'QuarantineLog. Record a quarantine event. Protect patient-linked PHI.'
+}
+
+Table reason [headercolor: #087962] {
+  reason_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'ReasonID']
+  study_id uuid [not null, note: 'Has, part 1 of log reference']
+  log_number integer [not null, note: 'Has, part 2 of log reference']
+  reason_type varchar(100) [not null, note: 'Type, recorded reason']
+  indexes {
+    (study_id, log_number)
+  }
+  Note: 'Reason. Classify a quarantine event. Protect patient-linked PHI.'
+}
+
+TableGroup "Clinical and imaging acquisition" [color: #087962] {
+  patient
+  site_source
+  scanner
+  study
+  series
+  object_storage
+  quarantine_log
+  reason
+}
+
+TableGroup "External keys" [color: #64748B] {
+  app_user
+}
+
+Ref: scanner.site_id > site_source.site_id [delete: restrict, update: restrict]
+Ref: study.patient_id > patient.patient_id [delete: restrict, update: restrict]
+Ref: study.scanner_id > scanner.scanner_id [delete: restrict, update: restrict]
+Ref: study.responsible_user_id > app_user.user_id [delete: restrict, update: restrict]
+Ref: series.study_id > study.study_id [delete: restrict, update: restrict]
+Ref: series.storage_id > object_storage.storage_id [delete: restrict, update: restrict]
+Ref: quarantine_log.study_id > study.study_id [delete: restrict, update: restrict]
+Ref: reason.(study_id, log_number) > quarantine_log.(study_id, log_number) [delete: restrict, update: restrict]

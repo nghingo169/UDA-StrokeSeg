@@ -1,0 +1,170 @@
+\section{Implementation}
+
+The implementation preserves the study identity across the four layers in Section~\ref{sec:design-architecture}. When a reader opens an examination, the React client requests its series and access rights from FastAPI. Meanwhile, a worker can claim a queued task from PostgreSQL and run the selected checkpoint. The resulting mask becomes available for review under the same study identifier. This separation allows the reader to inspect the source images even when inference is delayed.
+
+\subsection{Frontend structure}
+
+The React~19 client uses TypeScript to represent studies, mask revisions and signed reports. The entry point in \texttt{main.tsx} loads the application shell, which selects the workspace for the authenticated role. Within that workspace, React hooks maintain the review state while Cornerstone3D renders the MRI volumes and lesion overlays. Figure~\ref{fig:implementation-source-tree} locates these responsibilities in the frontend source tree.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{.46\linewidth}
+        \centering\small\texttt{apps/web/src/}\par\smallskip
+        \includegraphics[height=208pt]{assets/images/ch06-dir-web.png}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{.46\linewidth}
+        \centering\small\texttt{apps/web/src/features/}\par\smallskip
+        \includegraphics[height=117pt]{assets/images/ch06-dir-features.png}
+    \end{minipage}
+    \caption{Frontend source files and clinical workspaces.}
+    \label{fig:implementation-source-tree}
+\ReportAnalysis{The workspaces share image display and session controls. A change to the viewer can therefore affect both editing and read-only review. Regression tests must exercise both roles against the same signed revision.}
+\end{figure}
+
+\begin{itemize}
+    \item {\texttt{features/}} groups components by clinical role and task.
+    \begin{itemize}
+        \item The \texttt{radiologist/} directory includes the portal, schedule and review tools. \texttt{CaseWorkspace.tsx} supports study review and \texttt{DiagnosticNote.tsx} supports draft editing.
+        \item {\texttt{viewer/}} contains \texttt{CornerstoneMaskViewer.tsx}, which renders the MRI sequences and the segmentation overlay.
+        \item {\texttt{physician/}} presents released findings, while {\texttt{consultation/}} manages requests and shared review sessions.
+    \end{itemize}
+    \item {\texttt{services/}} separates API requests in \texttt{workspaceApi.ts} from mask decoding in \texttt{maskSnapshot.ts} and measurement in \texttt{maskMeasurements.ts}.
+\end{itemize}
+
+A radiologist and a referring physician may open the same study at different stages of review. The radiologist can edit the working mask and save a new revision. The physician retrieves the revision associated with the signed report. Keeping the choice of revision separate from rendering allows both workspaces to display the same MRI series while preserving the findings released at sign-off.
+
+\subsection{Backend structure}
+
+FastAPI receives requests for study intake, image retrieval, mask revision, and report release. The application entry point in \texttt{main.py} registers the API routes. Endpoint modules delegate clinical operations to services that access PostgreSQL through the database layer. Figure~\ref{fig:implementation-api} shows how the server separates these responsibilities.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{.9\linewidth}
+        \centering\small\texttt{apps/server/app/}\par\smallskip
+        \includegraphics[height=117pt]{assets/images/ch06-dir-server.png}
+    \end{minipage}
+    \caption{FastAPI application modules.}
+    \label{fig:implementation-api}
+\ReportAnalysis{A request crosses two distinct checks. The endpoint determines whether the caller may perform the operation. The service checks the study and revision before writing to the database. This separation allows a test to isolate a stale revision from a permission failure.}
+\end{figure}
+
+\begin{itemize}
+    \item {\texttt{api/v1/endpoints/}} groups versioned routes by resource. For example, \texttt{series.py} handles imaging requests and \texttt{masks.py} handles mask revisions.
+    \item {\texttt{schemas/}} defines request and response structures, including the fields required to submit a mask snapshot.
+    \item {\texttt{services/}} implements the rules for individual clinical operations.
+    \begin{itemize}
+        \item {\texttt{study\_intake\_service.py}} checks sequence completeness and records the intake decision.
+        \item {\texttt{mask\_snapshot.py}} validates the decoded mask against its declared dimensions and binary encoding.
+    \end{itemize}
+    \item The \texttt{db/} directory manages database sessions. Its \texttt{signed\_reports.py} module retrieves signed reports.
+\end{itemize}
+
+A mask revision illustrates the distinction between request validation and clinical data checks. The request schema constrains the fields a client can submit. The service then checks the decoded voxel data and the identity of the reference grid. A separate version check prevents an edit based on an older mask from overwriting a more recent revision.
+
+\subsection{Study intake and access control}
+
+The endpoint \texttt{POST /api/v1/study-intake} accepts an accession and a list of sequence names from an IT administrator or radiologist. \texttt{study\_intake\_service.py} checks for diffusion-weighted imaging (DWI), apparent diffusion coefficient (ADC), and fluid-attenuated inversion recovery (FLAIR). A missing sequence creates a \texttt{MISSING\_SEQUENCE} quarantine entry and a \texttt{QUARANTINE} audit event. A complete list creates or updates the study, records \texttt{StudyValidated}, and writes an \texttt{INTAKE\_OK} audit event. Intake checks metadata completeness, while image loading and geometry validation occur in the imaging and inference paths.
+
+\texttt{POST /api/v1/auth/login} authenticates the stored account and returns a signed JSON Web Token (JWT). \texttt{deps.py} resolves the user from the bearer token and checks endpoint roles. \texttt{study\_access.py} applies study-specific rules based on report release and consultation membership alongside role-based access control (RBAC). Intake accepts an optional \texttt{ordering\_\allowbreak{}physician\_\allowbreak{}id} and records the relationship in \texttt{study\_\allowbreak{}responsibility}. A repeated accession cannot transfer this permission to another account. The worklist indicates which orders support read-only image review. The Phase~1 policy permits the ordering physician to view the original sequences before sign-off. Access to the working mask requires membership in the corresponding consultation, and the signed findings become available after release. Missing or invalid credentials produce \texttt{HTTP~401}, and insufficient role or study access produces \texttt{HTTP~403}. FastAPI returns \texttt{HTTP~422} for invalid request bodies and limits the validation response to the location, message, and type of each error.
+
+\subsection{Event handling and inference dispatch}
+
+The API records the latest 100 domain events in the \texttt{domain\_events} entry of \texttt{app\_state} through \texttt{event\_publisher.py}. An IT administrator can request inference for a study with stored DWI, ADC, and FLAIR sequences by specifying a model version. The API queues the request in PostgreSQL. Figure~\ref{fig:implementation-workers} shows the worker that processes this queue alongside the supporting scripts.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{.9\linewidth}
+        \centering\small\texttt{apps/event\_bus/workers/}\par\smallskip
+        \includegraphics[height=104pt]{assets/images/ch06-dir-workers.png}
+    \end{minipage}
+    \caption{Inference dispatch and supporting worker files.}
+    \label{fig:implementation-workers}
+\ReportAnalysis{The dispatch worker consumes a registered task. Preparing an example study bypasses hospital transfer and therefore omits part of the time a reader would wait. L2 measures the full interval from receipt to draft availability.}
+\end{figure}
+
+\begin{itemize}
+    \item {\texttt{prepare\_isles\_demo.py}} registers a local ISLES-2022 study and checkpoint for a demonstration task.
+    \item {\texttt{inference\_dispatch\_worker.py}} claims a task with \texttt{FOR UPDATE SKIP LOCKED}, verifies the checkpoint digest, and retrieves the MRI inputs from local storage or a configured URL.
+    \item {\texttt{intake\_validation\_worker.py}} and {\texttt{circuit\_breaker\_telemetry.py}} define the integration points for intake validation and timeout monitoring. Deployment requires scheduled execution and verification of the resulting alerts.
+\end{itemize}
+
+On success, the worker registers an \texttt{AI\_DRAFT} mask and its lesion measurements. On failure, it records the error in the task state. Although the development Compose configuration includes Kafka, the implemented dispatch path uses PostgreSQL to coordinate the API and worker. The integration tests therefore treat automated PACS intake and watchdog expiry as separate checks.
+
+\subsection{Segmentation pipeline implementation}\label{sec:implementation-model}
+
+The AI code separates offline experiments from single-study inference. The research package implements training with unsupervised domain adaptation (UDA) and evaluation on held-out studies. The worker invokes a runner that loads the resulting checkpoint for one MRI study. Figure~\ref{fig:implementation-ai} shows both directories under \texttt{apps/ai\_pipeline/}.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{.46\linewidth}
+        \centering\small\texttt{scientific\_strokeseg/}\par\smallskip
+        \includegraphics[height=143pt]{assets/images/ch06-dir-research.png}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{.46\linewidth}
+        \centering\small\texttt{pipeline/}\par\smallskip
+        \includegraphics[height=78pt]{assets/images/ch06-dir-pipeline.png}
+    \end{minipage}
+    \caption{Research modules and checkpoint inference code.}
+    \label{fig:implementation-ai}
+\ReportAnalysis{The inference path starts from versioned checkpoint weights trained under the offline UDA suite. While a single-case prediction establishes runtime repeatability and native-grid geometry preservation, cross-center segmentation accuracy across all seven training conditions is verified separately on the held-out $D_{3,\mathrm{test}}$ and $D_2$ cohorts in Section~\ref{sec:evaluation-ai}.}
+\end{figure}
+
+\begin{itemize}
+    \item {\texttt{scientific\_strokeseg/}} groups the experimental code by stage.
+    \begin{itemize}
+        \item {\texttt{data.py}} partitions the cohort and prepares registered MRI volumes.
+        \item {\texttt{models.py}} defines the 3D network and loss functions. \texttt{train.py} runs the training loop for each experimental condition.
+        \item {\texttt{metrics.py}} computes voxel and lesion metrics. \texttt{evaluate.py} uses them to compare model predictions.
+    \end{itemize}
+    \item {\texttt{pipeline/runner.py}} applies the trained model to DWI, ADC, and FLAIR volumes and writes a binary mask in the original DWI space.
+\end{itemize}
+
+The research modules implement the PyTorch model and training workflow described in Section~\ref{sec:model-design}. \texttt{pipeline/runner.py} restores the checkpoint configuration and prediction threshold and verifies the SHA-256 digest when supplied. It reads the three MRI sequences in Neuroimaging Informatics Technology Initiative (NIfTI) format, checks input geometry, and applies research preprocessing. After thresholding, the runner removes small connected components and maps the binary output to the native DWI grid. The foreground voxel count and the physical voxel volume derived from the DWI affine determine the lesion volume.
+
+The worker records the volume and counts connected components. The inference path leaves the laterality and arterial territory fields empty. These fields require additional anatomical information beyond the binary mask. Offline arterial territory analysis is described in Section~\ref{sec:stage7-design}.
+
+\subsection{MRI review, reporting, and consultation}
+
+The reading station loads the MRI series and mask references. \texttt{CaseWorkspace.tsx} uses \texttt{GET /api/v1/series/}\allowbreak\texttt{\{study\_id\}} for this request. \texttt{CornerstoneMaskViewer.tsx} displays the NIfTI sequences and segmentation overlay. Brush, eraser, and threshold tools support inspection and correction as shown in Figure~\ref{fig:sequence-review-edit}. Saving to the mask revisions endpoint submits a compressed binary snapshot, the DWI grid reference, the expected parent version, and a revision reason. The service checks the registered geometry, byte count, and voxel values before recomputing lesion measurements. A stale parent version returns \texttt{HTTP~409} so the client can reload the latest revision.
+
+The reading station generates editable diagnostic note suggestions from structured findings and measurements. The note reconciliation logic refreshes generated text while retaining clinician edits. At sign-off, the service saves the reviewed findings in a versioned report snapshot and associates them with the selected mask (Figure~\ref{fig:sequence-signoff}). The physician view retrieves the mask from that signed version, preserving the released findings if later revisions exist.
+
+The signed snapshot is the source for both structured retrieval and the proposed PDF export. To satisfy UC-16, the exported document must reproduce the signer, findings and mask revision of the selected release. The current checks cover structured retrieval. Acceptance of PDF and DICOM SR export requires separate comparisons against that snapshot.
+
+The physician menu currently calls the proposed \emph{Home} view \emph{Dashboard}. On a signed study, \emph{Save clinical feedback} submits a note with optional treatment and utility fields. The service checks for a signed report, stores the entry against the study and records the author in the audit trail. The retrieval route admits physicians and department heads. UC-14 still requires a release reference and delivery to the responsible radiologist through \emph{Send feedback}.
+
+The IT registry lists model versions. A legacy menu entry for departmental approval has no role in UC-39. The planned activation path requires a readiness check by the service before IT enables a version. Verification must cover both failed checks and the version assigned to the next task.
+
+For FR-58, FastAPI checks for an open consultation while holding the PostgreSQL lock on the workspace record. A member who submits another request for the study receives the existing session identifier. The service preserves the original question, panel and discussion. A nonmember receives HTTP~409 without room details. A session awaiting its conclusion remains open for this check. A completed or cancelled session remains in the history and permits a new request.
+
+A consultation invitation remains pending until the intended recipient responds. The service records the decision and notifies the chair. Only acceptance adds a new member to the room. Declining leaves the study outside the recipient's consultation access.
+
+\texttt{consultations.py} implements requests, participant assignment, meeting state, and conclusion sign-off. The consultation desk and review room use REST for persisted state and WebSocket messages for shared viewer interaction. Clinical viewing in a consultation requires membership in the room for the corresponding study. LiveKit supplies audio and video when configured, using room-scoped join tokens. The lifecycle also supports sessions without video, and LiveKit room cleanup has a three-second timeout.
+
+\subsection{Persistence, storage, and monitoring}
+
+The database initialization scripts define how a study retains its history as a draft becomes a signed report. Each mask edit creates a revision with a reference to its imaging grid. At sign-off, the report records the measurements associated with the selected revision. Figure~\ref{fig:implementation-sql} shows the SQL files that introduce these records.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{.9\linewidth}
+        \centering\small\texttt{ops/docker/postgres/init/}\par\smallskip
+        \includegraphics[height=208pt]{assets/images/ch06-dir-sql.png}
+    \end{minipage}
+    \caption{PostgreSQL schema, seed data, and migrations.}
+    \label{fig:implementation-sql}
+\ReportAnalysis{The schema defines how a release references a mask revision. Seed records supply repeatable examples for exercising this relationship. Restoring the rows alone leaves recovery unverified until the referenced mask can also be opened.}
+\end{figure}
+
+\begin{itemize}
+    \item {\texttt{001\_schema.sql}} defines the initial relational schema.
+    \item {\texttt{008\_mask\_revision\_snapshots.sql}} adds storage for mask snapshots so that saved revisions can be reopened.
+    \item {\texttt{009\_signed\_report\_snapshots.sql}} stores the signed measurements and grid and links a correction to the report it supersedes.
+    \item {\texttt{011\_report\_contract.sql}} adds missing report fields to older installations and allows historical records to retain null values.
+    \item Script 012 adds IT operations fields. The two scripts numbered 013 cover departmental governance and report correspondence.
+    \item Scripts 014 and 015 align the existing schema with the Chapter~5 data model while retaining historical records.
+\end{itemize}
+
+PostgreSQL stores study and series metadata, object references, mask revisions, report snapshots, consultation records, and audit entries. NIfTI data can resolve to configured ISLES-2022 storage URLs or API routes for locally available files. The inference worker writes a NIfTI mask to its artifact directory, and the API can serve it from the corresponding completed task. For edited masks, \texttt{mask\_schema.py} limits a snapshot to 32 million voxels and its encoded field to 45 million characters.
+
+\texttt{GET /api/v1/operations/dashboard} lists task counts, storage use, open quarantine cases, and recent audit events. The endpoint \texttt{GET /api/v1/operations/health} checks database connectivity, and \texttt{POST /api/v1/operations/suspension} returns \texttt{HTTP~503} in the baseline configuration. L2 requires a recorded change in dispatch state before a suspension can count as successful.

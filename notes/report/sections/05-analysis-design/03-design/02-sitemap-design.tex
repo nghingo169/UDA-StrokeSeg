@@ -1,0 +1,18 @@
+\label{sec:design-navigation}
+The portal routes each authenticated user to a home view selected by the active role. The landing page offers hospital credentials and, where configured, institutional single sign-on. An invalid login returns to sign-in, while an authenticated account without a supported role reaches an access-denied view. Figure~\ref{fig:sitemap-design} shows where users share navigation and where their clinical responsibilities diverge.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{\detokenize{assets/diagrams/ch05-sitemap-overview.png}}
+\caption{Role entry points, shared session controls and consultation paths.}\label{fig:sitemap-design}
+\ReportAnalysis{The worklist and the dashboard answer different questions about the same study. The radiologist needs to know which examination to read next and whether its measurements are current. The stroke physician needs to know whether a signed interpretation is available and which report version supports a care decision. The portal therefore resolves a selected study in the context of the active role before loading images or enabling actions.}
+\end{figure}
+
+\begin{itemize}
+\item Radiologist (\texttt{radiologist}). Open an assigned study from the worklist, continue review, revisit signed reports or join a consultation. The schedule provides the reader's shift context.
+\item Stroke physician (\texttt{physician}). The \emph{Home} screen corresponds to \emph{Dashboard} in the sitemap. It links to the patient worklist (UC-11), signed results (UC-12), treatment plans and consultations.
+\item Head of department (\texttt{hod}). Monitor workload, inspect cases and manage assignments (UC-23--UC-29).
+\item IT administrator (\texttt{it}). Inspect operations, quarantine, audit events, archive connections, the staff directory, model registry and backups. Only IT can enable a model after a successful readiness check (UC-39).
+\end{itemize}
+
+Account controls, notifications and session locking remain available across workspaces. A direct link goes through the same authorization check as a menu selection. A departmental view follows \texttt{Responsible\_for} from a study to a responsible user and compares \texttt{User.Department} with the head's department before computing either counts or case details. The role maps in Appendix~\ref{app:design-diagrams}, Section~\ref{sec:role-maps}, trace these decisions to individual screens.

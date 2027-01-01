@@ -1,0 +1,34 @@
+\subsection{Message broker and task queue}
+
+The Automated Processing Queue separates segmentation from clinical requests. The Event Bus (Pub/Sub) provides the proposed distribution path for intake, mask revision, completion, and timeout events. A message identifies the attempt without carrying MRI voxels. A retry must preserve the original receipt time. Queue wait therefore counts against the same 180-second deadline as execution.
+
+PostgreSQL provides a durable task table whose rows workers claim with \texttt{FOR UPDATE SKIP LOCKED}~\cite{postgresdocs}. The proposed hospital-hosted Kafka event bus distributes notifications to interested services~\cite{kafkadocs}. Each consumer can resolve the study and task identifiers against committed records. Redis and Celery offer a separate broker and worker model for scheduling background jobs~\cite{redisdocs,celerydocs}.
+
+\begin{itemize}
+    \item An authorized API call creates a database task for a study and model version.
+    \item The worker records a failed attempt when processing cannot complete.
+    \item The design uses notifications to signal changes. Clients can read authoritative state from the API.
+    \item A repeated completion message refers to the same task attempt. The consumer checks the stored status before associating an artifact with the study or updating the worklist.
+\end{itemize}
+
+\begin{table}[H]
+    Table~\ref{tab:tech-broker} shows where each design records the state of an inference request and how other services learn of its completion.\par\vspace{\ReportGap}
+    \TechnologyTableSetup
+    \caption{Comparison of message broker and task queue options.}\label{tab:tech-broker}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}YYY@{}}
+        \toprule
+        \textbf{Criteria} & \textbf{PostgreSQL and Kafka} & \textbf{Redis and Celery} & \textbf{Synchronous API} \\
+        \midrule
+        Inference execution & Separate worker process & Separate task workers & Request handler remains occupied \\
+        Queue state & Persisted PostgreSQL task rows & Broker configuration plus result storage & No separate queue \\
+        Study correlation & Task references study and model version & Task payload and result linkage needed & Request carries the study context \\
+        Event fan-out & Kafka notifications by design & Redis Pub/Sub for notifications & Requires a separate event channel \\
+        Failure evidence & Recorded task state & Requires task configuration and audit linkage & Request error, with separate recovery needed \\
+        \bottomrule
+    \end{tabularx}
+
+\par\vspace{\ReportGap}
+    \begin{minipage}{\linewidth}\linespread{1.22}\normalsize\selectfont
+    The design selects a PostgreSQL queue with Kafka notifications. The queue keeps the identity of the study, model and processing attempt together through recovery. A synchronous request would occupy a handler for the lifetime of a volumetric inference job. Redis and Celery would require reconciliation between broker state and the clinical record. Database polling can delay the start of an eligible task, and replayed notifications may describe an obsolete attempt. The design measures queue wait independently of execution time and checks the attempt identifier under a lock before publishing a result.
+    \end{minipage}
+\end{table}

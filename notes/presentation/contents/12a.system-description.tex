@@ -1,0 +1,29 @@
+\section{Proposed Solution}
+% \subsection{System Description}
+
+% Speaker note: Start at the referring facility. Point to the dashed system boundary and distinguish it from the wider hospital pathway.
+\begin{frame}{System Overview}
+\begin{columns}[c,onlytextwidth]\begin{column}{0.64\linewidth}\centering \includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{figures/fig20}\end{column}\begin{column}{0.33\linewidth}\footnotesize
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item The imaging service sends the MRI series under a single study identifier.
+\item UDA-StrokeSeg validates the study and prepares a draft for review.
+\item Clinical staff retain responsibility for treatment and follow-up.
+\end{itemize}\end{column}\end{columns}
+\end{frame}
+
+% Speaker note: Follow intake, review and sign-off. The dashed branch routes overdue cases to manual reading.
+\begin{frame}{Clinical Workflow}
+\centering \includegraphics[width=\linewidth,height=.69\textheight,keepaspectratio]{figures/fig21}
+\end{frame}
+
+% Speaker note: These are acceptance targets. The appendix separates access, workflow, recovery and usability checks.
+\begin{frame}{System Requirements}
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{Intake.} Match DWI, ADC and FLAIR to one exam. Quarantine incomplete input and keep the original files.
+\item \textbf{Reading station.} Display the study within 3 seconds and update each slice within 200 ms at the 95th percentile.
+\item \textbf{Revision.} Reject stale edits. Refresh measurements within 5 seconds at the 95th percentile and preserve clinician text.
+\item \textbf{Release.} Only the assigned radiologist can sign. The physician must receive the report with its signed mask.
+\end{itemize}
+\end{frame}
+

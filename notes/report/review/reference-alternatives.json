@@ -1,0 +1,362 @@
+[
+ [
+  "khosla2020supcon",
+  "https://arxiv.org/abs/2004.11362",
+  200,
+  "[2004.11362] Supervised Contrastive Learning"
+ ],
+ [
+  "holm1979",
+  "https://www.jstor.org/stable/4615733",
+  429,
+  ""
+ ],
+ [
+  "holm1979",
+  "https://www.stat.cmu.edu/~brian/724/week05/holm.pdf",
+  0,
+  "HTTPSConnectionPool(host='www.stat.cmu.edu', port="
+ ],
+ [
+  "iso29148",
+  "https://standards.ieee.org/ieee/29148/6937/",
+  403,
+  ""
+ ],
+ [
+  "iso29148",
+  "https://www.iso.org/obp/ui/en/#iso:std:iso-iec-ieee:29148:ed-2:v1:en",
+  403,
+  ""
+ ],
+ [
+  "iso29148",
+  "https://webstore.iec.ch/en/publication/62942",
+  404,
+  ""
+ ],
+ [
+  "isoiecdirectives2",
+  "https://www.iso.org/sites/directives/current/part2/index.xhtml",
+  403,
+  ""
+ ],
+ [
+  "isoiecdirectives2",
+  "https://www.iec.ch/standards-development/isoiec-directives",
+  403,
+  ""
+ ],
+ [
+  "isoiecdirectives2",
+  "https://www.iso.org/sites/directives/current/part2/index.xhtml#_ecf2ed7a-f0a5-4c33-8e9e-862f25c65a20",
+  403,
+  ""
+ ],
+ [
+  "guan2022survey",
+  "https://api.crossref.org/works/10.1109/TBME.2021.3117407",
+  200,
+  "['Domain Adaptation for Medical Image Analysis: A Survey']"
+ ],
+ [
+  "guan2022survey",
+  "https://api.openalex.org/works/https://doi.org/10.1109/TBME.2021.3117407",
+  200,
+  "Domain Adaptation for Medical Image Analysis: A Survey"
+ ],
+ [
+  "guan2022survey",
+  "https://europepmc.org/article/doi/10.1109/TBME.2021.3117407",
+  403,
+  ""
+ ],
+ [
+  "xie2024dlast",
+  "https://api.crossref.org/works/10.1109/TMI.2022.3192303",
+  200,
+  "['Unsupervised Domain Adaptation for Medical Image Segmentation by Disentanglement Learning and Self-Training']"
+ ],
+ [
+  "xie2024dlast",
+  "https://api.openalex.org/works/https://doi.org/10.1109/TMI.2022.3192303",
+  200,
+  "Unsupervised Domain Adaptation for Medical Image Segmentation by Disentanglement Learning and Self-Training"
+ ],
+ [
+  "xie2024dlast",
+  "https://europepmc.org/article/doi/10.1109/TMI.2022.3192303",
+  403,
+  ""
+ ],
+ [
+  "thomalla2018wakeup",
+  "https://api.crossref.org/works/10.1056/NEJMoa1804355",
+  200,
+  "['MRI-Guided Thrombolysis for Stroke with Unknown Time of Onset']"
+ ],
+ [
+  "thomalla2018wakeup",
+  "https://api.openalex.org/works/https://doi.org/10.1056/NEJMoa1804355",
+  200,
+  "MRI-Guided Thrombolysis for Stroke with Unknown Time of Onset"
+ ],
+ [
+  "thomalla2018wakeup",
+  "https://europepmc.org/article/doi/10.1056/NEJMoa1804355",
+  403,
+  ""
+ ],
+ [
+  "thomalla2018wakeup",
+  "https://pubmed.ncbi.nlm.nih.gov/29766770/",
+  203,
+  ""
+ ],
+ [
+  "albers2018defuse3",
+  "https://api.crossref.org/works/10.1056/NEJMoa1713973",
+  200,
+  "['Thrombectomy for Stroke at 6 to 16 Hours with Selection by Perfusion Imaging']"
+ ],
+ [
+  "albers2018defuse3",
+  "https://api.openalex.org/works/https://doi.org/10.1056/NEJMoa1713973",
+  200,
+  "Thrombectomy for Stroke at 6 to 16 Hours with Selection by Perfusion Imaging"
+ ],
+ [
+  "albers2018defuse3",
+  "https://europepmc.org/article/doi/10.1056/NEJMoa1713973",
+  403,
+  ""
+ ],
+ [
+  "albers2018defuse3",
+  "https://pubmed.ncbi.nlm.nih.gov/29364767/",
+  203,
+  ""
+ ],
+ [
+  "nogueira2018dawn",
+  "https://api.crossref.org/works/10.1056/NEJMoa1706442",
+  200,
+  "['Thrombectomy 6 to 24 Hours after Stroke with a Mismatch between Deficit and Infarct']"
+ ],
+ [
+  "nogueira2018dawn",
+  "https://api.openalex.org/works/https://doi.org/10.1056/NEJMoa1706442",
+  200,
+  "Thrombectomy 6 to 24 Hours after Stroke with a Mismatch between Deficit and Infarct"
+ ],
+ [
+  "nogueira2018dawn",
+  "https://europepmc.org/article/doi/10.1056/NEJMoa1706442",
+  403,
+  ""
+ ],
+ [
+  "nogueira2018dawn",
+  "https://pubmed.ncbi.nlm.nih.gov/29129157/",
+  203,
+  ""
+ ],
+ [
+  "lin2017focal",
+  "https://api.crossref.org/works/10.1109/ICCV.2017.324",
+  200,
+  "['Focal Loss for Dense Object Detection']"
+ ],
+ [
+  "lin2017focal",
+  "https://api.openalex.org/works/https://doi.org/10.1109/ICCV.2017.324",
+  200,
+  "Focal Loss for Dense Object Detection"
+ ],
+ [
+  "lin2017focal",
+  "https://europepmc.org/article/doi/10.1109/ICCV.2017.324",
+  403,
+  ""
+ ],
+ [
+  "lin2017focal",
+  "https://arxiv.org/abs/1708.02002",
+  200,
+  "[1708.02002] Focal Loss for Dense Object Detection"
+ ],
+ [
+  "maurer2003edt",
+  "https://api.crossref.org/works/10.1109/TPAMI.2003.1177156",
+  200,
+  "['A linear time algorithm for computing exact Euclidean distance transforms of binary images in arbitrary dimensions']"
+ ],
+ [
+  "maurer2003edt",
+  "https://api.openalex.org/works/https://doi.org/10.1109/TPAMI.2003.1177156",
+  200,
+  "A linear time algorithm for computing exact Euclidean distance transforms of binary images in arbitrary dimensions"
+ ],
+ [
+  "maurer2003edt",
+  "https://europepmc.org/article/doi/10.1109/TPAMI.2003.1177156",
+  403,
+  ""
+ ],
+ [
+  "zhang2020bigaug",
+  "https://api.crossref.org/works/10.1109/TMI.2020.2973595",
+  200,
+  "['Generalizing Deep Learning for Medical Image Segmentation to Unseen Domains via Deep Stacked Transformation']"
+ ],
+ [
+  "zhang2020bigaug",
+  "https://api.openalex.org/works/https://doi.org/10.1109/TMI.2020.2973595",
+  200,
+  "Generalizing Deep Learning for Medical Image Segmentation to Unseen Domains via Deep Stacked Transformation"
+ ],
+ [
+  "zhang2020bigaug",
+  "https://europepmc.org/article/doi/10.1109/TMI.2020.2973595",
+  403,
+  ""
+ ],
+ [
+  "yang2020fda",
+  "https://api.crossref.org/works/10.1109/CVPR42600.2020.00414",
+  200,
+  "['FDA: Fourier Domain Adaptation for Semantic Segmentation']"
+ ],
+ [
+  "yang2020fda",
+  "https://api.openalex.org/works/https://doi.org/10.1109/CVPR42600.2020.00414",
+  200,
+  "FDA: Fourier Domain Adaptation for Semantic Segmentation"
+ ],
+ [
+  "yang2020fda",
+  "https://europepmc.org/article/doi/10.1109/CVPR42600.2020.00414",
+  403,
+  ""
+ ],
+ [
+  "yang2020fda",
+  "https://arxiv.org/abs/2004.05498",
+  200,
+  "[2004.05498] FDA: Fourier Domain Adaptation for Semantic Segmentation"
+ ],
+ [
+  "lekadir2025futureai",
+  "https://api.crossref.org/works/10.1136/bmj-2024-081554",
+  200,
+  "['FUTURE-AI: international consensus guideline for trustworthy and deployable artificial intelligence in healthcare']"
+ ],
+ [
+  "lekadir2025futureai",
+  "https://api.openalex.org/works/https://doi.org/10.1136/bmj-2024-081554",
+  200,
+  "FUTURE-AI: international consensus guideline for trustworthy and deployable artificial intelligence in healthcare"
+ ],
+ [
+  "lekadir2025futureai",
+  "https://europepmc.org/article/doi/10.1136/bmj-2024-081554",
+  403,
+  ""
+ ],
+ [
+  "deep_yu_2020",
+  "https://api.crossref.org/works/10.1001/JAMANETWORKOPEN.2020.0772",
+  200,
+  "['Use of Deep Learning to Predict Final Ischemic Stroke Lesions From Initial Magnetic Resonance Imaging']"
+ ],
+ [
+  "deep_yu_2020",
+  "https://api.openalex.org/works/https://doi.org/10.1001/JAMANETWORKOPEN.2020.0772",
+  200,
+  "Use of Deep Learning to Predict Final Ischemic Stroke Lesions From Initial Magnetic Resonance Imaging"
+ ],
+ [
+  "deep_yu_2020",
+  "https://europepmc.org/article/doi/10.1001/JAMANETWORKOPEN.2020.0772",
+  403,
+  ""
+ ],
+ [
+  "yu_2023_fannet",
+  "https://api.crossref.org/works/10.1109/ICASSP49357.2023.10096381",
+  200,
+  "['Fan-Net: Fourier-Based Adaptive Normalization for Cross-Domain Stroke Lesion Segmentation']"
+ ],
+ [
+  "yu_2023_fannet",
+  "https://api.openalex.org/works/https://doi.org/10.1109/ICASSP49357.2023.10096381",
+  200,
+  "Fan-Net: Fourier-Based Adaptive Normalization for Cross-Domain Stroke Lesion Segmentation"
+ ],
+ [
+  "yu_2023_fannet",
+  "https://europepmc.org/article/doi/10.1109/ICASSP49357.2023.10096381",
+  403,
+  ""
+ ],
+ [
+  "zhang_2024_bacon",
+  "https://api.crossref.org/works/10.1109/ICME57554.2024.10688127",
+  200,
+  "['Boundary-Aware Contrastive Learning for Single-Source Domain Generalization in Medical Image Segmentation']"
+ ],
+ [
+  "zhang_2024_bacon",
+  "https://api.openalex.org/works/https://doi.org/10.1109/ICME57554.2024.10688127",
+  200,
+  "Boundary-Aware Contrastive Learning for Single-Source Domain Generalization in Medical Image Segmentation"
+ ],
+ [
+  "zhang_2024_bacon",
+  "https://europepmc.org/article/doi/10.1109/ICME57554.2024.10688127",
+  403,
+  ""
+ ],
+ [
+  "hu2018senet",
+  "https://api.crossref.org/works/10.1109/CVPR.2018.00745",
+  200,
+  "['Squeeze-and-Excitation Networks']"
+ ],
+ [
+  "hu2018senet",
+  "https://api.openalex.org/works/https://doi.org/10.1109/CVPR.2018.00745",
+  200,
+  "Squeeze-and-Excitation Networks"
+ ],
+ [
+  "hu2018senet",
+  "https://europepmc.org/article/doi/10.1109/CVPR.2018.00745",
+  403,
+  ""
+ ],
+ [
+  "hu2018senet",
+  "https://arxiv.org/abs/1709.01507",
+  200,
+  "[1709.01507] Squeeze-and-Excitation Networks"
+ ],
+ [
+  "purushotham2015",
+  "https://api.crossref.org/works/10.1111/ijs.12068",
+  200,
+  "['Apparent Diffusion Coefficient Threshold for Delineation of Ischemic Core']"
+ ],
+ [
+  "purushotham2015",
+  "https://api.openalex.org/works/https://doi.org/10.1111/ijs.12068",
+  200,
+  "Apparent Diffusion Coefficient Threshold for Delineation of Ischemic Core"
+ ],
+ [
+  "purushotham2015",
+  "https://europepmc.org/article/doi/10.1111/ijs.12068",
+  403,
+  ""
+ ]
+]

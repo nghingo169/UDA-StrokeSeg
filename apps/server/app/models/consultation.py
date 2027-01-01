@@ -1,4 +1,4 @@
-"""ERD entities: Consultationession + ConsultationMember (demo dict shape)."""
+"""Consultation session and member data shapes."""
 
 from __future__ import annotations
 
@@ -79,10 +79,5 @@ def empty_session(
         "started_at": None,
         "ended_at": None,
         "created_at": None,
-        "zoom_meeting_number": None,
-        "zoom_password": None,
-        "zoom_zak": None,
-        "zoom_start_url": None,
-        "zoom_join_url": None,
         "viewport": {"slice": 16, "zoom": 1, "pan_x": 0, "pan_y": 0},
     }

@@ -1,0 +1,7 @@
+waiting for server to start.... done
+server started
+........................................................................ [ 90%]
+........                                                                 [100%]
+80 passed, 3 warnings in 200.84s (0:03:20)
+waiting for server to shut down....... done
+server stopped

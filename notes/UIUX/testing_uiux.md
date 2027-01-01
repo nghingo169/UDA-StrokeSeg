@@ -300,17 +300,17 @@ Tài liệu này xác định bộ kịch bản kiểm thử toàn diện (*Test
 |  Dữ liệu giả lập (Synthetic Matrix):                                                    |
 |  - Kích thước không gian (Grid Size): 128 x 128 x 32 voxels                             |
 |  - Độ phân giải voxel (Voxel Spacing): 2.0 mm x 2.0 mm x 4.0 mm                         |
-|  - Thể tích 1 voxel (Voxel Volume): 2.0 * 2.0 * 4.0 = 16.0 mm³ = 0.016 mL               |
+|  - Thể tích 1 voxel (Voxel Volume): 2.0 * 2.0 * 4.0 = 16.0 mm³ = 0.016 ml               |
 |                                                                                         |
 |  Kịch bản gán nhãn:                                                                     |
 |  - Gán nhãn 1 (Lesion) cho đúng 2,000 voxels liên thông tạo thành 1 khối cầu trung tâm  |
 |                                                                                         |
 |  Công thức tính toán trong không gian gốc (Native Space):                               |
 |                     V = (Số lượng voxel * Voxel Volume) / 1000                          |
-|                     V = (2,000 * 16.0 mm³) / 1000 = 32.000 mL                           |
+|                     V = (2,000 * 16.0 mm³) / 1000 = 32.000 ml                           |
 |                                                                                         |
 |  Tiêu chí nghiệm thu (Tolerance):                                                       |
-|  - Thể tích báo cáo hiển thị: Chính xác 32.000 mL (Sai số cho phép < 10^-6 mL).          |
+|  - Thể tích báo cáo hiển thị: Chính xác 32.000 ml (Sai số cho phép < 10^-6 mL).          |
 |  - Số lượng ổ tổn thương (Cluster Count): Chính xác 1 ổ.                                |
 |  - Trục tọa độ tâm tổn thương: Khớp chính xác với tâm khối cầu giả lập.                 |
 +-----------------------------------------------------------------------------------------+
@@ -347,5 +347,5 @@ Tài liệu này xác định bộ kịch bản kiểm thử toàn diện (*Test
 | **TC-ADM-01** | Dual-Gate Deployment | PASS | 140 ms | Chặn kích hoạt đơn phương, duyệt kép thành công. |
 | **TC-ADM-02** | Quarantine Log Manager | PASS | 110 ms | Bắt trúng ca thiếu xung FLAIR, bắn lỗi DICOM 0xC000. |
 | **TC-ADM-03** | Immutable Audit Trail | PASS | 75 ms | Chặn lệnh DELETE, lưu vết IP/User-Agent toàn vẹn. |
-| **TC-ALG-01** | Native Volumetry Test | PASS | 15 ms | Tính đúng 32.000 mL sai số 0.000000 mL. |
+| **TC-ALG-01** | Native Volumetry Test | PASS | 15 ms | Tính đúng 32.000 ml sai số 0.000000 mL. |
 ```

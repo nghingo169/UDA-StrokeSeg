@@ -97,6 +97,7 @@ def register_demo(
         for modality, path in inputs.items()
     }
     with psycopg.connect(dsn, row_factory=dict_row) as conn, conn.transaction():
+        conn.execute("SET LOCAL search_path = app_runtime, public")
         reviewer = conn.execute("""
             SELECT u.user_id
             FROM app_user u
@@ -183,16 +184,28 @@ def register_demo(
 
         for index, modality in enumerate(("DWI", "ADC", "FLAIR"), start=1):
             file_path = inputs[modality]
+            metadata = {"local_demo": True}
+            spacing = affine = None
+            if modality == "DWI":
+                from ops.scripts.ingest_isles_2022 import parse_nifti_gz
+
+                dwi = parse_nifti_gz(file_path.read_bytes())
+                metadata["dims"] = [dwi.cols, dwi.rows, dwi.depth]
+                spacing, affine = Jsonb(list(dwi.spacing)), Jsonb(dwi.affine)
             series_id = conn.execute("""
-                INSERT INTO series(study_id, modality, sequence_type, series_number, file_count, metadata)
-                VALUES (%(study_id)s, 'MR', %(modality)s, %(series_number)s, %(depth)s, %(metadata)s)
+                INSERT INTO series(study_id, modality, sequence_type, series_number, file_count, metadata,
+                                   voxel_spacing, affine_matrix)
+                VALUES (%(study_id)s, 'MR', %(modality)s, %(series_number)s, %(depth)s, %(metadata)s,
+                        %(spacing)s, %(affine)s)
                 RETURNING series_id
             """, {
                 "study_id": study_id,
                 "modality": modality,
                 "series_number": index,
                 "depth": depth,
-                "metadata": Jsonb({"local_demo": True}),
+                "metadata": Jsonb(metadata),
+                "spacing": spacing,
+                "affine": affine,
             }).fetchone()["series_id"]
             conn.execute("""
                 INSERT INTO storage_object(

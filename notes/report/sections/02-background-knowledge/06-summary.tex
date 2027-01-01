@@ -1,0 +1,5 @@
+\section{Summary}
+
+DWI, ADC and FLAIR provide complementary views of a suspected lesion. Their alignment determines whether a contour refers to the same tissue across sequences, while voxel spacing determines how a voxel count translates into lesion volume. A three-dimensional encoder--decoder combines spatial context with local detail to predict a label for each voxel. Signed distance supervision gives the model additional information about the lesion boundary.
+
+Differences in acquisition can weaken transfer across centers. Selective Fourier adaptation, teacher consistency and contrastive alignment address different aspects of this shift using unlabeled target images. Reserved annotations allow separate assessment of overlap, boundary error, volume error and lesion detection. Once a prediction enters clinical review, access controls and version records also link it to the reader who assessed it. These two questions guide the review of prior work. How well do models transfer across centers, and how do existing tools support review of their predictions?

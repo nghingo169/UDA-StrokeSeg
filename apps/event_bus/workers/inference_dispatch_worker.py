@@ -16,21 +16,25 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from apps.ai_pipeline.pipeline.inference.model_loader import LoadedModel, load_model
-from apps.ai_pipeline.pipeline.runner import run_inference
+if os.getenv("UDA_RETAINED_WORKER") != "1":
+    from apps.ai_pipeline.pipeline.inference.model_loader import LoadedModel, load_model
+    from apps.ai_pipeline.pipeline.runner import run_inference
 
 QUEUE = "scientific-strokeseg"
 MODALITIES = ("DWI", "ADC", "FLAIR")
 
 
-def claim(conn: psycopg.Connection, version_id: UUID) -> dict | None:
+def claim(conn: psycopg.Connection, version_id: UUID, study_id: str | None = None) -> dict | None:
     with conn.transaction():
         return conn.execute("""
             WITH next_task AS (
                 SELECT t.task_id FROM inference_task t
                 JOIN model_version mv ON mv.version_id = t.version_id
                 WHERE t.version_id = %(version)s AND t.execution_queue = %(queue)s
+                  AND (%(study)s::uuid IS NULL OR t.study_id=%(study)s::uuid)
                   AND mv.deployment_status IN ('ACTIVE', 'DEPLOYED')
+                  AND (COALESCE(mv.hyperparameters->>'demo_only','false') <> 'true'
+                       OR mv.hyperparameters->'retained_ids' ? t.study_id::text)
                   AND (t.status = 'QUEUED' OR
                        (t.status = 'RUNNING' AND t.started_at < clock_timestamp() - interval '30 minutes'))
                 ORDER BY t.created_at
@@ -41,17 +45,23 @@ def claim(conn: psycopg.Connection, version_id: UUID) -> dict | None:
             SET status = 'RUNNING', execution_status = 'RUNNING', started_at = clock_timestamp(),
                 completed_at = NULL, execution_time = NULL, error_message = NULL
             FROM next_task WHERE t.task_id = next_task.task_id
-            RETURNING t.task_id, t.study_id, t.version_id, t.started_at
-        """, {"version": version_id, "queue": QUEUE}).fetchone()
+            RETURNING t.task_id, t.study_id, t.version_id, t.started_at,
+                      t.output_metadata->>'mode' AS mode
+        """, {"version": version_id, "queue": QUEUE, "study": study_id}).fetchone()
 
 
 def read_source_keys(conn: psycopg.Connection, study_id: UUID) -> dict[str, str]:
     keys = {}
     for row in conn.execute("""
-        SELECT DISTINCT ON (upper(se.sequence_type)) upper(se.sequence_type) AS modality, so.object_key
-        FROM series se JOIN storage_object so ON se.series_id = so.series_id
-        WHERE se.study_id = %s AND upper(se.sequence_type) IN ('DWI', 'ADC', 'FLAIR')
-        ORDER BY upper(se.sequence_type), so.created_at DESC, so.storage_object_id
+        SELECT DISTINCT ON (modality) modality, object_key
+        FROM (
+            SELECT upper(btrim(COALESCE(NULLIF(btrim(se.sequence_type), ''), se.modality))) AS modality,
+                   btrim(so.object_key) AS object_key, se.series_number, se.series_id, so.storage_object_id
+            FROM series se JOIN storage_object so ON so.series_id = se.series_id
+            WHERE se.study_id = %s AND NULLIF(btrim(so.object_key), '') IS NOT NULL
+        ) sources
+        WHERE modality IN ('DWI', 'ADC', 'FLAIR')
+        ORDER BY modality, series_number NULLS LAST, series_id, storage_object_id
     """, (study_id,)).fetchall():
         key = PurePosixPath(row["object_key"])
         if key.is_absolute() or ".." in key.parts or ":" in str(key) or chr(92) in str(key) or not key.name.endswith(".nii.gz"):
@@ -95,6 +105,8 @@ def finish(conn: psycopg.Connection, task: dict, artifact_key: str, artifact_url
             SELECT version_tag FROM model_version WHERE version_id = %(version_id)s
                 AND deployment_status IN ('ACTIVE', 'DEPLOYED')
                 AND lower(hyperparameters->>'checkpoint_sha256') = %(sha256)s
+                AND (COALESCE(hyperparameters->>'demo_only','false') <> 'true'
+                     OR hyperparameters->'retained_ids' ? %(study_id)s::text)
             FOR UPDATE
         """, {**task, "sha256": metrics["checkpoint_sha256"]}).fetchone()
         if approved is None:
@@ -102,11 +114,13 @@ def finish(conn: psycopg.Connection, task: dict, artifact_key: str, artifact_url
         has_review = conn.execute("""
             SELECT EXISTS (SELECT 1 FROM report WHERE study_id = %(study_id)s AND status = 'SIGNED')
                 OR EXISTS (SELECT 1 FROM segmentation_mask WHERE study_id = %(study_id)s
-                    AND (parent_mask_id IS NOT NULL OR approval_status = 'APPROVED')
+                    AND (mask_type = 'HUMAN_REVISION' OR parent_mask_id IS NOT NULL OR approval_status = 'APPROVED')
                     AND mask_type <> 'DATASET_REFERENCE') AS value
         """, task).fetchone()["value"]
-        if has_review or "SignedOff" in (study["status"], study["case_state"]):
+        comparison = task.get("mode") == "comparison"
+        if not comparison and (has_review or "SignedOff" in (study["status"], study["case_state"])):
             raise ValueError("The study was reviewed before inference finished.")
+        metrics = {**metrics, "mode": "comparison" if comparison else "primary"}
 
         completed = conn.execute("""
             UPDATE inference_task SET status = 'COMPLETED', execution_status = 'COMPLETED',
@@ -117,6 +131,14 @@ def finish(conn: psycopg.Connection, task: dict, artifact_key: str, artifact_url
         """, {**task, "output_metadata": Jsonb({**metrics, "artifact_key": artifact_key, "mask_url": artifact_url})}).fetchone()
         if completed is None:
             return False
+        publish_completion(conn,task,metrics["mode"])
+        if comparison:
+            # A comparison is an independent artifact. Never make it a review candidate.
+            conn.execute("""
+                INSERT INTO audit_log(study_id,action,entity_type,entity_id,payload_snapshot)
+                VALUES (%(study_id)s,'INFERENCE_COMPLETED','inference_task',%(task_id)s,%(payload)s)
+            """, {**task, "payload": Jsonb({"mode":"comparison","checkpoint_sha256":metrics["checkpoint_sha256"]})})
+            return True
 
         mask = conn.execute("""
             INSERT INTO segmentation_mask(study_id, task_id, version_id, mask_type, version_no, object_key, approval_status)
@@ -127,27 +149,60 @@ def finish(conn: psycopg.Connection, task: dict, artifact_key: str, artifact_url
             RETURNING mask_id, version_no
         """, {**task, "artifact_url": artifact_url}).fetchone()
         conn.execute("""
-            INSERT INTO lesion_measurement(mask_id, lesion_volume, cluster_count, laterality, vascular_territory)
-            VALUES (%(mask_id)s, %(lesion_volume_ml)s, %(cluster_count)s, 'Undetermined', '-')
+            INSERT INTO lesion_measurement(mask_id, measurement_no, lesion_volume, cluster_count, laterality,
+                                           vascular_territory, diameter, surface_area)
+            VALUES (%(mask_id)s, 1, %(lesion_volume_ml)s, %(cluster_count)s, %(laterality)s,
+                    %(vascular_territory)s, %(diameter_mm)s, %(surface_area_mm2)s)
         """, {**mask, **metrics})
+        conn.execute("""
+            INSERT INTO diagnostic_suggestion(study_id,mask_id,measurement_no,suggested_text)
+            VALUES (%(study_id)s,%(mask_id)s,1,%(suggested_text)s)
+        """, {**task, **mask, **metrics})
         conn.execute("""
             UPDATE study SET status = CASE WHEN status IN ('Critical', 'Priority', 'Routine')
                     THEN status ELSE 'AwaitingReview' END,
-                clinical_data = (clinical_data - ARRAY['confidence', 'dice_score', 'threshold', 'diameter_mm',
-                    'surface_area_mm2']) || %(review_metadata)s,
+                clinical_data = (COALESCE(clinical_data, '{}'::jsonb) - ARRAY['confidence', 'dice_score', 'threshold', 'diameter_mm',
+                    'surface_area_mm2']) || %(review_metadata)s || jsonb_build_object(
+                    'findings', (CASE WHEN jsonb_typeof(clinical_data->'findings') = 'object'
+                        THEN clinical_data->'findings' ELSE '{}'::jsonb END)
+                        || jsonb_build_object('automated_measurements', %(automated)s)),
                 updated_at = now()
             WHERE study_id = %(study_id)s
-        """, {**task, "review_metadata": Jsonb({
+        """, {**task, "automated": Jsonb({**metrics["automated_measurements"], "mask_id": str(mask["mask_id"])}),
+            "review_metadata": Jsonb({
+            "diameter_mm": metrics["diameter_mm"], "surface_area_mm2": metrics["surface_area_mm2"],
             "case_state": "AwaitingReview", "mask_version": f"AI draft {mask['version_no']:02d}",
             "progress": "waiting", "threshold": metrics["threshold"], "model_version": approved["version_tag"],
             "volume": metrics["lesion_volume_ml"], "clusters": metrics["cluster_count"],
-            "side": "Undetermined", "territory": "-",
+            "side": metrics["laterality"], "territory": metrics["vascular_territory"],
         })})
+        conn.execute("""
+            UPDATE quarantine_log q SET resolved_at=now(),resolved_by=t.triggered_by
+            FROM inference_task t WHERE q.retry_task_id=t.task_id AND t.task_id=%(task_id)s
+              AND q.resolved_at IS NULL
+        """, task)
         conn.execute("""
             INSERT INTO audit_log(study_id, action, entity_type, entity_id, payload_snapshot)
             VALUES (%(study_id)s, 'INFERENCE_COMPLETED', 'inference_task', %(task_id)s, %(payload)s)
         """, {**task, "payload": Jsonb({"mask_id": str(mask["mask_id"]), "checkpoint_sha256": metrics["checkpoint_sha256"]})})
         return True
+
+
+def publish_completion(conn, task, mode):
+    """Update the workspace event feed in the same transaction as the task."""
+    conn.execute("""
+        INSERT INTO app_state(state_key,state) VALUES ('domain_events','{"events":[]}')
+        ON CONFLICT DO NOTHING
+    """)
+    feed = conn.execute("SELECT state FROM app_state WHERE state_key='domain_events' FOR UPDATE").fetchone()["state"]
+    row = conn.execute("""
+        SELECT s.external_id,t.completed_at FROM study s JOIN inference_task t USING(study_id)
+        WHERE task_id=%s
+    """, (task["task_id"],)).fetchone()
+    event = {"topic":"InferenceCompleted","ts":row["completed_at"].isoformat(),
+             "payload":{"accession":row["external_id"],"task_id":str(task["task_id"]),"mode":mode}}
+    feed["events"] = [event, *feed.get("events", [])][:100]
+    conn.execute("UPDATE app_state SET state=%s,updated_at=now() WHERE state_key='domain_events'",(Jsonb(feed),))
 
 
 def process(conn: psycopg.Connection, task: dict, model: LoadedModel, args: argparse.Namespace) -> bool:
@@ -159,7 +214,8 @@ def process(conn: psycopg.Connection, task: dict, model: LoadedModel, args: argp
         keys = read_source_keys(conn, task["study_id"])
         with TemporaryDirectory() as scratch:
             paths = materialize_inputs(keys, Path(scratch), args.input_root, args.source_base_url)
-            metrics = run_inference(model, *paths, path)
+            from apps.ai_pipeline.pipeline.clinical_output import enrich
+            metrics = enrich(path, run_inference(model, *paths, path), source_paths=paths)
         completed = finish(conn, task, key, url, metrics)
     except Exception as error:
         # Keep the artifact if the commit succeeded but the connection dropped before acknowledgment.
@@ -208,6 +264,7 @@ def main() -> None:
         parser.error("Set UDA_DATABASE_URL explicitly for the target database.")
     dsn = dsn.replace("postgresql+psycopg://", "postgresql://", 1)
     with psycopg.connect(dsn, autocommit=True, row_factory=dict_row) as conn:
+        conn.execute("SET search_path = app_runtime, public")
         version = conn.execute("""
             SELECT hyperparameters->>'checkpoint_sha256' AS checksum FROM model_version
             WHERE version_id = %s AND deployment_status IN ('ACTIVE', 'DEPLOYED')
@@ -218,7 +275,19 @@ def main() -> None:
         model = load_model(args.checkpoint, args.device, checksum)
         if model.smoke_test:
             raise SystemExit("Smoke-test checkpoints are only supported by the local inference runner.")
+        last_beat = None
         while True:
+            if last_beat is None or time.monotonic() - last_beat > 30:
+                gpu = None
+                if model.device.type == "cuda":
+                    import torch
+                    free, total = torch.cuda.mem_get_info(model.device)
+                    gpu = round(100 * (1 - free / total))
+                conn.execute("""
+                    INSERT INTO app_state(state_key,state) VALUES ('inference_worker',%s)
+                    ON CONFLICT(state_key) DO UPDATE SET state=excluded.state,updated_at=now()
+                """, (Jsonb({"version": str(args.model_version_id), "gpu": gpu}),))
+                last_beat = time.monotonic()
             task = claim(conn, args.model_version_id)
             if task is not None:
                 if not process(conn, task, model, args) and not args.poll_seconds:

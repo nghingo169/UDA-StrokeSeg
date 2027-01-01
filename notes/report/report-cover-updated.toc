@@ -1,0 +1,268 @@
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{Declaration of authenticity}{i}{chapter*.2}%
+\contentsline {chapter}{Acknowledgments}{ii}{chapter*.3}%
+\contentsline {chapter}{Abstract}{iii}{chapter*.4}%
+\contentsline {chapter}{{\fontencoding {T5}\selectfont Tóm tắt}}{iv}{chapter*.5}%
+\contentsline {chapter}{List of abbreviations}{xv}{chapter*.7}%
+\contentsline {chapter}{List of figures}{xx}{chapter*.8}%
+\contentsline {chapter}{List of tables}{xxv}{chapter*.9}%
+\contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Motivation}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Objectives}{1}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}General objective}{1}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Specific objectives}{2}{subsection.1.2.2}%
+\contentsline {subsection}{\numberline {1.2.3}Research questions}{2}{subsection.1.2.3}%
+\contentsline {section}{\numberline {1.3}Scope}{3}{section.1.3}%
+\contentsline {subsection}{\numberline {1.3.1}Data and segmentation task}{3}{subsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}Experimental scope}{3}{subsection.1.3.2}%
+\contentsline {subsection}{\numberline {1.3.3}System and clinical workflow scope}{3}{subsection.1.3.3}%
+\contentsline {section}{\numberline {1.4}Significance of the project}{4}{section.1.4}%
+\contentsline {subsection}{\numberline {1.4.1}Practical significance}{4}{subsection.1.4.1}%
+\contentsline {subsection}{\numberline {1.4.2}Scientific significance}{4}{subsection.1.4.2}%
+\contentsline {section}{\numberline {1.5}Report structure}{4}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Summary}{5}{section.1.6}%
+\contentsline {chapter}{\numberline {2}Background knowledge and technologies}{7}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Clinical and imaging background}{7}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Stroke types and the role of brain imaging}{7}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Acute ischemic stroke and MRI}{7}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}Diffusion-weighted imaging, ADC, and FLAIR}{8}{subsection.2.1.3}%
+\contentsline {subsection}{\numberline {2.1.4}Multimodal MRI and synchronized image review}{9}{subsection.2.1.4}%
+\contentsline {subsection}{\numberline {2.1.5}Image formats, alignment, and voxel geometry}{10}{subsection.2.1.5}%
+\contentsline {subsection}{\numberline {2.1.6}Arterial territory atlas and spatial registration}{11}{subsection.2.1.6}%
+\contentsline {section}{\numberline {2.2}Three-dimensional lesion segmentation}{11}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Classification, detection, and segmentation}{11}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Manual, semi-automatic, and automatic delineation}{12}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Supervised learning and volumetric convolution}{12}{subsection.2.2.3}%
+\contentsline {subsection}{\numberline {2.2.4}Voxel-wise prediction}{13}{subsection.2.2.4}%
+\contentsline {subsection}{\numberline {2.2.5}Encoder--decoder architecture}{13}{subsection.2.2.5}%
+\contentsline {subsection}{\numberline {2.2.6}Class imbalance and the segmentation loss}{13}{subsection.2.2.6}%
+\contentsline {subsection}{\numberline {2.2.7}Signed distance supervision}{14}{subsection.2.2.7}%
+\contentsline {section}{\numberline {2.3}Unsupervised domain adaptation}{14}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Cross-center domain shift}{14}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Learning settings and access to target data}{15}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Thick-slice augmentation and selective Fourier adaptation}{16}{subsection.2.3.3}%
+\contentsline {subsection}{\numberline {2.3.4}Mean Teacher consistency}{16}{subsection.2.3.4}%
+\contentsline {subsection}{\numberline {2.3.5}Physics-gated contrastive alignment}{17}{subsection.2.3.5}%
+\contentsline {section}{\numberline {2.4}Segmentation evaluation}{18}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Reference masks and independent evaluation}{18}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Overlap, volume, detection, and boundary accuracy}{18}{subsection.2.4.2}%
+\contentsline {subsection}{\numberline {2.4.3}Paired statistical comparisons}{20}{subsection.2.4.3}%
+\contentsline {section}{\numberline {2.5}Software foundations and clinical AI governance}{20}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Image archiving and the radiology worklist}{20}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Medical-image processing and review technologies}{20}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}Asynchronous inference and result provenance}{21}{subsection.2.5.3}%
+\contentsline {subsection}{\numberline {2.5.4}Specialist consultation and clinical documentation}{21}{subsection.2.5.4}%
+\contentsline {subsection}{\numberline {2.5.5}Role-based access control and clinical sign-off}{21}{subsection.2.5.5}%
+\contentsline {subsection}{\numberline {2.5.6}Human oversight in clinical AI}{22}{subsection.2.5.6}%
+\contentsline {section}{\numberline {2.6}Summary}{23}{section.2.6}%
+\contentsline {chapter}{\numberline {3}Related work}{24}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Related scientific studies}{24}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Supervised segmentation and benchmark data}{24}{subsection.3.1.1}%
+\contentsline {subsubsection}{Segmentation models and evaluation criteria}{24}{subsubsection*.27}%
+\contentsline {subsection}{\numberline {3.1.2}Domain shift between stroke centers}{26}{subsection.3.1.2}%
+\contentsline {subsection}{\numberline {3.1.3}Unsupervised domain adaptation}{26}{subsection.3.1.3}%
+\contentsline {subsubsection}{Where adaptation enters the training pipeline}{26}{subsubsection*.31}%
+\contentsline {subsection}{\numberline {3.1.4}Contrastive learning and spatial priors}{27}{subsection.3.1.4}%
+\contentsline {section}{\numberline {3.2}Related software, tools, and systems}{28}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Clinical stroke imaging systems}{28}{subsection.3.2.1}%
+\contentsline {subsubsection}{Imaging outputs and clinical interpretation}{28}{subsubsection*.34}%
+\contentsline {subsubsection}{Comparison of stroke imaging products}{28}{subsubsection*.35}%
+\contentsline {subsection}{\numberline {3.2.2}Research software and image review tools}{29}{subsection.3.2.2}%
+\contentsline {section}{\numberline {3.3}Research gaps and evaluation priorities}{30}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Summary}{31}{section.3.4}%
+\contentsline {chapter}{\numberline {4}The proposed system}{32}{chapter.4}%
+\contentsline {section}{\numberline {4.1}System overview and clinical scope}{32}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Problem domain and clinical context}{33}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Stakeholder organization}{33}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Core clinical and review workflows}{34}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Governance and compliance policies}{36}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Operational and validation rules}{37}{section.4.6}%
+\contentsline {section}{\numberline {4.7}User requirements}{39}{section.4.7}%
+\contentsline {section}{\numberline {4.8}System requirements}{39}{section.4.8}%
+\contentsline {subsection}{\numberline {4.8.1}Functional requirements}{39}{subsection.4.8.1}%
+\contentsline {subsection}{\numberline {4.8.2}Non-functional requirements}{40}{subsection.4.8.2}%
+\contentsline {subsection}{\numberline {4.8.3}Data requirements}{41}{subsection.4.8.3}%
+\contentsline {section}{\numberline {4.9}Summary}{42}{section.4.9}%
+\contentsline {chapter}{\numberline {5}Analysis and design}{43}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Analysis}{43}{section.5.1}%
+\contentsline {subsection}{\numberline {5.1.1}Business process modeling}{43}{subsection.5.1.1}%
+\contentsline {subsection}{\numberline {5.1.2}Use case modeling}{46}{subsection.5.1.2}%
+\contentsline {subsubsection}{Mask editing and consultation}{47}{subsubsection*.50}%
+\contentsline {section}{\numberline {5.2}Technology solution}{49}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Frontend technology}{50}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Medical image viewer and annotation}{51}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Backend technology}{52}{subsection.5.2.3}%
+\contentsline {subsection}{\numberline {5.2.4}AI and medical imaging framework}{53}{subsection.5.2.4}%
+\contentsline {subsection}{\numberline {5.2.5}Segmentation and UDA model architecture}{54}{subsection.5.2.5}%
+\contentsline {subsection}{\numberline {5.2.6}Speech-to-text engine}{55}{subsection.5.2.6}%
+\contentsline {subsection}{\numberline {5.2.7}Real-time communication}{56}{subsection.5.2.7}%
+\contentsline {subsection}{\numberline {5.2.8}Message broker and task queue}{57}{subsection.5.2.8}%
+\contentsline {subsection}{\numberline {5.2.9}API gateway and authentication}{58}{subsection.5.2.9}%
+\contentsline {subsection}{\numberline {5.2.10}Relational database and audit storage}{59}{subsection.5.2.10}%
+\contentsline {subsection}{\numberline {5.2.11}Object storage and model registry}{60}{subsection.5.2.11}%
+\contentsline {subsection}{\numberline {5.2.12}Monitoring, telemetry, and SLA handling}{61}{subsection.5.2.12}%
+\contentsline {subsection}{\numberline {5.2.13}Version control and containerization}{62}{subsection.5.2.13}%
+\contentsline {section}{\numberline {5.3}Design}{63}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}System architecture}{64}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Sitemap design}{66}{subsection.5.3.2}%
+\contentsline {subsection}{\numberline {5.3.3}Sequence diagrams}{67}{subsection.5.3.3}%
+\contentsline {subsubsection}{Receipt and automated processing}{68}{subsubsection*.68}%
+\contentsline {subsubsection}{Revision and clinical release}{69}{subsubsection*.70}%
+\contentsline {subsubsection}{Consultation and conclusion}{71}{subsubsection*.73}%
+\contentsline {subsection}{\numberline {5.3.4}Class diagrams}{72}{subsection.5.3.4}%
+\contentsline {subsection}{\numberline {5.3.5}Database design}{73}{subsection.5.3.5}%
+\contentsline {subsection}{\numberline {5.3.6}AI model design}{74}{subsection.5.3.6}%
+\contentsline {subsection}{\numberline {5.3.7}API design}{77}{subsection.5.3.7}%
+\contentsline {subsection}{\numberline {5.3.8}UI/UX design}{79}{subsection.5.3.8}%
+\contentsline {subsection}{\numberline {5.3.9}Test case design}{84}{subsection.5.3.9}%
+\contentsline {subsection}{\numberline {5.3.10}Processing and third-party policies}{85}{subsection.5.3.10}%
+\contentsline {section}{\numberline {5.4}Summary}{86}{section.5.4}%
+\setcounter {tocdepth}{3}
+\contentsline {chapter}{\numberline {6}Implementation and testing}{87}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Implementation}{87}{section.6.1}%
+\contentsline {subsection}{\numberline {6.1.1}Frontend structure}{87}{subsection.6.1.1}%
+\contentsline {subsection}{\numberline {6.1.2}Backend structure}{88}{subsection.6.1.2}%
+\contentsline {subsection}{\numberline {6.1.3}Study intake and access control}{89}{subsection.6.1.3}%
+\contentsline {subsection}{\numberline {6.1.4}Event handling and inference dispatch}{89}{subsection.6.1.4}%
+\contentsline {subsection}{\numberline {6.1.5}Segmentation pipeline implementation}{90}{subsection.6.1.5}%
+\contentsline {subsection}{\numberline {6.1.6}MRI review, reporting, and consultation}{91}{subsection.6.1.6}%
+\contentsline {subsection}{\numberline {6.1.7}Persistence, storage, and monitoring}{93}{subsection.6.1.7}%
+\contentsline {section}{\numberline {6.2}Testing}{94}{section.6.2}%
+\contentsline {subsection}{\numberline {6.2.1}Test strategy and environment}{94}{subsection.6.2.1}%
+\contentsline {subsection}{\numberline {6.2.2}Functional and workflow test cases}{96}{subsection.6.2.2}%
+\contentsline {subsection}{\numberline {6.2.3}Regression results by test suite}{97}{subsection.6.2.3}%
+\contentsline {subsection}{\numberline {6.2.4}Authentication, integration and workflow results}{98}{subsection.6.2.4}%
+\contentsline {paragraph}{Browser verification of image access and consultations.}{98}{paragraph*.100}%
+\contentsline {subsection}{\numberline {6.2.5}Checkpoint inference test}{99}{subsection.6.2.5}%
+\contentsline {subsection}{\numberline {6.2.6}Integrated verification with the trained checkpoint}{100}{subsection.6.2.6}%
+\contentsline {subsection}{\numberline {6.2.7}Simulated archive, reading station and concurrent use}{101}{subsection.6.2.7}%
+\contentsline {subsection}{\numberline {6.2.8}Acceptance scenarios for clinical handover}{102}{subsection.6.2.8}%
+\contentsline {subsubsection}{\numberline {6.2.8.1}Concurrent review and report correction}{102}{subsubsection.6.2.8.1}%
+\contentsline {subsubsection}{\numberline {6.2.8.2}Interrupted consultation and clinical feedback}{103}{subsubsection.6.2.8.2}%
+\contentsline {subsubsection}{\numberline {6.2.8.3}Delayed inference and manual review}{103}{subsubsection.6.2.8.3}%
+\contentsline {section}{\numberline {6.3}Summary}{104}{section.6.3}%
+\contentsline {chapter}{\numberline {7}System evaluation}{105}{chapter.7}%
+\contentsline {section}{\numberline {7.1}AI model evaluation}{105}{section.7.1}%
+\contentsline {subsection}{\numberline {7.1.1}Evaluation objectives}{105}{subsection.7.1.1}%
+\contentsline {subsection}{\numberline {7.1.2}Benchmark pipeline and cohort separation}{106}{subsection.7.1.2}%
+\contentsline {subsection}{\numberline {7.1.3}Scoring methodology and statistical protocol}{108}{subsection.7.1.3}%
+\contentsline {subsection}{\numberline {7.1.4}Master benchmark and ablation results}{108}{subsection.7.1.4}%
+\contentsline {subsection}{\numberline {7.1.5}Stratified analysis by lesion volume, vascular territory, and native grid}{110}{subsection.7.1.5}%
+\contentsline {subsubsection}{\numberline {7.1.5.1}Performance stratified by reference lesion volume}{110}{subsubsection.7.1.5.1}%
+\contentsline {subsubsection}{\numberline {7.1.5.2}Native-space vs. 2-mm isotropic grid verification}{111}{subsubsection.7.1.5.2}%
+\contentsline {subsubsection}{\numberline {7.1.5.3}Stage 7 arterial territory stratification and qualitative overlays}{112}{subsubsection.7.1.5.3}%
+\contentsline {subsection}{\numberline {7.1.6}Model selection, clinical trade-offs, and evidence limits}{114}{subsection.7.1.6}%
+\contentsline {section}{\numberline {7.2}Frontend evaluation}{114}{section.7.2}%
+\contentsline {subsection}{\numberline {7.2.1}Evaluation cohorts and comparison conditions}{114}{subsection.7.2.1}%
+\contentsline {subsection}{\numberline {7.2.2}Outcome measures and statistical analysis}{115}{subsection.7.2.2}%
+\contentsline {subsection}{\numberline {7.2.3}Available results}{115}{subsection.7.2.3}%
+\contentsline {subsubsection}{\numberline {7.2.3.1}Lighthouse results for the sign-in page}{115}{subsubsection.7.2.3.1}%
+\contentsline {paragraph}{Responsive layout and resource transfer.}{116}{paragraph*.114}%
+\contentsline {subsubsection}{\numberline {7.2.3.2}Lighthouse results for authenticated workspaces}{116}{subsubsection.7.2.3.2}%
+\contentsline {subsubsection}{\numberline {7.2.3.3}Detailed analysis by workspace}{116}{subsubsection.7.2.3.3}%
+\contentsline {paragraph}{Radiologist home.}{116}{paragraph*.117}%
+\contentsline {paragraph}{Worklist.}{117}{paragraph*.118}%
+\contentsline {paragraph}{Reading station.}{117}{paragraph*.119}%
+\contentsline {paragraph}{Physician home.}{117}{paragraph*.120}%
+\contentsline {paragraph}{Department head.}{117}{paragraph*.121}%
+\contentsline {paragraph}{IT administrator.}{117}{paragraph*.122}%
+\contentsline {subsubsection}{\numberline {7.2.3.4}Slice navigation}{117}{subsubsection.7.2.3.4}%
+\contentsline {subsubsection}{\numberline {7.2.3.5}Mask measurement}{117}{subsubsection.7.2.3.5}%
+\contentsline {subsection}{\numberline {7.2.4}Interpretation and limitations}{118}{subsection.7.2.4}%
+\contentsline {section}{\numberline {7.3}Backend evaluation}{118}{section.7.3}%
+\contentsline {subsection}{\numberline {7.3.1}Evaluation cohorts and comparison conditions}{118}{subsection.7.3.1}%
+\contentsline {subsection}{\numberline {7.3.2}Outcome measures and statistical analysis}{119}{subsection.7.3.2}%
+\contentsline {subsection}{\numberline {7.3.3}Available results}{119}{subsection.7.3.3}%
+\contentsline {subsubsection}{\numberline {7.3.3.1}Worklist retrieval without new submissions}{119}{subsubsection.7.3.3.1}%
+\contentsline {subsubsection}{\numberline {7.3.3.2}Worker registration and baseline inference}{120}{subsubsection.7.3.3.2}%
+\contentsline {subsubsection}{\numberline {7.3.3.3}Daily case volume with ten reader sessions}{121}{subsubsection.7.3.3.3}%
+\contentsline {subsection}{\numberline {7.3.4}Interpretation and limitations}{122}{subsection.7.3.4}%
+\contentsline {section}{\numberline {7.4}Integrated workflow evaluation}{122}{section.7.4}%
+\contentsline {subsection}{\numberline {7.4.1}Evaluation cohorts and comparison conditions}{122}{subsection.7.4.1}%
+\contentsline {subsection}{\numberline {7.4.2}Outcome measures and statistical analysis}{122}{subsection.7.4.2}%
+\contentsline {subsection}{\numberline {7.4.3}Available results}{124}{subsection.7.4.3}%
+\contentsline {subsection}{\numberline {7.4.4}Interpretation and limitations}{126}{subsection.7.4.4}%
+\contentsline {section}{\numberline {7.5}Summary}{127}{section.7.5}%
+\setcounter {tocdepth}{2}
+\contentsline {chapter}{\numberline {8}Conclusion}{128}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Achievements}{128}{section.8.1}%
+\contentsline {subsection}{\numberline {8.1.1}System delivered in this phase}{128}{subsection.8.1.1}%
+\contentsline {subsection}{\numberline {8.1.2}Segmentation and image geometry}{129}{subsection.8.1.2}%
+\contentsline {subsection}{\numberline {8.1.3}Clinical review and reporting}{129}{subsection.8.1.3}%
+\contentsline {subsection}{\numberline {8.1.4}Evidence for the research questions}{130}{subsection.8.1.4}%
+\contentsline {section}{\numberline {8.2}Limitations}{130}{section.8.2}%
+\contentsline {subsection}{\numberline {8.2.1}Generalization across imaging centers}{130}{subsection.8.2.1}%
+\contentsline {subsection}{\numberline {8.2.2}Integration and operational reliability}{131}{subsection.8.2.2}%
+\contentsline {subsection}{\numberline {8.2.3}Clinical follow-up and deployment readiness}{131}{subsection.8.2.3}%
+\contentsline {section}{\numberline {8.3}Future work}{131}{section.8.3}%
+\contentsline {subsection}{\numberline {8.3.1}Extend cross-center validation and test boundary sampling}{131}{subsection.8.3.1}%
+\contentsline {subsection}{\numberline {8.3.2}Complete the clinical workflow}{132}{subsection.8.3.2}%
+\contentsline {subsection}{\numberline {8.3.3}Verify service continuity and model changes}{132}{subsection.8.3.3}%
+\contentsline {section}{\numberline {8.4}System delivery and acceptance plan}{133}{section.8.4}%
+\contentsline {subsection}{\numberline {8.4.1}Acceptance criteria}{133}{subsection.8.4.1}%
+\contentsline {subsection}{\numberline {8.4.2}Task assignment and dependencies}{134}{subsection.8.4.2}%
+\contentsline {subsection}{\numberline {8.4.3}Weekly milestones}{135}{subsection.8.4.3}%
+\contentsline {section}{\numberline {8.5}Coordination and integration milestones}{136}{section.8.5}%
+\contentsline {subsection}{\numberline {8.5.1}Reference run and model comparison}{136}{subsection.8.5.1}%
+\contentsline {subsection}{\numberline {8.5.2}Release, consultation and workload checks}{137}{subsection.8.5.2}%
+\contentsline {section}{\numberline {8.6}Risk mitigation and handover}{137}{section.8.6}%
+\contentsline {subsection}{\numberline {8.6.1}Data, infrastructure and participant availability}{137}{subsection.8.6.1}%
+\contentsline {subsection}{\numberline {8.6.2}Final acceptance and handover}{139}{subsection.8.6.2}%
+\contentsline {section}{\numberline {8.7}Summary}{140}{section.8.7}%
+\contentsline {chapter}{References}{141}{chapter*.140}%
+\contentsline {chapter}{Appendix}{151}{chapter*.141}%
+\contentsline {chapter}{\numberline {A}Requirements traceability}{152}{appendix.A}%
+\contentsline {chapter}{\numberline {B}Evaluation protocol and reproducibility}{154}{appendix.B}%
+\contentsline {section}{\numberline {B.1}Inputs and partitioning}{154}{appendix.B.1}%
+\contentsline {section}{\numberline {B.2}Preprocessing and training}{154}{appendix.B.2}%
+\contentsline {section}{\numberline {B.3}Benchmark, atlas analysis, and reproducibility artifacts}{155}{appendix.B.3}%
+\contentsline {chapter}{\numberline {C}Detailed design use cases}{156}{appendix.C}%
+\contentsline {section}{\numberline {C.1}Authentication}{156}{appendix.C.1}%
+\contentsline {section}{\numberline {C.2}Radiologist workflow}{157}{appendix.C.2}%
+\contentsline {section}{\numberline {C.3}Stroke physician workflow}{161}{appendix.C.3}%
+\contentsline {section}{\numberline {C.4}Reporting and consultation}{164}{appendix.C.4}%
+\contentsline {section}{\numberline {C.5}Department operations}{167}{appendix.C.5}%
+\contentsline {section}{\numberline {C.6}System administration}{170}{appendix.C.6}%
+\contentsline {section}{\numberline {C.7}Quarantine and backup operations}{176}{appendix.C.7}%
+\contentsline {section}{\numberline {C.8}Consultation invitations and meeting closure}{177}{appendix.C.8}%
+\contentsline {chapter}{\numberline {D}Supporting design diagrams}{180}{appendix.D}%
+\contentsline {section}{\numberline {D.1}Sequence diagrams}{180}{appendix.D.1}%
+\contentsline {section}{\numberline {D.2}Class diagrams}{196}{appendix.D.2}%
+\contentsline {section}{\numberline {D.3}Role-specific sitemaps}{205}{appendix.D.3}%
+\contentsline {chapter}{\numberline {E}Relational data model}{209}{appendix.E}%
+\contentsline {section}{\numberline {E.1}From conceptual relationships to stored keys}{209}{appendix.E.1}%
+\contentsline {section}{\numberline {E.2}Physical column inventory and constraints}{216}{appendix.E.2}%
+\contentsline {section}{\numberline {E.3}Transaction boundaries and retained history}{219}{appendix.E.3}%
+\contentsline {chapter}{\numberline {F}Design contracts, model specifications, and operational controls}{220}{appendix.F}%
+\contentsline {section}{\numberline {F.1}Adaptation and localization parameters}{220}{appendix.F.1}%
+\contentsline {subsection}{\numberline {F.1.1}Selective Fourier-domain adaptation}{220}{subsection.F.1.1}%
+\contentsline {subsection}{\numberline {F.1.2}Diffusion-based feature pairing and boundary supervision}{220}{subsection.F.1.2}%
+\contentsline {subsection}{\numberline {F.1.3}Training objective and inference}{221}{subsection.F.1.3}%
+\contentsline {subsection}{\numberline {F.1.4}Stage 7 arterial territory mapping}{221}{subsection.F.1.4}%
+\contentsline {section}{\numberline {F.2}Clinical edit classification}{222}{appendix.F.2}%
+\contentsline {section}{\numberline {F.3}Resource and transport contracts}{222}{appendix.F.3}%
+\contentsline {section}{\numberline {F.4}Workspace session states and recovery}{226}{appendix.F.4}%
+\contentsline {section}{\numberline {F.5}Deployment, model readiness and recovery controls}{227}{appendix.F.5}%
+\contentsline {chapter}{\numberline {G}Detailed test case design}{228}{appendix.G}%
+\contentsline {section}{\numberline {G.1}Login authentication and authorization}{229}{appendix.G.1}%
+\contentsline {section}{\numberline {G.2}Image-file integrity checks (QC validation)}{232}{appendix.G.2}%
+\contentsline {section}{\numberline {G.3}Save edited masks and recalculate volume}{235}{appendix.G.3}%
+\contentsline {section}{\numberline {G.4}Prevent official report export before sign-off}{237}{appendix.G.4}%
+\contentsline {section}{\numberline {G.5}Impression suggestion and edit level}{240}{appendix.G.5}%
+\contentsline {chapter}{\numberline {H}Requirements catalog}{242}{appendix.H}%
+\contentsline {section}{\numberline {H.1}Stakeholder needs and user stories}{242}{appendix.H.1}%
+\contentsline {section}{\numberline {H.2}Priority and verification}{245}{appendix.H.2}%
+\contentsline {section}{\numberline {H.3}Functional requirements}{246}{appendix.H.3}%
+\contentsline {subsection}{\numberline {H.3.1}Access control and audit}{246}{subsection.H.3.1}%
+\contentsline {subsection}{\numberline {H.3.2}Study intake and AI processing}{247}{subsection.H.3.2}%
+\contentsline {subsection}{\numberline {H.3.3}Radiologist review and sign-off}{248}{subsection.H.3.3}%
+\contentsline {subsection}{\numberline {H.3.4}Results, reports, and follow-up}{251}{subsection.H.3.4}%
+\contentsline {subsection}{\numberline {H.3.5}Consultation}{253}{subsection.H.3.5}%
+\contentsline {subsection}{\numberline {H.3.6}Department and system administration}{254}{subsection.H.3.6}%
+\contentsline {section}{\numberline {H.4}Non-functional requirements}{256}{appendix.H.4}%
+\contentsline {section}{\numberline {H.5}Data requirements}{257}{appendix.H.5}%
+\contentsline {chapter}{\numberline {I}Supplementary user interfaces}{259}{appendix.I}%
+\contentsline {section}{\numberline {I.1}Radiologist}{259}{appendix.I.1}%
+\contentsline {section}{\numberline {I.2}Stroke physician}{262}{appendix.I.2}%
+\contentsline {section}{\numberline {I.3}Head of department}{265}{appendix.I.3}%
+\contentsline {section}{\numberline {I.4}IT administrator}{269}{appendix.I.4}%

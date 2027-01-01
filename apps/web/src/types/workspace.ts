@@ -1,6 +1,11 @@
 export type Role = "radiologist" | "physician" | "hod" | "it";
 
 export type IconName =
+  | "camera"
+  | "chat"
+  | "volume"
+  | "hand"
+  | "reaction"
   | "activity"
   | "alert"
   | "arrow"

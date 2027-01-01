@@ -1,0 +1,83 @@
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usefonttheme{structurebold}
+\usefonttheme[onlymath]{serif}
+\definecolor{BKTemplate}{HTML}{1C4E7D}
+\definecolor{Clinical}{HTML}{155D9D}
+\usecolortheme[named=BKTemplate]{structure}
+\setbeamercolor{title}{fg=BKTemplate,bg=}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+
+\usepackage{booktabs,amsmath,graphicx,colortbl}
+\setbeamertemplate{navigation symbols}{}
+\setbeamerfont{frametitle}{family=\sffamily,series=\bfseries,size=\large}
+\setbeamercolor{frametitle}{fg=BKTemplate,bg=white}
+\setbeamercolor{structure}{fg=BKTemplate}
+\setbeamerfont{section in toc}{family=\sffamily,series=\bfseries}
+\setbeamerfont{normal text}{family=\sffamily}
+
+\setbeamercolor{itemize item}{fg=Clinical}
+\setbeamertemplate{itemize item}{\small\textbullet}
+\setbeamercolor{foot}{fg=Clinical,bg=white}
+\setbeamertemplate{footline}{\begin{beamercolorbox}[wd=\paperwidth,ht=3ex,dp=1.3ex,leftskip=1cm,rightskip=1cm]{foot}\bfseries UDA-StrokeSeg\hfill\insertframenumber\end{beamercolorbox}}
+\title[UDA-StrokeSeg]{\texorpdfstring{\vspace*{0.7cm}\\{\tiny Computer Science Specialized Project \quad Semester 261 - Academic year 2026-2027 \quad Council 5CC}\\[0.26cm]
+\textbf{\large UDA-StrokeSeg}\\[0.20cm]
+{\normalfont\small An AI-Based Diagnostic Support System for Acute Ischemic Stroke\\Using Lesion Segmentation on Multi-Center MRI}}{UDA-StrokeSeg}}
+\author[Council 5CC]{\texorpdfstring{\small
+\begin{tabular}{ccc}
+Ngo Tieu Nghi\inst{1,2} & Le Phuoc Minh Thien\inst{1,2} & Pham Thanh Bao Ngan\inst{1,2}\\
+\scriptsize 2352799 & \scriptsize 2353132 & \scriptsize 2352797
+\end{tabular}}{Ngo Tieu Nghi, Le Phuoc Minh Thien, Pham Thanh Bao Ngan}}
+\institute[HCMUT VNU-HCM]{\scriptsize
+\textsuperscript{1} Faculty of Computer Science and Engineering, Ho Chi Minh City University of Technology (HCMUT)\\
+\textsuperscript{2} Vietnam National University Ho Chi Minh City (VNU-HCM)\\[3pt]
+\textbf{Supervisor:} Assoc. Prof. Vo Thi Ngoc Chau, PhD \qquad December 2026}
+\date{}
+\begin{document}
+% Edit the numbered sections in contents/. Compile this file twice.
+
+\setbeamertemplate{background canvas}{\includegraphics[width=\paperwidth,height=\paperheight]{images/FrontBackground.pdf}}
+\begin{frame}[plain]\titlepage\end{frame}
+\setbeamertemplate{background canvas}{\makebox[\paperwidth][c]{\raisebox{-.193\paperheight}[\paperheight][0pt]{\includegraphics[width=1.386\paperwidth]{images/Background.pdf}}}}
+\begin{frame}{Table of Contents}
+\addtobeamertemplate{section in toc}{}{\vspace{3pt}}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.47\linewidth}\tableofcontents[sections={1-9}]\end{column}
+\begin{column}{.52\linewidth}\tableofcontents[sections={10-18}]\end{column}
+\end{columns}
+\end{frame}
+\input{contents/01.practical-context}
+\input{contents/02.existing-problems}
+\input{contents/03.project-motivation}
+\input{contents/04.project-introduction}
+\input{contents/05.project-objectives}
+\input{contents/06.practical-and-scientific-significance}
+\input{contents/07.research-problems}
+\input{contents/08.research-questions}
+\input{contents/09.research-scope}
+\input{contents/10.related-work}
+\input{contents/11.research-gaps-and-project-positioning}
+\input{contents/12a.system-description}
+\input{contents/12b.analysis-and-design}
+\input{contents/12c.technology-stack}
+\input{contents/12d.ai-and-review-design}
+\input{contents/12e.implementation-and-testing}
+\input{contents/13.evaluation-of-the-proposed-solution}
+\input{contents/14.conclusion}
+\input{contents/15.graduation-project-plan}
+\input{contents/16.references}
+\input{contents/17.demo}
+\input{contents/18.acknowledgements}
+\ifdefined\TalkOnly\else
+\input{contents/appendix-index}
+\input{contents/appendix-a.ai}
+\input{contents/appendix-b.system}
+\input{contents/appendix-c.design}
+\input{contents/appendix-d.details}
+\input{contents/12c1.navigation-and-data}
+\input{contents/12d1.api-interface-and-testing}
+\fi
+\end{document}

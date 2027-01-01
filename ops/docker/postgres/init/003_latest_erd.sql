@@ -151,6 +151,10 @@ CREATE INDEX IF NOT EXISTS ix_domain_adaptation_source ON domain_adaptation_run(
 CREATE INDEX IF NOT EXISTS ix_consultation_artifact_session ON consultation_artifact(consultation_id);
 CREATE INDEX IF NOT EXISTS ix_quarantine_reason ON quarantine_log(reason_id);
 CREATE INDEX IF NOT EXISTS ix_audit_log_timestamp ON audit_log(created_at DESC);
+CREATE INDEX IF NOT EXISTS ix_audit_user_login ON audit_log(user_id, created_at DESC, log_id DESC)
+    WHERE action = 'LOGIN';
+CREATE INDEX IF NOT EXISTS ix_study_created_at ON study(created_at DESC);
+CREATE INDEX IF NOT EXISTS ix_study_accession_no ON study(accession_no);
 CREATE INDEX IF NOT EXISTS ix_mask_version ON segmentation_mask(version_id);
 CREATE INDEX IF NOT EXISTS ix_feedback_mask ON clinical_feedback(mask_id);
 

@@ -119,7 +119,7 @@
     d = dg.mount(el, s, { iconBase: base });
     const ids = [...iconIds(spec)];
     setTimeout(() => {
-      $('info').innerHTML = `<b>cycle ${d.T ? d.T.toFixed(2) : '-'} s</b> · ${d.E ? d.E.filter(e => e.lit).length : 0} lines · ${ids.length} icons`;
+      $('info').innerHTML = `<b>cycle ${d.T ? d.T.toFixed(2) : '-'} s</b> - ${d.E ? d.E.filter(e => e.lit).length : 0} lines - ${ids.length} icons`;
     }, 400);
   }
   function sync() {

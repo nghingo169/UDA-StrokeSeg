@@ -1,0 +1,239 @@
+---
+title: "05 - Reporting & clinical care"
+config:
+  theme: base
+  fontFamily: "'Be Vietnam Pro', sans-serif"
+  themeCSS: |
+    text, .nodeLabel, .edgeLabel { font-family: "Be Vietnam Pro", sans-serif; }
+    g.node.service g.label-container path:first-child { fill: #F3F4F6; }
+    g.node.external g.label-container path:not(:first-child) { stroke-dasharray: 5 5; }
+    /* Fixed grid from the matching PNG. The class definitions below remain the source of truth. */
+    g.nodes g[id^="classId-Study-"] { transform: translate(138.039px, 121px); }
+    g.nodes g[id="note0"] { transform: translate(592.555px, 107.5px); }
+    g.nodes g[id^="classId-StorageObject-"] { transform: translate(1048.039px, 121px); }
+    g.nodes g[id^="classId-User-"] { transform: translate(1706.039px, 121px); }
+    g.nodes g[id^="classId-ClinicalFeedback-"] { transform: translate(2667.574px, 158.5px); }
+    g.nodes g[id^="classId-MeasurementSet-"] { transform: translate(138.039px, 387px); }
+    g.nodes g[id^="classId-DiagnosticSuggestion-"] { transform: translate(477.898px, 387px); }
+    g.nodes g[id^="classId-Report-"] { transform: translate(1116.109px, 508.5px); }
+    g.nodes g[id^="classId-ClinicalReviewService-"] { transform: translate(2024.477px, 424.5px); }
+    g.nodes g[id^="classId-SegmentationMask-"] { transform: translate(145.797px, 821px); }
+    g.nodes g[id="note1"] { transform: translate(617.078px, 807.5px); }
+    g.nodes g[id^="classId-ReportService-"] { transform: translate(1240.016px, 890px); }
+    g.nodes g[id^="classId-DictationSession-"] { transform: translate(1791.555px, 921.5px); }
+    g.nodes g[id^="classId-SpeechToTextService-"] { transform: translate(2798px, 851px); }
+    g.nodes g[id^="classId-EditClass-"] { transform: translate(166.422px, 1261px); }
+    g.nodes g[id^="classId-ImplicitEvaluation-"] { transform: translate(495.422px, 1250.5px); }
+    g.nodes g[id^="classId-ImplicitEvaluationService-"] { transform: translate(1243.898px, 1243px); }
+    g.nodes g[id="note2"] { transform: translate(1824.609px, 1210px); }
+    path[data-id="edgeNote1"] { d: path("M 770 145 L 770 364 L 980 364"); }
+    path[data-id="edgeNote2"] { d: path("M 842.156 812 L 980 812"); }
+    path[data-id="edgeNote3"] { d: path("M 1638 1218 L 1507.797 1218"); }
+    path[data-id="id_Study_Report_1"] { d: path("M 206.078 154 L 364 154 L 364 476 L 980 476"); }
+    path[data-id="id_Report_SegmentationMask_2"] { d: path("M 980 658 L 196 658 L 196 770"); }
+    path[data-id="id_Report_MeasurementSet_3"] { d: path("M 980 504 L 182 504 L 182 438"); }
+    path[data-id="id_Report_DiagnosticSuggestion_4"] { d: path("M 980 406 L 563.797 406"); }
+    path[data-id="id_Report_User_5"] { d: path("M 1204 336 L 1204 154 L 1638 154"); }
+    path[data-id="id_Report_StorageObject_6"] { d: path("M 1078 336 L 1078 172"); }
+    path[data-id="id_Report_DictationSession_7"] { d: path("M 1252.219 658 L 1666 658 L 1666 770"); }
+    path[data-id="id_Report_ClinicalFeedback_8"] { d: path("M 1232 336 L 1232 224 L 2548 224"); }
+    path[data-id="id_ClinicalFeedback_User_9"] { d: path("M 2548 154 L 1774.078 154"); }
+    path[data-id="id_ReportService_Report_10"] { d: path("M 1232 770 L 1232 681"); }
+    path[data-id="id_ReportService_ImplicitEvaluationService_11"] { d: path("M 1246 1010 L 1246 1162"); }
+    path[data-id="id_ImplicitEvaluationService_EditClass_12"] { d: path("M 1008 1162 L 1008 1134 L 238 1134 L 238 1162"); }
+    path[data-id="id_ImplicitEvaluationService_ImplicitEvaluation_13"] { d: path("M 980 1246 L 598.844 1246"); }
+    path[data-id="id_ClinicalReviewService_Report_14"] { d: path("M 1638 448 L 1252.219 448"); }
+    path[data-id="id_ClinicalReviewService_ClinicalFeedback_15"] { d: path("M 2410.953 364 L 2576 364 L 2576 247"); }
+    path[data-id="id_SpeechToTextService_DictationSession_16"] { d: path("M 2548 896 L 1945.109 896"); }
+    g.edgeLabel:has(g[data-id="id_Report_DiagnosticSuggestion_4"]) { transform: translate(777px, 424.5px); }
+    g.edgeLabel:has(g[data-id="id_ClinicalReviewService_ClinicalFeedback_15"]) { transform: translate(2552.9px, 393px); }
+    g.edgeLabel:has(g[data-id="id_ClinicalReviewService_Report_14"]) { transform: translate(1449px, 466.5px); }
+    g.edgeLabel:has(g[data-id="id_ReportService_Report_10"]) { transform: translate(1163.289px, 728px); }
+    g.edgeLabel:has(g[data-id="id_Report_StorageObject_6"]) { transform: translate(1026.414px, 259px); }
+    g.edgeLabel:has(g[data-id="id_ClinicalFeedback_User_9"]) { transform: translate(2163px, 172.5px); }
+    g.edgeLabels g.edgeTerminals:nth-child(23) { transform: translate(901.1px, 414px); }
+    g.edgeLabels g.edgeTerminals:nth-child(32) { transform: translate(616.9px, 414px); }
+    g.edgeLabels g.edgeTerminals:nth-child(25) { transform: translate(1034px, 306.9px); }
+    g.edgeLabels g.edgeTerminals:nth-child(34) { transform: translate(1034px, 199.1px); }
+    g.edgeLabels g.edgeTerminals:nth-child(28) { transform: translate(2414.5px, 162px); }
+    g.edgeLabels g.edgeTerminals:nth-child(37) { transform: translate(1889px, 162px); }
+    g.edgeLabel:has(g[data-id="id_ReportService_ImplicitEvaluationService_11"]) { transform: translate(1310.43px, 1092px); }
+    g.edgeLabel:has(g[data-id="id_ImplicitEvaluationService_ImplicitEvaluation_13"]) { transform: translate(791px, 1264.5px); }
+    g.edgeLabel:has(g[data-id="id_SpeechToTextService_DictationSession_16"]) { transform: translate(2247px, 914.5px); }
+    g.edgeLabel:has(g[data-id="id_ImplicitEvaluationService_EditClass_12"]) { transform: translate(623px, 1115.5px); }
+    g.edgeLabel:has(g[data-id="id_Report_MeasurementSet_3"]) { transform: translate(581px, 522.5px); }
+    g.edgeLabel:has(g[data-id="id_Report_ClinicalFeedback_8"]) { transform: translate(1890px, 205.5px); }
+    g.edgeLabels g.edgeTerminals:nth-child(29) { transform: translate(869.6px, 456px); }
+    g.edgeLabels g.edgeTerminals:nth-child(22) { transform: translate(842.3px, 512px); }
+    g.edgeLabels g.edgeTerminals:nth-child(31) { transform: translate(138px, 489.6px); }
+    g.edgeLabel:has(g[data-id="id_Report_User_5"]) { transform: translate(1321.18px, 135.5px); }
+    g.edgeLabels g.edgeTerminals:nth-child(36) { transform: translate(2332.6px, 204px); }
+    g.edgeLabel:has(g[data-id="id_Study_Report_1"]) { transform: translate(672px, 457.5px); }
+    g.edgeLabels g.edgeTerminals:nth-child(24) { transform: translate(1160px, 260.84px); }
+    g.edgeLabels g.edgeTerminals:nth-child(33) { transform: translate(1554.9px, 134px); }
+    g.edgeLabels g.edgeTerminals:nth-child(20) { transform: translate(317.92px, 134px); }
+    g.edgeLabels g.edgeTerminals:nth-child(27) { transform: translate(1215px, 234.8px); }
+    g.edgeLabel:has(g[data-id="id_Report_SegmentationMask_2"]) { transform: translate(493.92px, 676.5px); }
+    g.edgeLabel:has(g[data-id="id_Report_DictationSession_7"]) { transform: translate(1511.72px, 639.5px); }
+    g.edgeLabels g.edgeTerminals:nth-child(21) { transform: translate(844.4px, 666px); }
+    g.edgeLabels g.edgeTerminals:nth-child(30) { transform: translate(204px, 668.8px); }
+    g.edgeLabels g.edgeTerminals:nth-child(26) { transform: translate(1316.4px, 638px); }
+    g.edgeLabels g.edgeTerminals:nth-child(35) { transform: translate(1674px, 708px); }
+  flowchart:
+    curve: linear
+    nodeSpacing: 60
+    rankSpacing: 70
+  themeVariables:
+    fontFamily: "'Be Vietnam Pro', sans-serif"
+    fontSize: "14px"
+    background: "#FFFFFF"
+    primaryColor: "#FFFFFF"
+    primaryTextColor: "#111827"
+    primaryBorderColor: "#111827"
+    lineColor: "#111827"
+    secondaryColor: "#FFFFFF"
+    tertiaryColor: "#FFFFFF"
+    classText: "#111827"
+    classBorder: "#111827"
+    classBkg: "#FFFFFF"
+    classTitleColor: "#111827"
+    edgeLabelBackground: "#FFFFFF"
+    noteBkgColor: "#FFFFFF"
+    noteTextColor: "#111827"
+    noteBorderColor: "#111827"
+---
+classDiagram
+    direction LR
+
+    class Report {
+        -UUID reportId
+        -Integer reportVersion
+        -Integer draftVersion
+        -ReportStatus status
+        -String suggestedText
+        -String finalText
+        -EditClass editClass
+        -ImplicitEvaluation implicitEvaluation
+        -Instant generatedAt
+        -Instant signedAt
+        +updateFinalText(String text) void
+        +isSigned() Boolean
+    }
+
+    class ReportService {
+        -Set~ExportFormat~ exportFormats = PDF and DICOM SR
+        +createDraft(Study study, SegmentationMask mask) Report
+        +saveFindings(Report report, DraftUpdate update, User actor) Report
+        +preview(Report report, User actor) URI
+        +sign(Report report, SignOffRequest request, User radiologist) Report
+        +export(Report report, ExportFormat format, User actor) StorageObject
+        -publishStudySignedOff(Report report) void
+    }
+
+    class ImplicitEvaluationService {
+        +classify(String suggestedText, String finalText) EditClass
+        +evaluate(EditClass editClass) ImplicitEvaluation
+        +summarizeSignedReports(ReportFilter filter) EvaluationSummary
+    }
+
+    class EditClass {
+        <<enumeration>>
+        UNCHANGED
+        WORDING_ONLY
+        SEMANTIC
+        NO_SUGGESTION
+    }
+
+    class ImplicitEvaluation {
+        <<enumeration>>
+        ACCEPTED
+        NEEDS_REVIEW
+        NOT_APPLICABLE
+    }
+
+    class DiagnosticSuggestion {
+        <<see diagram 04>>
+    }
+
+    class SegmentationMask {
+        <<see diagram 04>>
+    }
+
+    class MeasurementSet {
+        <<see diagram 04>>
+    }
+
+    class ClinicalFeedback {
+        -UUID feedbackId
+        -String comments
+        -String treatmentDecision
+        -Instant createdAt
+    }
+
+    class ClinicalReviewService {
+        -RoleName reviewerRole = STROKE_PHYSICIAN
+        +getSignedResult(Study study, User actor) Report
+        +loadApprovedMask(Report report) SegmentationMask
+        +submitFeedback(Report report, User author, String comments, String treatmentDecision) ClinicalFeedback
+    }
+
+    class DictationSession {
+        -UUID dictationId
+        -User author
+        -DictationStatus status
+        -Instant startedAt
+        -Instant stoppedAt
+        -String transcript
+        +start() void
+        +appendTranscript(String text) void
+        +stop() void
+        +acceptTranscript() String
+    }
+
+    class SpeechToTextService {
+        +startDictation(User actor, Report report) DictationSession
+        +transcribe(DictationSession session, AudioChunk audio) String
+        +stopDictation(DictationSession session) String
+    }
+
+    class Study {
+        <<see diagram 02>>
+    }
+
+    class User {
+        <<see diagram 01>>
+    }
+
+    class StorageObject {
+        <<see diagram 02>>
+    }
+
+    Study "1" -- "0..*" Report : report versions
+    Report "0..*" --> "1" SegmentationMask : reviewed revision
+    Report "0..*" --> "0..1" MeasurementSet : reviewed measurements
+    Report "0..*" --> "0..1" DiagnosticSuggestion : baseline suggestion
+    Report "0..*" --> "0..1" User : signed by
+    Report "0..1" --> "0..1" StorageObject : signed artifact
+    Report "1" -- "0..*" DictationSession : dictation
+    Report "1" -- "0..*" ClinicalFeedback : clinical feedback
+    ClinicalFeedback "0..*" --> "1" User : authored by
+    ReportService ..> Report : manages and signs
+    ReportService ..> ImplicitEvaluationService : derives evaluation
+    ImplicitEvaluationService ..> EditClass : classifies
+    ImplicitEvaluationService ..> ImplicitEvaluation : maps outcome
+    ClinicalReviewService ..> Report : reads signed result
+    ClinicalReviewService ..> ClinicalFeedback : records comments and optional decision
+    SpeechToTextService ..> DictationSession : updates transcript
+
+    note for Report "Typing and dictation update finalText before signoff.<br/>The original suggestedText is preserved with the signed report.<br/>Signed report versions are immutable."
+    note for ReportService "Require attestation, step-up authentication and current draft and mask.<br/>Check measurement readiness and suggestion lineage.<br/>Store the signed artifact before committing signoff."
+    note for ImplicitEvaluationService "Classify edits by whether the main conclusion changes.<br/>UNCHANGED or WORDING_ONLY maps to ACCEPTED.<br/>SEMANTIC maps to NEEDS_REVIEW.<br/>NO_SUGGESTION maps to NOT_APPLICABLE."
+
+    classDef entity fill:#FFFFFF,stroke:#111827,color:#111827
+    classDef service fill:#F3F4F6,stroke:#111827,color:#111827
+    classDef external fill:#FFFFFF,stroke:#111827,stroke-dasharray:5 5,color:#111827
+    classDef data fill:#FFFFFF,stroke:#111827,color:#111827
+
+    cssClass "Report,ClinicalFeedback,DictationSession,DiagnosticSuggestion,SegmentationMask,MeasurementSet,Study,User,StorageObject" entity
+    cssClass "ReportService,ImplicitEvaluationService,ClinicalReviewService,SpeechToTextService" service
+    cssClass "EditClass,ImplicitEvaluation" data

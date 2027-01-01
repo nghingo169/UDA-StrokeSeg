@@ -1,0 +1,233 @@
+.week-scroll {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  overflow: auto;
+  max-height: 65dvh;
+  border: 1px solid var(--ds-divider);
+  border-radius: 8px;
+  background: var(--ds-surface);
+  font: var(--ds-type-label);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.week-table {
+  display: grid;
+  grid-template-columns: 64px repeat(7, minmax(min-content, 1fr));
+}
+.week-date,
+.week-hour {
+  padding: var(--ds-space-8);
+  text-align: center;
+  color: var(--ds-text-secondary);
+}
+.week-table .week-date {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-height: var(--workspace-control);
+  padding-block: var(--ds-space-4);
+  border: var(--ds-border-width) solid var(--ds-divider);
+  border-radius: var(--ds-radius-control);
+  line-height: 1.2;
+  background: var(--ds-surface-raised);
+}
+.week-table .week-clock, .week-table .week-times {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: var(--ds-surface-raised);
+}
+.week-table .week-clock { z-index: 4; }
+.week-hour {
+  height: 80px;
+  box-sizing: border-box;
+}
+.week-day {
+  min-width: calc(152px * var(--event-lanes));
+  position: relative;
+  border-left: 1px solid var(--ds-divider);
+  background: repeating-linear-gradient(transparent 0 79px, var(--ds-divider) 79px 80px);
+}
+.week-scroll .week-table .week-day > .week-entry,
+.week-timetable .week-slot {
+  position: absolute;
+  top: var(--event-start);
+  height: var(--event-duration);
+  left: var(--event-offset);
+  width: calc(var(--event-share) - var(--ds-space-4));
+}
+.week-scroll .week-table .week-entry {
+  display: flex;
+  align-items: start;
+  justify-content: start;
+  flex-direction: column;
+  white-space: normal;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  gap: var(--ds-space-4);
+  padding: var(--ds-space-4);
+  background: var(--ds-surface-raised);
+  border: 1px solid var(--ds-control-border);
+  border-radius: var(--ds-radius-control);
+  color: var(--ds-text);
+  font: var(--ds-type-label);
+  text-align: left;
+  line-height: 1.2;
+}
+.week-scroll .week-table [aria-pressed="true"] {
+  background: var(--ds-selected-bg);
+  border-color: var(--ds-action-bg);
+  color: var(--ds-action-bg);
+}
+
+/* The event viewport owns both scroll offsets. Its axes have their own
+   space so the first visible time and date never sit behind a sticky cell. */
+.week-timetable {
+  display: flex;
+  min-width: 0;
+  max-height: 65dvh;
+  border: var(--ds-border-width) solid var(--ds-divider);
+  border-radius: var(--ds-radius-panel);
+  overflow: hidden;
+  background: var(--ds-surface);
+  font: var(--ds-type-label);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "tnum", "zero";
+}
+.week-timetable :is(.week-axis, .week-agenda) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.week-timetable .week-axis {
+  flex: 0 0 var(--ds-space-64);
+  background: var(--ds-surface-raised);
+}
+.week-timetable .week-agenda { flex: 1; }
+.week-timetable :is(.week-headings, .week-clock) {
+  flex: 0 0 var(--ds-control-touch);
+  background: var(--ds-surface-raised);
+  border-bottom: var(--ds-border-width) solid var(--ds-divider);
+}
+.week-timetable .week-headings { overflow-x: auto; }
+.week-timetable .week-times { overflow-y: auto; }
+.week-timetable :is(.week-headings, .week-times) {
+  scrollbar-width: none;
+}
+.week-timetable .week-date {
+  display: grid;
+  place-items: center;
+  line-height: 1.2;
+  padding-block: 0;
+}
+.week-timetable :is(.week-headings, .week-table) { display: flex; gap: var(--ds-space-4); }
+.week-timetable .week-headings > .week-date {
+  display: flex;
+  align-items: center;
+}
+.week-timetable .week-headings > .week-date > span {
+  position: sticky;
+  left: var(--ds-space-8);
+  white-space: nowrap;
+}
+.week-timetable .week-headings:has(> button.week-date) {
+  border-bottom: 0;
+  align-items: center;
+}
+.week-timetable .week-headings > button.week-date {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--workspace-control);
+  min-height: var(--workspace-control);
+  border: var(--ds-border-width) solid var(--ds-control-border);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-surface-raised);
+  font: inherit;
+}
+.week-timetable .week-headings > button.week-date[aria-pressed="true"] {
+  background: var(--ds-selection-fill);
+  border-color: var(--ds-selection-edge);
+  color: var(--ds-action-bg);
+}
+.week-timetable .week-headings > button.week-date:focus-visible {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: -2px;
+}
+.week-timetable .week-headings > .week-date,
+.week-timetable .week-table > .week-day {
+  flex: 1 0 152px;
+  min-width: 0;
+  box-sizing: border-box;
+  border-left: var(--ds-border-width) solid var(--ds-divider);
+}
+.week-timetable .week-headings > .week-free,
+.week-timetable .week-table > .week-free {
+  flex-basis: var(--ds-space-48);
+  padding-inline: var(--ds-space-4);
+  justify-content: center;
+}
+.week-timetable .week-headings > .week-free > span {
+  position: static;
+  white-space: normal;
+  text-align: center;
+}
+.week-timetable .week-date[aria-current="date"] { color: var(--ds-action-bg); }
+.week-timetable .week-hour { height: var(--hour-height); }
+.week-timetable.week-by-day,
+.week-timetable.week-by-day .week-scroll { max-height: none; }
+.week-timetable.week-by-day .week-day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-8);
+  padding-block: var(--ds-space-4);
+}
+.week-timetable.week-by-day .week-slot {
+  position: static;
+  width: auto;
+  height: auto;
+}
+.week-timetable .week-scroll {
+  flex: 1;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+.week-timetable .week-scroll:focus-visible {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: -2px;
+}
+.week-timetable .week-day { background: var(--ds-surface); }
+.week-timetable .week-day > .week-hour {
+  border-bottom: var(--ds-border-width) solid var(--ds-divider);
+}
+.week-timetable .week-slot {
+  background: var(--ds-surface-raised);
+  border-radius: var(--ds-radius-control);
+}
+.week-timetable .week-slot:has([aria-pressed="true"]) {
+  background: var(--ds-selection-fill);
+}
+.week-timetable .week-scroll .week-slot > .week-entry {
+  position: relative;
+  width: 100%;
+  min-height: var(--workspace-control);
+  height: var(--workspace-control);
+  padding-block: 0;
+  justify-content: center;
+  overflow: visible;
+}
+.week-timetable .week-scroll .week-entry[aria-pressed="true"] {
+  background: var(--ds-selection-fill);
+  border-color: var(--ds-selection-edge);
+}
+@media (min-width: 391px) and (pointer: fine) {
+  .week-timetable .week-entry::after,
+  .week-timetable .week-headings > button.week-date::after {
+    content: "";
+    position: absolute;
+    inset-inline: calc(-1 * var(--ds-border-width));
+    inset-block: calc((var(--ds-control-min) - var(--ds-control-touch)) / 2 - var(--ds-border-width));
+    pointer-events: auto;
+  }
+}

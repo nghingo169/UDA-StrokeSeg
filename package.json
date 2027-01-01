@@ -8,15 +8,37 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w @uda-strokeseg/web",
-    "dev:api": "cd apps/server && .venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --port 8000",
+    "dev": ".venv\\Scripts\\python.exe scripts/dev-windows.py",
+    "dev:worker": ".venv\\Scripts\\python.exe -u -m ops.scripts.demo36.scientific_batch --serve",
+    "dev:web": "npm run dev -w @uda-strokeseg/web",
+    "dev:livekit": "livekit-server --dev",
+    "dev:api": ".venv\\Scripts\\python.exe -m uvicorn app.main:app --app-dir apps/server --reload --reload-dir apps/server/app --port 8000",
     "build": "npm run build -w @uda-strokeseg/web",
     "preview": "npm run preview -w @uda-strokeseg/web",
     "format": "npm run format -w @uda-strokeseg/web",
     "typecheck": "npm run typecheck -w @uda-strokeseg/web",
-    "gen:types": "echo TODO: openapi-typescript from apps/server /openapi.json into packages/common-types"
+    "gen:types": "echo TODO: openapi-typescript from apps/server /openapi.json into packages/common-types",
+    "ui:preflight": "node --experimental-strip-types scripts/ui-preflight.ts",
+    "ui:pr": "node scripts/ui-pr.mjs",
+    "ui:pr:desktop": "node scripts/ui-pr.mjs --desktop",
+    "ui:review-status:desktop": "node --experimental-strip-types scripts/ui-review.ts --desktop",
+    "ui:audit": "node --experimental-strip-types scripts/ui-audit.ts",
+    "ui:shots": "node --experimental-strip-types scripts/ui-shots.ts",
+    "ui:parity": "node --experimental-strip-types scripts/ui-parity.ts",
+    "ui:check": "node --experimental-strip-types scripts/ui-check.ts",
+    "ui:primitives": "node --experimental-strip-types scripts/ui-primitives.ts",
+    "ui:sanity": "node --experimental-strip-types scripts/ui-sanity.ts",
+    "ui:lint": "node --experimental-strip-types scripts/ui-lint.ts",
+    "ui:test": "node --experimental-strip-types scripts/ui-test.ts && node --experimental-strip-types scripts/ui-ratchet.test.ts",
+    "ui:review-status": "node --experimental-strip-types scripts/ui-review.ts",
+    "ui:ratchet": "node --experimental-strip-types scripts/ui-ratchet.ts",
+    "ui:login": "node --experimental-strip-types scripts/ui-login.ts",
+    "ui:roles": "node --experimental-strip-types scripts/ui-roles.ts"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
   }
 }

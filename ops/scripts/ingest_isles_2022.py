@@ -25,10 +25,13 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import httpx
+import re
 import psycopg
+
+if TYPE_CHECKING:
+    import httpx
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 INIT_SQL_DIR = REPO_ROOT / "ops" / "docker" / "postgres" / "init"
@@ -319,10 +322,9 @@ def compute_mask_metrics(parsed: NiftiParsed) -> dict[str, Any]:
             continue
         q = deque([i])
         visited[i] = 1
-        comp = 0
+        clusters += 1
         while q:
             idx = q.popleft()
-            comp += 1
             rem = idx % slice_len
             z = idx // slice_len
             y = rem // cols
@@ -347,8 +349,6 @@ def compute_mask_metrics(parsed: NiftiParsed) -> dict[str, Any]:
                 visited[idx - slice_len] = 1; q.append(idx - slice_len)
             if idx + slice_len < total and mask[idx + slice_len] and not visited[idx + slice_len]:
                 visited[idx + slice_len] = 1; q.append(idx + slice_len)
-        if comp >= 3:
-            clusters += 1
 
     if total_voxels == 0:
         return {
@@ -375,8 +375,9 @@ def compute_mask_metrics(parsed: NiftiParsed) -> dict[str, Any]:
                 max_d2 = d2
     max_feret_mm = round(math.sqrt(max_d2) + min(dx, dy, dz), 2)
 
-    voxel_vol_mm3 = dx * dy * dz
-    volume_ml = round((total_voxels * voxel_vol_mm3) / 1000.0, 4)
+    (a, b, c, _), (d, e, f, _), (g, h, i, _), _ = parsed.affine
+    voxel_vol_mm3 = abs(a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g))
+    volume_ml = round((total_voxels * voxel_vol_mm3) / 1000.0, 6)
 
     if left_v > 0 and right_v > 0 and min(left_v, right_v) / total_voxels > 0.2:
         laterality = "Bilateral"
@@ -407,7 +408,7 @@ def compute_mask_metrics(parsed: NiftiParsed) -> dict[str, Any]:
         "volume_ml": volume_ml,
         "diameter_mm": max_feret_mm,
         "surface_area_mm2": round(surface_area_mm2, 2),
-        "cluster_count": max(1, clusters),
+        "cluster_count": clusters,
         "laterality": laterality,
         "vascular_territory": territory,
         "severity_score": severity_score,
@@ -434,7 +435,11 @@ def fetch_bytes(rel_path: str, base_url: str, local_dir: pathlib.Path | None, cl
 def _process_single_case(cfg: dict[str, Any], base_url: str, local_dir: pathlib.Path | None) -> dict[str, Any]:
     sub = cfg["subject"]
     idx = cfg["idx"]
-    client = None if local_dir is not None else httpx.Client(timeout=60.0)
+    client = None
+    if local_dir is None:
+        import httpx
+
+        client = httpx.Client(timeout=60.0)
     try:
         series_defs = [
             (1, "DWI", f"{sub}/ses-0001/dwi/{sub}_ses-0001_dwi.nii.gz", f"{sub}/ses-0001/dwi/{sub}_ses-0001_dwi.json"),
@@ -599,10 +604,23 @@ def build_case_bundles(
     return [results_by_idx[cfg["idx"]] for cfg in configs]
 
 
-def init_schema_sql(conn: psycopg.Connection) -> None:
+def schema_script(path: pathlib.Path, schema: str = "public") -> str:
+    script = path.read_text(encoding="utf-8")
+    if path.name != "015_public_erd.sql" or schema == "public":
+        return script
+    if not re.fullmatch(r"test_workspace_[a-f0-9]{32}", schema):
+        raise ValueError("Expected an isolated test schema")
+    script = re.sub(r"\bpublic\b", schema, script)
+    return re.sub(r"\bapp_runtime\b", schema + "_runtime", script)
+
+
+def init_schema_sql(conn: psycopg.Connection, schema: str = "public") -> None:
+    runtime = "app_runtime" if schema == "public" else schema + "_runtime"
+    if conn.execute("SELECT to_regnamespace(%s) IS NOT NULL", (runtime,)).fetchone()[0]:
+        return
     for sql_path in INIT_SQL_FILES:
         print(f"Applying schema file: {sql_path.relative_to(REPO_ROOT)}")
-        conn.execute(sql_path.read_text(encoding="utf-8"))
+        conn.execute(schema_script(sql_path, schema))
 
 
 def ingest_snake_erd(conn: psycopg.Connection, bundles: list[dict[str, Any]], bucket_name: str) -> None:
@@ -934,10 +952,18 @@ def main() -> int:
     parser.add_argument("--start", type=int, default=1, help="Start subject index (1..219)")
     parser.add_argument("--end", type=int, default=219, help="End subject index (1..219)")
     parser.add_argument("--workers", type=int, default=8, help="Concurrent HTTP workers")
-    parser.add_argument("--init-schema", action="store_true", help="Apply schema SQL without demo seed data")
+    parser.add_argument("--init-schema", action="store_true", help="Apply schema SQL only; do not ingest cases or seed demo data")
     parser.add_argument("--purge-synthetic", action="store_true", help="Truncate legacy synthetic records before ingesting")
     parser.add_argument("--dry-run", action="store_true", help="Parse headers & compute lesion metrics without writing to PostgreSQL")
     args = parser.parse_args()
+
+    if args.init_schema:
+        if not args.database_url:
+            print("ERROR: UDA_DATABASE_URL is not set.", file=sys.stderr)
+            return 2
+        with psycopg.connect(normalize_dsn(args.database_url), connect_timeout=15) as conn:
+            init_schema_sql(conn)
+        return 0
 
     participants = load_participants_tsv(args.participants)
     configs = build_case_configs(args.start, args.end, participants)
@@ -964,9 +990,10 @@ def main() -> int:
     dsn = normalize_dsn(args.database_url)
     bucket_name = args.base_url.rstrip("/").split("/")[-1] or "isles-2022"
     with psycopg.connect(dsn, connect_timeout=15) as conn:
-        if args.init_schema:
-            init_schema_sql(conn)
+        conn.execute("SET LOCAL search_path = app_runtime, public")
         if args.purge_synthetic:
+            if conn.execute("SELECT to_regnamespace('app_runtime') IS NOT NULL").fetchone()[0]:
+                raise RuntimeError("Bulk purge requires a disposable pre-cutover database.")
             print("Purging legacy synthetic records...")
             conn.execute("""
                 TRUNCATE TABLE

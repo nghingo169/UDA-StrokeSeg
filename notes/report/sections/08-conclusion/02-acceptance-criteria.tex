@@ -1,0 +1,22 @@
+\section{Future work}\label{sec:conclusion-future-work}
+
+\subsection{Extend cross-center validation and test boundary sampling}
+
+To assess how strongly the results depend on the choice of held-out studies, the next experiment will extend the seven-condition comparison in Section~\ref{sec:evaluation-ai} to three-fold cross-validation across the 54 target studies. Each fold will exclude its test cases from adaptation and checkpoint selection. An eighth condition will replace exponential weighting with uniform sampling from the same pool of negative examples. Keeping the contrastive objective and the remaining training settings fixed will help isolate the contribution of boundary sampling.
+
+Case review will start with the two anterior cerebral artery studies \texttt{sub-strokecase0197} and \texttt{sub-strokecase0241}. For each study, reviewers will compare the predicted mask with the reference annotation on aligned DWI, ADC and FLAIR slices. They will record whether missed foci or distant false positives account for the largest boundary errors. A separate external evaluation should compare the full method with the variant without contrastive learning on additional scanner vendors and field strengths, including 1.5\,T acquisitions.
+
+\subsection{Complete the clinical workflow}
+
+\label{sec:original-image-acceptance}
+Phase~1 verified the original-image access rule in BR-07 and FR-45 and the consultation rules for invitation responses and reopening an active session under FR-58 (TC-02, TC-14 and TC-15 in Table~\ref{tab:implementation-test-results}). The deployment exercise will repeat these checks with independent clinical accounts, hospital order identifiers and a signed release. The observer will compare the series visible in each browser with the stored order and consultation membership.
+
+The next integration step connects the physician's \emph{Home} view to the patient worklist and signed result. The existing \emph{Dashboard} entry and the proposed \emph{Home} design should lead to the same set of ordered studies. From a signed result, \emph{Send feedback} should identify the release and the responsible reader. A second session will verify receipt in the radiologist's worklist. Sending the message should leave the treatment status unchanged until the physician records a plan.
+
+PDF export will use the same release identifier as the signed viewer. The acceptance case will include a corrected report so that the test can request an older version explicitly. The team will compare the rendered findings, measurements, signer and version with the corresponding stored snapshot. The test will also attempt access from an unrelated account and confirm that a failed rendering attempt leaves the signed record intact.
+
+\subsection{Verify service continuity and model changes}
+
+The worker and monitoring service need a shared record of when the study became complete, when a worker claimed it and when a draft became available. A controlled delay will exercise the 180-second timeout while the reader continues from the source images. The test will then release the delayed task after a manual revision has been saved. The accepted revision and its measurements must remain available when the study is reopened.
+
+Model administration will follow the IT workflow in UC-36--UC-40. A candidate with a failed readiness check must leave the current configuration unchanged. A subsequent successful activation must identify the administrator, time and selected version. The next inference task and a historical signed study provide complementary checks. The new task should use the enabled version, while the historical study should retain its original provenance.

@@ -91,10 +91,19 @@ class ScientificStrokeNet3D(nn.Module):
         
         u3 = self.up3(b)
         d3 = self.dec3(torch.cat([u3, self.ag3(b, e3)], dim=1))
+        del u3, b
         u2 = self.up2(d3)
         d2 = self.dec2(torch.cat([u2, self.ag2(d3, e2)], dim=1))
+        del u2, d3
+        if not return_feat:
+            del e2, e3
         u1 = self.up1(d2)
-        d1 = self.dec1(torch.cat([u1, self.ag1(d2, e1)], dim=1))
+        gated = self.ag1(d2, e1)
+        del e1, d2
+        merged = torch.cat([u1, gated], dim=1)
+        del gated, u1
+        d1 = self.dec1(merged)
+        del merged
         
         logit = self.seg_head(d1)
         out = [logit]

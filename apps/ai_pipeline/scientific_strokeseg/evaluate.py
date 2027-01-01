@@ -39,11 +39,11 @@ def evaluate_condition_rigorous(
         
         gt_vol = gt_bin.sum() * 0.008
         if gt_vol < 5.0:
-            stratum = "<5mL (Micro-infarct)"
+            stratum = "<5ml (Micro-infarct)"
         elif gt_vol <= 20.0:
-            stratum = "5-20mL (Moderate)"
+            stratum = "5-20ml (Moderate)"
         else:
-            stratum = ">20mL (Large territorial)"
+            stratum = ">20ml (Large territorial)"
             
         records.append({
             "case_id": c["case_id"],

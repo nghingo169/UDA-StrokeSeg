@@ -1,0 +1,32 @@
+\section{Objectives}
+
+\subsection{General objective}
+
+The project develops \textit{UDA-StrokeSeg} as a decision support system for MRI-based lesion review and reporting. The proposed evaluation tests whether UDA using unlabeled target-center images improves segmentation on held-out target-center studies. Within the platform workflow, radiologists compare draft masks with original MRI sequences, refine lesion boundaries, assess lesion volume, collaborate in specialist consultations, and dictate or review findings before signing off the report linked to the approved mask.
+
+\subsection{Specific objectives}
+
+The research objectives concern cross-center segmentation. The product objectives concern case review and the provenance of released findings.
+
+\begin{itemize}
+    \item Define an inductive source--target protocol on the Ischemic Stroke Lesion Segmentation (ISLES-2022) dataset. Reserve the target test subset for evaluation and restrict access to adaptation-case labels to the supervised reference and explicitly enabled offline diagnostics.
+    \item Compare a common three-dimensional backbone across source-only, thick-slice, Mean Teacher, component-ablation, and supervised target-reference conditions.
+    \item Evaluate overlap, boundary error, lesion detection, and volume error for a physics-gated contrastive objective that uses source boundary hard negatives.
+    \item Document how Stage~7 maps lesions to arterial territories and displays the resulting overlays in the original DWI space.
+    \item Enable radiologists to review synchronized MRI sequences, correct lesion boundaries, and compare lesion volumes across mask revisions.
+    \item Support multi-specialist case discussions and speech-to-text dictation for editable diagnostic notes, with manual text entry available. The proposed consultation service requires explicit authorization before drafting notes from a transcript.
+    \item Verify role-based access control, preservation of mask revision history, and report release governed by radiologist sign-off on the approved mask.
+\end{itemize}
+
+\subsection{Research questions}
+
+The first three questions examine cross-center segmentation performance, while the fourth examines clinical access control and provenance tracking.
+
+\begin{description}
+    \item[RQ1.] How does the full adaptation method perform on held-out target cases relative to source-only and Mean Teacher comparators?
+    \item[RQ2.] How do held-out segmentation metrics change when selective Fourier domain adaptation is removed from the full method?
+    \item[RQ3.] How do held-out segmentation metrics change when the complete physics-gated contrastive term, including source boundary hard negatives, is removed?
+    \item[RQ4.] How does the system restrict case actions by role, prevent report release before sign-off, and trace a signed report to the reviewed mask?
+\end{description}
+
+Answering RQ1--RQ3 requires evaluation on identical held-out target cases, whereas RQ4 requires verification through access-control tests, mask revision histories, and sign-off records.

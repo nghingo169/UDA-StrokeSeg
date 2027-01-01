@@ -1,0 +1,14 @@
+api/
+apps/server/
+apps/ai_pipeline/
+apps/event_bus/
+ops/
+notes/
+tests/
+diagrams/
+sql/
+.cache/
+**/.env*
+**/.venv/
+**/*.pt
+**/*.nii*

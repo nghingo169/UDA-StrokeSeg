@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "playwright": "1.66.0"
+  }
+}

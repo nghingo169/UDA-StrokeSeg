@@ -1,9 +1,8 @@
-﻿# Role smoke - it-admin
+# it-admin · Smoke test
 
-Checklist nhanh theo persona trước khi chạy deep flow.
+P0 · DT · Not run
 
-| Check | Kỳ vọng | Status |
-| :--- | :--- | :---: |
-| Login redirect | Đúng workspace mặc định | TODO |
-| Nav items | Đúng menu `navByRole` | TODO |
-| Deny-by-default | Không thấy CTA của role khác | TODO |
+1. Sign in with the seeded it-admin identity. Check the [workspace](../../flows/it-admin/README.md) and role in the profile.
+2. Filter the audit log and inspect a failed job. Refresh and verify the same record and status.
+3. Attempt to open clinical images. Expect no enabled control or successful service action. Confirm the record is unchanged.
+4. Sign out and use Back. Protected content stays hidden. Record a redacted screenshot and response status.

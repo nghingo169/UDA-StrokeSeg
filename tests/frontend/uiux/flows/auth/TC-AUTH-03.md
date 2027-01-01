@@ -1,24 +1,15 @@
-﻿# TC-AUTH-03: Emergency Keep-Alive Bypass
+# TC-AUTH-03 — Cơ chế Miễn trừ Khóa phiên khi Đang đọc Ca Cấp cứu (Emergency Bypass)
 
-* **Hệ thống:** frontend/uiux
-* **Phân hệ:** flows/auth
-* **Ưu tiên:** P0–P1 (xem testing_uiux)
-* **Nguồn:** `notes/UIUX/testing_uiux.md`
+P0 · UC · Not run · [TC-IDLE](../../../../security/session-idle-lock/README.md#tc-idle)
 
-## Mục tiêu
-Xác minh: **Emergency Keep-Alive Bypass**.
+Kịch bản UI theo testing_uiux.md §3. Dùng tài khoản thử nghiệm tương ứng. Đối chiếu tiêu chí báo cáo ở liên kết trên khi khác cấu hình.
 
-## Tiền điều kiện
-Theo spec gốc trong `testing_uiux.md` cho `TC-AUTH-03`.
+* **Mục tiêu:** Đảm bảo bác sĩ không bị ngắt quãng khi đang mở xem ca bệnh đột quỵ cấp cứu khẩn cấp.
+* **Tiền điều kiện:** Bác sĩ CĐHA đang mở Workspace một ca chụp có cờ `IsEmergency = True` hoặc đang trong thời gian $180\,\text{s}$ SLA.
+* **Các bước thực hiện:**
+  1. Để nguyên màn hình không di chuột trong hơn $15\,\text{phút}$.
+* **Kết quả mong đợi:**
+  * Hệ thống phát hiện ca cấp cứu đang mở và tự động kích hoạt cơ chế Keep-Alive.
+  * Màn hình không bị khóa; xuất hiện banner cảnh báo màu vàng: *"Ca cấp cứu đang kích hoạt - Cơ chế khóa phiên tự động tạm thời được hoãn"*.
 
-## Các bước
-1. Thực hiện theo kịch bản `TC-AUTH-03` trong test plan.
-2. Ghi evidence (screenshot / toast / network nếu có).
-
-## Kết quả mong đợi
-Theo mục *Kết quả mong đợi* của `TC-AUTH-03` trong `notes/UIUX/testing_uiux.md`.
-
-## Kết quả chạy
-* **Status:** TODO
-* **Ngày:**
-* **Ghi chú:**
+**Bằng chứng** — Ghi trạng thái trước và sau, ảnh đã che dữ liệu và mã yêu cầu vào [nhật ký](../../../../reports/execution-logs/README.md).

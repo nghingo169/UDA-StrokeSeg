@@ -1,0 +1,688 @@
+/* Meeting frame. The image controls use the shared reading station stylesheet. */
+/* Member input and the chair's conclusion share the Opinions panel. */
+.cx-room.meeting :is(#consult-panel-vote,#consult-panel-notes) textarea:focus {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: 2px;
+  transition: none;
+}
+
+.dark-glass .cx-room.sketch-live.meeting {
+  --font-sans: var(--ds-font-sans);
+  --bg: var(--ds-canvas);
+  --surface: var(--ds-surface);
+  --ink: var(--ds-text);
+  --muted: var(--ds-text-secondary);
+  --line: var(--ds-divider);
+  --cx-layer-resize: 5;
+  --muted-ink: var(--muted);
+  --selected: var(--active-bg);
+  --cx-accent: var(--action-bg);
+  --cx-muted: var(--muted);
+  --cx-line: var(--line);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--bg);
+  font: var(--ds-type-compact);
+  font-feature-settings: "zero";
+  font-variant-numeric: tabular-nums slashed-zero;
+
+  & :focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: 2px; }
+  & :is(.sketch-live-bar,.cx-dock,.sketch-live-actions,.media-controls,.media-video-strip,.cx-layouts,.cx-reactions) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-8);
+    min-width: 0;
+  }
+  & :is(.sketch-live-bar,.cx-dock) {
+    flex: none;
+    background: var(--surface);
+    border: 0;
+    padding: var(--ds-space-8) var(--ds-space-16);
+    height: auto;
+    min-height: 0;
+    gap: var(--ds-space-12);
+  }
+  & :is(.sketch-live-bar,.cx-dock,.meeting-chat) button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-space-8);
+    min-height: var(--workspace-control, var(--ds-control-min));
+    padding: var(--ds-space-8) var(--ds-space-12);
+    border: 1px solid var(--cx-line);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink);
+    font: var(--ds-type-label);
+    white-space: normal;
+  }
+  & button:not(:disabled):hover { background: var(--surface-raised); }
+  & .sketch-live-bar { border-bottom: 1px solid var(--cx-line); }
+  & .sketch-live-bar h1 { font: var(--ds-type-section); font-variant-numeric: tabular-nums slashed-zero; margin: 0; overflow-wrap: anywhere; }
+  & .cx-chip, & .sketch-chip { font-size: var(--text-xs); color: var(--cx-muted); background: transparent; padding: 0; border: 0; }
+  & .sketch-chip:has(time) {
+    color: var(--status-success);
+    font-weight: 500;
+    background: var(--ds-status-success-bg);
+    border-radius: var(--ds-radius-control);
+    padding: var(--ds-space-4) var(--ds-space-8);
+  }
+  & .meeting-meta { display: flex; flex-wrap: wrap; min-width: 0; margin: 0; row-gap: var(--ds-space-4); }
+  & .meeting-meta div { min-width: 0; max-width: 100%; padding-inline: var(--ds-space-12); border-left: 1px solid var(--cx-line); }
+  & .meeting-meta dt { color: var(--cx-muted); font-size: var(--text-xs); }
+  & .meeting-meta dd { margin: 0; font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
+  & .sketch-live-actions .meeting-control { background: var(--cx-accent); color: var(--action-ink); border-color: var(--line-strong); }
+  & .sketch-live-actions .meeting-control:enabled:hover { background: var(--action-hover); }
+  & .sketch-live-actions { flex: 1 1 auto; justify-content: flex-end; }
+  & .sketch-live-actions .cx-chip { max-width: min(32ch,100%); overflow-wrap:anywhere; }
+  & .cx-dock .danger, & .sketch-live-actions .cx-end { color: var(--status-critical); }
+  & .consultation-layout {
+    display: grid;
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    box-sizing: border-box;
+    padding: 0;
+    gap: 0;
+  }
+  &[data-focus=true] .consultation-layout { grid-template-columns: minmax(0, 1fr); }
+  & .consultation-main-column { min-height: 0; min-width: 0; display: block; padding: 0; }
+  & .cx-station { height: 100%; --station-action: var(--cx-accent); --station-bg: var(--surface); }
+  & .cx-station .rail-collapse { display: none; }
+  @media (min-width: 561px) {
+    & .cx-station:not(.tools-narrow) .sketch-tools-rail {
+      padding-block: var(--ds-space-12);
+      padding-inline: 0;
+      gap: var(--ds-space-8);
+    }
+    & .cx-station.tools-narrow .sketch-tools-rail { padding-inline: 0; }
+    & .cx-station .rad-edit-tools button { font-size: var(--text-xs); }
+    & .cx-station:not(.tools-narrow) .station-tool-menu > button { justify-content: space-between; padding-inline: var(--ds-space-8); }
+    & .cx-station:not(.tools-narrow) .station-tool-menu .station-flyout {
+      position: static;
+      width: auto;
+      max-height: clamp(114px, 100dvh - 580px, 320px);
+      scrollbar-width: thin;
+      margin: var(--ds-space-4) 0 0 var(--ds-space-8);
+      padding: 0 0 0 var(--ds-space-8);
+      background: transparent;
+      border: 0;
+      border-left: 1px solid var(--cx-line);
+      border-radius: 0;
+      box-shadow: none;
+    }
+    & .cx-station:not(.tools-narrow) .station-tool-menu > button span { margin-left: auto; }
+    & .station-tool-menu .station-flyout strong { display: none; }
+    & .station-tool-menu .station-flyout button { white-space: normal; text-align: left; border-color: transparent; font-size: var(--text-xs); }
+    & .station-tool-menu .station-flyout input[type=range] { max-width: 100%; }
+  }
+  & .cx-station button:disabled, & .meeting-chat button:disabled { opacity: .55; color: var(--muted); cursor: not-allowed; }
+  & .cx-station .viewer-layout button { border-radius: var(--ds-radius-control); }
+  & .cx-station .sketch-tools-rail :is(.rad-edit-tools, .station-tool-menu) > button,
+  & .cx-station .sketch-tools-rail > :is(.station-reset, .rail-collapse) {
+    border: 1px solid transparent;
+    border-radius: var(--ds-radius-control);
+    background: var(--ds-surface-raised);
+    color: var(--ds-text);
+  }
+  & .cx-station .sketch-tools-rail :is(.rad-edit-tools, .station-tool-menu) > button:not(:disabled):hover,
+  & .cx-station .sketch-tools-rail > :is(.station-reset, .rail-collapse):not(:disabled):hover {
+    background: var(--ds-selected-bg);
+    border-color: transparent;
+  }
+  & .cx-station .rad-edit-tools > button[aria-pressed="true"],
+  & .cx-station .station-tool-menu > button[aria-expanded="true"],
+  & .cx-station .rad-edit-tools > button[aria-pressed="true"]:hover,
+  & .cx-station .station-tool-menu > button[aria-expanded="true"]:hover {
+    background: var(--ds-selection-fill);
+    color: var(--ds-text);
+  }
+  & .cx-station .rad-edit-tools > button[aria-pressed="true"],
+  & .cx-station .station-tool-menu > button[aria-expanded="true"] { border-color: transparent; }
+  @media (min-width: 561px) {
+    /* Share the tools track so resizing never takes space from the MRI. */
+    & .cx-station .viewer-layout {
+      display: grid;
+      grid-template-columns: var(--station-rail) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+    }
+    & .cx-station .sketch-tools-rail { grid-area: 1 / 1; border-right: 0; }
+    & .meeting-splitter {
+      grid-area: 1 / 1;
+      justify-self: end;
+      width: var(--ds-space-8);
+      z-index: var(--cx-layer-resize);
+      border-inline-end: 1px solid var(--cx-line);
+    }
+  }
+  & .cx-image-area { min-width: 0; background: var(--ds-scan); flex: 1 1 0; display: flex; min-height: 0; overflow: hidden; }
+  & .cx-image-area .scan-grid { height: 100%; }
+  & .cx-readings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-8);
+    justify-content: center;
+    align-items: center;
+    padding: var(--ds-space-8) var(--ds-space-12);
+    background: var(--bg);
+    color: var(--cx-muted);
+    font-size: var(--text-xs);
+    border-bottom: 1px solid var(--cx-line);
+  }
+  & .cx-readings span {
+    flex: 1 1 84px;
+    /* Keep metric boxes level when a label wraps, leaving the note centered. */
+    align-self: stretch;
+    min-width: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  & .cx-image-area .scan-grid:has(.cs-viewer-status) .scan-side { visibility: hidden; }
+  & .cx-image-area .cs-viewer-status {
+    width: min(90%, 48ch);
+    max-height: 70%;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    font: var(--ds-type-compact);
+  }
+  & .cx-readings b { display: block; font-size: var(--text-base); color: var(--ink); font-weight: 600; }
+  & .cx-readings small { font-size: var(--text-xs); }
+  & .clinical-panel.consult-rail { border-radius: var(--ds-radius-panel); }
+  & .cx-station .cs-viewer-status { font-variant-numeric: tabular-nums slashed-zero; }
+  & .cx-station .viewer { row-gap: var(--ds-space-8); }
+  & .cx-station .viewer-toolbar, & .cx-station .slice-control { flex-wrap: wrap; height: auto; }
+  & .cx-station .slice-control input[type=range] { min-width: 48px; flex: 1; accent-color: var(--cx-accent); }
+  & .cx-station .viewer-layout .slice-control input[type=range] {
+    min-height: var(--ds-control-touch);
+  }
+  & .cx-station .viewer-layout :is(.rad-edit-tools, .station-tool-menu, .slice-control, .viewport-layout-toggle) > button,
+  & .cx-station .viewer-layout .viewer-toolbar > button.station-fullscreen-button,
+  & .cx-station .viewer-layout .sketch-tools-rail > button.station-reset,
+  & .cx-station .viewer-layout .scan > button.sequence-label {
+    min-width: var(--ds-control-touch);
+    min-height: var(--workspace-control, var(--ds-control-min));
+  }
+  & .cx-invite { padding: var(--ds-space-12) var(--ds-space-16); margin: 0; border-bottom: 1px solid var(--cx-line); }
+
+  & .clinical-panel.consult-rail {
+    width: var(--resized-rail, var(--ds-meeting-width));
+    flex: 0 0 var(--resized-rail, var(--ds-meeting-width));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    background: var(--surface);
+    border: 0;
+    border-left: 1px solid var(--cx-line);
+    border-radius: var(--ds-radius-panel);
+    box-shadow: none;
+  }
+  & .meeting-splitter,
+  & .consult-rail-resizer {
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    background: transparent;
+  }
+  & .consult-rail-resizer {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--ds-space-8);
+    z-index: var(--cx-layer-resize);
+  }
+  & .meeting-splitter:is(:hover, :focus-visible, :active),
+  & .consult-rail-resizer:hover,
+  & .consult-rail[data-resizing="true"] .consult-rail-resizer {
+    background: var(--cx-accent);
+  }
+  & .consult-rail-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    flex-shrink: 0;
+    padding: 0 var(--ds-space-8);
+    gap: var(--ds-space-4);
+    border-bottom: 1px solid var(--cx-line);
+    border-top: 0;
+    background: var(--surface);
+  }
+  & .consult-rail-nav button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: var(--workspace-control, var(--ds-control-min));
+    padding: var(--ds-space-8) var(--ds-space-4);
+    font-size: 13px;
+    white-space: nowrap;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    color: var(--cx-muted);
+  }
+  & .consult-rail-nav button > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-space-4);
+    min-width: 0;
+    white-space: nowrap;
+  }
+  & .consult-tab-count {
+    font-size: var(--text-xs);
+    opacity: 0.85;
+  }
+  & .consult-rail-nav button[role=tab] {
+    box-sizing: border-box;
+    min-width: var(--ds-control-touch);
+    min-height: var(--workspace-control, var(--ds-control-min));
+    border: var(--ds-border-width) solid transparent;
+    border-radius: var(--ds-radius-control);
+  }
+  & .consult-rail-nav button[aria-selected=true] {
+    color: var(--cx-accent);
+    border-color: var(--ds-selection-edge);
+    background: var(--ds-selection-fill);
+  }
+
+  @media (max-width: 390px), (pointer: coarse) {
+    & .consult-rail-nav button[role=tab],
+    & .cx-station .viewer-layout .sketch-tools-rail :is(.rad-edit-tools, .station-tool-menu) > button,
+    & .cx-station .viewer-layout .sketch-tools-rail > button.station-reset,
+    & .cx-station .viewer-layout :is(.viewer-toolbar, .slice-control) button,
+    & .cx-station .viewer-layout .scan > button.sequence-label {
+      min-height: var(--ds-control-touch);
+    }
+  }
+  @media (min-width: 391px) and (pointer: fine) {
+    & .consult-rail-nav {
+      padding-block: var(--ds-space-4);
+    }
+    & .consult-rail-nav button[role=tab],
+    & .cx-station .viewer-layout :is(.rad-edit-tools, .station-tool-menu, .slice-control, .viewport-layout-toggle) > button,
+    & .cx-station .viewer-layout .viewer-toolbar > button.station-fullscreen-button,
+    & .cx-station .viewer-layout .sketch-tools-rail > button.station-reset {
+      position: relative;
+    }
+    /* Sequence labels already anchor to the scan. Keep their absolute position. */
+    & .consult-rail-nav button[role=tab]::after,
+    & .cx-station .viewer-layout :is(.rad-edit-tools, .station-tool-menu, .slice-control, .viewport-layout-toggle) > button::after,
+    & .cx-station .viewer-layout .viewer-toolbar > button.station-fullscreen-button::after,
+    & .cx-station .viewer-layout .sketch-tools-rail > button.station-reset::after,
+    & .cx-station .viewer-layout .scan > button.sequence-label::after {
+      content: "";
+      position: absolute;
+      inset-inline: calc(-1 * var(--ds-border-width));
+      inset-block: calc((var(--ds-control-min) - var(--ds-control-touch)) / 2 - var(--ds-border-width));
+      pointer-events: auto;
+    }
+  }
+
+  & .meeting-roster {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--ds-space-12);
+    color: var(--ds-text);
+    font: var(--ds-type-compact);
+    overflow-wrap: anywhere;
+  }
+  & .meeting-roster :is(header, li, .meeting-invites, .meeting-person, .meeting-devices) {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-8);
+  }
+  & .meeting-roster header { justify-content: space-between; }
+  & .meeting-roster h2 { margin: 0; font: var(--ds-type-section); }
+  & .meeting-roster h3 {
+    margin: 0;
+    padding-bottom: var(--ds-space-8);
+    border-bottom: 1px solid var(--ds-divider);
+    font: var(--ds-type-compact);
+    color: var(--ds-text-secondary);
+  }
+  & .meeting-roster ul { list-style: none; padding: 0; margin: 0; }
+  & .meeting-roster li { padding-block: var(--ds-space-12); flex-wrap: wrap; }
+  & .meeting-roster li + li { border-top: 1px solid var(--ds-divider); }
+  & .meeting-person { flex: 1 1 112px; min-width: 0; }
+  & .meeting-person strong { font-weight: 600; display: block; }
+  & .meeting-roster small { display: block; font: var(--ds-type-compact); color: var(--ds-text-secondary); }
+  & .meeting-roster .meeting-hand { color: var(--ds-action-bg); }
+  & .meeting-avatar, & .meeting-role {
+    flex: none;
+    background: var(--ds-divider);
+    font: var(--ds-type-label);
+  }
+  & .meeting-avatar {
+    display: grid;
+    place-items: center;
+    width: var(--ds-control-min);
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+  & .meeting-role {
+    padding: var(--ds-space-4) var(--ds-space-8);
+    border-radius: var(--ds-radius-control);
+    background: var(--ds-surface-raised);
+  }
+  & .meeting-role[data-role=Chair] {
+    background: var(--ds-selection-fill);
+    border: 1px solid var(--ds-selection-edge);
+  }
+  & .meeting-role[data-role=Pending] {
+    background: var(--ds-status-warning-bg);
+    color: var(--ds-status-warning);
+  }
+  & .meeting-devices span { display: grid; place-items: center; color: var(--ds-text-secondary); }
+  & .meeting-devices svg { grid-area: 1 / 1; }
+  & .meeting-devices span[data-on=false]::after {
+    content: "";
+    grid-area: 1 / 1;
+    width: var(--ds-space-16);
+    border-top: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+  & .meeting-invites { flex-wrap: wrap; }
+  & .meeting-roster button {
+    padding: var(--ds-space-8);
+    border: 1px solid var(--ds-control-border);
+    border-radius: var(--ds-radius-control);
+    min-height: var(--workspace-control, var(--ds-control-min));
+    background: var(--ds-surface);
+    color: var(--ds-text);
+    font: var(--ds-type-label);
+  }
+  & .meeting-roster button:enabled:hover { background: var(--ds-selection-fill); }
+  @container (max-width: 340px) {
+    & .meeting-roster li:has(button) button { flex-basis: 100%; }
+    & .meeting-invites button { flex-grow: 1; }
+  }
+
+  & .consult-rail-scroll { flex: 1; min-height: 0; padding: var(--ds-space-16) var(--ds-space-16) var(--ds-space-24); overflow: auto; scroll-padding-block: var(--ds-space-16); }
+  & #consult-panel-discussion,
+  & #consult-panel-participants,
+  & .meeting-chat { height: 100%; }
+  & .meeting-chat {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: var(--bg);
+  }
+  & .consult-rail-scroll:has(.meeting-chat) { padding: 0; }
+  & .meeting-messages {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    list-style: none;
+    padding: var(--ds-space-16);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-16);
+  }
+  & .meeting-messages li {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-4);
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  & .meeting-message-meta {
+    display: flex;
+    align-items: baseline;
+    gap: var(--ds-space-4);
+    font: var(--ds-type-data);
+    color: var(--ds-text-secondary);
+  }
+  & .meeting-message-meta time {
+    flex: none;
+    font: inherit;
+    color: inherit;
+  }
+  & .meeting-messages p {
+    margin: 0;
+    white-space: pre-wrap;
+    font: var(--ds-type-compact);
+    color: var(--ds-text);
+    background: var(--ds-surface-raised);
+    border: var(--ds-border-width) solid var(--ds-divider);
+    border-radius: var(--ds-radius-panel);
+    padding: var(--ds-space-12) var(--ds-space-16);
+  }
+  & .consult-rail-scroll :is(label,textarea,.review-note,.cx-draft p,.cx-study-note p) { font-size: var(--text-base); line-height: 1.5; }
+  & .consult-rail-scroll .clinical-section { gap: var(--ds-space-12); }
+  & .cx-study-note .rad-note-gap {
+    margin-inline-start: auto;
+    color: var(--ds-amber);
+    font: var(--ds-type-compact);
+  }
+  & #consult-panel-notes:has(.cx-note-dock) {
+    height: 100%;
+  }
+  & .cx-study-note:has(.cx-note-dock) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+    min-height: 0;
+  }
+  & .cx-study-note:has(.cx-note-dock) .cx-note-content {
+    overflow: auto;
+    scroll-padding-block: var(--ds-space-8);
+    padding-inline: var(--ds-space-4);
+  }
+  & .cx-study-note button:is(.rad-add-finding, .rad-note-reset) {
+    border: 0;
+    background: transparent;
+    padding-inline: 0;
+    min-height: var(--ds-control-min);
+  }
+  & .cx-note-dock .rad-note-foot {
+    margin-top: var(--ds-space-8);
+  }
+
+  & .meeting-chat form {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--ds-space-8);
+    padding: var(--ds-space-12) var(--ds-space-16);
+    background: var(--ds-surface);
+    border-top: var(--ds-border-width) solid var(--ds-divider);
+  }
+  & .meeting-chat textarea {
+    width: 100%;
+    min-height: var(--ds-control-touch);
+    max-height: 24dvh;
+    padding: var(--ds-space-8) var(--ds-space-12);
+    background: var(--ds-surface-raised);
+    color: var(--ds-text);
+    border: var(--ds-border-width) solid var(--ds-control-border);
+    border-radius: var(--ds-radius-control);
+    font: var(--ds-type-compact);
+    field-sizing: content;
+    resize: none;
+  }
+  & .meeting-chat textarea::placeholder {
+    color: var(--ds-text-secondary);
+  }
+  & .meeting-chat textarea:focus-visible {
+    outline-offset: 2px;
+    border-color: var(--ds-focus-ring);
+  }
+  & .meeting-chat button {
+    justify-self: end;
+    align-self: center;
+    min-height: var(--ds-control-touch);
+    padding: var(--ds-space-8) var(--ds-space-16);
+    background: var(--ds-surface-raised);
+    color: var(--ds-text);
+    border: var(--ds-border-width) solid var(--ds-control-border);
+    border-radius: var(--ds-radius-control);
+    font: var(--ds-type-label);
+  }
+  & .meeting-chat button:enabled:hover {
+    background: var(--ds-selection-fill);
+  }
+  & .cx-dock {
+    position: relative;
+    justify-content: center;
+    gap: var(--ds-space-8);
+    border-top: 1px solid var(--cx-line);
+    padding-block: var(--ds-space-8);
+  }
+  & .cx-dock .media-video-strip {
+    scrollbar-width: none;
+    margin: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+    padding: 0;
+    width: auto;
+    border: 0;
+    position: static;
+    background: transparent;
+  }
+  & .cx-dock :is(.media-controls, .cx-layouts) {
+    justify-content: center;
+  }
+  @media (min-width: 1001px) {
+    & .cx-dock:has(.media-video-strip):not(:has(.media-controls)) {
+      justify-content: flex-start;
+    }
+    & .cx-dock .media-video-strip:not(:has(.media-controls)) { flex: 0 1 auto; }
+  }
+  & .cx-dock .danger {
+    position: static;
+    flex: none;
+  }
+  & .consult-rail-scroll details > summary {
+    box-sizing: border-box;
+    min-height: var(--ds-control-touch);
+    padding-block: var(--ds-space-12);
+  }
+  /* These groups have clearance for the extra pointer area on both sides. */
+  @media (min-width: 561px) and (pointer: fine) {
+    & :is(.sketch-live-bar, .cx-dock, .meeting-chat form) button:is(.sketch-btn, .secondary-button),
+    & :is(.poll-options, .cx-panel-buttons, .cx-panel-record article) > button,
+    & .poll-footer > button.poll-submit,
+    & .cx-panel-fields > button.primary-button {
+      position: relative;
+      min-width: var(--ds-control-touch);
+      &::after {
+        content: "";
+        position: absolute;
+        inset-inline: calc(-1 * var(--ds-border-width));
+        inset-block: calc((var(--ds-control-min) - var(--ds-control-touch)) / 2 - var(--ds-border-width));
+        pointer-events: auto;
+      }
+    }
+  }
+  & .cx-layouts { gap: 0; border: 1px solid var(--cx-line); border-radius: var(--radius-md); }
+  & .cx-layouts button { border: 0; }
+  & .cx-dock button[aria-pressed=true] { color: var(--cx-accent); background: var(--selected); }
+  & .cx-dock .media-video-strip[data-layout=Canvas] .cx-feeds:has(video) {
+    display: flex;
+    max-width: min(480px, 90vw);
+    overflow-x: auto;
+    gap: var(--ds-space-8);
+  }
+  & .cx-dock .cx-feeds > div:has(video) { flex: none; }
+  & .cx-dock .cx-feeds span { max-width: 18ch; overflow-wrap: anywhere; font-size: var(--text-xs); }
+  & .meeting-info { position: relative; font-size: var(--text-xs); }
+  & .meeting-info summary { padding: var(--ds-space-8); }
+  & .meeting-info small { position: absolute; bottom: 100%; right: 0; width: min(200px,60vw); background: var(--surface-raised); padding: var(--ds-space-12); border: 1px solid var(--cx-line); border-radius: var(--radius-md); font-size: 13px; }
+  @media (max-width: 1120px) {
+    & .cx-dock { padding-inline: var(--ds-space-12); }
+    & .cx-dock button { font-size: var(--text-xs); padding: var(--ds-space-8); gap: var(--ds-space-4); }
+    & .cx-dock .media-controls { gap: var(--ds-space-4); }
+  }
+  @media (max-width: 1000px), (max-height: 600px) {
+    overflow-y: auto;
+    & .consultation-layout { flex: none; grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto; overflow: visible; }
+    & .consultation-main-column { height: max(580px, 76dvh); }
+    & .cx-station .viewer-layout { height: 100%; }
+    & .clinical-panel.consult-rail { width: 100%; flex-basis: auto; height: max(560px,75dvh); border-left: 0; border-block: 1px solid var(--cx-line); }
+    & .consult-rail-resizer { display: none; }
+    & .cx-dock { position: static; }
+    & .cx-dock .media-video-strip { flex: 1; }
+  }
+  @media (max-width: 560px) {
+    row-gap: var(--ds-space-8);
+    & .consultation-layout { row-gap: var(--ds-space-8); }
+    & .meeting-splitter { display: none; }
+    & .cx-station .sketch-tools-rail,
+    & .cx-station.tools-narrow .sketch-tools-rail { padding-inline: 0; }
+    & .sketch-live-bar {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      align-items: stretch;
+      padding: var(--ds-space-8) var(--ds-space-12);
+      gap: var(--ds-space-8);
+    }
+    /* Align with the status baseline without stretching across both rows. */
+    & .sketch-live-bar > .sketch-btn {
+      grid-row: 1 / span 2;
+      align-self: end;
+      height: var(--ds-control-touch);
+    }
+    & .sketch-live-bar > h1 { min-width: 0; }
+    & .sketch-live-bar > .sketch-chip { justify-self: start; max-width: 100%; white-space: normal; }
+    & .sketch-live-bar > :is(.meeting-meta, .sketch-live-actions) { grid-column: 1 / -1; }
+    & .meeting-meta { width: 100%; gap: var(--ds-space-4) var(--ds-space-8); }
+    & .meeting-meta div { padding: 0; border: 0; }
+    & .sketch-live-actions { width: 100%; margin: 0; }
+    & .cx-readings { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+    & .cx-readings span { text-align: left; }
+    & .cx-readings small { grid-column: 1 / span 2; }
+    & :is(.consult-rail-nav,.cx-dock,.sketch-live-bar,.meeting-chat) button { min-height: var(--ds-control-touch); }
+    /* Let the room scroll all tool rows together with the viewer. */
+    & .cx-station .sketch-tools-rail { flex: none; max-height: none; }
+    & .consult-rail-nav button > span { flex-wrap: wrap; }
+    & .consultation-main-column { height: auto; }
+    & .cx-station .viewer-layout { height: auto; display: flex; flex-direction: column; row-gap: var(--ds-space-8); }
+    & .cx-station .viewer-layout .viewer { height: auto; min-height: clamp(360px, 46dvh, 480px); }
+    /* Keep sequence buttons clear of the vertical midpoint used for orientation. */
+    & .cx-station .cx-image-area { min-height: calc(3 * var(--ds-control-touch) + var(--ds-space-16)); }
+    & .clinical-panel.consult-rail:has(.meeting-chat) { height: clamp(420px, 48dvh, 560px); }
+    & .cx-dock .media-video-strip { flex-basis: 100%; }
+  }
+}
+.cx-room .cx-image-area {position:relative}
+.cx-room .cx-image-area .peer-cursor {
+  left: var(--peer-x);
+  top: var(--peer-y);
+  transform: none;
+  pointer-events: none;
+  z-index: 10;
+  justify-items: start;
+  width: max-content;
+  max-width: 50%;
+  & em {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ds-action-ink);
+    background: var(--ds-action-bg);
+    border-radius: var(--ds-radius-control);
+  }
+  &[data-left="true"] { translate: -100% 0; justify-items: end; }
+  &[data-left="true"] svg { scale: -1 1; }
+  &[data-above="true"] { transform: translateY(-100%); }
+  &[data-above="true"] svg { order: 1; transform: scaleY(-1); }
+}
+.cx-room .consult-rail-scroll > [role="tabpanel"][hidden] {display:none}

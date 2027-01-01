@@ -1,0 +1,33 @@
+\begin{tikzpicture}[font=\sffamily\small,
+ box/.style={draw=blue!45!black,fill=white,rounded corners=2pt,align=center,minimum height=1.1cm,text width=3cm},
+ flow/.style={-{Latex[length=2.1mm]},thick,draw=blue!45!black},
+ alt/.style={flow,dashed,draw=orange!60!black},
+ title/.style={font=\sffamily\bfseries,text=blue!45!black}]
+
+\foreach \y/\role in {0/{Patient},-1.6/{Emergency team},-3.2/{MRI technician},-4.8/{UDA-StrokeSeg},-6.4/{Radiologist},-8/{Stroke physician},-9.6/{HoD},-11.2/{IT administrator}}{
+\fill[blue!5] (0,\y+.77) rectangle (19,\y-.77);
+\fill[blue!55!black] (-3.65,\y+.77) rectangle (0,\y-.77);
+\node[white,font=\sffamily\bfseries] at (-1.83,\y) {\role};}
+\node[box] (a) at (2,0) {Arrival or referral};
+\node[box] (b) at (2,-1.6) {Assess patient\\and order MRI};
+\node[box] (c) at (2,-3.2) {Acquire series\\and send to PACS};
+\node[box] (d) at (6,-3.2) {Reconcile missing\\series};
+\node[box] (e) at (2,-4.8) {Validate input};
+\node[box] (f) at (6,-4.8) {Preprocess and\\generate draft};
+\node[box] (g) at (10,-6.4) {Review images\\and edit mask};
+\node[box] (h) at (14,-6.4) {Sign findings};
+\node[box] (i) at (14,-4.8) {Archive and\\release report};
+\node[box] (j) at (17.1,-8) {Review findings\\and plan care};
+\node[box] (k) at (17.1,0) {Treatment and\\follow-up};
+\node[box,fill=orange!10] (m) at (6,-6.4) {Manual reading};
+\node[box] (n) at (10,-9.6) {Reassign or\\convene review};
+\node[box] (o) at (3,-11.2) {Investigate delays\\and restore service};
+\draw[flow](a)--(b);\draw[flow](b)--(c);\draw[flow](c)--(e);\draw[flow](e)--(f);
+\draw[alt](e.north east)--(d.south west);\draw[alt](d)--(c);
+\draw[flow](f)-|(g);\draw[alt](f)--node[right,font=\scriptsize]{Over 180 s}(m);
+\draw[alt](m)--(g);\draw[flow](g)--(h);\draw[flow](h)--(i);
+\draw[flow](i.east)--(16.1,-4.8) -- (16.1,-7.08) -| (j.north);
+\draw[flow](j.north east)--(18.85,-7.45)--(18.85,0)--(k.east);
+\draw[alt,{Latex}-{Latex}](g.south)--node[right]{Complex case}(n.north);
+\draw[alt](m.south)--(6,-10.1)-|(o.north);
+\end{tikzpicture}

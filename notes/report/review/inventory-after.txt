@@ -1,0 +1,332 @@
+appendices/appendix-a-requirements-traceability.tex:2 \chapter{Requirements traceability}\label{app:requirements}
+appendices/appendix-b-evaluation-protocol.tex:1 \section{Inputs and partitioning}
+appendices/appendix-b-evaluation-protocol.tex:7 \section{Preprocessing and training}
+appendices/appendix-b-evaluation-protocol.tex:11 \section{Benchmark, atlas analysis, and outputs}
+appendices/appendix-c-design-use-cases.tex:3 \section{Authentication}
+appendices/appendix-c-design-use-cases.tex:33 \section{Radiologist workflow}
+appendices/appendix-c-design-use-cases.tex:124 \section{Stroke physician workflow}
+appendices/appendix-c-design-use-cases.tex:195 \section{Reporting and consultation}
+appendices/appendix-c-design-use-cases.tex:298 \section{Department operations}
+appendices/appendix-c-design-use-cases.tex:400 \section{System administration}
+appendices/appendix-d-design-diagrams.tex:3 \section{Sequence diagrams}
+appendices/appendix-d-design-diagrams.tex:10 \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-sequence-01-sign-in-and-access-control.png}
+appendices/appendix-d-design-diagrams.tex:17 \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-sequence-02-sign-out-and-session-expiry.png}
+appendices/appendix-d-design-diagrams.tex:24 \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-sequence-03-study-intake-and-quality-validation.png}
+appendices/appendix-d-design-diagrams.tex:31 \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-sequence-05-open-assigned-case-and-review-ai-output.png}
+appendices/appendix-d-design-diagrams.tex:36 \DesignLandscapeFigure{assets/diagrams/app-d-sequence-08-view-and-export-signed-off-results.png}{View and export signed-off results.}{fig:seq-supp-08}%
+appendices/appendix-d-design-diagrams.tex:39 \DesignLandscapeFigure{assets/diagrams/app-d-sequence-09-clinical-feedback-and-treatment-planning.png}{Clinical feedback and treatment planning.}{fig:seq-supp-09}%
+appendices/appendix-d-design-diagrams.tex:44 \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-sequence-10-create-consultation-invite-doctors.png}
+appendices/appendix-d-design-diagrams.tex:51 \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-sequence-11-contribute-opinions-finalize-consensus.png}
+appendices/appendix-d-design-diagrams.tex:56 \DesignLandscapeFigure{assets/diagrams/app-d-sequence-12-department-dashboard-and-case-details.png}{Department dashboard and case details.}{fig:seq-supp-12}%
+appendices/appendix-d-design-diagrams.tex:59 \DesignLandscapeFigure{assets/diagrams/app-d-sequence-13-reassign-case-doctor-directory.png}{Reassign case and doctor directory.}{fig:seq-supp-13}%
+appendices/appendix-d-design-diagrams.tex:62 \DesignLandscapeFigure{assets/diagrams/app-d-sequence-14-configure-reviewers-assignment-and-queue-monitoring.png}{Configure reviewers, assignment and queue monitoring.}{fig:seq-supp-14}%
+appendices/appendix-d-design-diagrams.tex:65 \DesignLandscapeFigure{assets/diagrams/app-d-sequence-15-monitor-operations-ai-processing-and-audit-events.png}{Monitor operations, AI processing and audit events.}{fig:seq-supp-15}%
+appendices/appendix-d-design-diagrams.tex:68 \DesignLandscapeFigure{assets/diagrams/app-d-sequence-16-user-accounts-and-hrm-synchronization.png}{User accounts and HRM synchronization.}{fig:seq-supp-16}%
+appendices/appendix-d-design-diagrams.tex:73 \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-sequence-17-model-lifecycle-versions-import-and-deployment.png}
+appendices/appendix-d-design-diagrams.tex:78 \DesignLandscapeFigure{assets/diagrams/app-d-sequence-18-infrastructure-quarantine-and-backup.png}{Infrastructure, quarantine and backup.}{fig:seq-supp-18}%
+appendices/appendix-d-design-diagrams.tex:83 \section{Class diagrams}\label{sec:class-modules}
+appendices/appendix-d-design-diagrams.tex:87 \DesignLandscapeFigure{assets/diagrams/app-d-class-01-identity-access.png}{Identity and access.}{fig:class-supp-01}%
+appendices/appendix-d-design-diagrams.tex:90 \DesignLandscapeFigure{assets/diagrams/app-d-class-02-study-intake-imaging.png}{Study intake and imaging.}{fig:class-supp-02}%
+appendices/appendix-d-design-diagrams.tex:93 \DesignLandscapeFigure{assets/diagrams/app-d-class-03-ai-models-inference.png}{AI models and inference.}{fig:class-supp-03}%
+appendices/appendix-d-design-diagrams.tex:96 \DesignLandscapeFigure{assets/diagrams/app-d-class-04-segmentation-review.png}{Segmentation and review.}{fig:class-supp-04}%
+appendices/appendix-d-design-diagrams.tex:99 \DesignLandscapeFigure{assets/diagrams/app-d-class-05-reporting-clinical-care.png}{Reporting and clinical care.}{fig:class-supp-05}%
+appendices/appendix-d-design-diagrams.tex:102 \DesignLandscapeFigure{assets/diagrams/app-d-class-06-consultation-consensus.png}{Consultation and consensus.}{fig:class-supp-06}%
+appendices/appendix-d-design-diagrams.tex:105 \DesignLandscapeFigure{assets/diagrams/app-d-class-07-assignment-worklists.png}{Assignment and worklists.}{fig:class-supp-07}%
+appendices/appendix-d-design-diagrams.tex:108 \DesignLandscapeFigure{assets/diagrams/app-d-class-08-operations-integration.png}{Operations and integration.}{fig:class-supp-08}%
+appendices/appendix-d-design-diagrams.tex:113 \section{Role-specific sitemaps}\label{sec:role-maps}
+appendices/appendix-d-design-diagrams.tex:119 \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-hod-sitemap.png}
+appendices/appendix-d-design-diagrams.tex:126 \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-it-administrator-sitemap.png}
+appendices/appendix-d-design-diagrams.tex:133 \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-radiologist-sitemap.png}
+appendices/appendix-d-design-diagrams.tex:140 \includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{assets/diagrams/app-d-stroke-physician-sitemap.png}
+appendices/appendix-e-design-data-model.tex:2 \section{From conceptual relationships to stored keys}
+appendices/appendix-e-design-data-model.tex:7 \includegraphics[width=\linewidth,height=.69\textheight,keepaspectratio]{\detokenize{assets/diagrams/app-e-dbml.png}}
+appendices/appendix-e-design-data-model.tex:12 \section{Column inventory and constraints}
+appendices/appendix-e-design-data-model.tex:91 \section{Transaction boundaries and retained history}
+appendices/appendix-f-design-contracts.tex:2 \section{Adaptation and localization parameters}\label{sec:model-spec}
+appendices/appendix-f-design-contracts.tex:5 \subsection{Selective Fourier-domain adaptation}
+appendices/appendix-f-design-contracts.tex:8 \subsection{Diffusion-based feature pairing and boundary supervision}
+appendices/appendix-f-design-contracts.tex:17 \subsection{Training objective and inference}
+appendices/appendix-f-design-contracts.tex:29 \subsection{Stage 7 arterial territory mapping}
+appendices/appendix-f-design-contracts.tex:37 \section{Clinical edit classification}\label{sec:clinical-edit}
+appendices/appendix-f-design-contracts.tex:58 \section{Resource and transport contracts}\label{sec:route-catalog}
+appendices/appendix-f-design-contracts.tex:185 \section{Workspace session states and recovery}\label{sec:ui-states}
+appendices/appendix-f-design-contracts.tex:195 \section{Deployment, dual-gate activation, and recovery controls}\label{sec:deployment-controls}
+appendices/appendix-g-design-tests.tex:19 \section{Login authentication and authorization}
+appendices/appendix-g-design-tests.tex:46 \section{Image-file integrity checks (QC validation)}
+appendices/appendix-g-design-tests.tex:74 \section{Save edited masks and recalculate volume}
+appendices/appendix-g-design-tests.tex:100 \section{Prevent official report export before sign-off}
+appendices/appendix-g-design-tests.tex:129 \section{Impression suggestion and edit level}
+appendices/appendix-h-requirements-catalog.tex:1 \chapter{Requirements catalog}\label{app:requirements-catalog}
+appendices/appendix-h-requirements-catalog.tex:8 \section{Stakeholder needs and user stories}
+appendices/appendix-h-requirements-catalog.tex:71 \section{Priority and verification}
+appendices/appendix-h-requirements-catalog.tex:82 \section{Functional requirements}
+appendices/appendix-h-requirements-catalog.tex:84 \subsection{Access control and audit}\label{sec:fr-auth}
+appendices/appendix-h-requirements-catalog.tex:116 \subsection{Study intake and AI processing}\label{sec:fr-intake}\label{sec:fr-analysis}
+appendices/appendix-h-requirements-catalog.tex:142 \subsection{Radiologist review and sign-off}\label{sec:fr-review}
+appendices/appendix-h-requirements-catalog.tex:189 \subsection{Results, reports, and follow-up}\label{sec:fr-followup}\label{sec:fr-report}
+appendices/appendix-h-requirements-catalog.tex:221 \subsection{Consultation}\label{sec:fr-consultation}
+appendices/appendix-h-requirements-catalog.tex:254 \subsection{Department and system administration}\label{sec:fr-admin}
+appendices/appendix-h-requirements-catalog.tex:291 \section{Non-functional requirements}
+appendices/appendix-h-requirements-catalog.tex:329 \section{Data requirements}
+frontmatter/abstract-vi.tex:3 \chapter*{Tóm tắt}
+frontmatter/abstract.tex:1 \chapter*{Abstract}
+frontmatter/ack.tex:1 \chapter*{Acknowledgments}
+frontmatter/cover-page.tex:27 \includegraphics[scale=0.3]{assets/images/front-logo-bk.png}
+frontmatter/decl-of-authen.tex:1 \chapter*{Declaration of authenticity}
+frontmatter/list-of-abbreviations.tex:1 \chapter*{List of abbreviations}
+frontmatter/table-of-glossary.tex:5 \chapter*{Glossary}
+main.tex:11 \addbibresource{refs/ref.bib}
+main.tex:70 \titleformat{\chapter}[hang]{\normalfont\Huge\bfseries}{\thechapter}{1em}{}
+main.tex:71 \titlespacing*{\chapter}{0pt}{10pt}{15pt}
+main.tex:80 \newcommand{\DesignLandscapeFigure}[4]{%
+main.tex:84 \includegraphics[width=\linewidth,height=11.8cm,keepaspectratio]{\detokenize{#1}}
+main.tex:101 \input{frontmatter/cover-page.tex}
+main.tex:106 \input{frontmatter/decl-of-authen.tex}
+main.tex:108 \input{frontmatter/ack.tex}
+main.tex:110 \input{frontmatter/abstract.tex}
+main.tex:112 \input{frontmatter/contents.tex}
+main.tex:114 \input{frontmatter/list-of-abbreviations.tex}
+main.tex:116 \input{frontmatter/list-of-figures.tex}
+main.tex:118 \input{frontmatter/list-of-tables.tex}
+main.tex:122 \chapter{Introduction}\label{ch:introduction}
+main.tex:124 \input{sections/01-introduction/01-motivations.tex}
+main.tex:125 \input{sections/01-introduction/02-objectives.tex}
+main.tex:126 \input{sections/01-introduction/03-scope.tex}
+main.tex:127 \input{sections/01-introduction/04-significance.tex}
+main.tex:128 \input{sections/01-introduction/05-report-structure.tex}
+main.tex:130 \chapter{Background knowledge and technologies}\label{ch:background}
+main.tex:131 \input{sections/02-background-knowledge/01-clinical-and-imaging-background.tex}
+main.tex:132 \input{sections/02-background-knowledge/02-three-dimensional-lesion-segmentation.tex}
+main.tex:133 \input{sections/02-background-knowledge/03-unsupervised-domain-adaptation.tex}
+main.tex:134 \input{sections/02-background-knowledge/04-segmentation-evaluation.tex}
+main.tex:135 \input{sections/02-background-knowledge/05-software-foundations-and-clinical-ai-governance.tex}
+main.tex:136 \input{sections/02-background-knowledge/06-summary.tex}
+main.tex:138 \chapter{Related work}\label{chapter:related}
+main.tex:139 \input{sections/03-related-work/01-papers-and-studies.tex}
+main.tex:140 \input{sections/03-related-work/02-existing-systems-and-tools.tex}
+main.tex:141 \input{sections/03-related-work/03-research-gaps-and-evaluation-priorities.tex}
+main.tex:143 \chapter{The proposed system}\label{ch:proposed-solution}
+main.tex:144 \input{sections/04-proposed-system/01-business-context.tex}
+main.tex:145 \input{sections/04-proposed-system/02-system-description.tex}
+main.tex:146 \input{sections/04-proposed-system/03-user-requirements.tex}
+main.tex:147 \input{sections/04-proposed-system/04-summary.tex}
+main.tex:149 \chapter{Analysis and design}\label{ch:analysis-design}
+main.tex:150 \input{sections/05-analysis-design/01-analysis.tex}
+main.tex:151 \input{sections/05-analysis-design/02-technology-solution.tex}
+main.tex:152 \input{sections/05-analysis-design/03-design.tex}
+main.tex:153 \input{sections/05-analysis-design/04-summary.tex}
+main.tex:155 \chapter{Implementation and testing}\label{ch:implementation}
+main.tex:156 \input{sections/06-implementation-testing/01-implementation.tex}
+main.tex:157 \input{sections/06-implementation-testing/02-testing.tex}
+main.tex:158 \input{sections/06-implementation-testing/03-summary.tex}
+main.tex:160 \chapter{System evaluation}\label{ch:evaluation}
+main.tex:161 \input{sections/07-system-evaluation/01-frontend-evaluation.tex}
+main.tex:162 \input{sections/07-system-evaluation/02-backend-evaluation.tex}
+main.tex:163 \input{sections/07-system-evaluation/03-ai-evaluation.tex}
+main.tex:164 \input{sections/07-system-evaluation/04-summary.tex}
+main.tex:166 \chapter{Conclusion}\label{ch:conclusion}
+main.tex:167 \input{sections/08-conclusion/01-achievements.tex}
+main.tex:168 \input{sections/08-conclusion/02-acceptance-criteria.tex}
+main.tex:169 \input{sections/08-conclusion/03-capstone-plan-15w.tex}
+main.tex:170 \input{refs/references.tex}
+main.tex:172 \input{appendices/appendix-a-requirements-traceability.tex}
+main.tex:173 \chapter{Evaluation protocol and reproducibility}\label{app:research-protocol}
+main.tex:174 \input{appendices/appendix-b-evaluation-protocol.tex}
+main.tex:176 \chapter{Detailed design use cases}\label{app:design-use-cases}
+main.tex:177 \input{appendices/appendix-c-design-use-cases.tex}
+main.tex:178 \chapter{Supporting design diagrams}\label{app:design-diagrams}
+main.tex:179 \input{appendices/appendix-d-design-diagrams.tex}
+main.tex:180 \chapter{Relational data model}\label{app:design-data-model}
+main.tex:181 \input{appendices/appendix-e-design-data-model.tex}
+main.tex:182 \chapter{Design contracts, model specifications, and operational controls}\label{app:design-contracts}
+main.tex:183 \input{appendices/appendix-f-design-contracts.tex}
+main.tex:184 \chapter{Detailed test case design}\label{app:design-tests}
+main.tex:185 \input{appendices/appendix-g-design-tests.tex}
+main.tex:186 \input{appendices/appendix-h-requirements-catalog.tex}
+refs/references.tex:1 \chapter*{References}
+sections/01-introduction/01-motivations.tex:1 \section{Motivation}
+sections/01-introduction/02-objectives.tex:1 \section{Objectives}
+sections/01-introduction/02-objectives.tex:3 \subsection{General objective}
+sections/01-introduction/02-objectives.tex:7 \subsection{Specific objectives}
+sections/01-introduction/02-objectives.tex:21 \subsection{Research questions}
+sections/01-introduction/03-scope.tex:1 \section{Scope}
+sections/01-introduction/03-scope.tex:3 \subsection{Data and segmentation task}
+sections/01-introduction/03-scope.tex:9 \subsection{Experimental scope}
+sections/01-introduction/03-scope.tex:15 \subsection{System and clinical workflow scope}
+sections/01-introduction/04-significance.tex:1 \section{Significance of the project}
+sections/01-introduction/04-significance.tex:3 \subsection{Practical significance}
+sections/01-introduction/04-significance.tex:9 \subsection{Scientific significance}
+sections/01-introduction/05-report-structure.tex:1 \section{Report structure}
+sections/02-background-knowledge/01-clinical-and-imaging-background.tex:1 \section{Clinical and imaging background}
+sections/02-background-knowledge/01-clinical-and-imaging-background.tex:4 \subsection{Stroke types and the role of brain imaging}
+sections/02-background-knowledge/01-clinical-and-imaging-background.tex:31 \subsection{Acute ischemic stroke and MRI}
+sections/02-background-knowledge/01-clinical-and-imaging-background.tex:54 \subsection{Diffusion-weighted imaging, ADC, and FLAIR}
+sections/02-background-knowledge/01-clinical-and-imaging-background.tex:68 \includegraphics[width=.92\linewidth]{assets/images/ch02-sequences.pdf}
+sections/02-background-knowledge/01-clinical-and-imaging-background.tex:94 \subsection{Multimodal MRI and synchronized image review}
+sections/02-background-knowledge/01-clinical-and-imaging-background.tex:100 \includegraphics[width=.92\linewidth]{assets/images/ch02-planes.pdf}
+sections/02-background-knowledge/01-clinical-and-imaging-background.tex:107 \subsection{Image formats, alignment, and voxel geometry}
+sections/02-background-knowledge/01-clinical-and-imaging-background.tex:119 \subsection{Arterial territory atlas and spatial registration}
+sections/02-background-knowledge/02-three-dimensional-lesion-segmentation.tex:1 \section{Three-dimensional lesion segmentation}
+sections/02-background-knowledge/02-three-dimensional-lesion-segmentation.tex:4 \subsection{Classification, detection, and segmentation}
+sections/02-background-knowledge/02-three-dimensional-lesion-segmentation.tex:16 \includegraphics[width=.92\linewidth]{assets/images/ch02-tasks.pdf}
+sections/02-background-knowledge/02-three-dimensional-lesion-segmentation.tex:23 \subsection{Manual, semi-automatic, and automatic delineation}
+sections/02-background-knowledge/02-three-dimensional-lesion-segmentation.tex:27 \subsection{Supervised learning and volumetric convolution}
+sections/02-background-knowledge/02-three-dimensional-lesion-segmentation.tex:33 \subsection{Voxel-wise prediction}
+sections/02-background-knowledge/02-three-dimensional-lesion-segmentation.tex:44 \subsection{Encoder--decoder architecture}
+sections/02-background-knowledge/02-three-dimensional-lesion-segmentation.tex:69 \subsection{Class imbalance and the segmentation loss}
+sections/02-background-knowledge/02-three-dimensional-lesion-segmentation.tex:87 \subsection{Signed distance supervision}
+sections/02-background-knowledge/03-unsupervised-domain-adaptation.tex:1 \section{Unsupervised domain adaptation}
+sections/02-background-knowledge/03-unsupervised-domain-adaptation.tex:4 \subsection{Cross-center domain shift}
+sections/02-background-knowledge/03-unsupervised-domain-adaptation.tex:10 \includegraphics[width=.68\linewidth]{assets/images/ch02-sampling.pdf}
+sections/02-background-knowledge/03-unsupervised-domain-adaptation.tex:17 \subsection{Learning settings and access to target data}
+sections/02-background-knowledge/03-unsupervised-domain-adaptation.tex:23 \subsection{Thick-slice augmentation and selective Fourier adaptation}
+sections/02-background-knowledge/03-unsupervised-domain-adaptation.tex:52 \subsection{Mean Teacher consistency}
+sections/02-background-knowledge/03-unsupervised-domain-adaptation.tex:79 \subsection{Physics-gated contrastive alignment}
+sections/02-background-knowledge/04-segmentation-evaluation.tex:1 \section{Segmentation evaluation}
+sections/02-background-knowledge/04-segmentation-evaluation.tex:3 \subsection{Reference masks and independent evaluation}
+sections/02-background-knowledge/04-segmentation-evaluation.tex:9 \subsection{Overlap, volume, detection, and boundary accuracy}
+sections/02-background-knowledge/04-segmentation-evaluation.tex:65 \subsection{Paired statistical comparisons}
+sections/02-background-knowledge/05-software-foundations-and-clinical-ai-governance.tex:1 \section{Software foundations and clinical AI governance}
+sections/02-background-knowledge/05-software-foundations-and-clinical-ai-governance.tex:4 \subsection{Image archiving and the radiology worklist}
+sections/02-background-knowledge/05-software-foundations-and-clinical-ai-governance.tex:10 \subsection{Medical-image processing and review technologies}
+sections/02-background-knowledge/05-software-foundations-and-clinical-ai-governance.tex:16 \subsection{Asynchronous inference and result provenance}
+sections/02-background-knowledge/05-software-foundations-and-clinical-ai-governance.tex:22 \subsection{Specialist consultation and clinical documentation}
+sections/02-background-knowledge/05-software-foundations-and-clinical-ai-governance.tex:28 \subsection{Role-based access control and clinical sign-off}
+sections/02-background-knowledge/05-software-foundations-and-clinical-ai-governance.tex:34 \subsection{Human oversight in clinical AI}
+sections/02-background-knowledge/06-summary.tex:1 \section{Summary}
+sections/03-related-work/01-papers-and-studies.tex:2 \section{Related scientific studies}\label{sec:related-studies}\label{sec:review-method}
+sections/03-related-work/01-papers-and-studies.tex:6 \subsection{Supervised segmentation and benchmark data}\label{sec:related-supervised}
+sections/03-related-work/01-papers-and-studies.tex:26 \subsubsection{Segmentation models and evaluation criteria}
+sections/03-related-work/01-papers-and-studies.tex:65 \subsection{Domain shift between stroke centers}\label{sec:related-shift}
+sections/03-related-work/01-papers-and-studies.tex:92 \subsection{Unsupervised domain adaptation}\label{sec:related-uda}
+sections/03-related-work/01-papers-and-studies.tex:96 \subsubsection{Where adaptation enters the training pipeline}
+sections/03-related-work/01-papers-and-studies.tex:123 \subsection{Contrastive learning and spatial priors}\label{sec:related-contrastive}
+sections/03-related-work/02-existing-systems-and-tools.tex:1 \section{Related software, tools, and systems}\label{sec:comparative-analysis}\label{sec:comparative-synthesis}
+sections/03-related-work/02-existing-systems-and-tools.tex:3 \subsection{Clinical stroke imaging systems}
+sections/03-related-work/02-existing-systems-and-tools.tex:7 \subsubsection{Imaging outputs and clinical interpretation}
+sections/03-related-work/02-existing-systems-and-tools.tex:15 \subsubsection{Comparison of stroke imaging products}
+sections/03-related-work/02-existing-systems-and-tools.tex:36 \subsection{Research software and image review tools}
+sections/03-related-work/03-research-gaps-and-evaluation-priorities.tex:1 \section{Research gaps and evaluation priorities}\label{sec:research-gap}
+sections/04-proposed-system/01-business-context.tex:1 \section{Business context}
+sections/04-proposed-system/01-business-context.tex:3 \subsection{Application domain}
+sections/04-proposed-system/01-business-context.tex:9 \subsection{Business processes}\label{sec:clinical-workflow}
+sections/04-proposed-system/01-business-context.tex:74 \subsection{Business rules}\label{sec:business-rules}\label{sec:feature-oversight}
+sections/04-proposed-system/01-business-context.tex:95 \subsection{Organization and policies}\label{sec:model-governance}
+sections/04-proposed-system/02-system-description.tex:1 \section{System description}
+sections/04-proposed-system/02-system-description.tex:3 \subsection{System overview}
+sections/04-proposed-system/02-system-description.tex:9 \subsection{Actors and responsibilities}\label{sec:key-users}
+sections/04-proposed-system/02-system-description.tex:33 \subsection{Research problem and design challenges}
+sections/04-proposed-system/03-user-requirements.tex:1 \section{User requirements}\label{sec:Requirements}
+sections/04-proposed-system/03-user-requirements.tex:3 \subsection{Stakeholder needs and verification}\label{sec:Requirements-stakeholders}\label{sec:Requirements-scales}
+sections/04-proposed-system/03-user-requirements.tex:9 \subsection{Functional requirements}\label{sec:Requirements-fr}
+sections/04-proposed-system/03-user-requirements.tex:33 \subsection{Non-functional requirements}\label{sec:Requirements-nfr}
+sections/04-proposed-system/03-user-requirements.tex:39 \subsection{Data requirements}\label{sec:Requirements-dr}
+sections/04-proposed-system/04-summary.tex:1 \section{Summary}
+sections/04-proposed-system/source-notes/clinical-workflow.tex:5 \subsection{Business rules and oversight}\label{sec:feature-oversight}
+sections/04-proposed-system/source-notes/clinical-workflow.tex:30 \subsection{Clinical business processes}\label{sec:clinical-workflow}
+sections/04-proposed-system/source-notes/clinical-workflow.tex:32 \subsubsection{Deployment context and system boundary}
+sections/04-proposed-system/source-notes/clinical-workflow.tex:79 \subsubsection{Case intake and analysis}
+sections/04-proposed-system/source-notes/clinical-workflow.tex:85 \subsubsection{Review, correction, and release}
+sections/04-proposed-system/source-notes/clinical-workflow.tex:93 \subsubsection{Exception handling and clinical continuity}
+sections/04-proposed-system/source-notes/key-user-groups.tex:5 \subsubsection{Key user groups and responsibilities}\label{sec:key-users}
+sections/04-proposed-system/source-notes/operational-governance.tex:5 \subsection{Organizational policies and governance}\label{sec:model-governance}
+sections/04-proposed-system/source-notes/operational-governance.tex:7 \subsubsection{Offline development and controlled activation}
+sections/04-proposed-system/source-notes/operational-governance.tex:13 \subsubsection{Operational monitoring and escalation}
+sections/04-proposed-system/source-notes/operational-governance.tex:19 \subsection{Verification obligations}\label{sec:workflow-evaluation}
+sections/04-proposed-system/source-notes/operational-governance.tex:21 \subsubsection{Requirements-based software tests}
+sections/04-proposed-system/source-notes/operational-governance.tex:27 \subsubsection{Human factors and formative review}
+sections/04-proposed-system/source-notes/operational-governance.tex:33 \subsubsection{Performance and evidence boundaries}
+sections/05-analysis-design/01-analysis/02-use-case-modeling.tex:5 \includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{assets/diagrams/ch05-use-case-diagram.png}
+sections/05-analysis-design/01-analysis/02-use-case-modeling.tex:10 \subsubsection{Representative use case specifications}
+sections/05-analysis-design/01-analysis.tex:1 \section{Analysis}
+sections/05-analysis-design/01-analysis.tex:2 \subsection{Business process modeling}
+sections/05-analysis-design/01-analysis.tex:3 \input{sections/05-analysis-design/01-analysis/01-business-process.tex}
+sections/05-analysis-design/01-analysis.tex:4 \subsection{Use case modeling}\label{sec:use-case-modeling}
+sections/05-analysis-design/01-analysis.tex:5 \input{sections/05-analysis-design/01-analysis/02-use-case-modeling.tex}
+sections/05-analysis-design/02-technology-solution/01-frontend.tex:1 \subsection{Frontend technology}
+sections/05-analysis-design/02-technology-solution/02-viewer-and-annotation.tex:2 \subsection{Medical image viewer and annotation}
+sections/05-analysis-design/02-technology-solution/03-backend.tex:2 \subsection{Backend technology}
+sections/05-analysis-design/02-technology-solution/04-imaging-framework.tex:2 \subsection{AI and medical imaging framework}
+sections/05-analysis-design/02-technology-solution/05-segmentation-and-uda.tex:2 \subsection{Segmentation and UDA model architecture}
+sections/05-analysis-design/02-technology-solution/06-speech-to-text.tex:2 \subsection{Speech-to-text engine}
+sections/05-analysis-design/02-technology-solution/07-real-time-communication.tex:2 \subsection{Real-time communication}
+sections/05-analysis-design/02-technology-solution/08-message-broker-and-task-queue.tex:2 \subsection{Message broker and task queue}
+sections/05-analysis-design/02-technology-solution/09-gateway-and-authentication.tex:2 \subsection{API gateway and authentication}
+sections/05-analysis-design/02-technology-solution/10-database-and-audit.tex:2 \subsection{Relational database and audit storage}
+sections/05-analysis-design/02-technology-solution/11-object-storage-and-model-registry.tex:2 \subsection{Object storage and model registry}
+sections/05-analysis-design/02-technology-solution/12-monitoring-and-sla.tex:2 \subsection{Monitoring, telemetry, and SLA handling}
+sections/05-analysis-design/02-technology-solution/13-version-control-and-containers.tex:2 \subsection{Version control and containerization}
+sections/05-analysis-design/02-technology-solution.tex:1 \section{Technology solution}
+sections/05-analysis-design/02-technology-solution.tex:11 \titlespacing*{\subsection}{0pt}{9pt}{5pt}
+sections/05-analysis-design/02-technology-solution.tex:16 \input{sections/05-analysis-design/02-technology-solution/01-frontend.tex}
+sections/05-analysis-design/02-technology-solution.tex:17 \input{sections/05-analysis-design/02-technology-solution/02-viewer-and-annotation.tex}
+sections/05-analysis-design/02-technology-solution.tex:18 \input{sections/05-analysis-design/02-technology-solution/03-backend.tex}
+sections/05-analysis-design/02-technology-solution.tex:19 \input{sections/05-analysis-design/02-technology-solution/04-imaging-framework.tex}
+sections/05-analysis-design/02-technology-solution.tex:20 \input{sections/05-analysis-design/02-technology-solution/05-segmentation-and-uda.tex}
+sections/05-analysis-design/02-technology-solution.tex:21 \input{sections/05-analysis-design/02-technology-solution/06-speech-to-text.tex}
+sections/05-analysis-design/02-technology-solution.tex:22 \input{sections/05-analysis-design/02-technology-solution/07-real-time-communication.tex}
+sections/05-analysis-design/02-technology-solution.tex:23 \input{sections/05-analysis-design/02-technology-solution/08-message-broker-and-task-queue.tex}
+sections/05-analysis-design/02-technology-solution.tex:24 \input{sections/05-analysis-design/02-technology-solution/09-gateway-and-authentication.tex}
+sections/05-analysis-design/02-technology-solution.tex:25 \input{sections/05-analysis-design/02-technology-solution/10-database-and-audit.tex}
+sections/05-analysis-design/02-technology-solution.tex:26 \input{sections/05-analysis-design/02-technology-solution/11-object-storage-and-model-registry.tex}
+sections/05-analysis-design/02-technology-solution.tex:27 \input{sections/05-analysis-design/02-technology-solution/12-monitoring-and-sla.tex}
+sections/05-analysis-design/02-technology-solution.tex:28 \input{sections/05-analysis-design/02-technology-solution/13-version-control-and-containers.tex}
+sections/05-analysis-design/03-design/01-system-architecture.tex:6 \includegraphics[width=\linewidth,height=.67\textheight,keepaspectratio]{\detokenize{assets/diagrams/ch05-system-architecture.png}}
+sections/05-analysis-design/03-design/02-sitemap-design.tex:6 \includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{\detokenize{assets/diagrams/ch05-sitemap-overview.png}}
+sections/05-analysis-design/03-design/03-sequence-design.tex:2 \subsubsection{Receipt and automated processing}
+sections/05-analysis-design/03-design/03-sequence-design.tex:14 \includegraphics[width=\linewidth,height=.66\textheight,keepaspectratio]{\detokenize{assets/diagrams/ch05-sequence-04-asynchronous-ai-processing-sla-timeout-and-manual-fallback.png}}
+sections/05-analysis-design/03-design/03-sequence-design.tex:19 \subsubsection{Revision and clinical release}
+sections/05-analysis-design/03-design/03-sequence-design.tex:24 \includegraphics[width=\linewidth,height=.66\textheight,keepaspectratio]{\detokenize{assets/diagrams/ch05-sequence-06-adjust-mask-and-recompute-lesion-measurements.png}}
+sections/05-analysis-design/03-design/03-sequence-design.tex:31 \includegraphics[width=\linewidth,height=.66\textheight,keepaspectratio]{\detokenize{assets/diagrams/ch05-sequence-07-confirm-clinical-findings-and-sign-off-report.png}}
+sections/05-analysis-design/03-design/03-sequence-design.tex:36 \subsubsection{Consultation and conclusion}
+sections/05-analysis-design/03-design/05-database-design.tex:6 \includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{\detokenize{assets/diagrams/ch05-erd.png}}
+sections/05-analysis-design/03-design/06-ai-model-design.tex:25 \input{assets/diagrams/ch05-uda-training-design.tex}
+sections/05-analysis-design/03-design.tex:1 \section{Design}\label{sec:system-design}
+sections/05-analysis-design/03-design.tex:2 \subsection{System architecture}
+sections/05-analysis-design/03-design.tex:3 \input{sections/05-analysis-design/03-design/01-system-architecture.tex}
+sections/05-analysis-design/03-design.tex:4 \subsection{Sitemap design}
+sections/05-analysis-design/03-design.tex:5 \input{sections/05-analysis-design/03-design/02-sitemap-design.tex}
+sections/05-analysis-design/03-design.tex:6 \subsection{Sequence diagrams}
+sections/05-analysis-design/03-design.tex:7 \input{sections/05-analysis-design/03-design/03-sequence-design.tex}
+sections/05-analysis-design/03-design.tex:8 \subsection{Class diagrams}
+sections/05-analysis-design/03-design.tex:9 \input{sections/05-analysis-design/03-design/04-class-design.tex}
+sections/05-analysis-design/03-design.tex:10 \subsection{Database design}
+sections/05-analysis-design/03-design.tex:11 \input{sections/05-analysis-design/03-design/05-database-design.tex}
+sections/05-analysis-design/03-design.tex:12 \subsection{AI model design}
+sections/05-analysis-design/03-design.tex:13 \input{sections/05-analysis-design/03-design/06-ai-model-design.tex}
+sections/05-analysis-design/03-design.tex:14 \subsection{API design}
+sections/05-analysis-design/03-design.tex:15 \input{sections/05-analysis-design/03-design/07-api-design.tex}
+sections/05-analysis-design/03-design.tex:16 \subsection{UI/UX design}
+sections/05-analysis-design/03-design.tex:17 \input{sections/05-analysis-design/03-design/08-ui-ux-design.tex}
+sections/05-analysis-design/03-design.tex:18 \subsection{Test case design}
+sections/05-analysis-design/03-design.tex:19 \input{sections/05-analysis-design/03-design/09-test-case-design.tex}
+sections/05-analysis-design/03-design.tex:20 \subsection{Processing and third-party policies}
+sections/05-analysis-design/03-design.tex:21 \input{sections/05-analysis-design/03-design/10-processing-policies.tex}
+sections/05-analysis-design/04-summary.tex:1 \section{Summary}
+sections/06-implementation-testing/01-implementation.tex:1 \section{Implementation}
+sections/06-implementation-testing/01-implementation.tex:5 \subsection{Source code organization}
+sections/06-implementation-testing/01-implementation.tex:52 \subsection{Study intake and access control}
+sections/06-implementation-testing/01-implementation.tex:58 \subsection{Event handling and inference dispatch}
+sections/06-implementation-testing/01-implementation.tex:62 \subsection{Segmentation pipeline implementation}\label{sec:implementation-model}
+sections/06-implementation-testing/01-implementation.tex:66 \subsection{MRI review, reporting, and consultation}
+sections/06-implementation-testing/01-implementation.tex:74 \subsection{Persistence, storage, and monitoring}
+sections/06-implementation-testing/02-testing.tex:1 \section{Testing}
+sections/06-implementation-testing/02-testing.tex:3 \subsection{Test strategy and environment}
+sections/06-implementation-testing/02-testing.tex:7 \subsection{Functional and workflow test cases}\label{sec:implementation-db-testing}
+sections/06-implementation-testing/02-testing.tex:53 \subsection{Checkpoint inference test}
+sections/06-implementation-testing/02-testing.tex:59 \includegraphics[width=0.78\linewidth]{assets/images/ch06-isles-draft-mask.png}
+sections/06-implementation-testing/03-summary.tex:1 \section{Summary}
+sections/07-system-evaluation/01-frontend-evaluation.tex:3 \section{Frontend performance and usability evaluation}\label{sec:evaluation-frontend}
+sections/07-system-evaluation/01-frontend-evaluation.tex:5 \subsection{Clinical tasks and measurement conditions}
+sections/07-system-evaluation/01-frontend-evaluation.tex:31 \subsection{Reading station, consultation, and released results}
+sections/07-system-evaluation/02-backend-evaluation.tex:1 \section{Backend performance and reliability evaluation}\label{sec:evaluation-backend}
+sections/07-system-evaluation/02-backend-evaluation.tex:3 \subsection{API and worker measurement protocol}
+sections/07-system-evaluation/02-backend-evaluation.tex:32 \subsection{Processing bottlenecks and reliability limits}
+sections/07-system-evaluation/03-ai-evaluation.tex:1 \section{AI segmentation and UDA model evaluation}\label{sec:evaluation-ai}
+sections/07-system-evaluation/03-ai-evaluation.tex:3 \subsection{Evaluation cohorts and comparison conditions}
+sections/07-system-evaluation/03-ai-evaluation.tex:24 \subsection{Metrics and analysis protocol}
+sections/07-system-evaluation/03-ai-evaluation.tex:40 \subsection{Available evidence and model comparison}
+sections/07-system-evaluation/04-summary.tex:1 \section{Summary}\label{sec:evaluation-summary}
+sections/08-conclusion/01-achievements.tex:1 \section{System contributions and evidence}
+sections/08-conclusion/02-acceptance-criteria.tex:1 \section{System acceptance criteria}\label{sec:conclusion-future-work}
+sections/08-conclusion/03-capstone-plan-15w.tex:1 \chapter*{System delivery and acceptance plan}

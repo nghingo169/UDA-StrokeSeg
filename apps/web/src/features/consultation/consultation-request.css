@@ -1,0 +1,408 @@
+.consult-desk dialog.desk-drawer.cx-request-drawer {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(640px, calc(100vw - 32px));
+  height: fit-content;
+  padding: var(--ds-space-24);
+  background: var(--ds-surface);
+  border: var(--ds-border-width) solid var(--ds-divider);
+  border-radius: var(--ds-radius-panel);
+  color: var(--ds-text);
+  overflow: visible;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+}
+
+.consult-desk dialog.desk-drawer.cx-request-drawer::backdrop {
+  background: color-mix(in srgb, var(--ds-scan) 65%, transparent);
+}
+
+.consult-desk dialog.desk-drawer.cx-request-drawer > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-12);
+  flex: none;
+}
+
+.consult-desk dialog.desk-drawer.cx-request-drawer > header h2 {
+  margin: 0;
+  font: var(--ds-type-page);
+  color: var(--ds-text);
+  letter-spacing: -0.02em;
+}
+
+.consult-desk dialog.desk-drawer.cx-request-drawer > header button {
+  width: var(--ds-control-min);
+  min-height: var(--ds-control-min);
+  padding: 0;
+  border: var(--ds-border-width) solid transparent;
+  background: transparent;
+  color: var(--ds-text-secondary);
+  border-radius: var(--ds-radius-control);
+}
+
+.consult-desk dialog.desk-drawer.cx-request-drawer > header button:hover {
+  background: var(--ds-surface-raised);
+  color: var(--ds-text);
+}
+
+.cx-request-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-12);
+  margin-top: var(--ds-space-16);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ds-text);
+  font: var(--ds-type-compact);
+  font-variant-numeric: tabular-nums slashed-zero;
+  color-scheme: dark;
+}
+
+.cx-request-form :is(fieldset, legend, ul, li) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  list-style: none;
+}
+
+.cx-req-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-16);
+  align-items: start;
+}
+
+@media (max-width: 600px) {
+  .cx-req-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container lobby (width < 520px) {
+  .cx-req-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cx-req-field {
+  display: grid;
+  gap: var(--ds-space-8);
+  min-width: 0;
+}
+
+.cx-req-field > span,
+.cx-req-field > legend {
+  font: var(--ds-type-label);
+  color: var(--ds-text-secondary);
+}
+
+.cx-req-field > legend {
+  margin-bottom: var(--ds-space-8);
+}
+
+.cx-request-form :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: var(--ds-canvas);
+  color: var(--ds-text);
+  border: var(--ds-border-width) solid var(--ds-control-border);
+  border-radius: var(--ds-radius-control);
+  font: var(--ds-type-compact);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.cx-request-form :is(input:not([type="checkbox"]), select) {
+  min-height: var(--ds-control-min);
+  padding: 0 var(--ds-space-12);
+}
+
+.cx-request-form select {
+  appearance: auto;
+  text-overflow: ellipsis;
+}
+
+.cx-request-form textarea {
+  min-height: 44px;
+  height: 52px;
+  padding: var(--ds-space-8) var(--ds-space-12);
+  resize: vertical;
+}
+
+.cx-request-form :is(input, select, textarea)::placeholder {
+  color: var(--ds-text-secondary);
+}
+
+.cx-request-form :is(input, select, textarea, button):focus-visible {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Study / case search field */
+.cx-req-study-wrap {
+  position: relative;
+}
+
+.cx-req-study-input {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  min-height: var(--ds-control-min);
+  padding: 0 var(--ds-space-12);
+  background: var(--ds-canvas);
+  border: var(--ds-border-width) solid var(--ds-control-border);
+  border-radius: var(--ds-radius-control);
+  color: var(--ds-text-secondary);
+}
+
+.cx-req-study-input:focus-within {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: 2px;
+}
+
+.cx-req-study-input input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ds-text);
+  font: var(--ds-type-compact);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.cx-req-study-input input:focus-visible {
+  outline: none;
+}
+
+.cx-req-study-list {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + var(--ds-space-4));
+  z-index: 20;
+  max-height: 220px;
+  overflow-y: auto;
+  background: var(--ds-surface-raised);
+  border: var(--ds-border-width) solid var(--ds-control-border);
+  border-radius: var(--ds-radius-control);
+  padding: var(--ds-space-4);
+  display: grid;
+  gap: var(--ds-space-4);
+}
+
+.cx-req-study-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-8);
+  text-align: left;
+  padding: var(--ds-space-8) var(--ds-space-12);
+  min-height: var(--ds-control-min);
+  background: transparent;
+  border: var(--ds-border-width) solid transparent;
+  border-radius: var(--ds-radius-control);
+  color: var(--ds-text);
+  font: var(--ds-type-compact);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.cx-req-study-option:hover,
+.cx-req-study-option[aria-selected="true"] {
+  background: var(--ds-selection-fill);
+  border-color: var(--ds-selection-edge);
+}
+
+.cx-req-study-meta {
+  color: var(--ds-text-secondary);
+  font: var(--ds-type-label);
+  white-space: nowrap;
+}
+
+.cx-req-study-note {
+  margin: var(--ds-space-4) 0 0;
+  font: var(--ds-type-label);
+  color: var(--ds-text-secondary);
+}
+
+.cx-req-study-note button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  min-height: auto;
+  color: var(--ds-action-bg);
+  font: var(--ds-type-label);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Segmented toggle pills (Meeting method, Urgency) */
+.cx-req-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-8);
+}
+
+.cx-req-pills button {
+  flex: 0 1 auto;
+  min-height: var(--ds-control-min);
+  padding: 0 var(--ds-space-16);
+  background: var(--ds-canvas);
+  border: var(--ds-border-width) solid var(--ds-divider);
+  border-radius: var(--ds-radius-control);
+  color: var(--ds-text);
+  font: var(--ds-type-label);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cx-req-pills button:hover:not(:disabled):not([aria-pressed="true"]) {
+  background: var(--ds-surface-raised);
+  border-color: var(--ds-control-border);
+}
+
+.cx-req-pills button[aria-pressed="true"],
+.cx-req-pills button[aria-pressed="true"]:hover {
+  background: var(--ds-selection-fill);
+  border-color: var(--ds-selection-edge);
+  color: var(--ds-text);
+}
+
+/* Take chair emergency card */
+.cx-req-chair-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-12);
+  padding: var(--ds-space-12) var(--ds-space-16);
+  background: var(--ds-canvas);
+  border: var(--ds-border-width) solid var(--ds-divider);
+  border-radius: var(--ds-radius-panel);
+  cursor: pointer;
+}
+
+.cx-req-chair-card:hover {
+  border-color: var(--ds-control-border);
+}
+
+.cx-req-chair-card.active {
+  background: var(--ds-selection-fill);
+  border-color: var(--ds-selection-edge);
+}
+
+.cx-req-chair-card input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.cx-req-chair-card:has(input:focus-visible) {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: 2px;
+}
+
+.cx-req-chair-check {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: var(--ds-border-width) solid var(--ds-control-border);
+  background: transparent;
+  color: var(--ds-action-ink);
+}
+
+.cx-req-chair-card.active .cx-req-chair-check {
+  border-color: var(--ds-action-bg);
+  background: var(--ds-action-bg);
+}
+
+.cx-req-chair-copy {
+  display: grid;
+  gap: var(--ds-space-4);
+  min-width: 0;
+}
+
+.cx-req-chair-copy strong {
+  font: var(--ds-type-compact);
+  font-weight: 600;
+  color: var(--ds-text);
+}
+
+.cx-req-chair-copy span {
+  font: var(--ds-type-label);
+  font-weight: 400;
+  color: var(--ds-text-secondary);
+}
+
+.cx-req-helper {
+  margin: 0;
+  font: var(--ds-type-label);
+  font-weight: 400;
+  color: var(--ds-text-secondary);
+  line-height: 1.5;
+}
+
+.cx-req-error {
+  margin: 0;
+  font: var(--ds-type-label);
+  color: var(--ds-status-critical);
+}
+
+.cx-req-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ds-space-12);
+  padding-top: var(--ds-space-8);
+  border-top: 0;
+}
+
+.cx-req-footer button {
+  min-height: var(--ds-control-min);
+  padding: 0 var(--ds-space-16);
+  border-radius: var(--ds-radius-control);
+  font: var(--ds-type-label);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cx-req-footer button[type="button"] {
+  background: transparent;
+  border: var(--ds-border-width) solid var(--ds-control-border);
+  color: var(--ds-text);
+}
+
+.cx-req-footer button[type="button"]:hover:not(:disabled) {
+  background: var(--ds-surface-raised);
+}
+
+.cx-req-footer button[type="submit"] {
+  background: var(--ds-action-bg);
+  border: var(--ds-border-width) solid transparent;
+  color: var(--ds-action-ink);
+}
+
+.cx-req-footer button[type="submit"]:hover:not(:disabled) {
+  background: var(--ds-action-bg-hover);
+}
+
+.cx-req-footer button:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}

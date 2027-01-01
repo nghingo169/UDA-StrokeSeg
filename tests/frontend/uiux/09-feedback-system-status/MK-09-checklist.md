@@ -1,11 +1,8 @@
-﻿# MK-09 Checklist - Feedback & System Status
+# MK-09 Checklist - Feedback & System Status
 
-| ID | Kiểm tra | Kỳ vọng | P | Status |
-| :--- | :--- | :--- | :---: | :---: |
-| MK-09-01 | (điền theo Markdao §§9.1–9.2) | … | P? | TODO |
-| MK-09-02 | Clinical map: Toast, inference pill, processing SLA timer, undo | Không regression so audit | P1 | TODO |
+Use the [shared fixtures](../../../README.md) in the indicated workspace. Repeat applicable checks at desktop and mobile size. Attach redacted evidence per ID.
 
-## Ghi chú chạy
-* Ngày:
-* Tester:
-* Build:
+| ID | Source | Action | Expected | Priority | Status |
+|---|---|---|---|---|---|
+| MK-09-01 | §9.1 | Press Save on a slow connection|Pending state persists until response | P1 | Not run |
+| MK-09-02 | §9.2 | Save then reload a draft|Success follows acknowledgement and text persists | P1 | Not run |

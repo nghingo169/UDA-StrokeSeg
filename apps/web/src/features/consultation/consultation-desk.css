@@ -1,0 +1,929 @@
+.consult-desk {
+  --line: var(--ds-border-width) solid var(--ds-divider);
+  --edge: var(--ds-border-width) solid var(--ds-control-border);
+  --gap: var(--ds-space-24);
+  --unit: var(--ds-space-8);
+  --pad: var(--ds-space-16);
+  --muted: var(--ds-text-secondary);
+  --surface: var(--ds-surface);
+  --active: var(--ds-selected-bg);
+
+  color: var(--ds-text);
+  font: var(--ds-type-compact);
+  font-feature-settings: "tnum", "zero";
+  color-scheme: dark;
+  display: grid;
+  gap: var(--ds-space-16);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.consult-desk :is(h1, h2, h3, p, dl, dd, ol, ul, li, fieldset, legend) {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+  list-style: none;
+}
+
+.consult-desk .desk-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ds-space-12) var(--ds-space-16);
+}
+
+.consult-desk .desk-heading {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.consult-desk :is(h1, h2) {
+  font: var(--ds-type-page);
+  letter-spacing: -0.035em;
+  color: var(--ds-text);
+}
+
+.consult-desk .desk-heading p {
+  margin-block-start: var(--ds-space-4);
+  color: var(--muted);
+  font: var(--ds-type-compact);
+}
+
+.consult-desk .desk-stack h2 {
+  font-variant-numeric: tabular-nums slashed-zero;
+  overflow-wrap: anywhere;
+}
+
+.consult-desk .desk-head-actions {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--ds-space-8);
+}
+
+.consult-desk h3 {
+  font: var(--ds-type-compact);
+  font-weight: 600;
+  margin-bottom: var(--ds-space-12);
+}
+
+.consult-desk .desk-status,
+.consult-desk .desk-footer,
+.consult-desk .desk-info > span,
+.consult-desk .desk-panel li {
+  display: flex;
+  align-items: center;
+  gap: var(--unit);
+}
+
+.consult-desk .desk-drawer header,
+.consult-desk .desk-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ds-space-12);
+}
+
+.consult-desk :is(button, input, select, textarea) {
+  font: var(--ds-type-label);
+  font-feature-settings: "tnum", "zero";
+  color: var(--ds-text);
+  background: var(--surface);
+  border: var(--edge);
+  border-radius: var(--ds-radius-control);
+  min-width: 0;
+  padding: 0 var(--pad);
+  min-height: var(--ds-control-min);
+  box-shadow: none;
+  transition: none;
+}
+
+.consult-desk :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: 2px;
+}
+
+.consult-desk button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--unit);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.consult-desk button:enabled:hover {
+  background: var(--ds-surface-raised);
+}
+
+.consult-desk button[aria-pressed="true"],
+.consult-desk button[aria-pressed="true"]:hover {
+  background: var(--active);
+  color: var(--ds-text);
+}
+
+.consult-desk button:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.consult-desk button.desk-primary:enabled {
+  background: var(--ds-action-bg);
+  color: var(--ds-action-ink);
+  border-color: transparent;
+}
+
+.consult-desk button.desk-primary:enabled:hover {
+  background: var(--ds-action-bg-hover);
+}
+
+.consult-desk :is(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.consult-desk svg {
+  flex: none;
+}
+
+.consult-desk [role="alert"] {
+  color: var(--ds-status-critical);
+}
+
+.consult-desk .desk-notice {
+  color: var(--muted);
+  font: var(--ds-type-compact);
+}
+
+.consult-desk .desk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ds-meeting-width);
+  gap: var(--pad);
+  align-items: start;
+}
+
+.consult-desk .desk-detail-column {
+  min-width: 0;
+  align-self: stretch;
+}
+.consult-desk .desk-grid[data-list-only="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.consult-desk .desk-left {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.consult-desk .desk-tools {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.consult-desk .desk-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--unit);
+  max-width: 100%;
+}
+
+.consult-desk .desk-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--unit);
+  padding-inline: var(--ds-space-12);
+  white-space: nowrap;
+}
+
+.consult-desk .desk-tabs button[aria-pressed="false"] {
+  background: transparent;
+  border-color: var(--ds-control-border);
+  color: var(--muted);
+}
+
+.consult-desk .desk-tabs button[aria-pressed="false"]:hover {
+  background: var(--surface);
+}
+
+.consult-desk .desk-tabs button b {
+  display: inline-grid;
+  min-width: 24px;
+  min-height: 20px;
+  place-items: center;
+  padding: 0 var(--ds-space-4);
+  border-radius: 6px;
+  background: var(--ds-surface-raised);
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-weight: 600;
+}
+
+.consult-desk .desk-tabs button[aria-pressed="true"] b {
+  background: var(--ds-action-bg);
+  color: var(--ds-action-ink);
+}
+
+.consult-desk .desk-search {
+  position: relative;
+  width: min(100%, 320px);
+}
+
+.consult-desk .desk-search label {
+  display: grid;
+  align-items: center;
+  min-height: var(--ds-control-touch);
+}
+
+.consult-desk .desk-search svg {
+  position: absolute;
+  left: var(--ds-space-12);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.consult-desk .desk-search input {
+  width: 100%;
+  padding-left: var(--ds-control-min);
+  font: var(--ds-type-compact);
+}
+
+.consult-desk .desk-list,
+.consult-desk .desk-panel {
+  background: var(--surface);
+  border: var(--line);
+  border-radius: var(--ds-radius-panel);
+  overflow-wrap: anywhere;
+}
+
+.consult-desk .desk-empty-state {
+  min-height: 320px;
+  align-content: center;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: var(--pad);
+  padding: var(--gap);
+  color: var(--muted);
+}
+
+.consult-desk .desk-placeholder {
+  min-height: 120px;
+  background: var(--ds-surface-raised);
+  border-bottom: var(--line);
+}
+
+.consult-desk .desk-panel.desk-placeholder {
+  min-height: 480px;
+}
+
+.consult-desk .desk-invitation {
+  cursor: pointer;
+  display: grid;
+  width: 100%;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: var(--pad);
+  text-align: left;
+  padding: var(--pad) var(--gap);
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.consult-desk .desk-invitation:first-child {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+
+.consult-desk .desk-invitation:last-child {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+
+.consult-desk .desk-invitation + .desk-invitation {
+  border-top: var(--line);
+}
+
+.consult-desk .desk-invitation:hover,
+.consult-desk .desk-invitation:focus-within {
+  background: var(--ds-surface-raised);
+}
+
+.consult-desk .desk-invitation .desk-info button {
+  max-width: 100%;
+  padding-inline: var(--unit);
+  justify-self: start;
+}
+
+.consult-desk .desk-invitation time,
+.consult-desk .desk-info,
+.consult-desk .desk-stack,
+.consult-desk .desk-actions,
+.consult-desk .desk-panel,
+.consult-desk .desk-panel :is(ol, ul) {
+  display: grid;
+  gap: var(--unit);
+  min-width: 0;
+}
+
+.consult-desk .desk-invitation time {
+  gap: 0;
+  border-right: var(--line);
+  color: var(--muted);
+}
+
+.consult-desk .desk-invitation strong {
+  font: var(--ds-type-body);
+  font-weight: 600;
+  color: var(--ds-text);
+  letter-spacing: -0.025em;
+}
+
+.consult-desk .desk-invitation time strong {
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.consult-desk .desk-grid[data-list-only="true"] .desk-invitation {
+  grid-template-columns: minmax(148px, 20%) minmax(0, 1fr) auto;
+}
+
+.consult-desk .desk-grid[data-list-only="true"] time strong {
+  font-size: 16px;
+}
+
+.consult-desk .desk-grid[data-list-only="true"] .desk-chip {
+  text-transform: capitalize;
+}
+
+.consult-desk .desk-info {
+  grid-column: 2;
+  gap: var(--ds-space-4);
+  color: var(--muted);
+}
+
+.consult-desk .desk-info > span {
+  flex-wrap: wrap;
+}
+
+.consult-desk .desk-info > span:nth-child(2):not(:last-child) {
+  font: var(--ds-type-compact);
+  color: var(--ds-text);
+}
+
+.consult-desk .desk-status {
+  gap: var(--ds-space-12);
+}
+
+.consult-desk .desk-chip,
+.consult-desk .desk-avatar,
+.consult-desk .desk-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: var(--active);
+  color: var(--muted);
+  font: var(--ds-type-label);
+  border-radius: var(--ds-radius-control);
+  padding: 0 var(--unit);
+  min-height: var(--gap);
+  width: fit-content;
+}
+
+.consult-desk .desk-chip {
+  background: var(--ds-surface-raised);
+  color: var(--ds-text);
+  border: var(--ds-border-width) solid var(--ds-control-border);
+  padding-inline: calc(var(--unit) - var(--ds-border-width));
+}
+
+.consult-desk .desk-chip[data-value="Live"] {
+  background: var(--ds-status-success-bg);
+  color: var(--ds-status-success);
+}
+
+.consult-desk .desk-chip[data-value="Emergency"] {
+  background: var(--ds-status-critical-bg);
+  color: var(--ds-status-critical);
+}
+
+.consult-desk .desk-chip:is([data-value="Urgent"], [data-value="Waiting for chair"]) {
+  background: var(--ds-status-warning-bg);
+  color: var(--ds-status-warning);
+}
+
+.consult-desk .desk-avatar {
+  width: var(--ds-space-32);
+  height: var(--ds-space-32);
+  border-radius: 50%;
+  background: var(--ds-divider);
+  color: var(--ds-text);
+  font-weight: 600;
+  padding: 0;
+}
+
+.consult-desk .desk-invitation .desk-avatar {
+  width: var(--gap);
+  height: var(--gap);
+  font-size: 13px;
+}
+
+.consult-desk .desk-panel {
+  max-height: calc(100dvh - var(--ds-space-64));
+  overflow: auto;
+  position: sticky;
+  top: var(--ds-space-32);
+  padding: var(--gap);
+  gap: var(--gap);
+}
+
+.consult-desk .desk-stack > span:not(.desk-chip),
+.consult-desk dt,
+.consult-desk small {
+  font: var(--ds-type-label);
+  color: var(--muted);
+}
+
+.consult-desk .desk-actions button,
+.consult-desk .desk-drawer button,
+.consult-desk .cx-reasons label {
+  min-height: var(--ds-control-touch);
+  font: var(--ds-type-compact);
+  font-weight: 600;
+}
+
+.consult-desk dl {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: var(--ds-space-12) var(--pad);
+  align-items: stretch;
+  margin: 0;
+}
+
+.consult-desk .desk-panel ol,
+.consult-desk .desk-panel li {
+  gap: var(--ds-space-12);
+}
+
+.consult-desk .desk-panel li > small {
+  flex: 1;
+  text-align: right;
+}
+
+.consult-desk .desk-step {
+  padding: 0;
+  border: var(--line);
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  background: transparent;
+}
+
+.consult-desk li[data-done="true"] .desk-step {
+  background: var(--ds-status-success);
+  color: var(--ds-action-ink);
+}
+
+.consult-desk li[aria-current] {
+  font-weight: 600;
+}
+
+.consult-desk li[aria-current] .desk-step {
+  border-color: var(--ds-action-bg);
+}
+
+.consult-desk li[aria-current] .desk-step:before {
+  content: "";
+  width: var(--unit);
+  height: var(--unit);
+  border-radius: 50%;
+  background: var(--ds-action-bg);
+}
+
+.consult-desk li[data-done="false"]:not([aria-current]) {
+  color: var(--muted);
+}
+
+.consult-desk .desk-drawer {
+  inset: 0;
+  margin: auto;
+  width: min(620px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+  border: var(--line);
+  border-radius: 8px;
+  padding: var(--ds-space-16);
+  background: var(--surface);
+  color: inherit;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.consult-desk .desk-drawer::backdrop {
+  background: color-mix(in srgb, var(--ds-scan) 65%, transparent);
+}
+
+.consult-desk .desk-drawer header button {
+  width: var(--ds-control-touch);
+  padding: 0;
+}
+
+.consult-desk .cx-existing-session {
+  display: grid;
+  gap: var(--ds-space-24);
+  margin-top: var(--ds-space-16);
+}
+
+.consult-desk .cx-existing-session p {
+  margin: 0;
+  color: var(--ds-text-secondary);
+  font: var(--ds-type-body);
+}
+
+.consult-desk .desk-drawer form:not(.cx-request-form) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+
+.consult-desk .desk-drawer :is(select, textarea) {
+  width: 100%;
+  background: var(--ds-canvas);
+  font: var(--ds-type-compact);
+}
+
+.consult-desk .desk-drawer textarea {
+  height: 80px;
+  resize: vertical;
+  padding: var(--ds-space-12);
+}
+
+.consult-desk .desk-drawer legend {
+  display: grid;
+  gap: var(--unit);
+  color: var(--ds-text);
+  font: var(--ds-type-label);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.consult-desk .desk-drawer input[type="checkbox"] {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  width: var(--ds-control-touch);
+  height: var(--ds-control-touch);
+  border-color: var(--muted);
+}
+
+.consult-desk .desk-drawer input:checked:before {
+  content: "";
+  width: 6px;
+  height: 11px;
+  transform: translateY(-1px) rotate(45deg);
+  border: solid var(--ds-text);
+  border-width: 0 2px 2px 0;
+}
+
+.consult-desk .desk-drawer select {
+  appearance: auto;
+  padding-inline: var(--unit);
+}
+.consult-desk .desk-footer {
+  border-top: var(--line);
+  padding-top: var(--gap);
+  justify-content: flex-end;
+}
+
+@container (width < 650px) {
+  .consult-desk .desk-invitation,
+  .consult-desk .desk-grid[data-list-only="true"] .desk-invitation {
+    padding: var(--ds-space-16);
+    gap: var(--ds-space-12);
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+
+  .consult-desk .desk-status {
+    grid-column: 2;
+    justify-content: space-between;
+  }
+}
+
+.consult-desk .desk-assign-form {
+  display: grid;
+  gap: var(--ds-space-12);
+  padding: var(--pad);
+  background: var(--ds-surface-raised);
+  border: var(--line);
+  border-radius: var(--ds-radius-control);
+}
+
+.consult-desk .desk-assignment-summary {
+  display: grid;
+  gap: var(--ds-space-8);
+  padding-bottom: var(--ds-space-12);
+  border-bottom: var(--line);
+}
+
+.consult-desk .desk-assignment-summary h3 {
+  margin: 0;
+}
+
+.consult-desk .desk-assignment-summary dl {
+  grid-template-columns: minmax(88px, auto) minmax(0, 1fr);
+  gap: var(--ds-space-8) var(--ds-space-12);
+}
+
+.consult-desk .desk-assignment-summary dd {
+  overflow-wrap: anywhere;
+}
+
+.consult-desk .desk-assign-form h3 {
+  margin-bottom: 0;
+}
+
+.consult-desk .desk-assign-form > label,
+.consult-desk .desk-assign-form fieldset {
+  display: grid;
+  gap: var(--unit);
+  font: var(--ds-type-label);
+  color: var(--muted);
+}
+
+.consult-desk .desk-assign-form select {
+  width: 100%;
+  background: var(--ds-canvas);
+  font: var(--ds-type-compact);
+}
+
+.consult-desk .desk-checklist {
+  display: grid;
+  gap: var(--ds-space-4);
+  max-height: 180px;
+  overflow: auto;
+  padding: var(--unit);
+  background: var(--ds-canvas);
+  border: var(--edge);
+  border-radius: var(--ds-radius-control);
+}
+
+.consult-desk .desk-checklist label {
+  display: flex;
+  align-items: center;
+  gap: var(--unit);
+  color: var(--ds-text);
+  font: var(--ds-type-compact);
+  cursor: pointer;
+  padding: var(--ds-space-4) 0;
+}
+
+.consult-desk .desk-checklist input[type="checkbox"] {
+  padding: 0;
+}
+
+.consult-desk .desk-assign-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--unit);
+  flex-wrap: wrap;
+}
+
+@media (width < 1100px) {
+  .consult-desk .desk-panel {
+    max-height: none;
+    position: static;
+  }
+}
+
+@media (width < 760px) {
+  .consult-desk .desk-invitation,
+  .consult-desk .desk-grid[data-list-only="true"] .desk-invitation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .consult-desk .desk-invitation time {
+    display: flex;
+    align-items: center;
+    gap: var(--unit);
+    border: 0;
+    flex-wrap: wrap;
+  }
+
+  .consult-desk .desk-invitation :is(.desk-info, .desk-status) {
+    grid-column: 1;
+    justify-content: space-between;
+  }
+
+  .consult-desk .desk-head-actions button {
+    padding-inline: var(--ds-space-12);
+  }
+
+  .consult-desk .desk-tabs {
+    display: grid;
+    width: 100%;
+    grid-template-columns: auto 1fr;
+  }
+
+  .consult-desk .desk-search {
+    width: 100%;
+  }
+
+  .consult-desk .desk-drawer,
+  .consult-desk .desk-panel {
+    padding: var(--pad);
+  }
+}
+
+@media (pointer: coarse), (width < 760px) {
+  .consult-desk :is(button, select, input:not([type="checkbox"])) {
+    min-height: var(--ds-control-touch);
+  }
+}
+
+@media (width < 440px) {
+  .consult-desk .desk-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .consult-desk .desk-tabs button {
+    white-space: normal;
+    padding-block: 0;
+    padding-inline: var(--ds-space-4);
+    gap: var(--ds-space-4);
+  }
+}
+
+.consult-desk.request-host,
+.consult-desk .desk-modal-host {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.consult-desk dialog {
+  pointer-events: auto;
+}
+
+.consult-desk .desk-drawer :is(input:not([type="checkbox"]), select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+@media (pointer: coarse) {
+  .radiologist-portal :is(.rad-nav, .consult-desk, .ph-body, .it-body, .hd-center) button {
+    min-height: var(--ds-control-touch);
+  }
+}
+
+.clinical-table {
+  overflow: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+.clinical-table:focus-visible {
+  outline: 2px solid var(--ds-action-bg);
+  outline-offset: -2px;
+}
+.clinical-table table {
+  overflow-wrap: normal;
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font: var(--ds-type-label);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.clinical-table table.virtualized-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.clinical-table table.virtualized-table th {
+  background: var(--surface);
+}
+.clinical-table th,
+.clinical-table td {
+  padding: var(--ds-space-12) var(--ds-space-8);
+  vertical-align: middle;
+  border-bottom: 1px solid var(--ds-divider);
+}
+.clinical-table th {
+  color: var(--ds-text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.clinical-table td:first-child {
+  min-width: 160px;
+}
+.clinical-table tr[data-selected="true"],
+.clinical-table tbody tr:hover {
+  background: var(--ds-selected-bg);
+}
+.clinical-table tbody tr {
+  cursor: pointer;
+}
+.consult-desk .clinical-table table {
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.consult-desk .clinical-table thead {
+  display: none;
+}
+
+.consult-desk .clinical-table td {
+  padding: 0;
+  min-width: 0;
+  border: none;
+}
+
+.consult-desk .clinical-table tbody tr {
+  background: transparent;
+}
+
+.consult-desk .clinical-table tr + tr td {
+  padding-block-start: var(--unit);
+}
+
+.consult-desk .clinical-table td button {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  width: 100%;
+  gap: var(--pad);
+  padding: var(--pad) var(--gap);
+  background: var(--surface);
+  border: var(--line);
+  border-radius: var(--ds-radius-panel);
+  text-align: left;
+  font-weight: 400;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.consult-desk .clinical-table td button:hover {
+  background: var(--ds-surface-raised);
+}
+
+.consult-desk .clinical-table td button[aria-pressed="true"] {
+  background: var(--active);
+}
+
+.consult-desk .clinical-table td button:focus-visible {
+  outline-offset: calc(-1 * var(--ds-space-4));
+}
+
+.consult-desk .desk-when {
+  display: grid;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.consult-desk .desk-when strong {
+  font: var(--ds-type-section);
+  color: var(--ds-text);
+}
+
+.consult-desk .clinical-table .desk-info strong {
+  color: var(--ds-text);
+  font: var(--ds-type-body);
+  font-weight: 600;
+}
+
+.consult-desk .clinical-table .desk-status {
+  grid-column: 3;
+}
+
+@container (width < 480px) {
+  .consult-desk .clinical-table td button {
+    grid-template-columns: max-content minmax(0, 1fr);
+    padding: var(--pad);
+    gap: var(--unit) var(--pad);
+  }
+
+  .consult-desk .clinical-table .desk-status {
+    grid-column: 2;
+    justify-content: space-between;
+  }
+}
+
+.clinical-table td small {
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-size: 13px;
+  color: var(--ds-text-secondary);
+}
+@media (max-width: 1000px) {
+  .consult-desk .desk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

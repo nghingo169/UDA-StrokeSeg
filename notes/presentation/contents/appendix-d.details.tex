@@ -1,0 +1,44 @@
+\begin{frame}[label=detail62]{Clinical Workspace}
+\small
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item \textbf{React 19, TypeScript and Vite.} The worklist and reading station share a typed study record. React tracks unsaved edits, and Vite builds the application.
+\item \textbf{Cornerstone3D.} The viewer aligns the mask with the MRI slices. Its annotation tools handle coordinate transforms that a custom Canvas viewer would need to implement.
+\item \textbf{FastAPI and JSON Web Tokens.} FastAPI checks the user's role and relationship to the study against PostgreSQL. The radiologist confirms a password again at sign-off.
+\end{itemize}
+\end{frame}
+\begin{frame}[label=detail63]{MRI Processing and AI}
+\small
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item \textbf{NiBabel and SimpleITK.} NiBabel reads the NIfTI volume and its spatial transform. SimpleITK aligns the sequences in physical space.
+\item \textbf{PyTorch.} The worker loads the trained residual 3D U-Net directly. Training and inference share preprocessing code, avoiding a separate model conversion step.
+\item \textbf{Domain adaptation.} Selective Fourier transfer and Mean Teacher use unlabeled target scans during training. At review time, one forward pass produces a draft that the worker maps back to the original DWI grid.
+\end{itemize}
+\end{frame}
+\begin{frame}[label=detail64]{AI Problem Formulation}
+\small
+\textbf{Task.} Segment visible ischemic lesions in a three-dimensional MRI study.
+\[
+x=(\mathrm{DWI},\mathrm{ADC},\mathrm{FLAIR})\in\mathbb R^{3\times H\times W\times D},
+\qquad y\in\{0,1\}^{H\times W\times D}.
+\]
+\begin{itemize}
+\item Diffusion-weighted imaging (DWI) and the apparent diffusion coefficient (ADC) describe diffusion. Fluid-attenuated inversion recovery (FLAIR) adds tissue context.
+\item Learn from labeled source pairs $(x_s,y_s)$ and unlabeled target scans $x_t$. Predict a lesion probability $p_v=f_\theta(x)_v$ for each voxel $v$.
+\item Set $\hat y_v=\mathbf{1}[p_v\geq0.40]$. Remove components smaller than $0.05$ mL and return the mask to the original DWI grid.
+\end{itemize}
+\end{frame}
+\begin{frame}[label=detail65]{Training and Inference}
+\begin{columns}[c,onlytextwidth]\begin{column}{0.62\linewidth}\centering \includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{figures/fig33}\end{column}\begin{column}{0.35\linewidth}\footnotesize
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item The model learns lesion boundaries from labeled source scans and adapts to the target scans without using their masks.
+\item At review time, the worker loads a fixed checkpoint and processes one study at a time.
+\end{itemize}\end{column}\end{columns}
+\end{frame}
+\begin{frame}[label=detail66]{Model Design}
+\begin{columns}[c,onlytextwidth]\begin{column}{0.6\linewidth}\centering \includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{figures/fig34}\end{column}\begin{column}{0.37\linewidth}\footnotesize
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item The residual 3D U-Net learns both a lesion mask and distance to its boundary.
+\item Fourier transfer changes DWI and FLAIR appearance.
+\item Mean Teacher and diffusion criteria guide learning on target scans.
+\end{itemize}\end{column}\end{columns}
+\end{frame}

@@ -1,0 +1,499 @@
+// UDA-StrokeSeg | Logical database overview
+
+Table role [headercolor: #4057A5] {
+  role_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'RoleID']
+  role_name varchar(80) [not null, unique, note: 'RoleName']
+  access_level integer [not null, note: 'AccessLevel, nonnegative rank']
+  permission varchar(100) [not null, note: 'Permission, a single attribute of Role']
+  checks {
+    `access_level >= 0`
+  }
+  Note: 'Role. Define a named access level. Staff PII and access controls.'
+}
+
+Table app_user [headercolor: #4057A5] {
+  user_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'UserID, staff PII']
+  username varchar(128) [not null, unique, note: 'Username, normalized login']
+  email varchar(254) [null, note: 'Email, staff PII']
+  full_name varchar(200) [not null, note: 'FullName, staff PII']
+  department varchar(120) [null, note: 'Department']
+  organization varchar(180) [null, note: 'Organization']
+  is_active boolean [not null, default: false, note: 'IsActive, enable explicitly']
+  Note: 'User. Identify staff accounts. Staff PII and access controls.'
+}
+
+Table user_role [headercolor: #4057A5] {
+  user_id uuid [not null, note: 'User assigned']
+  role_id uuid [not null, note: 'Role granted']
+  indexes {
+    (user_id, role_id) [pk]
+    (role_id, user_id)
+  }
+  Note: 'Belongs_to. Resolve account and role membership. Staff PII and access controls.'
+}
+
+Table user_session [headercolor: #4057A5] {
+  user_id uuid [not null, note: 'Has_session owner']
+  session_id uuid [not null, default: `gen_random_uuid()`, note: 'SessionID, local discriminator']
+  token_hash varchar(256) [not null, unique, note: 'TokenHash, sensitive digest only']
+  expires_at timestamptz [not null, note: 'ExpiresAt']
+  last_state varchar(64) [null, note: 'LastState, previous state']
+  status varchar(32) [not null, note: 'Status, current state']
+  indexes {
+    (user_id, session_id) [pk]
+    (user_id, status, expires_at)
+  }
+  Note: 'UserSession. Track an account session. Staff PII and access controls.'
+}
+
+Table patient [headercolor: #087962] {
+  patient_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'PatientID, internal identity']
+  patient_name varchar(200) [null, note: 'PatientName, direct identifier']
+  gender varchar(32) [null, note: 'Gender, source value']
+  dob date [null, note: 'DOB, input to age']
+  citizen_id varchar(64) [null, note: 'CitizenID, restricted identifier']
+  phone varchar(32) [null, note: 'ContactInformation.Phone']
+  email varchar(254) [null, note: 'ContactInformation.Email']
+  address text [null, note: 'Address, direct identifier']
+  medical_record_no varchar(80) [null, note: 'MedicalRecordNo, issuer scope unresolved']
+  current_status varchar(64) [null, note: 'CurrentStatus']
+  allergies text [null, note: 'Allergies, source narrative']
+  blood_group varchar(16) [null, note: 'BloodGroup']
+  Note: 'Patient. Maintain patient demographics. Protect patient-linked PHI. Age is derived from DOB.'
+}
+
+Table site_source [headercolor: #087962] {
+  site_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'SiteID']
+  site_code varchar(64) [not null, unique, note: 'SiteCode']
+  site_name varchar(180) [not null, note: 'SiteName']
+  site_type varchar(64) [null, note: 'SiteType']
+  timezone varchar(80) [not null, note: 'Timezone, named zone for local dates']
+  description text [null, note: 'Description']
+  Note: 'SiteSource. Identify an acquisition center. Protect patient-linked PHI.'
+}
+
+Table scanner [headercolor: #087962] {
+  scanner_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'ScannerID']
+  site_id uuid [not null, note: 'Has, installation site']
+  vendor varchar(120) [null, note: 'Vendor']
+  model_name varchar(120) [null, note: 'ModelName, scanner hardware']
+  field_strength numeric(6,3) [null, note: 'FieldStrength in T']
+  protocol_config jsonb [null, note: 'ProtocolConfig, structured settings']
+  indexes {
+    (site_id, scanner_id)
+  }
+  checks {
+    `field_strength > 0`
+  }
+  Note: 'Scanner. Record equipment and protocol. Protect patient-linked PHI.'
+}
+
+Table study [headercolor: #087962] {
+  study_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'StudyID']
+  patient_id uuid [not null, note: 'Undergoes']
+  scanner_id uuid [not null, note: 'Acquires']
+  responsible_user_id uuid [not null, note: 'Responsible_for, assigned reviewer']
+  accession_no varchar(80) [not null, note: 'AccessionNo, source identifier']
+  acquired_at timestamptz [not null, note: 'AcquiredAt, examination instant']
+  admission_at timestamptz [null, note: 'AdmissionAt']
+  symptom_onset_time timestamptz [null, note: 'SymptomOnsetTime, unknown allowed']
+  clinical_diagnosis text [null, note: 'ClinicalDiagnosis']
+  stroke_type varchar(64) [null, note: 'StrokeType']
+  baseline_nihss integer [null, note: 'BaselineNIHSS']
+  pre_stroke_mrs integer [null, note: 'PreStroke_mRS']
+  ward_bed varchar(48) [null, note: 'WardLocation.Bed']
+  ward_room varchar(48) [null, note: 'WardLocation.Room']
+  ward_block varchar(48) [null, note: 'WardLocation.Block']
+  qc_status varchar(32) [not null, note: 'QCStatus, current assessment']
+  qc_details jsonb [null, note: 'QCDetails, current findings']
+  indexes {
+    (responsible_user_id, qc_status, acquired_at)
+    (patient_id, acquired_at)
+    scanner_id
+  }
+  checks {
+    `baseline_nihss >= 0`
+    `pre_stroke_mrs >= 0`
+  }
+  Note: 'Study. Anchor the examination and clinical context. Protect patient-linked PHI. TimeFromOnset_Hours is derived at acquisition.'
+}
+
+Table object_storage [headercolor: #087962] {
+  storage_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'StorageID']
+  file_url text [not null, unique, note: 'FileURL, stable version-specific URI without credentials']
+  location varchar(255) [not null, note: 'Location, storage namespace']
+  file_type varchar(80) [not null, note: 'FileType, format']
+  file_size bigint [not null, note: 'FileSize in bytes']
+  checksum varchar(160) [not null, note: 'Checksum, algorithm and digest']
+  voxel_spacing numeric[] [null, note: 'VoxelSpacing in mm for volumes']
+  checks {
+    `file_size >= 0`
+    `cardinality(voxel_spacing) = 3 AND array_ndims(voxel_spacing) = 1 AND array_position(voxel_spacing, NULL) IS NULL AND 0 < ALL(voxel_spacing)`
+  }
+  Note: 'ObjectStorage. Locate one immutable artifact or bundle. Protect patient-linked PHI.'
+}
+
+Table series [headercolor: #087962] {
+  series_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'SeriesID']
+  study_id uuid [not null, note: 'Contains']
+  storage_id uuid [not null, note: 'Stored_in, shared container allowed']
+  series_number integer [not null, note: 'SeriesNumber, source order']
+  sequence_type varchar(64) [not null, note: 'SequenceType']
+  slice_thickness numeric(10,5) [null, note: 'SliceThickness in mm']
+  echo_time_te numeric(12,5) [null, note: 'EchoTime_TE in ms']
+  repetition_time_tr numeric(12,5) [null, note: 'RepetitionTime_TR in ms']
+  pixel_spacing numeric[] [null, note: 'PixelSpacing, numeric pair in mm']
+  affine_matrix numeric[][] [null, note: 'AffineMatrix, numeric transform']
+  indexes {
+    (study_id, series_number)
+    storage_id
+  }
+  checks {
+    `slice_thickness > 0`
+    `echo_time_te >= 0`
+    `repetition_time_tr > 0`
+    `cardinality(pixel_spacing) = 2 AND array_ndims(pixel_spacing) = 1 AND array_position(pixel_spacing, NULL) IS NULL AND 0 < ALL(pixel_spacing)`
+    `cardinality(affine_matrix) = 16 AND array_ndims(affine_matrix) = 2 AND array_length(affine_matrix,1) = 4`
+  }
+  Note: 'Series. Describe MRI sequence and geometry. Protect patient-linked PHI.'
+}
+
+Table quarantine_log [headercolor: #087962] {
+  study_id uuid [not null, note: 'Logged_in owner']
+  log_number integer [not null, note: 'LogNumber, study-local sequence']
+  qc_details jsonb [not null, note: 'QCDetails, frozen failure evidence']
+  quarantine_at timestamptz [not null, note: 'QuarantineAt, original hold time']
+  resolved_at timestamptz [null, note: 'ResolvedAt, set once at closure']
+  indexes {
+    (study_id, log_number) [pk]
+  }
+  checks {
+    `log_number > 0`
+    `resolved_at >= quarantine_at`
+  }
+  Note: 'QuarantineLog. Record a quarantine event. Protect patient-linked PHI.'
+}
+
+Table reason [headercolor: #087962] {
+  reason_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'ReasonID']
+  study_id uuid [not null, note: 'Has, part 1 of log reference']
+  log_number integer [not null, note: 'Has, part 2 of log reference']
+  reason_type varchar(100) [not null, note: 'Type, recorded reason']
+  indexes {
+    (study_id, log_number)
+  }
+  Note: 'Reason. Classify a quarantine event. Protect patient-linked PHI.'
+}
+
+Table model [headercolor: #854BA0] {
+  model_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'ModelID']
+  model_name varchar(160) [not null, note: 'ModelName']
+  model_description text [null, note: 'ModelDescription']
+  Note: 'Model. Group versions of an AI model. Protect study links.'
+}
+
+Table model_version [headercolor: #854BA0] {
+  version_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'VersionID']
+  model_id uuid [not null, note: 'Has_version']
+  version_tag varchar(100) [not null, note: 'VersionTag, unique within model']
+  architecture varchar(160) [not null, note: 'Architecture']
+  hyperparameters jsonb [not null, note: 'Hyperparameters, frozen configuration']
+  input_modalities text[] [not null, note: 'InputModalities, ordered modality codes']
+  deployment_status varchar(40) [not null, note: 'DeploymentStatus']
+  deployed_at timestamptz [null, note: 'DeployedAt']
+  indexes {
+    (model_id, version_tag) [unique]
+  }
+  checks {
+    `cardinality(input_modalities) > 0 AND array_ndims(input_modalities) = 1 AND array_position(input_modalities, NULL) IS NULL`
+  }
+  Note: 'ModelVersion. Pin a model configuration. Protect study links.'
+}
+
+Table domain_adaptation_run [headercolor: #854BA0] {
+  run_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'RunID']
+  source_version_id uuid [not null, note: 'Is_source_for, reusable input']
+  target_version_id uuid [null, unique, note: 'Is_target_for, unique if assigned']
+  method varchar(120) [not null, note: 'Method']
+  baseline_target_dice numeric(7,6) [null, note: 'BaselineTargetDice, fraction']
+  adapted_target_dice numeric(7,6) [null, note: 'AdaptedTargetDice, fraction']
+  validation_metrics jsonb [null, note: 'ValidationMetrics, additional results']
+  adapted_at timestamptz [null, note: 'AdaptedAt']
+  indexes {
+    (source_version_id, adapted_at)
+  }
+  checks {
+    `baseline_target_dice BETWEEN 0 AND 1`
+    `adapted_target_dice BETWEEN 0 AND 1`
+    `source_version_id <> target_version_id`
+  }
+  Note: 'DomainAdaptationRun. Trace source and target model performance. Protect study links.'
+}
+
+Table inference_task [headercolor: #854BA0] {
+  task_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'TaskID']
+  study_id uuid [not null, unique, note: 'Runs_on, unique per study']
+  version_id uuid [not null, note: 'Is_used_for']
+  triggered_by varchar(128) [null, note: 'TriggeredBy, source label for a person or service']
+  execution_status varchar(40) [not null, note: 'ExecutionStatus']
+  execution_queue varchar(100) [null, note: 'ExecutionQueue']
+  started_at timestamptz [null, note: 'ExecutionTime.StartedAt']
+  completed_at timestamptz [null, note: 'ExecutionTime.CompletedAt']
+  error_message text [null, note: 'ErrorMessage, redact PHI and secrets']
+  indexes {
+    (execution_queue, execution_status, started_at)
+    execution_status
+    version_id
+  }
+  checks {
+    `completed_at IS NULL OR (started_at IS NOT NULL AND completed_at >= started_at)`
+  }
+  Note: 'InferenceTask. Record the study inference job. Protect study links.'
+}
+
+Table segmentation_mask [headercolor: #116B98] {
+  mask_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'MaskID, unique per revision']
+  study_id uuid [not null, note: 'Belongs_to, examination']
+  task_id uuid [null, note: 'Produced_by, optional for manual origin']
+  parent_mask_id uuid [null, note: 'Revises, null for a root']
+  mask_type varchar(48) [not null, note: 'MaskType, origin or representation']
+  approval_status varchar(32) [not null, note: 'ApprovalStatus at creation of this revision']
+  dice_score numeric(7,6) [null, note: 'DiceScore, fraction when evaluated']
+  created_at timestamptz [not null, note: 'CreatedAt']
+  indexes {
+    (study_id, created_at)
+    created_at
+    task_id
+    parent_mask_id
+  }
+  checks {
+    `dice_score BETWEEN 0 AND 1`
+    `parent_mask_id <> mask_id`
+  }
+  Note: 'SegmentationMask. Preserve one segmentation revision. Study-linked PHI.'
+}
+
+Table lesion_measurement [headercolor: #116B98] {
+  mask_id uuid [not null, note: 'Measured_from owner']
+  measurement_no integer [not null, note: 'MeasurementNo, local ordinal']
+  lesion_volume numeric(16,6) [not null, note: 'LesionVolume in mL, zero allowed']
+  diameter numeric(14,5) [null, note: 'Diameter in mm']
+  surface_area numeric(16,5) [null, note: 'SurfaceArea in square mm']
+  cluster_count integer [not null, note: 'ClusterCount']
+  severity_grade varchar(48) [null, note: 'SeverityGrade']
+  vascular_territory varchar(120) [null, note: 'VascularTerritory']
+  position text [null, note: 'Position, source localization']
+  laterality varchar(32) [null, note: 'Laterality']
+  indexes {
+    (mask_id, measurement_no) [pk]
+  }
+  checks {
+    `measurement_no > 0`
+    `lesion_volume >= 0`
+    `diameter >= 0`
+    `surface_area >= 0`
+    `cluster_count >= 0`
+  }
+  Note: 'LesionMeasurement. Quantify a specific mask. Study-linked PHI.'
+}
+
+Table clinical_feedback [headercolor: #116B98] {
+  feedback_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'FeedbackID, confirmed in the enlarged detail']
+  user_id uuid [not null, note: 'Given_by, author']
+  mask_id uuid [not null, note: 'About_mask, reviewed revision']
+  mask_dice_delta numeric(8,6) [null, note: 'MaskDiceDelta, signed difference']
+  comments text [null, note: 'Comments, clinical narrative']
+  treatment_decision text [null, note: 'TreatmentDecision']
+  created_at timestamptz [not null, note: 'CreatedAt']
+  indexes {
+    (mask_id, created_at)
+    created_at
+    user_id
+  }
+  checks {
+    `mask_dice_delta BETWEEN -1 AND 1`
+  }
+  Note: 'ClinicalFeedback. Capture a clinician’s assessment. Study-linked PHI.'
+}
+
+Table diagnostic_suggestion [headercolor: #116B98] {
+  suggestion_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'SuggestionID']
+  mask_id uuid [not null, note: 'Has_suggestion and Derived_from, part 1']
+  measurement_no integer [not null, note: 'Derived_from, part 2']
+  suggested_text text [not null, note: 'SuggestedText, generated draft']
+  generated_at timestamptz [not null, note: 'GeneratedAt']
+  indexes {
+    (mask_id, measurement_no) [unique]
+  }
+  Note: 'DiagnosticSuggestion. Preserve generated text and its evidence. Study-linked PHI.'
+}
+
+Table report [headercolor: #AA5124] {
+  report_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'ReportID, stable document']
+  study_id uuid [not null, note: 'Reports, examination']
+  approved_mask_id uuid [not null, unique, note: 'Approves, one report per approved revision']
+  report_version integer [not null, note: 'ReportVersion, version supplied for this signed document']
+  suggestion_id uuid [null, note: 'Based_on, optional for manual text']
+  signed_by uuid [not null, note: 'SignedBy and Signed_by, signer']
+  generated_at timestamptz [not null, note: 'GeneratedAt']
+  signed_at timestamptz [not null, note: 'SignedAt, signature time']
+  first_suggested_text text [null, note: 'FirstSuggestedText, first draft shown to the reviewer before edits']
+  final_text text [not null, note: 'FinalText, signed content']
+  implicit_evaluation jsonb [null, note: 'ImplicitEvaluation, evaluation snapshot']
+  implicit_action_type varchar(64) [null, note: 'ImplicitActionType']
+  edit_class varchar(48) [null, note: 'EditClass']
+  text_edit_ratio numeric(12,6) [null, note: 'TextEditRatio, retain calculation convention']
+  indexes {
+    (study_id, report_id)
+    suggestion_id
+    signed_by
+  }
+  checks {
+    `report_version > 0`
+    `signed_at >= generated_at`
+    `text_edit_ratio >= 0`
+  }
+  Note: 'Report. Identify a report and its approved evidence. Clinical PHI and staff PII.'
+}
+
+Table consultation_session [headercolor: #AA5124] {
+  consultation_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'ConsultationID']
+  study_id uuid [not null, note: 'For_study']
+  trigger_reason text [not null, note: 'TriggerReason, opening rationale']
+  status varchar(40) [not null, note: 'Status of the session']
+  consensus_mask_id uuid [not null, note: 'Consensus, selected mask']
+  consensus_notes text [null, note: 'ConsensusNotes']
+  finalized_at timestamptz [null, note: 'FinalizedAt, set upon finalization']
+  indexes {
+    (study_id, consultation_id)
+    consensus_mask_id
+  }
+  Note: 'ConsultationSession. Identify a study discussion. Clinical PHI and staff PII.'
+}
+
+Table consultation_member [headercolor: #AA5124] {
+  consultation_id uuid [not null, note: 'Member_of owner']
+  member_id uuid [not null, default: `gen_random_uuid()`, note: 'MemberID, local discriminator']
+  user_id uuid [not null, note: 'Participates_in, clinician']
+  role_in_session varchar(80) [not null, note: 'RoleInSession, distinct from access role']
+  comments text [null, note: 'Comments, member opinion']
+  submitted_at timestamptz [null, note: 'SubmittedAt']
+  digital_signature bytea [null, note: 'DigitalSignature, protected signature bytes']
+  signed_at timestamptz [null, note: 'SignedAt, paired with signature']
+  indexes {
+    (consultation_id, member_id) [pk]
+    (consultation_id, user_id) [unique]
+    user_id
+  }
+  checks {
+    `(signed_at IS NULL) = (digital_signature IS NULL)`
+  }
+  Note: 'ConsultationMember. Resolve clinician participation and opinion. Clinical PHI and staff PII.'
+}
+
+Table consultation_minutes [headercolor: #AA5124] {
+  minutes_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'MinutesID, distinct for each version']
+  consultation_id uuid [not null, note: 'Has, owning consultation']
+  mode varchar(40) [not null, note: 'Mode']
+  scheduled_at timestamptz [null, note: 'ScheduledAt']
+  location varchar(200) [null, note: 'Location, room or protected meeting reference']
+  consultation_scope text [null, note: 'ConsultationScope']
+  discussion_summary text [null, note: 'DiscussionSummary, required on issue']
+  treatment_plan text [null, note: 'TreatmentPlan']
+  indexes {
+    consultation_id
+  }
+  Note: 'ConsultationMinutes. Archive one minutes version. Clinical PHI and staff PII.'
+}
+
+Table audit_log [headercolor: #475569] {
+  log_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'LogID']
+  study_id uuid [not null, note: 'Logs, study context']
+  action varchar(100) [not null, note: 'Action']
+  timestamp timestamptz [not null, note: 'Timestamp, event instant']
+  device varchar(200) [null, note: 'Device, potentially identifying']
+  ip varchar(45) [null, note: 'IP, network PII']
+  payload_snapshot jsonb [not null, note: 'PayloadSnapshot, restricted and redacted']
+  indexes {
+    (study_id, timestamp, log_id)
+  }
+  Note: 'AuditLog. Record immutable study events. Restricted PHI and PII.'
+}
+
+TableGroup "Identity, auth and access" [color: #4057A5] {
+  role
+  app_user
+  user_role
+  user_session
+}
+
+TableGroup "Clinical and imaging acquisition" [color: #087962] {
+  patient
+  site_source
+  scanner
+  study
+  series
+  object_storage
+  quarantine_log
+  reason
+}
+
+TableGroup "AI and domain adaptation" [color: #854BA0] {
+  model
+  model_version
+  domain_adaptation_run
+  inference_task
+}
+
+TableGroup "Segmentation, feedback and quantification" [color: #116B98] {
+  segmentation_mask
+  lesion_measurement
+  clinical_feedback
+  diagnostic_suggestion
+}
+
+TableGroup "Reporting and multidisciplinary consultation" [color: #AA5124] {
+  report
+  consultation_session
+  consultation_member
+  consultation_minutes
+}
+
+TableGroup "Governance and observability" [color: #475569] {
+  audit_log
+}
+
+Ref: user_role.user_id > app_user.user_id [delete: restrict, update: restrict]
+Ref: user_role.role_id > role.role_id [delete: restrict, update: restrict]
+Ref: user_session.user_id > app_user.user_id [delete: restrict, update: restrict]
+Ref: scanner.site_id > site_source.site_id [delete: restrict, update: restrict]
+Ref: study.patient_id > patient.patient_id [delete: restrict, update: restrict]
+Ref: study.scanner_id > scanner.scanner_id [delete: restrict, update: restrict]
+Ref: study.responsible_user_id > app_user.user_id [delete: restrict, update: restrict]
+Ref: series.study_id > study.study_id [delete: restrict, update: restrict]
+Ref: series.storage_id > object_storage.storage_id [delete: restrict, update: restrict]
+Ref: quarantine_log.study_id > study.study_id [delete: restrict, update: restrict]
+Ref: reason.(study_id, log_number) > quarantine_log.(study_id, log_number) [delete: restrict, update: restrict]
+Ref: model_version.model_id > model.model_id [delete: restrict, update: restrict]
+Ref: domain_adaptation_run.source_version_id > model_version.version_id [delete: restrict, update: restrict]
+Ref: model_version.version_id ?- domain_adaptation_run.target_version_id [delete: restrict, update: restrict]
+Ref: study.study_id - inference_task.study_id [delete: restrict, update: restrict]
+Ref: inference_task.version_id > model_version.version_id [delete: restrict, update: restrict]
+Ref: segmentation_mask.study_id > study.study_id [delete: restrict, update: restrict]
+Ref: segmentation_mask.task_id >? inference_task.task_id [delete: restrict, update: restrict]
+Ref: segmentation_mask.parent_mask_id >? segmentation_mask.mask_id [delete: restrict, update: restrict]
+Ref: lesion_measurement.mask_id > segmentation_mask.mask_id [delete: restrict, update: restrict]
+Ref: clinical_feedback.user_id > app_user.user_id [delete: restrict, update: restrict]
+Ref: clinical_feedback.mask_id > segmentation_mask.mask_id [delete: restrict, update: restrict]
+Ref: diagnostic_suggestion.mask_id > segmentation_mask.mask_id [delete: restrict, update: restrict]
+Ref: lesion_measurement.(mask_id, measurement_no) - diagnostic_suggestion.(mask_id, measurement_no) [delete: restrict, update: restrict]
+Ref: report.study_id > study.study_id [delete: restrict, update: restrict]
+Ref: segmentation_mask.mask_id - report.approved_mask_id [delete: restrict, update: restrict]
+Ref: report.suggestion_id >? diagnostic_suggestion.suggestion_id [delete: restrict, update: restrict]
+Ref: report.signed_by > app_user.user_id [delete: restrict, update: restrict]
+Ref: consultation_session.study_id > study.study_id [delete: restrict, update: restrict]
+Ref: consultation_session.consensus_mask_id > segmentation_mask.mask_id [delete: restrict, update: restrict]
+Ref: consultation_member.consultation_id > consultation_session.consultation_id [delete: restrict, update: restrict]
+Ref: consultation_member.user_id > app_user.user_id [delete: restrict, update: restrict]
+Ref: consultation_minutes.consultation_id > consultation_session.consultation_id [delete: restrict, update: restrict]
+Ref: audit_log.study_id > study.study_id [delete: restrict, update: restrict]

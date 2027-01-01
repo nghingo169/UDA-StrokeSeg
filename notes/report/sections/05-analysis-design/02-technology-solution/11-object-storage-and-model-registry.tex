@@ -1,0 +1,34 @@
+\subsection{Object storage and model registry}
+
+Object Storage handles MRI volumes and inference artifacts outside the principal clinical tables. The Model Registry binds an inference task to a checkpoint version and digest. The release workflow must also retrieve the exact mask associated with the report version. Processing credentials must restrict reads to the required inputs. Retrieval and integrity checks count toward the time budget for that attempt. L2 must include these reads when testing the 180-second target.
+
+The proposed hospital storage service uses object keys and a PostgreSQL registry to associate each volume with its study and each checkpoint with its digest. MinIO provides a self-hosted implementation of the S3-compatible interface~\cite{miniodocs}. The API resolves configured storage URLs or local file routes. The worker writes a NIfTI artifact and registers its reference so the workspace can request the result by study.
+
+\begin{itemize}
+    \item The API resolves image data through a configured source.
+    \item The worker checks the digest of the registered checkpoint before inference.
+    \item PostgreSQL retains binary mask snapshots for signed versions at release.
+    \item A physician opening an earlier release requests its recorded reference even after another inference attempt generates a new file.
+\end{itemize}
+
+\begin{table}[H]
+    Table~\ref{tab:tech-storage} compares how storage and registry choices affect model lineage, historical retrieval and recovery after a storage failure.\par\vspace{\ReportGap}
+    \TechnologyTableSetup
+    \caption{Comparison of object storage and model registry options.}\label{tab:tech-storage}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}YYY@{}}
+        \toprule
+        \textbf{Criteria} & \textbf{Object keys and SQL registry} & \textbf{Local filesystem} & \textbf{Managed storage and registry} \\
+        \midrule
+        Volume access & Object references and configured URLs & Local paths & Provider APIs \\
+        Artifact distribution & Shared access through a configured service & Shared filesystem or API proxy & Managed access policies \\
+        Checkpoint lineage & Application registry and digest & Separate metadata required & Provider registry integration \\
+        Storage control & Hospital-managed storage & Host and volume operator & Cloud account and policies \\
+        Study recovery & Restore records with referenced data & Restore volumes with database data & Verify provider recovery with database restore \\
+        \bottomrule
+    \end{tabularx}
+
+\par\vspace{\ReportGap}
+    \begin{minipage}{\linewidth}\linespread{1.22}\normalsize\selectfont
+    Object references keep large image transfers separate from routine queries for worklist entries and signed findings. A single local filesystem ties recovery to the host that stores the images. A managed registry and object service introduce provider-specific access and retention policies. With separate stores, restoring the database alone can leave a valid study record pointing to a missing volume. The recovery procedure therefore verifies keys and digests against the restored objects and reopens signed versions with their associated masks before returning them to service.
+    \end{minipage}
+\end{table}

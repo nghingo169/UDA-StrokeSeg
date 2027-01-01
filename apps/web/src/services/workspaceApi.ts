@@ -1,11 +1,58 @@
+import type { LiveKitJoinPayload } from "../types/consultation.types";
 /** Thin client for the UDA-StrokeSeg API. */
 
 import type { Role } from "../types/workspace";
-import type { MaskApproval, MaskType } from "../types/mask.types";
+import type { DirectoryUser, SessionProfile } from "../types/account.types";
+import type { ApiStudyRecord } from "../hooks/useStudies";
+import type { Consultationession, OutlineOpinion } from "../types/consultation.types";
+import type { DwiGrid, MaskApproval, MaskSnapshot, MaskType, SignedMaskMeasurements } from "../types/mask.types";
 
 let accessToken: string | null = null;
+let currentRole: Role | null = null;
 let authSessionVersion = 0;
-const API_BASE_URL = String(import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+let resumedPage: string | null = null;
+const sessionKey = "uda-workspace-session";
+const activityKey = "uda-last-activity";
+export function noteActivity() {
+  try { sessionStorage.setItem(activityKey, String(Date.now())); } catch { /* private mode */ }
+}
+export function initialPage<T extends string>(pages: readonly T[]): T {
+  return pages.find(page => page === resumedPage) ?? pages[0];
+}
+let navigation = Promise.resolve();
+export function savePage(page: string) {
+  const version = authSessionVersion;
+  navigation = navigation.then(async () => {
+    if (version !== authSessionVersion || !accessToken) return;
+    await request("/auth/location", {method:"PUT", body: JSON.stringify({page}), keepalive:true});
+  }).catch(() => console.warn("Could not save workspace location"));
+}
+export async function resumeWorkspace() {
+  const version = authSessionVersion;
+  try {
+    const sid = sessionStorage.getItem(sessionKey);
+    const last = Number(sessionStorage.getItem(activityKey));
+    if (!sid || !last || Date.now() - last >= 15 * 60_000) return null;
+    const data = await request<{access_token:string; role:Role; page:string|null}>("/auth/resume", {
+      method:"POST", credentials:"include", headers:{"X-Workspace-Session":sid},
+    },false);
+    if (version !== authSessionVersion) return null;
+    accessToken = data.access_token;
+    currentRole = data.role;
+    resumedPage = data.page;
+    initialReads.clear();
+    authSessionVersion++;
+    return data.role;
+  } catch {
+    return null;
+  }
+}
+const sessionRejectionListeners = new Set<() => void>();
+const configuredApi = String(import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+// Keep the browser session on the same site when Vite proxies the local API.
+export const API_BASE_URL = typeof window !== "undefined" &&
+  ["127.0.0.1", "localhost"].includes(window.location.hostname) &&
+  /^http:\/\/(127\.0\.0\.1|localhost):8000$/.test(configuredApi) ? "" : configuredApi;
 
 export function getAccessToken() {
   return accessToken;
@@ -15,47 +62,176 @@ export function getAuthSessionVersion() {
   return authSessionVersion;
 }
 
+export function subscribeToSessionRejection(listener: () => void) {
+  sessionRejectionListeners.add(listener);
+  return () => {
+    sessionRejectionListeners.delete(listener);
+  };
+}
+
 export function logoutApi() {
+  if (accessToken) {
+    void request<void>("/auth/logout", { method: "POST", keepalive: true, credentials:"include" })
+      .catch(() => console.warn("Could not revoke the session on the server."));
+  }
+  clearSession();
+}
+
+function clearSession() {
+  try { sessionStorage.removeItem(sessionKey); sessionStorage.removeItem(activityKey); } catch { /* private mode */ }
+  resumedPage = null;
   accessToken = null;
+  currentRole = null;
+  initialReads.clear();
   authSessionVersion++;
 }
 
 export async function loginApi(username: string, password: string, role?: Role) {
-  const data = await request<{ access_token: string; role: Role }>(
+  const data = await request<{ access_token: string; role: Role; user?: SessionProfile }>(
     "/auth/login",
     {
       method: "POST",
+      credentials: "include",
+      headers: { "X-Workspace-Client": "browser" },
       body: JSON.stringify({ username, password, role }),
     },
     false,
   );
   accessToken = data.access_token;
+  currentRole = data.role;
+  resumedPage = null;
+  noteActivity();
+  initialReads.clear();
   authSessionVersion++;
   return data;
 }
 
-async function request<T>(
+export async function downloadSignedReport(id:string,version?:number|string|null){
+ const path="/reports/"+encodeURIComponent(id)+"/pdf"+(version!=null?"?report_version="+encodeURIComponent(version):"");
+ const pdf=await request<Blob>(path,{cache:"no-store"},true,"pdf");
+ if(!pdf?.size) throw new Error("Signed PDF unavailable");
+ const href=URL.createObjectURL(pdf);
+ const link=document.createElement("a");
+ link.href=href;link.download=id+".pdf";link.click();
+ setTimeout(()=>URL.revokeObjectURL(href),30000);
+}
+
+export class WorkspaceApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "WorkspaceApiError";
+  }
+}
+
+// Only coalesce identical, concurrent reads. Never retain clinical responses
+// after settlement, or share an abort signal across callers.
+const reads = new Map<string, Promise<unknown>>();
+const sharedReads = new Set([
+  "/auth/me", "/operations/health", "/studies", "/studies/signed",
+  "/consultation?summary=true", "/admin/overview", "/admin/events?", "/users",
+]);
+
+// Start first-screen reads while the role's JS chunk downloads. A prefetched
+// response can be consumed once, within one second, in this session only.
+const initialReads = new Map<string, Promise<unknown>>();
+export function preloadWorkspace(role: Role, profileAvailable = false) {
+  if (!accessToken || role !== currentRole) return;
+  const paths = role === "it"
+    ? ["/admin/overview", "/admin/events?"]
+    : ["/consultation?summary=true", "/studies", "/studies/signed"];
+  for (const path of [...(profileAvailable ? [] : ["/auth/me"]), ...paths]) {
+    const pending = request(path);
+    initialReads.set(path, pending);
+    const expire = () => {
+      if (initialReads.get(path) === pending) initialReads.delete(path);
+    };
+    pending.catch(expire);
+    window.setTimeout(expire, 1000);
+  }
+}
+
+export async function request<T>(
   path: string,
   init: RequestInit = {},
   auth = true,
+  format: "json" | "pdf" = "json",
+): Promise<T> {
+  const method = (init.method ?? "GET").toUpperCase();
+  const normalized = path.startsWith("/") ? path : "/" + path;
+  if (method !== "GET") {
+    initialReads.clear();
+    reads.clear();
+    try {
+      return await performRequest<T>(path, init, auth, format);
+    } finally {
+      reads.clear();
+    }
+  }
+  if (!sharedReads.has(normalized) || format !== "json" ||
+      Object.keys(init).some(key => key !== "method" && !(key === "signal" && !init.signal))) {
+    return performRequest<T>(path, init, auth, format);
+  }
+  const prefetched = auth && initialReads.get(normalized);
+  if (prefetched) {
+    initialReads.delete(normalized);
+    return prefetched as Promise<T>;
+  }
+  const key = JSON.stringify([authSessionVersion, auth, normalized]);
+  const existing = reads.get(key);
+  if (existing) return existing as Promise<T>;
+  const pending = performRequest<T>(path, init, auth, format);
+  reads.set(key, pending);
+  try {
+    return await pending;
+  } finally {
+    if (reads.get(key) === pending) reads.delete(key);
+  }
+}
+
+async function performRequest<T>(
+  path: string,
+  init: RequestInit = {},
+  auth = true,
+  format:"json"|"pdf"="json",
 ): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Content-Type", "application/json");
-  if (auth && accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+  const token = auth ? accessToken : null;
+  const sessionVersion = authSessionVersion;
+  if (token) headers.set("Authorization", `Bearer ${token}`);
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const response = await fetch(`${API_BASE_URL}/api/v1${normalizedPath}`, { ...init, headers });
+  if (path === "/auth/login" && response.ok) {
+    const sid = response.headers.get("X-Workspace-Session");
+    try {
+      if (sid) sessionStorage.setItem(sessionKey, sid);
+      else sessionStorage.removeItem(sessionKey);
+    } catch { /* Session remains memory-only when browser storage is disabled. */ }
+  }
+  if (response.status === 401 && token && sessionVersion === authSessionVersion) {
+    clearSession();
+    sessionRejectionListeners.forEach((listener) => listener());
+  }
   if (!response.ok) {
     const detail = await response.text();
     let message = detail || `API ${response.status}`;
     try {
       const parsed = JSON.parse(detail) as { detail?: unknown };
       if (typeof parsed.detail === "string") message = parsed.detail;
+      else if (Array.isArray(parsed.detail)) message = parsed.detail.slice(0,3).map(issue=>[issue.loc?.slice(1).join(" "),issue.msg].filter(Boolean).join(" – ")).join(". ");
     } catch {
       /* keep raw body */
     }
-    throw new Error(message);
+    throw new WorkspaceApiError(response.status, message);
   }
   if (response.status === 204) return undefined as T;
+  if(format==="pdf"){
+    if(!response.headers.get("content-type")?.startsWith("application/pdf")||sessionVersion!==authSessionVersion) throw new Error("Signed PDF unavailable");
+    return await response.blob() as T;
+  }
   const text = await response.text();
   return text ? (JSON.parse(text) as T) : (undefined as T);
 }
@@ -75,28 +251,49 @@ export function listNotifications() {
   return request<WorkspaceNotification[]>("/notifications");
 }
 
-export async function saveClinicalNote(studyId: string, note: string, source: string) {
+const draftWrites = new Map<string, Promise<void>>();
+const draftPath = (key: string) => "/consultation/drafts/private?draft_id=" + encodeURIComponent(key);
+
+export async function readPrivateDraft(key: string) {
+  await draftWrites.get(key);
+  return request<{ note: string }>(draftPath(key), { cache: "no-store" });
+}
+
+export function writePrivateDraft(key: string, note: string) {
+  const version = authSessionVersion;
+  const save = () => {
+    if (version !== authSessionVersion) throw new Error("Session changed");
+    return request<void>(draftPath(key), { method: "PUT", body: JSON.stringify({ note }) });
+  };
+  const pending = (draftWrites.get(key) ?? Promise.resolve()).then(save, save);
+  draftWrites.set(key, pending);
+  const done = () => { if (draftWrites.get(key) === pending) draftWrites.delete(key); };
+  pending.then(done, done);
+  return pending;
+}
+
+export async function saveClinicalNote(studyId: string, note: string, source: string, assessment?: object) {
   if (!accessToken) throw new Error("Sign in to save the note.");
   return request(`/studies/${encodeURIComponent(studyId)}/notes`, {
     method: "PUT",
-    body: JSON.stringify({ note, source }),
+    body: JSON.stringify({ note, source, assessment }),
   });
 }
 
-export async function getSignedMask(studyId: string) {
+export async function getSignedMask(studyId: string, reportVersion?: number) {
   return request<{
-    mask: {
-      gzip_base64: string;
-      dimensions: [number, number, number];
-      voxel_spacing_mm: [number, number, number];
-    } | null;
-  }>(`/series/${encodeURIComponent(studyId)}/signed-mask`);
+    mask: (MaskSnapshot & {
+      report_version: number;
+      measurements: SignedMaskMeasurements | null;
+    }) | null;
+  }>(`/series/${encodeURIComponent(studyId)}/signed-mask${reportVersion ? `?report_version=${reportVersion}` : ""}`,
+    { cache: "no-store" });
 }
 
 export async function getLatestMaskRevision(studyId: string, consultationId?: string) {
   if (!accessToken) throw new Error("Sign in to load the current mask revision.");
   return request<{
-    revision: {
+    revision: (MaskSnapshot & {
       mask_id: string;
       mask_type: "HUMAN_REVISION";
       approval_status: MaskApproval;
@@ -104,10 +301,7 @@ export async function getLatestMaskRevision(studyId: string, consultationId?: st
       version_no: number;
       revision_reason: string;
       tool: "Brush" | "Eraser" | "Thresh";
-      gzip_base64: string;
-      dimensions: [number, number, number];
-      voxel_spacing_mm: [number, number, number];
-    } | null;
+    }) | null;
   }>(`/masks/${encodeURIComponent(studyId)}/revisions/latest${consultationId ? `?consultation_id=${encodeURIComponent(consultationId)}` : ""}`, { cache: "no-store" });
 }
 
@@ -121,15 +315,23 @@ async function encodeMask(mask: Uint8Array) {
   return btoa(binary);
 }
 
+export type MaskFindingsReview = Partial<Record<
+  "ischemic_lesion" | "hemorrhage" | "mass_effect" | "vascular_status",
+  Record<string, unknown>
+>>;
+
 export async function saveMaskRevision(payload: {
   studyId: string;
   expectedParentMaskId: string;
+  expectedParentVersionNo: number;
   createWorkingCopy: boolean;
   tool: "Brush" | "Eraser" | "Thresh";
   revisionReason: string;
   mask: Uint8Array;
   dimensions: [number, number, number];
   voxelSpacingMm: [number, number, number];
+  dwiGrid: DwiGrid;
+  reviewedFindings?: MaskFindingsReview;
 }) {
   if (!accessToken) throw new Error("Sign in to save the mask revision.");
   return request<{
@@ -142,20 +344,26 @@ export async function saveMaskRevision(payload: {
     version: string;
     version_no: number;
     volume_ml: number;
+    clusters: number;
     revision_reason: string;
     tool: "Brush" | "Eraser" | "Thresh";
     dimensions: [number, number, number];
     voxel_spacing_mm: [number, number, number];
+    findings?: ApiStudyRecord["findings"];
+    clinical_alerts?: ApiStudyRecord["clinical_alerts"];
   }>(`/masks/${encodeURIComponent(payload.studyId)}/revisions`, {
     method: "POST",
     body: JSON.stringify({
       expected_parent_mask_id: payload.expectedParentMaskId,
+      expected_parent_version_no: payload.expectedParentVersionNo,
       create_working_copy: payload.createWorkingCopy,
       tool: payload.tool,
       revision_reason: payload.revisionReason,
       gzip_base64: await encodeMask(payload.mask),
       dimensions: payload.dimensions,
       voxel_spacing_mm: payload.voxelSpacingMm,
+      dwi_grid: payload.dwiGrid,
+      reviewed_findings: payload.reviewedFindings,
     }),
   });
 }
@@ -169,8 +377,10 @@ export async function signOffStudy(payload: {
     finalMask: Uint8Array;
     baselineMaskId: string;
     sourceMaskId: string;
+    sourceVersionNo: number;
     dimensions: [number, number, number];
     voxelSpacingMm: [number, number, number];
+    dwiGrid: DwiGrid;
   };
   replaceDictationUsed: boolean;
   password: string;
@@ -181,6 +391,7 @@ export async function signOffStudy(payload: {
   return request<{
     signer?: string;
     report_version?: string;
+    signed_mask_measurements?: SignedMaskMeasurements | null;
     implicit_evaluation?: {
       mask_comparison_baseline: MaskType | "REVIEW_START" | null;
       mask_dice_score: number | null;
@@ -196,12 +407,20 @@ export async function signOffStudy(payload: {
       final_mask_base64: encoded?.[1],
       mask_baseline_id: masks?.baselineMaskId,
       mask_source_id: masks?.sourceMaskId,
+      mask_source_version_no: masks?.sourceVersionNo,
       mask_encoding: encoded ? "gzip" : undefined,
       mask_dimensions: masks?.dimensions,
       mask_voxel_spacing_mm: masks?.voxelSpacingMm,
+      dwi_grid: masks?.dwiGrid,
       replace_dictation_used: payload.replaceDictationUsed,
       attest: true,
     }),
+  });
+}
+
+export function recordTreatment(studyId: string, treatment: string, note: string) {
+  return request(`/feedback/${encodeURIComponent(studyId)}/treatment`, {
+    method: "POST", body: JSON.stringify({ treatment, note }),
   });
 }
 
@@ -218,19 +437,11 @@ export async function savePhysicianFeedback(
   });
 }
 
-export async function suspendInference(reason: string, resume = false) {
-  if (!accessToken) throw new Error("Sign in to access operations controls.");
-  return request("/operations/suspension", {
-    method: "POST",
-    body: JSON.stringify({ reason, resume }),
-  });
-}
-
-export async function reassignFallback(studyId: string, assignee: string) {
+export async function reassignFallback(studyId: string, assignee: string, reason?: string) {
   if (!accessToken) throw new Error("Sign in to reassign studies.");
   return request("/governance/reassign", {
     method: "POST",
-    body: JSON.stringify({ study_id: studyId, assignee }),
+    body: JSON.stringify({ study_id: studyId, assignee, reason }),
   });
 }
 
@@ -250,37 +461,55 @@ export async function fetchOperationsDashboard<T = unknown>(): Promise<T> {
 }
 
 export async function listStudies<T = unknown>() {
+  if (currentRole && !["radiologist", "physician", "hod", "it"].includes(currentRole)) {
+    return [] as T[];
+  }
   return request<T[]>("/studies", { method: "GET" });
 }
 
+export function getStudyDetails<T>(studyId: string, consultationId?: string) {
+  const query = consultationId ? `?consultation_id=${encodeURIComponent(consultationId)}` : "";
+  return request<T>(`/studies/${encodeURIComponent(studyId)}${query}`, { cache: "no-store" });
+}
+
 export async function listSignedStudies<T = unknown>() {
+  if (currentRole && !["radiologist", "physician", "hod"].includes(currentRole)) {
+    return [] as T[];
+  }
   return request<T[]>("/studies/signed", { method: "GET" });
 }
 
 export async function listConsultation<T = unknown>() {
   if (!accessToken) throw new Error("Sign in to load consultation sessions.");
-  return request<T[]>("consultation");
+  return request<T[]>("consultation?summary=true");
 }
 
-export async function getConsultation<T = unknown>(consultationId: string) {
+export async function getConsultation<T = unknown>(consultationId: string, signal?: AbortSignal) {
   if (!accessToken) throw new Error("Sign in to load the consultation.");
-  return request<T>(`consultation/${consultationId}`);
+  return request<T>(`consultation/${consultationId}`, { signal });
 }
 
+export function panelEntry(id:string, body:{action:"external"|"opinion"|"secretary"|"withdraw"; choice?:OutlineOpinion; text?:string; target?:string; organization?:string}){
+  return request<Consultationession>("consultation/"+encodeURIComponent(id)+"/panel",{method:"POST",body:JSON.stringify(body)})
+}
+export function invitationCandidates(id:string){
+  return request<{signed:boolean; clinicians:Pick<DirectoryUser,"id"|"display_name"|"role">[]}>("consultation/"+encodeURIComponent(id)+"/candidates")
+}
 export async function createConsultation(payload: {
+  issues:string; consultation_form:string; meeting_method:string; venue:string; scheduled_at:string; take_chair:boolean;
   study_id: string;
   trigger_reason: string;
 }) {
   if (!accessToken) throw new Error("Sign in to create a consultation.");
-  return request("consultation", {
+  return request<Consultationession>("consultation", {
     method: "POST",
     body: JSON.stringify(payload),
   });
 }
 
-export async function listDirectoryUsers<T = unknown>() {
+export async function listDirectoryUsers() {
   if (!accessToken) throw new Error("Sign in to load the hospital directory.");
-  return request<T[]>("/users");
+  return request<DirectoryUser[]>("/users");
 }
 
 export async function listAuditRecords<T = unknown>() {
@@ -298,9 +527,15 @@ export async function listModels<T = unknown>() {
   return request<T[]>("/model-registry");
 }
 
-export async function fetchCurrentUser<T = unknown>() {
+export async function fetchCurrentUser(signal?: AbortSignal) {
   if (!accessToken) throw new Error("Sign in to load the current user.");
-  return request<T>("/auth/me");
+  const version = authSessionVersion;
+  const profile = await request<SessionProfile>("/auth/me", { signal });
+  if (version !== authSessionVersion) throw new Error("Session changed.");
+  if (profile?.role === "radiologist" || profile?.role === "physician" || profile?.role === "hod" || profile?.role === "it") {
+    currentRole = profile.role;
+  }
+  return profile;
 }
 
 export async function assignConsultation(
@@ -314,9 +549,15 @@ export async function assignConsultation(
   });
 }
 
-export async function inviteConsultationMember(consultationId: string, userId: string) {
-  if (!accessToken) return null;
-  return request(`consultation/${consultationId}/invite`, {
+export function respondToInvitation(id: string, decision: "accept" | "decline") {
+  return request<Consultationession>("consultation/" + encodeURIComponent(id) + "/invitation-response", {
+    method: "POST",
+    body: JSON.stringify({ decision }),
+  });
+}
+
+export function inviteConsultationMember(consultationId: string, userId: string) {
+  return request<Consultationession>(`consultation/${encodeURIComponent(consultationId)}/invite`, {
     method: "POST",
     body: JSON.stringify({ user_id: userId }),
   });
@@ -335,19 +576,19 @@ export async function enterConsultationLobby(consultationId: string) {
   return request(`consultation/${consultationId}/lobby`, { method: "POST" });
 }
 
-export async function startConsultation(consultationId: string) {
+export async function startConsultation(consultationId: string, signal?: AbortSignal) {
   if (!accessToken) return null;
-  return request<{ session: unknown; zoom: unknown }>(
+  return request<{ session: unknown; livekit: LiveKitJoinPayload | null }>(
     `consultation/${consultationId}/start`,
-    { method: "POST" },
+    { method: "POST", signal },
   );
 }
 
-export async function joinConsultation(consultationId: string) {
+export async function joinConsultation(consultationId: string, signal?: AbortSignal) {
   if (!accessToken) return null;
-  return request<{ session: unknown; zoom: unknown; waiting?: boolean }>(
+  return request<{ session: unknown; livekit: LiveKitJoinPayload | null; waiting?: boolean }>(
     `consultation/${consultationId}/join`,
-    { method: "POST" },
+    { method: "POST", signal },
   );
 }
 
@@ -387,30 +628,16 @@ export async function submitConsultationConclusion(
     method: "POST",
     body: JSON.stringify({
       conclusion: payload.conclusion,
-      agreement: payload.agreement || "Agree",
+      agreement: payload.agreement ?? "",
       agreement_note: payload.agreement_note || "",
       step_up_password: payload.step_up_password,
     }),
   });
 }
 
-export async function finalizeConsultationConsensus(
-  consultationId: string,
-  payload: {
-    notes: string;
-    agreement: string;
-    agreement_note?: string;
-    step_up_password: string;
-  },
-) {
-  if (!accessToken) return null;
-  return request(`consultation/${consultationId}/consensus`, {
-    method: "POST",
-    body: JSON.stringify({
-      notes: payload.notes,
-      agreement: payload.agreement,
-      agreement_note: payload.agreement_note || "",
-      step_up_password: payload.step_up_password,
-    }),
+
+export function flagCriticalFinding(studyId: string, message: string) {
+  return request<{ ts: string; payload: { alert_id: string; actor: string; status: string } }>(`/studies/${encodeURIComponent(studyId)}/critical-alerts`, {
+    method: "POST", body: JSON.stringify({ message }),
   });
 }

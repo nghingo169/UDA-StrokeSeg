@@ -2,7 +2,7 @@
 config:
   theme: base
   themeVariables:
-    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontFamily: "'Be Vietnam Pro', sans-serif"
     fontSize: '15px'
     actorFontSize: '15px'
     messageFontSize: '14px'
@@ -32,7 +32,6 @@ sequenceDiagram
     actor Admin as IT Administrator
     participant WebUI as Web UI
     participant APIGateway as API Gateway
-    participant AuthRBAC as Auth & RBAC
     participant OpsDash as Ops Dashboard
     participant Registry as Model Registry
     participant DB as PostgreSQL
@@ -42,146 +41,140 @@ sequenceDiagram
     participant AuditStore as Audit Log Store
 
     Note over Admin,AuditStore: 17 - Model lifecycle: versions, import and deployment
+    Note over Admin,APIGateway: Model management controls follow signed-in permissions
 
     Admin->>+WebUI: 1: Open model versions screen(filters)
     WebUI->>+APIGateway: 2: GET /api/v1/models/versions(accessToken, filters)
-    APIGateway->>+AuthRBAC: 3: Verify JWT and authorize model administration permission(accessToken)
-    AuthRBAC-->>-APIGateway: 4: Model administration authorization result and actor UserID
 
-    alt Caller lacks model administration permission
-        APIGateway-->>WebUI: 5a: 403 Forbidden - model administration permission required
-        WebUI-->>Admin: 6a: Show 403 access denied notice
-    else Caller holds model administration permission
-        APIGateway->>+OpsDash: 5b.1: List model versions(filters)
-        OpsDash->>+DB: 5b.2: Query model names, version tags and deployment states(filters)
-        DB-->>-OpsDash: 5b.3: Model version records
-        OpsDash-->>-APIGateway: 5b.4: Authorized model version list
-        APIGateway-->>-WebUI: 5b.5: Return model version list
-        WebUI-->>Admin: 6b: Display model versions list
+    APIGateway->>+OpsDash: 5b.1: List model versions(filters)
+    OpsDash->>+DB: 5b.2: Query model names, version tags and deployment states(filters)
+    DB-->>-OpsDash: 5b.3: Model version records
+    OpsDash-->>-APIGateway: 5b.4: Authorized model version list
+    APIGateway-->>-WebUI: 5b.5: Return model version list
+    WebUI-->>Admin: 6b: Display model versions list
 
-        opt Inspect version details, adaptation lineage and usage
-            Admin->>WebUI: 6b.1: Select version(versionId)
-            WebUI->>APIGateway: 6b.2: GET /api/v1/models/versions/{versionId}(accessToken, versionId)
-            APIGateway->>+OpsDash: 6b.3: Load version details, lineage and usage(versionId)
-            OpsDash->>+DB: 6b.4: Read architecture, hyperparameters and modalities(versionId)
-            DB-->>-OpsDash: 6b.5: Model version parameters
-            OpsDash->>+Registry: 6b.6: Read approved weights status and artifact metadata(versionId)
-            Registry-->>-OpsDash: 6b.7: Artifact details and deployment readiness
-            opt Version has domain-adaptation lineage
-                OpsDash->>+DB: 6b.8: Find adaptation runs and validation metrics(versionId)
-                DB-->>-OpsDash: 6b.9: Adaptation run records and Dice metrics
-                OpsDash->>OpsDash: 6b.10: Assemble source to target lineage
-            end
-            OpsDash->>+DB: 6b.11: Find inference tasks using version(versionId)
-            DB-->>-OpsDash: 6b.12: Version usage and execution statuses
-            OpsDash-->>-APIGateway: 6b.13: Version details, deployment state, lineage and usage
-            APIGateway-->>WebUI: 6b.14: Return version details and allowed actions
-            WebUI-->>Admin: 6b.15: Show version details, lineage, usage and allowed model actions
+    opt Inspect version details, adaptation lineage and usage
+        Admin->>WebUI: 6b.1: Select version(versionId)
+        WebUI->>APIGateway: 6b.2: GET /api/v1/models/versions/{versionId}(accessToken, versionId)
+        APIGateway->>+OpsDash: 6b.3: Load version details, lineage and usage(versionId)
+        OpsDash->>+DB: 6b.4: Read architecture, hyperparameters and modalities(versionId)
+        DB-->>-OpsDash: 6b.5: Model version parameters
+        OpsDash->>+Registry: 6b.6: Read approved weights status and artifact metadata(versionId)
+        Registry-->>-OpsDash: 6b.7: Artifact details and deployment readiness
+        opt Version has domain-adaptation lineage
+            OpsDash->>+DB: 6b.8: Find adaptation runs and validation metrics(versionId)
+            DB-->>-OpsDash: 6b.9: Adaptation run records and Dice metrics
+            OpsDash->>OpsDash: 6b.10: Assemble source to target lineage
         end
+        OpsDash->>+DB: 6b.11: Find inference tasks using version(versionId)
+        DB-->>-OpsDash: 6b.12: Version usage and execution statuses
+        OpsDash-->>-APIGateway: 6b.13: Version details, deployment state, lineage and usage
+        APIGateway-->>WebUI: 6b.14: Return version details and allowed actions
+        WebUI-->>Admin: 6b.15: Show version details, lineage, usage and allowed model actions
+    end
 
-        opt Import a new model version
-            Admin->>WebUI: 6b.16: Provide weights, version tag and metadata(package)
-            WebUI->>APIGateway: 6b.17: POST /api/v1/models/versions(accessToken, package)
-            APIGateway->>+OpsDash: 6b.18: Import model version(actorUserId, package)
-            OpsDash->>OpsDash: 6b.19: Validate format, checksum, architecture and modalities(package)
-            OpsDash->>+DB: 6b.20: Check target model and duplicate version tag(package)
-            DB-->>-OpsDash: 6b.21: Uniqueness and target model check result
+    opt Import a new model version
+        Admin->>WebUI: 6b.16: Provide weights, version tag and metadata(package)
+        WebUI->>APIGateway: 6b.17: POST /api/v1/models/versions(accessToken, package)
+        APIGateway->>+OpsDash: 6b.18: Import model version(actorUserId, package)
+        OpsDash->>OpsDash: 6b.19: Validate format, checksum, architecture and modalities(package)
+        OpsDash->>+DB: 6b.20: Check target model and duplicate version tag(package)
+        DB-->>-OpsDash: 6b.21: Uniqueness and target model check result
 
-            alt Package invalid or version tag already exists
-                OpsDash-->>APIGateway: 6b.22a: 422 or 409 Reject import without overwriting existing version
-                APIGateway-->>WebUI: 6b.23a: Forward import rejection
-                WebUI-->>Admin: 6b.24a: Show import rejected notice, existing version unchanged
-            else Model package is valid
-                OpsDash->>+Registry: 6b.22b.1: Store unenabled weights and verify artifact integrity(package)
-                alt Artifact storage fails
-                    Registry-->>OpsDash: 6b.22b.2a: Storage failure
-                    OpsDash->>OpsDash: 6b.22b.3a: Remove unreferenced temporary artifact
-                    OpsDash->>+AuditStore: 6b.22b.4a: Append ModelImportFailed audit entry via AuditTrail(actorUserId, error)
-                    AuditStore-->>-OpsDash: 6b.22b.5a: Audit entry stored
-                    OpsDash-->>APIGateway: 6b.22b.6a: 500 Import not completed, current deployment unchanged
-                    APIGateway-->>WebUI: 6b.22b.7a: Forward import failure
-                    WebUI-->>Admin: 6b.22b.8a: Show import failed notice
-                else Artifact stored successfully
-                    Registry-->>-OpsDash: 6b.22b.2b: Verified artifact reference(artifactRef)
-                    OpsDash->>+DB: 6b.22b.3b: Persist ModelVersion in disabled state and optional DomainAdaptationRun lineage(versionId, versionTag, parameters, lineage)
-                    alt Database persistence fails after artifact upload
-                        DB-->>OpsDash: 6b.22b.4b.a: Metadata or lineage persistence error
-                        OpsDash->>+Registry: 6b.22b.5b.a: Delete orphaned weights artifact(artifactRef)
-                        Registry-->>-OpsDash: 6b.22b.6b.a: Orphaned artifact removed
-                        OpsDash->>+AuditStore: 6b.22b.7b.a: Append ModelImportFailed audit entry via AuditTrail(actorUserId, versionId, error)
-                        AuditStore-->>-OpsDash: 6b.22b.8b.a: Audit entry stored
-                        OpsDash-->>APIGateway: 6b.22b.9b.a: 500 Import rolled back after metadata persistence failure
-                        APIGateway-->>WebUI: 6b.22b.10b.a: Forward import rollback failure
-                        WebUI-->>Admin: 6b.22b.11b.a: Show import failed notice, orphaned artifact cleaned up
-                    else Metadata and lineage persisted successfully
-                        DB-->>-OpsDash: 6b.22b.4b.b: ModelVersion and optional lineage persisted
-                        OpsDash->>+AuditStore: 6b.22b.5b.b: Append ModelImported audit entry via AuditTrail(actorUserId, versionId, checksum)
-                        AuditStore-->>-OpsDash: 6b.22b.6b.b: Audit entry stored
-                        OpsDash-->>-APIGateway: 6b.22b.7b.b: 201 Import succeeded, version remains disabled for new jobs
-                        APIGateway-->>WebUI: 6b.22b.8b.b: Return import confirmation
-                        WebUI-->>Admin: 6b.22b.9b.b: Show import succeeded notice and allow opening version details
-                    end
+        alt Package invalid or version tag already exists
+            OpsDash-->>APIGateway: 6b.22a: 422 or 409 Reject import without overwriting existing version
+            APIGateway-->>WebUI: 6b.23a: Forward import rejection
+            WebUI-->>Admin: 6b.24a: Show import rejected notice, existing version unchanged
+        else Model package is valid
+            OpsDash->>+Registry: 6b.22b.1: Store unenabled weights and verify artifact integrity(package)
+            alt Artifact storage fails
+                Registry-->>OpsDash: 6b.22b.2a: Storage failure
+                OpsDash->>OpsDash: 6b.22b.3a: Remove unreferenced temporary artifact
+                OpsDash->>+AuditStore: 6b.22b.4a: Append ModelImportFailed audit entry via AuditTrail(actorUserId, error)
+                AuditStore-->>-OpsDash: 6b.22b.5a: Audit entry stored
+                OpsDash-->>APIGateway: 6b.22b.6a: 500 Import not completed, current deployment unchanged
+                APIGateway-->>WebUI: 6b.22b.7a: Forward import failure
+                WebUI-->>Admin: 6b.22b.8a: Show import failed notice
+            else Artifact stored successfully
+                Registry-->>-OpsDash: 6b.22b.2b: Verified artifact reference(artifactRef)
+                OpsDash->>+DB: 6b.22b.3b: Persist ModelVersion in disabled state and optional DomainAdaptationRun lineage(versionId, versionTag, parameters, lineage)
+                alt Database persistence fails after artifact upload
+                    DB-->>OpsDash: 6b.22b.4b.a: Metadata or lineage persistence error
+                    OpsDash->>+Registry: 6b.22b.5b.a: Delete orphaned weights artifact(artifactRef)
+                    Registry-->>-OpsDash: 6b.22b.6b.a: Orphaned artifact removed
+                    OpsDash->>+AuditStore: 6b.22b.7b.a: Append ModelImportFailed audit entry via AuditTrail(actorUserId, versionId, error)
+                    AuditStore-->>-OpsDash: 6b.22b.8b.a: Audit entry stored
+                    OpsDash-->>APIGateway: 6b.22b.9b.a: 500 Import rolled back after metadata persistence failure
+                    APIGateway-->>WebUI: 6b.22b.10b.a: Forward import rollback failure
+                    WebUI-->>Admin: 6b.22b.11b.a: Show import failed notice, orphaned artifact cleaned up
+                else Metadata and lineage persisted successfully
+                    DB-->>-OpsDash: 6b.22b.4b.b: ModelVersion and optional lineage persisted
+                    OpsDash->>+AuditStore: 6b.22b.5b.b: Append ModelImported audit entry via AuditTrail(actorUserId, versionId, checksum)
+                    AuditStore-->>-OpsDash: 6b.22b.6b.b: Audit entry stored
+                    OpsDash-->>-APIGateway: 6b.22b.7b.b: 201 Import succeeded, version remains disabled for new jobs
+                    APIGateway-->>WebUI: 6b.22b.8b.b: Return import confirmation
+                    WebUI-->>Admin: 6b.22b.9b.b: Show import succeeded notice and allow opening version details
                 end
             end
         end
+    end
 
-        opt Enable or disable an AI model version
-            Admin->>WebUI: 6b.25: Select version and deployment action(versionId, action, expectedState)
-            WebUI->>APIGateway: 6b.26: PATCH /api/v1/models/versions/{versionId}/deployment(accessToken, action, expectedState)
-            APIGateway->>+OpsDash: 6b.27: Change deployment state(actorUserId, versionId, action, expectedState)
-            OpsDash->>+DB: 6b.28: Load current deployment state and running inference tasks(versionId)
-            DB-->>-OpsDash: 6b.29: Deployment state and running tasks
+    opt Enable or disable an AI model version
+        Admin->>WebUI: 6b.25: Select version and deployment action(versionId, action, expectedState)
+        WebUI->>APIGateway: 6b.26: PATCH /api/v1/models/versions/{versionId}/deployment(accessToken, action, expectedState)
+        APIGateway->>+OpsDash: 6b.27: Change deployment state(actorUserId, versionId, action, expectedState)
+        OpsDash->>+DB: 6b.28: Load current deployment state and running inference tasks(versionId)
+        DB-->>-OpsDash: 6b.29: Deployment state and running tasks
 
-            alt Requested action is enable
-                OpsDash->>+Registry: 6b.30a.1: Validate approved weights, checksum, site and modalities(versionId)
-                Registry-->>-OpsDash: 6b.30a.2: Artifact validation result
-                alt Approval or compatibility checks fail
-                    OpsDash-->>APIGateway: 6b.30a.3a: 422 or 409 Reject enable, keep current serving version
-                    APIGateway-->>WebUI: 6b.30a.4a: Forward enable rejection
-                    WebUI-->>Admin: 6b.30a.5a: Show enable rejected notice, serving version unchanged
-                else Version is approved and compatible
-                    OpsDash->>+SegInference: 6b.30a.3b.1: Load and warm up model version(versionId)
-                    SegInference->>+Registry: 6b.30a.3b.2: Load exact weights artifact(versionId)
-                    Registry-->>-SegInference: 6b.30a.3b.3: Weights loaded
-                    SegInference-->>-OpsDash: 6b.30a.3b.4: Segmentation inference ready for version(versionId)
-                    OpsDash->>+DB: 6b.30a.3b.5: Commit enabled deployment status and deployed timestamp(versionId)
-                    DB-->>-OpsDash: 6b.30a.3b.6: Deployment state updated
-                    OpsDash->>+EventBus: 6b.30a.3b.7: Publish ModelDeploymentChanged event(versionId, enabled)
-                    EventBus-->>-Queue: 6b.30a.3b.8: Refresh eligible enabled model versions for new job dispatch
-                    OpsDash->>+AuditStore: 6b.30a.3b.9: Append ModelVersionEnabled audit entry via AuditTrail(actorUserId, versionId)
-                    AuditStore-->>-OpsDash: 6b.30a.3b.10: Audit entry stored
-                    OpsDash-->>-APIGateway: 6b.30a.3b.11: 200 OK version enabled and deployment state refreshed
-                    APIGateway-->>WebUI: 6b.30a.12: Return updated deployment state
-                    WebUI-->>Admin: 6b.30a.13: Display enabled model version and refreshed state
-                end
-            else Requested action is disable
-                OpsDash->>OpsDash: 6b.30b.1: Assess compatible enabled replacements and running tasks(versionId)
-                alt Compatible replacement version is available
-                    OpsDash->>+DB: 6b.30b.2a: Commit disabled deployment state for version(versionId)
-                    DB-->>-OpsDash: 6b.30b.3a: Disabled state persisted
-                    OpsDash->>+EventBus: 6b.30b.4a: Publish ModelDeploymentChanged event(versionId, disabled)
-                    EventBus-->>-Queue: 6b.30b.5a: Select compatible enabled version and bind versionId on new InferenceTask records
-                else No compatible replacement is available
-                    OpsDash-->>APIGateway: 6b.30b.2b: Request manual fallback confirmation before disabling(versionId)
-                    APIGateway-->>WebUI: 6b.30b.3b: Prompt manual fallback confirmation
-                    WebUI-->>Admin: 6b.30b.4b: Confirm disabling with manual fallback
-                    Admin->>WebUI: 6b.30b.5b: Confirm deployment disable change(versionId)
-                    WebUI->>APIGateway: 6b.30b.6b: PATCH /api/v1/models/versions/{versionId}/deployment(accessToken, disable, confirmFallback)
-                    APIGateway->>+OpsDash: 6b.30b.7b: Disable version and activate manual reading fallback(actorUserId, versionId)
-                    OpsDash->>+DB: 6b.30b.8b: Persist disabled deployment state for version(versionId)
-                    DB-->>-OpsDash: 6b.30b.9b: Disabled state persisted
-                    OpsDash->>+EventBus: 6b.30b.10b: Publish ModelDeploymentChanged event(versionId, disabled, manualFallback)
-                    EventBus-->>-Queue: 6b.30b.11b: Route new cases to manual reading fallback when no enabled model matches
-                end
-                OpsDash->>+SegInference: 6b.30b.6: Preserve bound versionId on in-flight inference tasks(versionId)
-                SegInference->>SegInference: 6b.30b.7: Complete or fail running InferenceTask records with their bound versionId
-                SegInference-->>-OpsDash: 6b.30b.8: In-flight tasks isolated on bound versionId
-                OpsDash->>+AuditStore: 6b.30b.9: Append ModelVersionDisabled audit entry via AuditTrail(actorUserId, versionId)
-                AuditStore-->>-OpsDash: 6b.30b.10: Audit entry stored
-                OpsDash-->>-APIGateway: 6b.30b.11: 200 OK version disabled and deployment state refreshed
-                APIGateway-->>WebUI: 6b.30b.12: Return updated deployment state
-                WebUI-->>Admin: 6b.30b.13: Display disabled model version and refreshed state
+        alt Requested action is enable
+            OpsDash->>+Registry: 6b.30a.1: Validate approved weights, checksum, site and modalities(versionId)
+            Registry-->>-OpsDash: 6b.30a.2: Artifact validation result
+            alt Approval or compatibility checks fail
+                OpsDash-->>APIGateway: 6b.30a.3a: 422 or 409 Reject enable, keep current serving version
+                APIGateway-->>WebUI: 6b.30a.4a: Forward enable rejection
+                WebUI-->>Admin: 6b.30a.5a: Show enable rejected notice, serving version unchanged
+            else Version is approved and compatible
+                OpsDash->>+SegInference: 6b.30a.3b.1: Load and warm up model version(versionId)
+                SegInference->>+Registry: 6b.30a.3b.2: Load exact weights artifact(versionId)
+                Registry-->>-SegInference: 6b.30a.3b.3: Weights loaded
+                SegInference-->>-OpsDash: 6b.30a.3b.4: Segmentation inference ready for version(versionId)
+                OpsDash->>+DB: 6b.30a.3b.5: Commit enabled deployment status and deployed timestamp(versionId)
+                DB-->>-OpsDash: 6b.30a.3b.6: Deployment state updated
+                OpsDash->>+EventBus: 6b.30a.3b.7: Publish ModelDeploymentChanged event(versionId, enabled)
+                EventBus-->>-Queue: 6b.30a.3b.8: Refresh eligible enabled model versions for new job dispatch
+                OpsDash->>+AuditStore: 6b.30a.3b.9: Append ModelVersionEnabled audit entry via AuditTrail(actorUserId, versionId)
+                AuditStore-->>-OpsDash: 6b.30a.3b.10: Audit entry stored
+                OpsDash-->>-APIGateway: 6b.30a.3b.11: 200 OK version enabled and deployment state refreshed
+                APIGateway-->>WebUI: 6b.30a.12: Return updated deployment state
+                WebUI-->>Admin: 6b.30a.13: Display enabled model version and refreshed state
             end
+        else Requested action is disable
+            OpsDash->>OpsDash: 6b.30b.1: Assess compatible enabled replacements and running tasks(versionId)
+            alt Compatible replacement version is available
+                OpsDash->>+DB: 6b.30b.2a: Commit disabled deployment state for version(versionId)
+                DB-->>-OpsDash: 6b.30b.3a: Disabled state persisted
+                OpsDash->>+EventBus: 6b.30b.4a: Publish ModelDeploymentChanged event(versionId, disabled)
+                EventBus-->>-Queue: 6b.30b.5a: Select compatible enabled version and bind versionId on new InferenceTask records
+            else No compatible replacement is available
+                OpsDash-->>APIGateway: 6b.30b.2b: Request manual fallback confirmation before disabling(versionId)
+                APIGateway-->>WebUI: 6b.30b.3b: Prompt manual fallback confirmation
+                WebUI-->>Admin: 6b.30b.4b: Confirm disabling with manual fallback
+                Admin->>WebUI: 6b.30b.5b: Confirm deployment disable change(versionId)
+                WebUI->>APIGateway: 6b.30b.6b: PATCH /api/v1/models/versions/{versionId}/deployment(accessToken, disable, confirmFallback)
+                APIGateway->>+OpsDash: 6b.30b.7b: Disable version and activate manual reading fallback(actorUserId, versionId)
+                OpsDash->>+DB: 6b.30b.8b: Persist disabled deployment state for version(versionId)
+                DB-->>-OpsDash: 6b.30b.9b: Disabled state persisted
+                OpsDash->>+EventBus: 6b.30b.10b: Publish ModelDeploymentChanged event(versionId, disabled, manualFallback)
+                EventBus-->>-Queue: 6b.30b.11b: Route new cases to manual reading fallback when no enabled model matches
+            end
+            OpsDash->>+SegInference: 6b.30b.6: Preserve bound versionId on in-flight inference tasks(versionId)
+            SegInference->>SegInference: 6b.30b.7: Complete or fail running InferenceTask records with their bound versionId
+            SegInference-->>-OpsDash: 6b.30b.8: In-flight tasks isolated on bound versionId
+            OpsDash->>+AuditStore: 6b.30b.9: Append ModelVersionDisabled audit entry via AuditTrail(actorUserId, versionId)
+            AuditStore-->>-OpsDash: 6b.30b.10: Audit entry stored
+            OpsDash-->>-APIGateway: 6b.30b.11: 200 OK version disabled and deployment state refreshed
+            APIGateway-->>WebUI: 6b.30b.12: Return updated deployment state
+            WebUI-->>Admin: 6b.30b.13: Display disabled model version and refreshed state
         end
     end
     WebUI-->>-Admin: 7: Complete model lifecycle session

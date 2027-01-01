@@ -1,0 +1,89 @@
+// UDA-StrokeSeg | AI and domain adaptation
+
+Table model [headercolor: #854BA0] {
+  model_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'ModelID']
+  model_name varchar(160) [not null, note: 'ModelName']
+  model_description text [null, note: 'ModelDescription']
+  Note: 'Model. Group versions of an AI model. Protect study links.'
+}
+
+Table model_version [headercolor: #854BA0] {
+  version_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'VersionID']
+  model_id uuid [not null, note: 'Has_version']
+  version_tag varchar(100) [not null, note: 'VersionTag, unique within model']
+  architecture varchar(160) [not null, note: 'Architecture']
+  hyperparameters jsonb [not null, note: 'Hyperparameters, frozen configuration']
+  input_modalities text[] [not null, note: 'InputModalities, ordered modality codes']
+  deployment_status varchar(40) [not null, note: 'DeploymentStatus']
+  deployed_at timestamptz [null, note: 'DeployedAt']
+  indexes {
+    (model_id, version_tag) [unique]
+  }
+  checks {
+    `cardinality(input_modalities) > 0 AND array_ndims(input_modalities) = 1 AND array_position(input_modalities, NULL) IS NULL`
+  }
+  Note: 'ModelVersion. Pin a model configuration. Protect study links.'
+}
+
+Table domain_adaptation_run [headercolor: #854BA0] {
+  run_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'RunID']
+  source_version_id uuid [not null, note: 'Is_source_for, reusable input']
+  target_version_id uuid [null, unique, note: 'Is_target_for, unique if assigned']
+  method varchar(120) [not null, note: 'Method']
+  baseline_target_dice numeric(7,6) [null, note: 'BaselineTargetDice, fraction']
+  adapted_target_dice numeric(7,6) [null, note: 'AdaptedTargetDice, fraction']
+  validation_metrics jsonb [null, note: 'ValidationMetrics, additional results']
+  adapted_at timestamptz [null, note: 'AdaptedAt']
+  indexes {
+    (source_version_id, adapted_at)
+  }
+  checks {
+    `baseline_target_dice BETWEEN 0 AND 1`
+    `adapted_target_dice BETWEEN 0 AND 1`
+    `source_version_id <> target_version_id`
+  }
+  Note: 'DomainAdaptationRun. Trace source and target model performance. Protect study links.'
+}
+
+Table study [headercolor: #087962] {
+  study_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'StudyID']
+  Note: 'Study. External key only.'
+}
+
+Table inference_task [headercolor: #854BA0] {
+  task_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'TaskID']
+  study_id uuid [not null, unique, note: 'Runs_on, unique per study']
+  version_id uuid [not null, note: 'Is_used_for']
+  triggered_by varchar(128) [null, note: 'TriggeredBy, source label for a person or service']
+  execution_status varchar(40) [not null, note: 'ExecutionStatus']
+  execution_queue varchar(100) [null, note: 'ExecutionQueue']
+  started_at timestamptz [null, note: 'ExecutionTime.StartedAt']
+  completed_at timestamptz [null, note: 'ExecutionTime.CompletedAt']
+  error_message text [null, note: 'ErrorMessage, redact PHI and secrets']
+  indexes {
+    (execution_queue, execution_status, started_at)
+    execution_status
+    version_id
+  }
+  checks {
+    `completed_at IS NULL OR (started_at IS NOT NULL AND completed_at >= started_at)`
+  }
+  Note: 'InferenceTask. Record the study inference job. Protect study links.'
+}
+
+TableGroup "AI and domain adaptation" [color: #854BA0] {
+  model
+  model_version
+  domain_adaptation_run
+  inference_task
+}
+
+TableGroup "External keys" [color: #64748B] {
+  study
+}
+
+Ref: model_version.model_id > model.model_id [delete: restrict, update: restrict]
+Ref: domain_adaptation_run.source_version_id > model_version.version_id [delete: restrict, update: restrict]
+Ref: model_version.version_id ?- domain_adaptation_run.target_version_id [delete: restrict, update: restrict]
+Ref: study.study_id - inference_task.study_id [delete: restrict, update: restrict]
+Ref: inference_task.version_id > model_version.version_id [delete: restrict, update: restrict]

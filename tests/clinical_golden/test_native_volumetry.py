@@ -1,8 +1,31 @@
-# TODO(UDA-StrokeSeg): scaffold - implement per notes/repo_structure.md
+"""Independent reference geometries from TC-ALG-VOLUMETRY and Appendix G."""
 
-"""TC-ALG-VOLUMETRY: 2000 voxels @ 2x2x4 mm => 32.000 mL (err < 1e-6)."""
+from math import prod
 
-def test_native_volumetry_2000_voxels_is_32_ml() -> None:
-    # TODO: wire apps.ai_pipeline.pipeline.volumetry.native_volumetry
-    expected_ml = 32.0
-    assert expected_ml == 32.0
+import pytest
+
+from app.services.mask_snapshot import measure_mask
+
+
+@pytest.mark.parametrize(
+    "depth, spacing, blocks, expected_ml, clusters",
+    [
+        (32, (2, 2, 4), [(10, 20)], 32.0, 1),
+        (64, (1, 1, 1), [(10, 10), (30, 10)], 2.0, 2),
+        (64, (1, 1, 1), [(10, 10)], 1.0, 1),
+        (64, (1, 1, 1), [], 0.0, 0),
+    ],
+)
+def test_native_volumetry(depth, spacing, blocks, expected_ml, clusters):
+    dimensions = (128, 128, depth)
+    mask = bytearray(prod(dimensions))
+    for x, width in blocks:
+        for z in range(10, 20):
+            for y in range(10, 20):
+                start = (z * 128 + y) * 128 + x
+                mask[start:start + width] = bytes([1]) * width
+
+    result = measure_mask(bytes(mask), dimensions, voxel_ml=prod(spacing) / 1000)
+    assert result["foreground_voxels"] == sum(width * 100 for _, width in blocks)
+    assert result["clusters"] == clusters
+    assert abs(result["volume_ml"] - expected_ml) < 1e-6

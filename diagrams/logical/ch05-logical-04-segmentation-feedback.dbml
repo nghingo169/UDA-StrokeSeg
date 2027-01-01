@@ -1,0 +1,115 @@
+// UDA-StrokeSeg | Segmentation, feedback and quantification
+
+Table app_user [headercolor: #4057A5] {
+  user_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'UserID, staff PII']
+  Note: 'User. External key only.'
+}
+
+Table inference_task [headercolor: #854BA0] {
+  task_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'TaskID']
+  Note: 'InferenceTask. External key only.'
+}
+
+Table study [headercolor: #087962] {
+  study_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'StudyID']
+  Note: 'Study. External key only.'
+}
+
+Table segmentation_mask [headercolor: #116B98] {
+  mask_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'MaskID, unique per revision']
+  study_id uuid [not null, note: 'Belongs_to, examination']
+  task_id uuid [null, note: 'Produced_by, optional for manual origin']
+  parent_mask_id uuid [null, note: 'Revises, null for a root']
+  mask_type varchar(48) [not null, note: 'MaskType, origin or representation']
+  approval_status varchar(32) [not null, note: 'ApprovalStatus at creation of this revision']
+  dice_score numeric(7,6) [null, note: 'DiceScore, fraction when evaluated']
+  created_at timestamptz [not null, note: 'CreatedAt']
+  indexes {
+    (study_id, created_at)
+    created_at
+    task_id
+    parent_mask_id
+  }
+  checks {
+    `dice_score BETWEEN 0 AND 1`
+    `parent_mask_id <> mask_id`
+  }
+  Note: 'SegmentationMask. Preserve one segmentation revision. Study-linked PHI.'
+}
+
+Table lesion_measurement [headercolor: #116B98] {
+  mask_id uuid [not null, note: 'Measured_from owner']
+  measurement_no integer [not null, note: 'MeasurementNo, local ordinal']
+  lesion_volume numeric(16,6) [not null, note: 'LesionVolume in mL, zero allowed']
+  diameter numeric(14,5) [null, note: 'Diameter in mm']
+  surface_area numeric(16,5) [null, note: 'SurfaceArea in square mm']
+  cluster_count integer [not null, note: 'ClusterCount']
+  severity_grade varchar(48) [null, note: 'SeverityGrade']
+  vascular_territory varchar(120) [null, note: 'VascularTerritory']
+  position text [null, note: 'Position, source localization']
+  laterality varchar(32) [null, note: 'Laterality']
+  indexes {
+    (mask_id, measurement_no) [pk]
+  }
+  checks {
+    `measurement_no > 0`
+    `lesion_volume >= 0`
+    `diameter >= 0`
+    `surface_area >= 0`
+    `cluster_count >= 0`
+  }
+  Note: 'LesionMeasurement. Quantify a specific mask. Study-linked PHI.'
+}
+
+Table clinical_feedback [headercolor: #116B98] {
+  feedback_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'FeedbackID, confirmed in the enlarged detail']
+  user_id uuid [not null, note: 'Given_by, author']
+  mask_id uuid [not null, note: 'About_mask, reviewed revision']
+  mask_dice_delta numeric(8,6) [null, note: 'MaskDiceDelta, signed difference']
+  comments text [null, note: 'Comments, clinical narrative']
+  treatment_decision text [null, note: 'TreatmentDecision']
+  created_at timestamptz [not null, note: 'CreatedAt']
+  indexes {
+    (mask_id, created_at)
+    created_at
+    user_id
+  }
+  checks {
+    `mask_dice_delta BETWEEN -1 AND 1`
+  }
+  Note: 'ClinicalFeedback. Capture a clinician’s assessment. Study-linked PHI.'
+}
+
+Table diagnostic_suggestion [headercolor: #116B98] {
+  suggestion_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'SuggestionID']
+  mask_id uuid [not null, note: 'Has_suggestion and Derived_from, part 1']
+  measurement_no integer [not null, note: 'Derived_from, part 2']
+  suggested_text text [not null, note: 'SuggestedText, generated draft']
+  generated_at timestamptz [not null, note: 'GeneratedAt']
+  indexes {
+    (mask_id, measurement_no) [unique]
+  }
+  Note: 'DiagnosticSuggestion. Preserve generated text and its evidence. Study-linked PHI.'
+}
+
+TableGroup "Segmentation, feedback and quantification" [color: #116B98] {
+  segmentation_mask
+  lesion_measurement
+  clinical_feedback
+  diagnostic_suggestion
+}
+
+TableGroup "External keys" [color: #64748B] {
+  app_user
+  inference_task
+  study
+}
+
+Ref: segmentation_mask.study_id > study.study_id [delete: restrict, update: restrict]
+Ref: segmentation_mask.task_id >? inference_task.task_id [delete: restrict, update: restrict]
+Ref: segmentation_mask.parent_mask_id >? segmentation_mask.mask_id [delete: restrict, update: restrict]
+Ref: lesion_measurement.mask_id > segmentation_mask.mask_id [delete: restrict, update: restrict]
+Ref: clinical_feedback.user_id > app_user.user_id [delete: restrict, update: restrict]
+Ref: clinical_feedback.mask_id > segmentation_mask.mask_id [delete: restrict, update: restrict]
+Ref: diagnostic_suggestion.mask_id > segmentation_mask.mask_id [delete: restrict, update: restrict]
+Ref: lesion_measurement.(mask_id, measurement_no) - diagnostic_suggestion.(mask_id, measurement_no) [delete: restrict, update: restrict]

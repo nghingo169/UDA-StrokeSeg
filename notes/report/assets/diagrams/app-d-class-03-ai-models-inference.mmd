@@ -1,0 +1,164 @@
+---
+title: "03 - AI models & inference"
+config:
+  theme: base
+  fontFamily: "'Be Vietnam Pro', sans-serif"
+  themeCSS: |
+    text, .nodeLabel, .edgeLabel { font-family: "Be Vietnam Pro", sans-serif; }
+    g.node.service g.label-container path:first-child { fill: #F3F4F6; }
+    g.node.external g.label-container path:not(:first-child) { stroke-dasharray: 5 5; }
+    /* Fixed grid from the matching PNG. The class definitions below remain the source of truth. */
+    g.nodes g[id^="classId-Model-"] { transform: translate(221.496px, 169px); }
+    g.nodes g[id^="classId-PreprocessingService-"] { transform: translate(1190.43px, 169px); }
+    g.nodes g[id^="classId-ModelVersion-"] { transform: translate(231.93px, 536.5px); }
+    g.nodes g[id^="classId-InferenceTask-"] { transform: translate(699.008px, 547px); }
+    g.nodes g[id^="classId-InferenceService-"] { transform: translate(1219.676px, 466px); }
+    g.nodes g[id^="classId-MeasurementService-"] { transform: translate(1664.039px, 415px); }
+    g.nodes g[id^="classId-DomainAdaptationRun-"] { transform: translate(216.203px, 967px); }
+    g.nodes g[id^="classId-InferenceCompleted-"] { transform: translate(1121.938px, 935.5px); }
+    g.nodes g[id="note0"] { transform: translate(1834.695px, 842.5px); }
+    path[data-id="edgeNote1"] { d: path("M 1582 840 L 1288 840 L 1288 854 L 1249.875 854"); }
+    path[data-id="id_Model_ModelVersion_1"] { d: path("M 224 268 L 224 364"); }
+    path[data-id="id_ModelVersion_DomainAdaptationRun_2"] { d: path("M 238 709 L 238 826"); }
+    path[data-id="id_ModelVersion_InferenceTask_3"] { d: path("M 393.859 546 L 532 546"); }
+    path[data-id="id_InferenceService_InferenceTask_4"] { d: path("M 994 476 L 866.016 476"); }
+    path[data-id="id_InferenceService_PreprocessingService_5"] { d: path("M 1218 364 L 1218 268"); }
+    path[data-id="id_InferenceService_MeasurementService_6"] { d: path("M 1445.352 448 L 1582 448"); }
+    path[data-id="id_InferenceService_InferenceCompleted_7"] { d: path("M 1204 568 L 1204 826"); }
+    g.edgeLabel:has(g[data-id="id_InferenceService_MeasurementService_6"]) { transform: translate(1547.98px, 506.5px); }
+    g.edgeLabel:has(g[data-id="id_ModelVersion_InferenceTask_3"]) { transform: translate(469px, 527.5px); }
+    g.edgeLabel:has(g[data-id="id_InferenceService_InferenceTask_4"]) { transform: translate(931px, 494.5px); }
+    g.edgeLabel:has(g[data-id="id_Model_ModelVersion_1"]) { transform: translate(258.07px, 322px); }
+    g.edgeLabels g.edgeTerminals:nth-child(9) { transform: translate(207px, 296.68px); }
+    g.edgeLabels g.edgeTerminals:nth-child(12) { transform: translate(180px, 335.32px); }
+    g.edgeLabel:has(g[data-id="id_ModelVersion_DomainAdaptationRun_2"]) { transform: translate(291.523px, 770px); }
+    g.edgeLabels g.edgeTerminals:nth-child(14) { transform: translate(479.98px, 554px); }
+    g.edgeLabel:has(g[data-id="id_InferenceService_PreprocessingService_5"]) { transform: translate(1161.742px, 322px); }
+    g.edgeLabels g.edgeTerminals:nth-child(10) { transform: translate(246px, 724.8px); }
+    g.edgeLabels g.edgeTerminals:nth-child(13) { transform: translate(246px, 803.2px); }
+    g.edgeLabels g.edgeTerminals:nth-child(11) { transform: translate(420.4px, 526px); }
+    g.edgeLabel:has(g[data-id="id_InferenceService_InferenceCompleted_7"]) { transform: translate(1241.578px, 700px); }
+  flowchart:
+    curve: linear
+    nodeSpacing: 60
+    rankSpacing: 70
+  themeVariables:
+    fontFamily: "'Be Vietnam Pro', sans-serif"
+    fontSize: "14px"
+    background: "#FFFFFF"
+    primaryColor: "#FFFFFF"
+    primaryTextColor: "#111827"
+    primaryBorderColor: "#111827"
+    lineColor: "#111827"
+    secondaryColor: "#FFFFFF"
+    tertiaryColor: "#FFFFFF"
+    classText: "#111827"
+    classBorder: "#111827"
+    classBkg: "#FFFFFF"
+    classTitleColor: "#111827"
+    edgeLabelBackground: "#FFFFFF"
+    noteBkgColor: "#FFFFFF"
+    noteTextColor: "#111827"
+    noteBorderColor: "#111827"
+---
+classDiagram
+    direction LR
+
+    class Model {
+        -UUID modelId
+        -String modelName
+        -String modelDescription
+        +addVersion(ModelVersion version) void
+        +listVersions() List~ModelVersion~
+    }
+
+    class ModelVersion {
+        -UUID versionId
+        -String versionTag
+        -String architecture
+        -JSON hyperparameters
+        -Set~Modality~ inputModalities
+        -DeploymentStatus deploymentStatus
+        -Instant deployedAt
+        -URI weightsURI
+        +enable() void
+        +disable() void
+        +isEligibleFor(Study study) Boolean
+        +loadApprovedWeights() ModelWeights
+    }
+
+    class DomainAdaptationRun {
+        -UUID runId
+        -ModelVersion targetVersion
+        -String method
+        -Instant adaptedAt
+        -Decimal baselineTargetDice
+        -Decimal adaptedTargetDice
+        -JSON validationMetrics
+        +validateLineage() Boolean
+        +calculateDiceGain() Decimal
+    }
+
+    class PreprocessingService {
+        -Set~Modality~ requiredModalities
+        +prepare(Study study) PreparedInput
+        +registerVolumes(List~Series~ series) Volume
+        +normalize(Volume volume) Volume
+        +validateInput(PreparedInput input) Boolean
+    }
+
+    class InferenceTask {
+        -UUID taskId
+        -TaskStatus executionStatus
+        -String executionQueue
+        -String triggeredBy
+        -Instant startedAt
+        -Instant completedAt
+        -Duration executionTime
+        -String errorMessage
+        +enqueue() void
+        +start(Instant at) void
+        +complete(Instant at) void
+        +fail(String message) void
+        +hasExceededSLA(Instant now) Boolean
+    }
+
+    class InferenceService {
+        +submit(Study study, ModelVersion version) InferenceTask
+        +run(InferenceTask task) List~SegmentationMask~
+        -loadWeights(ModelVersion version) ModelWeights
+        -publishCompleted(InferenceCompleted event) void
+        +requestManualFallback(InferenceTask task) void
+    }
+
+    class InferenceCompleted {
+        <<event>>
+        +UUID taskId
+        +UUID studyId
+        +UUID maskId
+        +UUID measurementSetId
+        +UUID suggestionId
+    }
+
+    class MeasurementService {
+        <<see diagram 04>>
+    }
+
+    Model "1" *-- "1..*" ModelVersion : versions
+    ModelVersion "1" -- "0..*" DomainAdaptationRun : source version
+    ModelVersion "1" -- "0..*" InferenceTask : used by
+    InferenceService ..> InferenceTask : executes
+    InferenceService ..> PreprocessingService : prepares inputs
+    InferenceService ..> MeasurementService : measures persisted mask
+    InferenceService ..> InferenceCompleted : publishes
+
+    note for InferenceCompleted "Publish after the mask, measurements and diagnostic suggestion are persisted."
+
+    classDef entity fill:#FFFFFF,stroke:#111827,color:#111827
+    classDef service fill:#F3F4F6,stroke:#111827,color:#111827
+    classDef external fill:#FFFFFF,stroke:#111827,stroke-dasharray:5 5,color:#111827
+    classDef data fill:#FFFFFF,stroke:#111827,color:#111827
+
+    cssClass "Model,ModelVersion,DomainAdaptationRun,InferenceTask" entity
+    cssClass "PreprocessingService,InferenceService,MeasurementService" service
+    cssClass "InferenceCompleted" data

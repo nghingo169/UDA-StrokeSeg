@@ -1,0 +1,86 @@
+# Foundational **U-Net Attention, SE, and Residual** Architectures and **SDF/SDM Auxiliary Supervision** in Brain MRI Segmentation
+
+The literature splits cleanly into three threads: attention- and residual-augmented U-Net variants for ischemic stroke lesion segmentation, signed-distance-map regression as an auxiliary multi-task objective, and — notably — a near-absence of the specific MLP-projection-head contrastive UDA designs requested. The strongest single finding is that attention gates do not reliably beat plain residual U-Net on acute stroke MRI.
+
+## Attention, SE, and Residual U-Net Variants
+
+Spatial attention gates on skip connections concentrate the decoder's response on lesion tissue and suppress spurious activations elsewhere, and a four-level attention-gated 3D U-Net trained on DWI/ADC/FLAIR with a joint Dice plus binary cross-entropy objective reached a best validation Dice of 0.6821 (B & Aparna, 2026). Dual-headed attention gates spanning temporal and spatial dimensions sharpen the separation between healthy tissue and lesion, and a weighted Focal-Tversky-Dice loss was added to counter class imbalance for small lesions (Sinha et al., 2024); this EnigmaNet model reached Dice 0.8965 on FLAIR and 0.8423 on DWI, roughly 10% above Attention U-Net (Sinha et al., 2024).
+
+An improved attention gate that derives gating coefficients from three different feature scales raised training efficiency and segmentation accuracy on the ATLAS dataset (Hui et al., 2020). Channel attention is the complementary axis: SE blocks assign a weight to each feature map, emphasizing channels that contribute most to learning, while spatial attention weights pixels (Baaklini & Valdés Hernández, 2025). In a multimodal stroke model, SE modules recalibrate channels to emphasize modality-specific cues such as DWI-dominant acute core and FLAIR-dominant subacute change (Alirr, 2026), and a DenseNet121 encoder with Double Squeeze-and-Excitation and compound channel-spatial attention reached Dice 0.8749 on ISLES 2022 with DWI+ADC+eDWI (Rahman et al., 2025).
+
+Residual connections and channel attention are often combined to preserve feature information across the encoder-decoder path. BSSNet replaces standard convolutions with depth-wise separable convolutions, adds residual connections to reduce feature loss, and inserts a multi-scale channel attention module between encoder and decoder (Li et al., 2023). A UNet++ variant with Feature-Scale Channel Attention and parallel 1×1/3×3/5×5 InceptionNeXt branches reached Dice 0.8742 on ISLES 2022 (Naufal et al., 2026), and a CBAM plus ResNet50-U-Net hybrid reported Dice 0.796 on ISLES 2015 (Aboudi et al., 2024).
+
+| Model | Attention type | Backbone / skip design | Dataset & Dice | DOI |
+|---|---|---|---|---|
+| Attention-Gated 3D U-Net (Gowda & Aparna, 2026, ICECCC) | Spatial attention gates on skips | 4-level 3D encoder-decoder | ISLES-style, 0.6821 | 10.1109/iceccc70334.2026.11633018 |
+| EnigmaNet (Sinha et al., 2024, IEEE Access) | Dual-headed temporal + spatial | Genesis-k parallel conv blocks | ISLES-2015, 0.8965 FLAIR | 10.1109/access.2024.3422025 |
+| BSSNet (Li et al., 2023, IEEE Access) | Multi-scale channel + attention-guided concat | DWSC + residual connections | ATLAS | 10.1109/access.2023.3289909 |
+| Enhanced UNet++ (Naufal et al., 2026, JCTA) | Feature-Scale Channel Attention | InceptionNeXt nested skips | ISLES 2022, 0.8742 | 10.62411/jcta.16410 |
+| CBAM-ResNet50-UNet (Aboudi et al., 2024, IJACSA) | CBAM channel + spatial | ResNet50 encoder | ISLES 2015, 0.796 | 10.14569/ijacsa.2024.0150296 |
+
+**Figure 1:** Attention-gated and channel-attention U-Net variants for stroke MRI
+
+The countervailing evidence is important: a systematic review of 41 stroke-MRI segmentation studies found no evidence favoring attention mechanisms, and a U-Net with residual connections (UResNet50) outperformed the attention-based AG-UResNet50 in pilot testing (Baaklini & Valdés Hernández, 2025). Only 13 of 41 studies used attention at all, and studies deploying ResNet-based architectures did not incorporate it (Baaklini & Valdés Hernández, 2025). A separate review of 91 studies (2023–2026) confirms U-Net-derived and attention-based models achieve strong Dice on ISLES 2015 and 2022, but that technical progress still outpaces external validation (Kunduracıoğlu et al., 2026).
+
+## SDF/SDM Regression as Auxiliary Supervision
+
+Learning the signed distance map directly from scans, rather than treating it as a post-hoc regularizer, was first done jointly with the segmentation map in organ segmentation (Xue et al., 2020). The two outputs are connected through a differentiable Heaviside function and trained jointly, and the resulting maps show better shape and smoothness than models trained without SDM (Xue et al., 2020). On hippocampus and head-and-neck data this produced smoother results with smaller Hausdorff distance and average surface distance (Xue et al., 2020).
+
+An example hippocampus segmentation comparison of (a) groundtruth annotation, which lacks smoothness in 3D view due to the inconsistency of annotation in 2D; (b) segmentation result from the model without predicting the signed distance map; (c) segmentation result from the model with predicting the signed distance map, and is clearly smoother while preserving the overall shape. (Xue et al., 2020)
+
+*How to read: Three panels side by side: ground-truth annotation, the prediction from a model without signed distance map learning, and the prediction with it. Compare contour smoothness across the three.*
+**Figure 2:** SDM learning smooths contours versus plain segmentation training
+
+The mechanism generalizes to semi-supervised settings: a multi-task network jointly predicts segmentation and SDM, with an adversarial loss between predicted SDMs of labeled and unlabeled data so the network captures shape-aware features more effectively (Li et al., 2020). FocusSDF adaptively assigns higher weights to pixels closer to the lesion boundary, making the loss boundary-aware, and outperformed five state-of-the-art models including MedSAM across cerebral aneurysm, stroke, liver, and breast tumor datasets (Shafique et al., 2026). Adding FocusSDF to Dice loss improved boundary precision and structural continuity relative to Dice alone (Shafique et al., 2026).
+
+For small or irregular targets specifically, an SDM regression branch imposes additional shape and global constraints that improve detection of small objects, and a Swin-Transformer backbone with attention gates on skip connections plus SDM regression beat state-of-the-art on DSC, 95HD, and ASD (Chen et al., 2025). In brain tumor segmentation, a signed-distance-guided objective emphasizes pixels near lesion boundaries while preserving the stability of binary cross-entropy and Dice optimization, reaching Dice 0.9307 on LGG data (Wang, 2026). For cross-domain robustness, MBRSNet's auxiliary SDF regression provides dense continuous structural supervision without extra annotations and showed strong robustness to domain shifts across five datasets (Lin & Liyong, 2026).
+
+## Contrastive UDA: Evidence Gap
+
+No supplied paper implements the requested design — a non-linear MLP projection head driving pixel-, patch-, or prototype-level contrastive alignment between labeled source and unlabeled target MRI. The closest supplied evidence is architectural rather than contrastive: a self-supervised Swin-Transformer framework uses a contrastive pretraining task between two augmented views of the same patch (Chen et al., 2025), and Stroke-Aware CycleGAN addresses scanner-quality variation by image translation rather than feature-space contrastive alignment (Alshehri et al., 2026). The systematic reviews reinforce that scanner robustness and external testing remain inconsistently addressed across the field (Kunduracıoğlu et al., 2026; Baaklini & Valdés Hernández, 2025), which is precisely the gap such UDA methods would target. Claims about MLP-projection-head contrastive UDA for cross-site stroke MRI cannot be grounded in this corpus.
+
+The diagram of our pretraining method is shown. A random transformation is applied to the input patch x , generating two different views, x 1 and x 2 , which are subsequently input into the framework for the contrastive learning task. (Chen et al., 2025)
+
+*How to read: A single input patch is randomly transformed into two views, which are then fed into the framework for a contrastive learning task. Read left to right.*
+**Figure 3:** Self-supervised contrastive pretraining with two augmented views
+
+In short, attention gates and SE blocks measurably sharpen lesion-channel and lesion-region focus in stroke MRI, but residual U-Net remains a strong and sometimes superior baseline; SDF/SDM auxiliary losses consistently improve boundary smoothness and small-lesion handling; and the specific contrastive UDA architecture requested is not represented in this evidence set.
+ 
+_These search results were found and analyzed using Consensus, an AI-powered search engine for research. Try it at https://consensus.app. © 2026 Consensus NLP, Inc. Personal, non-commercial use only; redistribution requires copyright holders’ consent._
+ 
+## References
+ 
+Aboudi, F., Drissi, C., & Kraiem, T. (2024). A Hybrid Model for Ischemic Stroke Brain Segmentation from MRI Images using CBAM and ResNet50-Unet. *International Journal of Advanced Computer Science and Applications, 15*. https://doi.org/10.14569/ijacsa.2024.0150296
+ 
+Alirr, O. I. (2026). A Large-Kernel and Scale-Aware 2D CNN with Boundary Refinement for Multimodal Ischemic Stroke Lesion Segmentation. *Eng—Advances in Engineering, 7*, 59. https://doi.org/10.3390/eng7020059
+ 
+Alshehri, R. S., Alqaissi, E., Ellouz, E., Souissi, G., & Hmida, A. A. B. (2026). SE-Net: Symmetry-Enhanced Deep Learning for Advanced Stroke-Lesion Segmentation Using Multi-Level Brain-Symmetry Priors. *IEEE Access, 14*, 20150-20164. https://doi.org/10.1109/access.2026.3660886
+ 
+B, H. G., & Aparna, V. (2026). Attention-Gated 3D U-Net for Automated Ischemic Stroke Lesion Segmentation from Multi-Parametric Brain MRI. *International Conference on Electronics, Computing, Communication and Control Technology (ICECCC)*, 1-7. https://doi.org/10.1109/iceccc70334.2026.11633018
+ 
+Baaklini, M., & Valdés Hernández, M. (2025). Deep learning for MRI-based acute and subacute ischaemic stroke lesion segmentation—a systematic review, meta-analysis, and pilot evaluation of key results. *Frontiers in Medical Technology, 7*, 1491197-1491197. https://doi.org/10.3389/fmedt.2025.1491197
+ 
+Chen, Z., Dou, M., Luo, X., & Yao, Y. (2025). Enhanced Liver and Tumor Segmentation Using a Self-Supervised Swin-Transformer-Based Framework with Multitask Learning and Attention Mechanisms. *Applied Sciences, 15*, 3985. https://doi.org/10.3390/app15073985
+ 
+Hui, H., Zhang, X., Li, F., Mei, X., & Guo, Y. (2020). A Partitioning-Stacking Prediction Fusion Network Based on an Improved Attention U-Net for Stroke Lesion Segmentation. *IEEE Access, 8*, 47419-47432. https://doi.org/10.1109/access.2020.2977946
+ 
+Kunduracıoğlu, İ., İnce, S., Bayram, B., Kılıçarslan, S., Veziroglu, E., & Paçal, İ. (2026). Deep learning in acute ischemic stroke imaging: a systematic review of CT- and MRI-based segmentation, triage, and prognostic modeling. *Neuroradiology, 68*, 3009-3040. https://doi.org/10.1007/s00234-026-04095-5
+ 
+Li, Z., Xing, Q., Li, Y., He, W., Yu, M., Ji, B., Shi, W., & Jiang, Z. (2023). A Novel Multi-Scale Channel Attention-Guided Neural Network for Brain Stroke Lesion Segmentation. *IEEE Access, 11*, 66050-66062. https://doi.org/10.1109/access.2023.3289909
+ 
+Li, S., Zhang, C., & He, X. (2020). Shape-Aware Semi-supervised 3D Semantic Segmentation for Medical Images. *Lecture notes in computer science*, 552-561. https://doi.org/10.1007/978-3-030-59710-8_54
+ 
+Lin, R., & L. (2026). MBRSNet: Boundary-Aware Multi-Task Learning with Signed Distance Field Regression for Polyp Segmentation. *Journal of Imaging, 12*, 278. https://doi.org/10.3390/jimaging12070278
+ 
+Naufal, M. H., Wiharto, W., & Dewangkoro, H. I. (2026). An Enhanced UNet++ with InceptionNeXt Blocks and Feature-Scale Channel Attention for Ischemic Stroke Lesion Segmentation. *Journal of Computing Theories and Applications, 4*, 310-329. https://doi.org/10.62411/jcta.16410
+ 
+Rahman, A., Chowdhury, M. E. H., Wadud, M. S. I., Sarmun, R., Mushtak, A., Zoghoul, S. B. M., & Al‐Hashimi, I. (2025). Deep learning-driven segmentation of ischemic stroke lesions using multi-channel MRI. *Biomedical Signal Processing and Control, 105*, 107676-107676. https://doi.org/10.1016/j.bspc.2025.107676
+ 
+Shafique, M., Rahim, N., Ahmad, J., Siadat, M.-R., Malik, K. M., & Malik, G. M. (2026). FocusSDF: Boundary-Aware Learning for Medical Image Segmentation via Signed Distance Supervision. *IEEE International Symposium on Biomedical Imaging (ISBI)*, 1-5. https://doi.org/10.1109/isbi61048.2026.11515937
+ 
+Sinha, S., Bhatt, M., Anand, A., Areeckal, A. S., & Aparna, V. (2024). EnigmaNet: A Novel Attention-Enhanced Segmentation Framework for Ischemic Stroke Lesion Detection in Brain MRI. *IEEE Access, 12*, 91480-91498. https://doi.org/10.1109/access.2024.3422025
+ 
+Wang, Z. (2026). BMRF-Net: A Boundary-Guided Multi-Scale Residual Fusion Network for Brain Tumor Segmentation. *International Conference on Big Data & Artificial Intelligence & Software Engineering (ICBASE)*, 224-229. https://doi.org/10.1109/icbase70763.2026.11619435
+ 
+Xue, Y., Tang, H., Qiao, Z., Gong, G., Yin, Y., Qian, Z. Y., Huang, C., Fan, W., & Huang, X. (2020). Shape-Aware Organ Segmentation by Predicting Signed Distance Maps. *Proceedings of the AAAI Conference on Artificial Intelligence, 34*, 12565-12572. https://doi.org/10.1609/aaai.v34i07.6946
+ 

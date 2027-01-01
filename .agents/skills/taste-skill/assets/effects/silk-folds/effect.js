@@ -134,7 +134,7 @@ void main() {
   float tu = u_turn * sh;
   ab = mat2(cos(tu), sin(tu), -sin(tu), cos(tu)) * ab;
   // calm: lightness moves to the readable tone, keeping a trace of the shading
-  Lc = mix(Lc, u_calmL + (Lc - u_base.x) * 0.15, mm);
+  Lc = mix(Lc, u_calml + (Lc - u_base.x) * 0.15, mm);
   ab = mix(ab, u_calmAB, mm);
   vec3 col = toRGB(vec3(Lc, ab));
   col += fx_grain(gl_FragCoord.xy, floor(u_time * 24.0)) * u_grain * 0.3;

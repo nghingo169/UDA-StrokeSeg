@@ -1,0 +1,19 @@
+\chapter*{Appendix}
+\addcontentsline{toc}{chapter}{Appendix}
+
+The nine appendices connect the requirements to the design, implementation and evaluation of \textit{UDA-StrokeSeg}. Each entry below links to the corresponding material.
+
+\begingroup
+\newcommand{\AppendixEntry}[2]{%
+  \par\medskip\noindent\hyperref[#1]{\makebox[2em][l]{\ref*{#1}}\nameref*{#1}}\nobreak\dotfill\pageref{#1}\par
+  \nopagebreak\noindent\hspace*{2em}\begin{minipage}[t]{\dimexpr\linewidth-2em\relax}#2\end{minipage}\par}
+\AppendixEntry{app:requirements}{Links between project objectives, design decisions and verification activities.}
+\AppendixEntry{app:research-protocol}{Cohort partitioning, preprocessing, training and reproducibility checks.}
+\AppendixEntry{app:design-use-cases}{Actors, preconditions, principal actions and exceptions for the clinical and administrative workflows.}
+\AppendixEntry{app:design-diagrams}{Sequence diagrams, class relationships and navigation by role.}
+\AppendixEntry{app:design-data-model}{Relations, keys and constraints that preserve study and report history.}
+\AppendixEntry{app:design-contracts}{Model parameters, service interfaces, session behavior and recovery controls.}
+\AppendixEntry{app:design-tests}{Shared fixtures, test steps and expected outcomes for the principal workflows.}
+\AppendixEntry{app:requirements-catalog}{User stories, priorities, functional requirements and measurable targets.}
+\AppendixEntry{app:user-interfaces}{Additional screens for radiologists, stroke physicians, department heads and IT administrators.}
+\endgroup

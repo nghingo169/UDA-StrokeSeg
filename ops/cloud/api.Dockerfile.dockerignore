@@ -1,0 +1,8 @@
+**
+!apps/server/requirements.txt
+!apps/server/app/**
+!apps/ai_pipeline/pipeline/clinical_output.py
+apps/server/app/db/migrations/**
+**/__pycache__/**
+**/*.pyc
+**/.env*

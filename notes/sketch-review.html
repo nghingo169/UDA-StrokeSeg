@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UDA-StrokeSeg · Đối chiếu 60 màn hình</title>
+<link rel="stylesheet" href="../apps/web/src/styles/design-tokens.css">
+<style>
+body{margin:0;background:var(--ds-canvas);color:var(--ds-text);font:var(--ds-type-compact)}
+header{position:sticky;top:0;padding:16px;background:var(--ds-surface);border-bottom:1px solid var(--ds-divider);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+select,button{background:var(--ds-surface-raised);color:inherit;border:1px solid var(--ds-control-border);border-radius:6px;height:44px;max-width:100%;font:inherit;padding-inline:12px}
+select{flex:1;min-width:180px}
+header strong, a{color:var(--ds-action-bg)}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px}
+figure{margin:0;min-width:0}
+figcaption{margin-bottom:8px}
+img{display:block;width:100%;height:auto;outline:1px solid var(--ds-divider)}
+#phone{max-width:390px}
+p{padding:0 16px;color:var(--ds-text-secondary)}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+</style>
+<header><strong>UDA-StrokeSeg</strong><button id="prev" aria-label="Trước">←</button><select id="boards" aria-label="Chọn màn hình"></select><button id="next" aria-label="Sau">→</button><span id="position"></span></header>
+<p>Ảnh ứng dụng dùng dữ liệu giả. Chọn ảnh để xem kích thước gốc. Ảnh hẹp chỉ ghi lại vùng nhìn đầu tiên. Phòng họp và Reading Station dùng trạng thái thiếu chuỗi MRI.</p>
+<main><figure><figcaption>Sketch đã duyệt</figcaption><a><img alt="Sketch"></a></figure>
+<figure><figcaption>Ứng dụng · 1440 × 900</figcaption><a><img alt="Desktop"></a></figure>
+<figure><figcaption>Ứng dụng · 390 × 900</figcaption><a><img id="phone" alt="Mobile"></a></figure></main>
+<script>
+const groups={physician:"Stroke Physician",hod:"HoD",it:"IT admin",radiologist:"Radiologist"};
+const entries=[];
+function add(role,names,shared=false){
+ const dir=shared?"Share consultation":"UDA-StrokeSeg - "+groups[role];
+ for(const [key,title] of Object.entries(names)){
+  const path=w=>key[0]==="@"?key.slice(1).replace("W",w):"role-sketch/"+role+"-"+w+"-"+key;
+  entries.push([groups[role]+" · "+title,"sketch/"+dir+"/"+title+".png","../.cache/"+path(1440)+".png","../.cache/"+path(390)+".png"]);
+ }
+}
+add("physician",{0:"Home",1:"Patient worklist (Dashboard)",2:"Cases (signed-off + decisions)",3:"Consultation",4:"My schedule",status:"Study status (awaiting reading)","@ph-W-5":"Signed result + assessment & feedback",Chat:"Consultation room (shared)"});
+add("hod",{0:"Home",1:"Department dashboard",2:"Department cases + reassign",3:"Doctors manage",4:"Assignment policy",5:"Consultation",6:"My schedule","@hodW-4":"Doctors organization chart","@hodW-5":"Doctors leave requests","@hodW-reassign":"Dialog Reassign case",Chat:"Consultation room (shared)"});
+add("it",{0:"Home",1:"Ops dashboard",2:"Accounts + HRM sync",3:"Model versions",4:"Quarantine & backups",5:"Audit log",6:"My schedule",enable:"Dialog Enable model version",restore:"Dialog Restore backup"});
+add("radiologist",{0:"Home",1:"Worklist",2:"Reports",3:"Consultation",4:"My schedule",reading:"Reading station",sign:"Dialog Sign report",request:"Dialog Request consultation",Chat:"Consultation room (shared)"});
+add("radiologist",{Opinions:"Room Opinions tab",Decision:"Room Decision tab (member)",People:"Room People (member view)",join:"Dialog Join check",invitations:"List Invitations tab + notifications",invitation:"Dialog Consultation invitation",empty:"List empty state",duplicate:"Dialog Existing session found (FR-58)","in-person":"Dialog Request consultation (in person)",requested:"State request sent"},true);
+add("physician",{request:"Dialog Request consultation (emergency chair option)"},true);
+add("hod",{assign:"Dialog Assign chair and participants (HoD)",Opinions:"Room Opinions (chair, on behalf of)",Decision:"Room Decision (chair, live)",People:"Room People tab (chair)","Invite clinician":"Dialog Invite clinician","Add external participant":"Dialog Add external participant","Assign as secretary":"Dialog Assign secretary",end:"Dialog End meeting",awaiting:"Room Awaiting conclusion (chair)",finalize:"Dialog Finalize consensus",minutes:"Finalized minutes (read-only)",assigned:"Session details Assigned (chair view)"},true);
+const selector=document.querySelector("select");
+entries.forEach(([name],i)=>selector.add(new Option(name,String(i))));
+function show(i){
+ i=(i+entries.length)%entries.length;
+ selector.selectedIndex=i;
+ document.querySelector("#position").textContent=(i+1)+" / "+entries.length;
+ document.querySelectorAll("img").forEach((img,j)=>{
+   img.alt="Chưa có ảnh · "+entries[i][0];
+   img.src=img.parentElement.href=entries[i][j+1];
+ });
+}
+selector.onchange=()=>show(selector.selectedIndex);
+document.querySelector("#prev").onclick=()=>show(selector.selectedIndex-1);
+document.querySelector("#next").onclick=()=>show(selector.selectedIndex+1);
+show(0);
+</script>
+</html>

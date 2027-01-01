@@ -1,0 +1,30 @@
+// UDA-StrokeSeg | Governance and observability
+
+Table study [headercolor: #087962] {
+  study_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'StudyID']
+  Note: 'Study. External key only.'
+}
+
+Table audit_log [headercolor: #475569] {
+  log_id uuid [not null, pk, default: `gen_random_uuid()`, note: 'LogID']
+  study_id uuid [not null, note: 'Logs, study context']
+  action varchar(100) [not null, note: 'Action']
+  timestamp timestamptz [not null, note: 'Timestamp, event instant']
+  device varchar(200) [null, note: 'Device, potentially identifying']
+  ip varchar(45) [null, note: 'IP, network PII']
+  payload_snapshot jsonb [not null, note: 'PayloadSnapshot, restricted and redacted']
+  indexes {
+    (study_id, timestamp, log_id)
+  }
+  Note: 'AuditLog. Record immutable study events. Restricted PHI and PII.'
+}
+
+TableGroup "Governance and observability" [color: #475569] {
+  audit_log
+}
+
+TableGroup "External keys" [color: #64748B] {
+  study
+}
+
+Ref: audit_log.study_id > study.study_id [delete: restrict, update: restrict]

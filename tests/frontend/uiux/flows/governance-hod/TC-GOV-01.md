@@ -1,24 +1,19 @@
-﻿# TC-GOV-01: SLA Reassignment Fallback
+# TC-GOV-01 — Giám sát SLA 180s & Điều phối Khẩn cấp Ca Quá hạn (Manual Fallback Reassignment)
 
-* **Hệ thống:** frontend/uiux
-* **Phân hệ:** flows/governance-hod
-* **Ưu tiên:** P0–P1 (xem testing_uiux)
-* **Nguồn:** `notes/UIUX/testing_uiux.md`
+P0 · UC · Not run · [TC-MOVE](../../../../backend/api-gateway/governance/README.md#tc-move)
 
-## Mục tiêu
-Xác minh: **SLA Reassignment Fallback**.
+Kịch bản UI theo testing_uiux.md §3. Dùng tài khoản thử nghiệm tương ứng. Đối chiếu tiêu chí báo cáo ở liên kết trên khi khác cấu hình.
 
-## Tiền điều kiện
-Theo spec gốc trong `testing_uiux.md` cho `TC-GOV-01`.
+* **Mục tiêu:** Kiểm tra khả năng phát hiện ca vượt ngưỡng SLA và điều phối cưỡng bức ca bệnh.
+* **Tiền điều kiện:** Một ca chụp gặp sự cố worker AI chạy quá $180\,\text{s}$ dẫn đến ngắt mạch Circuit Breaker.
+* **Các bước thực hiện:**
+  1. Trưởng khoa mở `/governance/sla-monitor`.
+  2. Kiểm tra danh sách tại mục `Emergency Fallback Queue (>180s Timeout)`.
+  3. Nhấn nút `[Điều phối khẩn (Reassign)]` trên ca bệnh bị quá hạn.
+  4. Chọn Bác sĩ CĐHA trực thay thế từ danh sách Reviewer Roster và bấm `[Xác nhận Chuyển ca]`.
+* **Kết quả mong đợi:**
+  * Ca bệnh quá hạn hiển thị viền đỏ cảnh báo vi phạm SLA $180\,\text{s}$.
+  * Thao tác điều phối cập nhật lại `PrimaryDoctorID` của ca bệnh sang bác sĩ mới.
+  * Worklist của bác sĩ mới lập tức nhận thông báo đẩy qua WebSocket yêu cầu đọc thủ công khẩn cấp.
 
-## Các bước
-1. Thực hiện theo kịch bản `TC-GOV-01` trong test plan.
-2. Ghi evidence (screenshot / toast / network nếu có).
-
-## Kết quả mong đợi
-Theo mục *Kết quả mong đợi* của `TC-GOV-01` trong `notes/UIUX/testing_uiux.md`.
-
-## Kết quả chạy
-* **Status:** TODO
-* **Ngày:**
-* **Ghi chú:**
+**Bằng chứng** — Ghi trạng thái trước và sau, ảnh đã che dữ liệu và mã yêu cầu vào [nhật ký](../../../../reports/execution-logs/README.md).

@@ -1,0 +1,206 @@
+\section{Testing}
+
+The clinical distinction between a working mask and a released finding determines the order of verification. The tests first establish that individual components preserve geometry and measurement values. They then follow the same identifiers through access checks, concurrent edits and report retrieval. Finally, a browser run checks the visible result against the files served to the reader.
+
+
+\subsection{Test strategy and environment}
+
+Unit tests exercise mask validation and measurement, diagnostic note generation, and client handling of rejected sessions. API tests use FastAPI's \texttt{TestClient} for response contracts, authorization, intake and quarantine, revision conflicts, report release, and consultation transitions. Tests that require persistence use \texttt{UDA\_TEST\_DATABASE\_URL} and create an isolated PostgreSQL schema. The browser script \texttt{tests/e2e/consultation-desk.cjs} covers loading, retry, empty, and creation states using intercepted API responses. A standalone inference check exercises the checkpoint-to-NIfTI path on a public ISLES-2022 case~\cite{hernandez2022isles}.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{.46\linewidth}
+        \centering\small\texttt{tests/}\par\smallskip
+        \includegraphics[height=234pt]{assets/images/ch06-dir-tests.png}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{.46\linewidth}
+        \centering\small\texttt{tests/frontend/}\par\smallskip
+        \includegraphics[height=78pt]{assets/images/ch06-dir-frontend.png}
+    \end{minipage}
+    \caption{Test suites and frontend regression tests.}
+    \label{fig:implementation-tests}
+\ReportAnalysis{The test suites exercise different boundaries. A browser test with simulated responses can verify what the user sees after a failure. A database test must independently establish which revision was stored and who can retrieve it.}
+\end{figure}
+
+\begin{itemize}
+    \item {\texttt{backend/}} checks API behavior, including conflicting mask revisions and retrieval of signed reports.
+    \item {\texttt{frontend/}} isolates three client behaviors shown in Figure~\ref{fig:implementation-tests}.
+    \begin{itemize}
+        \item {\texttt{diagnostic\_report.test.mjs}} checks that regenerating a draft preserves clinician edits.
+        \item {\texttt{mri\_measurements.test.mjs}} checks volume and component counts on synthetic masks.
+        \item {\texttt{workspace\_api\_auth.test.mjs}} checks how the client handles rejected credentials during polling.
+    \end{itemize}
+    \item {\texttt{integration/}} covers PACS intake and timeout handling. {\texttt{e2e/}} contains browser scripts for the consultation workflow.
+\end{itemize}
+
+The test environment determines which conclusions each result supports. A synthetic mask with known voxel spacing provides an independent check of the volume calculation. A database test can verify which revision a signed report returns. A browser test with intercepted responses can establish how the interface handles a failed request, but verifying recovery across services requires a running backend.
+
+\subsection{Functional and workflow test cases}\label{sec:implementation-db-testing}
+
+Table~\ref{tab:implementation-test-results} maps each expected behavior to its verification method and execution status. A prior pass denotes an earlier recorded run. The intake contract appears in \texttt{test\_openapi\_contract.py}. The revision and release scenarios use \texttt{test\_mask\_\allowbreak{}revision\_conflict.py} and \texttt{test\_signed\_\allowbreak{}report\_release.py}, respectively.
+
+{\small\linespread{1.08}\selectfont
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}
+    P{\dimexpr.078\linewidth-\tabcolsep\relax}
+    P{\dimexpr.15\linewidth-2\tabcolsep\relax}
+    P{\dimexpr.16\linewidth-2\tabcolsep\relax}
+    P{\dimexpr.205\linewidth-2\tabcolsep\relax}
+    P{\dimexpr.282\linewidth-2\tabcolsep\relax}
+    P{\dimexpr.125\linewidth-\tabcolsep\relax}@{}}
+\caption{Functional and workflow test cases for UDA-StrokeSeg.}\label{tab:implementation-test-results}\\*
+    \toprule
+    \textbf{ID} & \textbf{Module} & \textbf{Precondition} & \textbf{Input / Action} & \textbf{Expected result} & \textbf{Status} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{ID} & \textbf{Module} & \textbf{Precondition} & \textbf{Input / Action} & \textbf{Expected result} & \textbf{Status} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{6}{r@{}}{\textit{Continued on the next page}} \\
+    \endfoot
+    \bottomrule
+\LastTableAnalysis{6}{The fifteen scenarios group related behaviors. Several automated cases can exercise one scenario, and a component test may cover only part of it. For example, testing role checks in isolation does not establish that a signed release can be reopened through PostgreSQL. Table~\ref{tab:rerun-results} reports the individual test counts and separates these outcomes from the earlier integration records.}
+\endlastfoot
+    \mbox{TC-01} & Study intake & Seeded radiologist and test database. & Submit all three sequences twice, then submit ADC alone. & First request returns \texttt{HTTP~201}, repeat returns \texttt{HTTP~200}, and the incomplete study is quarantined. & Passed \\
+    \mbox{TC-02} & Image access & Unsigned study and physician account. & Request images before and after linking the order. Check draft and consultation access. & Only the ordering physician receives the three original series outside the room. Draft access is denied. & Passed \\
+    \mbox{TC-03} & Mask snapshot & Binary snapshot and declared DWI geometry. & Decode a valid snapshot, then use an incorrect byte count or a nonbinary value. & The valid snapshot yields its volume. Both malformed snapshots are rejected. & Passed \\
+    \mbox{TC-04} & Mask revision & Radiologist and registered DWI grid. & Submit an edit using a stale parent version. & The API returns \texttt{HTTP~409} and preserves the existing revision. & Passed \\
+    \mbox{TC-05} & Mask metrics & Synthetic binary masks with known geometry. & Measure an empty mask and a mask with one foreground voxel. & The empty mask yields zero volume and clusters. The one-voxel mask yields the expected volume and one cluster. & Passed \\
+    \mbox{TC-06} & Diagnostic note & Generated draft with a clinician-edited finding. & Update related structured findings and measurements. & Generated text updates and the clinician's edit persists. & Passed \\
+    \mbox{TC-07} & Report release & Signed report linked to a stored mask revision. & Retrieve the physician-facing report and its signed mask. & The response identifies the signed version and its mask. A legacy report without a mask reference has no overlay. & Passed \\
+    \mbox{TC-08} & Client session & Client has a token and is polling consultation state. & Return \texttt{HTTP~401} to a consultation request. & Polling stops until the user signs in again. & Passed \\
+    \mbox{TC-09} & Consultation API & Seeded participants, a registered DWI grid, and simulated media responses. & Run the consultation lifecycle and inspect the room and conclusion state. & Assigned participants can enter and the signed conclusion is persisted. & Passed \\
+    \mbox{TC-10} & Consultation UI & Browser script with intercepted API responses. & Exercise delayed loading, error and retry, an empty list, and creation. & The desk displays loading, error, and empty states and shows the new consultation. & Passed \\
+    \mbox{TC-11} & Checkpoint inference & Public ISLES-2022 case and trained checkpoint. & Run CPU inference on DWI, ADC, and FLAIR. & A binary NIfTI prediction preserves the native DWI geometry. & Prior pass \\
+    \mbox{TC-12} & PACS intake & Loopback receiver and simulated source. & Send three synthetic MR instances with AI disabled. & Manual review is queued once despite duplicate delivery. & Passed \\
+    \mbox{TC-13} & Timeout & Controlled job clock. & Check task age at 179, 180 and 181 seconds. & At 181 seconds the job fails and emits one timeout event. & Passed \\
+    \mbox{TC-14} & Invitation response & Assigned chair and invitees. & Accept twice, decline separately and retry with another account. & One membership after acceptance. No entry after refusal. A nonrecipient receives HTTP~403. & Passed \\
+    \mbox{TC-15} & Reopen session & One study and two clinicians. & Submit concurrent requests. Repeat as a member and as an outsider. & One open session. A member sees the original panel. An outsider receives HTTP~409. & Passed \\
+\end{longtable}
+}
+
+The intake test exercises the manual route. TC-13 measures task age. The interval from receipt to draft publication remains a separate acceptance test.
+
+\subsection{Regression results by test suite}\label{sec:regression-results}
+
+The Node.js 22.16.0 runner loaded three frontend suites with type stripping enabled. The isolated runner created a fresh PostgreSQL 17 cluster on loopback for pytest and a second cluster for Chrome and the Playwright specifications. The latter used seeded accounts, FastAPI, Vite and one Chrome worker. The files \texttt{node-run.txt}, \texttt{pytest-run.txt} and \texttt{spec-run.txt} in the report review directory retain the runner output.
+
+\begin{table}[H]\centering\small
+\caption{Regression and workflow results by runner}\label{tab:rerun-results}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+Suite & Passed & Failed & Skipped & Time (s)\\
+\midrule
+Frontend logic (Node.js) & 27 & 0 & 0 & 1.20\\
+Backend and integration (pytest) & 80 & 0 & 0 & 200.84\\
+Workflow specifications (Playwright) & 6 & 0 & 0 & 20.80\\
+\bottomrule
+\end{tabularx}
+\ReportAnalysis{The isolated cluster allowed database-dependent checks to run. Pytest reported three warnings. Five Playwright specifications exercised the API and one checked the consultation interface. Runner times cover different tasks and exclude environment provisioning.}
+\end{table}
+
+\subsection{Authentication, integration and workflow results}
+
+Under BR-07 and FR-45, the Phase~1 access contract distinguishes source images from draft findings. Before sign-off, the ordering physician may inspect the original DWI, ADC and FLAIR series. Access to the working mask requires membership in the corresponding consultation. TC-02 returned HTTP~403 for an unrelated physician. After the order was linked, the same account received DWI, ADC and FLAIR without the working mask. The draft report remained restricted. A valid consultation gave access to the working revision, whereas an unrelated room identifier failed. Repeating intake with a different ordering account returned HTTP~409.
+
+TC-14 verified that a pending invitation did not permit lobby entry. Two accept requests created one membership, a declined invitation left the lobby inaccessible, and a response from another account returned HTTP~403. The chair could invite a physician on a signed study. The same operation on an unsigned study returned HTTP~409. The regression suite in Table~\ref{tab:rerun-results} includes these access and invitation checks.
+
+\paragraph{Browser verification of image access and consultations.}
+Playwright drove Chrome against FastAPI and an isolated PostgreSQL database without intercepting requests. For TC-02, the ordering physician opened an unsigned study from the patient worklist. The three NIfTI files downloaded by Chrome matched the ISLES 2022 source files for \texttt{sub-strokecase0001} byte for byte. At slice~37, the DWI, ADC and FLAIR views displayed 111, 243 and 243 distinct grey levels, respectively, with no visible mask overlay. Direct requests under the same account for the draft report and working mask both returned HTTP~403. The file comparisons verified delivery, while the pixel checks confirmed that each series rendered in the viewer.
+
+For TC-14, the physician accepted one invitation and declined another through the browser on two separate signed studies. Both decisions returned HTTP~200. Before either response, the lobby endpoint returned HTTP~403 for both rooms. A subsequent query found one membership for the physician in the accepted room and none in the declined room. The lobby then returned HTTP~200 and HTTP~403, respectively. This test covered admission to the lobby. Media connection and recovery require a separate session test.
+
+In TC-15, the physician requested another consultation from the same browser after accepting an invitation. The workspace selected the original room, and the API returned HTTP~200 with the same identifier, question and members. Repeating the request on the declined study returned HTTP~409 without room details. A separate radiologist outside the panel could neither find the first session in the list nor retrieve it by identifier (HTTP~403).
+
+The concurrency test submitted two requests for a study whose earlier discussion had closed. One request created a session and the other reopened it. Both returned the same identifier, and the database contained one active session alongside the closed record. This distinguishes a duplicate request from a new discussion after closure.
+
+The radiologist test saved a native-grid revision and rejected a stale write. The physician test retrieved a saved treatment after a new login and denied a radiologist's attempt to change it. The administration test restricted the overview to IT. The governance test rejected a stale policy, and the consultation tests exercised the room lifecycle and located the assigned room in Chrome. These checks cover individual handovers. No single specification follows one study from scanner receipt through treatment.
+
+The authenticated browser campaign used four accounts for the radiologist, physician, department head and IT administrator. The test confirmed entry into each role's workspace and continued from radiologist home to the worklist and reading station. Table~\ref{tab:workspace-audits} reports the six destination checks separately from the regression counts.
+
+Each sign-in test checked that the expected destination appeared. The two subsequent transitions reused the radiologist session. These checks establish that the user can reach a workspace. Separate authorization tests verify which records the user can access.
+
+A separate browser run passed TC-10 with intercepted responses. This verifies the desk states independently of service availability. The 18 December standalone campaign recorded seven successful scenarios and a consultation retry failure (BUG-P1-consultation-retry). The six specifications above do not rerun that standalone failure. Its status must be tracked separately.
+
+\subsection{Checkpoint inference test}
+
+The recorded standalone CPU run used the trained checkpoint and public ISLES-2022 study \texttt{sub-strokecase0001}~\cite{hernandez2022isles}. It processed DWI, ADC, and FLAIR at the checkpoint threshold of \(0.40\). The comparison used no expert annotation. The resulting mask matched the audit's previously saved model prediction voxel for voxel. Figure~\ref{fig:implementation-isles-mask} shows the axial slice with the largest number of predicted foreground voxels.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\linewidth]{assets/images/ch06-isles-draft-mask.png}
+    \caption[Axial DWI and the predicted lesion contour]{Axial DWI and predicted lesion contour for ISLES-2022 case \texttt{sub-strokecase0001}}
+    \label{fig:implementation-isles-mask}
+    \par\vspace{\ReportGap}\noindent\begin{minipage}{0.95\linewidth}\small
+    \textit{Note.} The contour is the project model's prediction. The underlying axial DWI image is from the public ISLES-2022 dataset~\cite{hernandez2022isles}.
+    \end{minipage}
+\ReportAnalysis{The contour illustrates the location of the predicted foreground on the native axial image. Preserving the DWI grid enables spatially consistent overlay display when the mask is loaded in the viewer. The figure shows one slice, while the geometry and foreground measurements in Table~\ref{tab:implementation-inference-result} describe the complete prediction volume. These checks establish the technical properties of the saved artifact for this study.}
+\end{figure}
+
+\noindent\begin{minipage}{\linewidth}
+\begin{table}[H]
+    \centering
+    \small\linespread{1.1}\selectfont
+    \caption{Native-space checks for ISLES-2022 checkpoint inference.}
+    \label{tab:implementation-inference-result}
+\begin{tabularx}{\linewidth}{@{}P{4.6cm}Y@{}}
+        \toprule
+        \textbf{Check} & \textbf{Observed result} \\
+        \midrule
+        Output dimensions & \(112 \times 112 \times 73\), matching the input DWI. \\
+        Spatial geometry & DWI affine preserved with \(2 \times 2 \times 2\) mm voxel spacing. \\
+        Mask data & Unsigned 8-bit integers with values of 0 and 1. \\
+        Foreground & 590 voxels, corresponding to \(4.72\) mL. \\
+        Connected components & 15 using 26-neighbor connectivity. \\
+        \bottomrule
+    \end{tabularx}
+
+\ReportAnalysis{The foreground count and voxel spacing give the reported binary mask volume, while the component count describes the prediction under 26-neighbor connectivity. This standalone check confirms bit-exact native-grid repeatability from the saved checkpoint to NIfTI output, complementing the full seven-condition cross-center accuracy benchmark reported in Chapter~\ref{ch:evaluation}. Table~\ref{tab:trained-path} extends this check to authenticated downloads from the running service.}
+\end{table}
+\end{minipage}\par
+
+\subsection{Integrated verification with the trained checkpoint}
+
+The isolated runner started FastAPI and PostgreSQL 17, registered the trained checkpoint in the test registry, and loaded it on CPU with four PyTorch threads. The runner checked that the model was not marked for smoke testing. The test used public ISLES-2022 cases 0001--0005 in sequence. IT submitted each accession and the three series names to the intake API. The fixture linked the source files to the resulting series because intake accepts metadata. IT then requested inference over HTTP. The worker claimed the returned task identifier and published a draft. A radiologist account downloaded the corresponding compressed mask from the protected endpoint.
+
+All five downloads decoded successfully. Each mask matched its source DWI dimensions and affine, contained only binary values and reproduced the registered foreground count. The database volume agreed with the worker metadata, and the recorded checkpoint digest matched the loaded weights. Case 0001 reproduced the standalone count of 590 foreground voxels. These checks establish technical consistency across services. They do not assess agreement with expert annotations. Table~\ref{tab:trained-path} gives the timings.
+
+\subsection{Simulated archive, reading station and concurrent use}
+
+The file-based PACS simulator served the DWI, ADC and FLAIR NIfTI volumes of five public ISLES-2022 studies over HTTP on loopback. The receiving script compared the transferred bytes with each source file before submitting the study. This test is separate from the synthetic DICOM C-STORE check in TC-12. The test harness registered the received files and dispatched the trained model through the same service path as the preceding experiment.
+
+For each case, Playwright opened a fresh Chrome session, signed in as the radiologist, selected the accession from the worklist and activated the lesion navigation control. The test required successful retrieval of the registered artifact and all three source volumes. On the selected slice, each of the three visible sequence canvases had to contain more than 500 grayscale pixels, at least 17 distinct gray levels and more than five pixels matching the teal overlay. The script sampled after successive animation frames and saved the resulting viewer image. Table~\ref{tab:station-run} reports the five completed checks.
+
+A separate workload submitted 50 distinct studies with ten concurrent worklist sessions. Each submission required a validated accession, matching task and checkpoint identifiers, a published draft and a decoded binary mask on the source DWI grid. The runner compared the foreground count and stored volume with the worker metadata. All 50 per-study checks passed. Table~\ref{tab:day-run} reports processing and retrieval times.
+
+Figure~\ref{fig:second-display} illustrates the screen-level check on a second accession. The image complements the numeric checks by showing the display state after the browser selected the lesion-bearing slice.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.78\linewidth]{review/QA-MRI-0002.png}
+\caption{Reading station display for ISLES-2022 case 0002 after authenticated retrieval}\label{fig:second-display}
+\ReportAnalysis{The contour appears in each of the three sequence panels. The test also checked the registered artifact and source responses, since a screenshot alone cannot establish which mask version the service returned.}
+\end{figure}
+
+\subsection{Acceptance scenarios for clinical handover}\label{sec:integration-scenarios}
+
+The browser experiment establishes that the reader can see a particular draft. The subsequent clinical decision introduces a further requirement. After a correction, the physician must retrieve the exact version that the radiologist approved. The following acceptance scenarios extend the component checks across separate accounts, interrupted sessions and delayed worker responses. Their outcomes remain open until the same release can be traced through each handover.
+
+\subsubsection{Concurrent review and report correction}
+
+Two sessions open the same assigned study at the same mask revision. The first session edits the contour, saves the change and receives a new revision identifier. The second session then submits an edit based on the original parent. The service should reject the stale write. The test must confirm that the first revision remains retrievable and that the rejected request created no additional child or replacement measurements.
+
+After the first reader signs the report, the physician opens the released version. The test records the displayed volume, the mask reference and the signed findings. A subsequent correction creates a second release. Requesting each version explicitly should reproduce the corresponding findings and mask, while an unauthorized account should receive neither. This scenario exercises the distinction between an edit conflict before sign-off and a correction after release.
+
+\subsubsection{Interrupted consultation and clinical feedback}
+
+A participant joins a consultation for the selected study, records an opinion and disconnects. A second participant remains in the room while the chair records the conclusion. On reconnecting, the first participant should recover the saved opinion and conclusion from the service. The test repeats the join with an account outside the room to verify that a copied invitation or study identifier alone cannot grant access.
+
+A separate check follows the ordering physician from the signed result to the radiologist's worklist. The physician enters a private comment, submits a distinct message through \emph{Send feedback} and leaves the treatment plan empty. The reader should receive only the message intended for that release. The study should retain its handling state until the physician records a treatment plan. A successful study-level save in the current implementation covers only the persistence step of this scenario.
+
+\subsubsection{Delayed inference and manual review}
+
+The final scenario holds a processing attempt beyond the configured timeout while keeping the source images readable. The observer records the time of the alert and opens the manual review path. After the reader saves a revision, the worker resumes and returns its prediction. The test compares the displayed revision with the saved record before and after a browser reload.
+
+The same scenario should also run with the worker completing before the deadline. Comparing the two event histories makes it possible to distinguish a missing timeout from an alert that arrived after successful publication. Both runs require a common time origin at complete receipt and an identifier for each attempt. Chapter~\ref{ch:evaluation} describes how to interpret these observations alongside latency and task completion.

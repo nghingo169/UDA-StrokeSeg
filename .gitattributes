@@ -144,3 +144,7 @@
 *.stl                filter=lfs diff=lfs merge=lfs -text
 *.nc                 filter=lfs diff=lfs merge=lfs -text
 *.mat                filter=lfs diff=lfs merge=lfs -text
+
+# Vercel Git builds need the actual UI assets in the checkout.
+apps/web/src/**/*.woff2 -filter -diff -merge -text
+apps/web/src/**/*.png   -filter -diff -merge -text

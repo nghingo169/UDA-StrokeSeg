@@ -1,24 +1,24 @@
-﻿# TC-RAD-06: Sign-off & Lock Case
+# TC-RAD-06 — Khảo sát Phản hồi Chất lượng AI & Ký duyệt Báo cáo (Sign-off)
 
-* **Hệ thống:** frontend/uiux
-* **Phân hệ:** flows/radiologist
-* **Ưu tiên:** P0–P1 (xem testing_uiux)
-* **Nguồn:** `notes/UIUX/testing_uiux.md`
+P0 · UC · Not run · [TC-SIGN](../../../../backend/api-gateway/sign-offs/README.md#tc-sign)
 
-## Mục tiêu
-Xác minh: **Sign-off & Lock Case**.
+Kịch bản UI theo testing_uiux.md §3. Dùng tài khoản thử nghiệm tương ứng. Đối chiếu tiêu chí báo cáo ở liên kết trên khi khác cấu hình.
 
-## Tiền điều kiện
-Theo spec gốc trong `testing_uiux.md` cho `TC-RAD-06`.
+* **Mục tiêu:** Xác minh quy trình đánh giá AI và ký duyệt điện tử bước hai để đóng băng ca bệnh.
+* **Tiền điều kiện:** Bác sĩ CĐHA đã hoàn thành đọc ảnh và nhập nhận định chẩn đoán.
+* **Các bước thực hiện:**
+  1. Nhấn nút `[Hoàn tất đọc ca]`.
+  2. Trên Modal Feedback: Chọn Perceived Dice Score = *"Tốt"*, Clinical Utility Rating = `5 sao`, bấm `[Gửi phản hồi & Tiếp tục Ký duyệt]`.
+  3. Trên Modal Sign-off: Xem bản PDF preview (đang có watermark mờ `DRAFT`).
+  4. Tích xác nhận đã kiểm tra báo cáo. Nhập mật khẩu xác thực bước hai (Step-up PIN) và bấm `[Ký duyệt Báo cáo]`.
+* **Kết quả mong đợi:**
+  * Gửi yêu cầu `POST /api/v1/sign-offs/{id}`.
+  * Cơ sở dữ liệu:
+    * Bản ghi `ClinicalFeedback` được lưu với `ClinicalUtilityRating = 5`.
+    * Ca bệnh chuyển trạng thái `CaseStatus = 'SignedOff'`.
+    * Bảng `Report` được lưu với `SignedBy = UserID` của bác sĩ, sinh mã `ReportVersion`.
+    * Cờ `SegmentationMask.ApprovalStatus` cập nhật thành `Accepted`.
+  * File PDF chính thức được lưu vào `StorageObject`, xóa hoàn toàn chữ `DRAFT`, đóng dấu chữ ký số điện tử.
+  * Ca bệnh chuyển sang trạng thái bất biến: Toàn bộ công cụ vẽ Brush/Eraser bị khóa; không thể sửa trực tiếp. Đính chính tạo phiên bản mới liên kết bản đã ký.
 
-## Các bước
-1. Thực hiện theo kịch bản `TC-RAD-06` trong test plan.
-2. Ghi evidence (screenshot / toast / network nếu có).
-
-## Kết quả mong đợi
-Theo mục *Kết quả mong đợi* của `TC-RAD-06` trong `notes/UIUX/testing_uiux.md`.
-
-## Kết quả chạy
-* **Status:** TODO
-* **Ngày:**
-* **Ghi chú:**
+**Bằng chứng** — Ghi trạng thái trước và sau, ảnh đã che dữ liệu và mã yêu cầu vào [nhật ký](../../../../reports/execution-logs/README.md).

@@ -4,20 +4,16 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "apps/web/dist",
-  "functions": {
-    "api/index.py": {
-      "maxDuration": 60,
-      "excludeFiles": "{tests/**,apps/ai_pipeline/weights/**,ops/docker/**,notes/**,dist/**,node_modules/**,**/ISLES-2022/**}"
+  "build": {
+    "env": {
+      "VITE_API_BASE_URL": "",
+      "VITE_WS_BASE_URL": "https://api-production-258cfb5d.up.railway.app"
     }
   },
   "routes": [
     {
-      "src": "/api(?:/.*)?",
-      "dest": "/api/index.py"
-    },
-    {
-      "src": "/static(?:/.*)?",
-      "dest": "/api/index.py"
+      "src": "^/(api|static)/(.*)$",
+      "dest": "https://api-production-258cfb5d.up.railway.app/$1/$2"
     },
     {
       "handle": "filesystem"

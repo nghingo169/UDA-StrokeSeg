@@ -2,7 +2,7 @@
 config:
   theme: base
   themeVariables:
-    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontFamily: "'Be Vietnam Pro', sans-serif"
     fontSize: '15px'
     actorFontSize: '15px'
     messageFontSize: '14px'
@@ -40,10 +40,11 @@ sequenceDiagram
 
     Note over ChairHoD,InvitedDoctor: 10 - Create consultation & invite doctors
 
+    Note over ChairHoD,WebUI: Sign-in permissions enable Create Consultation for Physician or HoD
+
     ChairHoD->>+WebUI: 1: Open consultation list(filters)
     WebUI->>+APIGateway: 2: GET /consultations(accessToken, studyId, status, consultationScope)
-    APIGateway->>APIGateway: 3: Verify JWT and extract userId and clinical roles(accessToken)
-    APIGateway->>+ConsultationSvc: 4: List authorized consultations(userId, roles, filters)
+    APIGateway->>+ConsultationSvc: 4: List consultations in session scope(userId, filters)
     ConsultationSvc->>+DB: 5: Query ConsultationSession, ConsultationMinutes and active ConsultationMember(userId, roles, filters)
     DB-->>-ConsultationSvc: 6: Authorized sessions, status, consultationScope and member roles
     ConsultationSvc-->>-APIGateway: 7: Authorized consultation list
@@ -52,7 +53,7 @@ sequenceDiagram
 
     ChairHoD->>+WebUI: 10: Select create consultation session(studyId)
     WebUI->>+APIGateway: 11: GET /studies/{studyId}/consultation-context(accessToken, studyId)
-    APIGateway->>+ConsultationSvc: 12: Get study context(userId, roles, studyId)
+    APIGateway->>+ConsultationSvc: 12: Get selected study context(userId, studyId)
     ConsultationSvc->>+DB: 13: Load Study, signed Report and SegmentationMask records(studyId)
     DB-->>-ConsultationSvc: 14: Study context, report status and available masks
     ConsultationSvc-->>-APIGateway: 15: Authorized study context
@@ -61,13 +62,13 @@ sequenceDiagram
 
     ChairHoD->>WebUI: 18: Submit triggerReason, consultationScope, mode, scheduledAt and location(request)
     WebUI->>APIGateway: 19: POST /consultations(accessToken, studyId, request)
-    APIGateway->>ConsultationSvc: 20: Create consultation session(userId, roles, studyId, request)
-    ConsultationSvc->>ConsultationSvc: 21: Check creator role (Physician, Radiologist or HoD) and validate payload(roles, studyId, request)
+    APIGateway->>ConsultationSvc: 20: Create consultation session(userId, studyId, request)
+    ConsultationSvc->>ConsultationSvc: 21: Validate selected study, schedule and required fields(studyId, request)
 
-    alt Unauthorized role, study not found/out of scope or invalid schedule/fields
-        ConsultationSvc-->>APIGateway: 22a: Return typed error (403 Forbidden, 404 Not Found or 422 Unprocessable Entity)
+    alt Study unavailable in session scope or invalid schedule/fields
+        ConsultationSvc-->>APIGateway: 22a: Return typed error (404 Not Found or 422 Unprocessable Entity)
         APIGateway-->>WebUI: 23a: Forward typed error response
-        WebUI-->>ChairHoD: 24a: Display specific permission, study or schedule validation error
+        WebUI-->>ChairHoD: 24a: Display study or schedule validation error
     else Session request is valid
         ConsultationSvc->>+DB: 22b.1: Insert ConsultationSession(studyId, triggerReason, consultationScope, status = Open)
         DB-->>-ConsultationSvc: 22b.2: ConsultationSession persisted(consultationId)
@@ -85,11 +86,11 @@ sequenceDiagram
         ChairHoD->>WebUI: 25: Select doctor and roleInSession(consultationId, invitedUserId, roleInSession)
         WebUI->>APIGateway: 26: POST /consultations/{consultationId}/members(accessToken, invitedUserId, roleInSession)
         APIGateway->>ConsultationSvc: 27: Invite doctor(userId, roles, consultationId, invitedUserId, roleInSession)
-        ConsultationSvc->>+DB: 28: Verify session status = Open, caller is Chairman or HoD, invited user is active, and check UNIQUE(consultationId, invitedUserId)
-        DB-->>-ConsultationSvc: 29: Session state, inviter authorization and membership lookup
+        ConsultationSvc->>+DB: 28: Read session state and invitation roster, then check invitee status and existing membership(consultationId, invitedUserId)
+        DB-->>-ConsultationSvc: 29: Session state, invitee eligibility and existing membership
 
-        alt Session is finalized or caller is neither Chairman nor HoD
-            ConsultationSvc-->>APIGateway: 30a: 403/409 Reject invitation - session closed or inviter unauthorized
+        alt Session is closed or invitee account is inactive
+            ConsultationSvc-->>APIGateway: 30a: 409/422 Reject invitation - session closed or invitee inactive
             APIGateway-->>WebUI: 31a: Invitation rejected response
             WebUI-->>ChairHoD: 32a: Show rejection notice
         else Invited doctor already exists in ConsultationMember
@@ -108,34 +109,47 @@ sequenceDiagram
         end
     end
 
+
     opt Invited doctor responds to invitation
-        InvitedDoctor->>WebUI: 33: Select Accept or Decline invitation(consultationId, decision)
-        WebUI->>APIGateway: 34: PATCH /consultations/{consultationId}/members/me(accessToken, decision)
-        APIGateway->>ConsultationSvc: 35: Respond to invitation(userId, consultationId, decision)
-        ConsultationSvc->>+DB: 36: Verify pending ConsultationMember(status = INVITED) and update status to ACTIVE or DECLINED
-        DB-->>-ConsultationSvc: 37: Updated membership status(membershipStatus)
-        ConsultationSvc->>EventBus: 38: Publish ConsultationMemberResponded(consultationId, userId, membershipStatus)
-        ConsultationSvc-->>APIGateway: 39: Updated membership state
-        APIGateway-->>WebUI: 40: Return invitation response confirmation
-        WebUI-->>InvitedDoctor: 41: Confirm accepted membership or declined status
-    end
+        InvitedDoctor->>WebUI: Open invitation and choose Accept or Decline
+        WebUI->>APIGateway: PATCH /consultations/{consultationId}/members/me(accessToken, decision)
+        APIGateway->>ConsultationSvc: Apply invitation response(userId, consultationId, decision)
 
-    ChairHoD->>WebUI: 42: Open consultation details(consultationId)
-    InvitedDoctor->>WebUI: 43: Open consultation details(consultationId)
-    WebUI->>APIGateway: 44: GET /consultations/{consultationId}(accessToken, consultationId)
-    APIGateway->>ConsultationSvc: 45: Get consultation details and shared assets(userId, roles, consultationId)
-    ConsultationSvc->>+DB: 46: Verify active membership (status = ACTIVE) or HoD scope, session status and consultationScope(userId, consultationId)
-    DB-->>-ConsultationSvc: 47: Access validation result, session metadata, members, minutes and linked study/report/mask IDs
+        alt Accept
+            ConsultationSvc->>DB: Update pending member from INVITED to ACTIVE
+            DB-->>ConsultationSvc: Active membership saved
+            ConsultationSvc-)EventBus: Publish ConsultationMemberResponded(ACTIVE)
+            ConsultationSvc-->>APIGateway: Return ACTIVE membership
+            APIGateway-->>WebUI: Confirm invitation accepted
+            WebUI-->>InvitedDoctor: Show accepted state and enable Open Consultation
 
-    alt Not an active member (or INVITED/DECLINED), session closed to access or study out of scope
-        ConsultationSvc-->>APIGateway: 48a: 403 Forbidden - access denied due to membership, session state or scope
-        APIGateway-->>WebUI: 49a: Access denied payload
-        WebUI-->>InvitedDoctor: 50a: Show access denied notice (must accept invitation or stay within scope)
-    else Active member and study/assets within consultationScope
-        ConsultationSvc->>+Storage: 48b.1: Load authorized shared MRI, masks and report assets(consultationId, consultationScope)
-        Storage-->>-ConsultationSvc: 48b.2: Authorized MRI, masks and report assets
-        ConsultationSvc-->>APIGateway: 48b.3: Authorized consultation details and shared assets
-        APIGateway-->>WebUI: 48b.4: 200 OK consultation workspace payload
-        WebUI-->>ChairHoD: 48b.5: Display consultation details, members, minutes and shared assets
-        WebUI-->>InvitedDoctor: 48b.6: Display consultation details, members, minutes and shared assets
+            opt Doctor opens the consultation
+                InvitedDoctor->>WebUI: Select Open Consultation
+                WebUI->>APIGateway: GET /consultations/{consultationId}(accessToken)
+                APIGateway->>ConsultationSvc: Load consultation for the active member
+                ConsultationSvc->>DB: Read session metadata, members, minutes and asset keys within consultation scope
+                DB-->>ConsultationSvc: Room data and permitted asset references
+                ConsultationSvc->>Storage: Load shared MRI, masks and report artifacts
+                Storage-->>ConsultationSvc: Shared consultation assets
+                ConsultationSvc-->>APIGateway: Consultation workspace payload
+                APIGateway-->>WebUI: Return session details and assets
+                WebUI-->>InvitedDoctor: Display consultation workspace
+            end
+        else Decline
+            ConsultationSvc->>DB: Update pending member from INVITED to DECLINED
+            DB-->>ConsultationSvc: Declined membership saved
+            ConsultationSvc-)EventBus: Publish ConsultationMemberResponded(DECLINED)
+            ConsultationSvc-->>APIGateway: Return DECLINED membership
+            APIGateway-->>WebUI: Confirm invitation declined
+            WebUI-->>InvitedDoctor: Show declined state and dismiss invitation
+        else Invitation no longer pending
+            ConsultationSvc-->>APIGateway: 409 Return current invitation state
+            APIGateway-->>WebUI: Refresh invitation status
+            WebUI-->>InvitedDoctor: Display current state
+        end
+
+        opt Invitation response saved
+            EventBus-->>WebUI: Push updated membership to the chair's workspace
+            WebUI-->>ChairHoD: Display accepted or declined status on the roster
+        end
     end

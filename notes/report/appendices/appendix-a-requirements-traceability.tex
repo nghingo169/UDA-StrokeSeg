@@ -1,0 +1,40 @@
+\appendix
+\chapter{Requirements traceability}\label{app:requirements}
+
+Table~\ref{tab:requirement-traceability} maps research and product requirements to the report and their intended verification evidence.
+
+The matrix distinguishes design coverage from evidence of execution. A use case identifies who may perform an action and what should change. A test records the initial conditions, the action and its observed outcome. The examples below illustrate how to interpret the evidence column.
+
+\begin{itemize}
+    \item The standalone CPU run checks whether one stored prediction can be reproduced. L1 requires independent reference masks for paired comparisons across acquisition settings.
+    \item A signed snapshot establishes which revision the physician can inspect. L3 follows a message from that release to the radiologist and checks that private comments remain separate.
+    \item A successful read of the signed record covers UC-12. UC-16 remains open until an authorized recipient can retrieve a matching PDF and unauthorized requests are denied.
+    \item The registry identifies candidate versions. UC-39 requires evidence that a failed readiness check leaves dispatch unchanged and that successful activation records the actor, time and version.
+\end{itemize}
+
+\begin{landscape}
+\begin{table}[H]
+\centering
+\scriptsize\linespread{1}\selectfont
+\caption{Requirement coverage and verification methods.}\label{tab:requirement-traceability}
+\begin{tabularx}{\linewidth}{P{4cm}P{5cm}Y}
+    \toprule
+    \textbf{Requirement} & \textbf{Report location} & \textbf{Verification evidence} \\
+    \midrule
+    Domain and problem definition & Chapters~\ref{ch:introduction} and~\ref{ch:background} & Stated MRI inputs, lesion-label semantics, objectives, and scope \\
+    AI oversight approach & Sections~\ref{sec:oversight} and~\ref{sec:feature-oversight} & HITL/HOTL responsibilities, sign-off tests and model readiness checks \\
+    Key users and business administrator & Section~\ref{sec:key-users} & Head of Department responsibilities, role-specific use cases, and permissions \\
+    IT administration & Sections~\ref{sec:key-users} and~\ref{sec:model-governance} & Account, service, incident, and deployment responsibilities with negative permission tests \\
+    Business processes & Section~\ref{sec:clinical-workflow} & Intake, draft analysis, correction/rejection, approval, release, and exception paths \\
+    Detailed system requirements & Appendix~\ref{app:requirements-catalog} & User stories, requirement identifiers, and verification methods \\
+    Scientific literature review & Chapter~\ref{chapter:related} & Task, adaptation assumptions, evidence maturity, and cited limitations \\
+    International and domestic systems & Section~\ref{sec:comparative-synthesis} & Official product sources and dated Vietnamese development/deployment evidence \\
+    Comparison criteria & Section~\ref{sec:review-method} & Five primary criteria plus human oversight and reproducibility, each with a rationale \\
+    Research gap and study rationale & Section~\ref{sec:research-gap} & Methodological bottleneck, proposed response, and matched evaluation plan \\
+    Academic references & References & IEEE formatting, stable keys, verified metadata where available, and access dates for web sources \\
+    Product and oversight evaluation & Sections~\ref{sec:Requirements-scales} and~\ref{sec:Requirements-nfr} & Verification methods, authorization and version checks, latency targets, and usability criteria \\
+    \bottomrule
+\end{tabularx}
+\ReportAnalysis{The matrix links each requirement to the evidence needed for acceptance. L1 covers model comparisons, and L2 covers task completion and fallback. L3 follows the reviewed mask through consultation, while L4 checks its release and recovery. L5 measures task completion and latency under the declared conditions. Chapters~\ref{ch:implementation} and~\ref{ch:evaluation} identify the recorded observations that support these decisions.}
+\end{table}
+\end{landscape}

@@ -1,0 +1,20 @@
+\section{Research gaps and evaluation priorities}\label{sec:research-gap}
+
+Figure~\ref{fig:rw-vendor} documents the acquisition problem. Even when overlap remains unchanged, the example in Figure~\ref{fig:rw-overlap} shows how the number of detected lesions can differ. RQ1 compares the full method with source-only and Mean Teacher training. RQ2 and RQ3 isolate Fourier adaptation and the contrastive term, respectively. Each comparison examines both delineation and detection. Section~\ref{sec:comparative-analysis} raises a second problem for RQ4. If a clinician edits a contour, which version explains the volume seen by the next reader? Early clinical evaluation extends this question to the effect of assistance on human decisions~\cite{vasey2022decideai,lekadir2025futureai}. Table~\ref{tab:gap-summary} identifies the observation needed to answer each question and where it is available.
+
+\begin{table}[H]\centering
+\footnotesize\linespread{1.08}\selectfont\renewcommand{\arraystretch}{1.2}
+\caption{Evidence needed to assess segmentation, traceability, and clinical impact}\label{tab:gap-summary}
+\begin{tabularx}{\linewidth}{@{}YYP{3.6cm}@{}}\toprule
+Unresolved question & Evidence required & Evidence domain \\
+\midrule
+Does adaptation preserve small lesions across scanners? & Compare paired Dice and lesion $F_1$ by reference volume on held-out scans. & Segmentation, Tables~\ref{tab:ai-master-benchmark} and~\ref{tab:lesion-review} \\
+Can a physician recover the mask behind a signed volume? & Match the revision and volume after sign-off and again after correction. & Traceability, TC-04 and TC-07 in Table~\ref{tab:implementation-test-results}. Paired retrieval remains open. \\
+Does assistance change interpretation errors? & Compare the same readers with and without assistance against an independent reference. & Clinical impact, outside the task completion study in Section~\ref{sec:integrated-evaluation} \\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{External evaluations show that scanner changes can reduce overlap even for models with strong internal results~\cite{alis2021intervendor}. They leave open how much adaptation with unlabeled scans helps when small lesions are poorly resolved. A gain in average Dice can coexist with missed lesions. This motivates the focus of \textit{UDA-StrokeSeg} on cross-center segmentation and lesion-level detection.}
+\end{table}
+
+The commercial sources reviewed here describe how clinicians inspect imaging results, with limited detail on how a signed measurement can be traced to an edited contour. This reporting gap motivates preserving the link between the approved mask and the report in \textit{UDA-StrokeSeg}. Revision and retrieval tests can establish whether that link persists. Assessing effects on interpretation requires a reader study~\cite{artificial_jeong_2026,vasey2022decideai}.

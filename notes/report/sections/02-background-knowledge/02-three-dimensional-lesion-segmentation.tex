@@ -1,0 +1,113 @@
+\section{Three-dimensional lesion segmentation}
+\label{sec:seg}
+
+\subsection{Classification, detection, and segmentation}
+
+Recognizing a lesion on MRI is only the first step toward measuring its volume. The reader also needs to know which voxels belong to it. A study may contain several small ischemic foci in different arterial territories~\cite{hernandez2022isles}. A single study label can record their presence but loses their distribution. The distinction between three common tasks becomes clear when the radiologist needs to measure the combined volume of these foci.
+
+\begin{itemize}
+    \item A study-level classifier assigns a category or score, such as the likelihood that an examination contains an ischemic lesion.
+    \item A detector locates suspected foci with points or bounding boxes. A box can include substantial normal tissue around an irregular lesion.
+    \item A semantic segmentation assigns a class to each voxel. A binary mask can represent several disconnected foci, whose individual extents can be estimated by connected-component analysis.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.92\linewidth]{assets/images/ch02-tasks.pdf}
+    \caption[Classification, detection, and segmentation]{Classification, detection, and segmentation\\[2pt]
+        {\footnotesize ISLES-2022 (CC BY 4.0)~\cite{islesData}. Case 0001, slice 44. Box and contours from the reference mask.}}
+    \label{fig:background-tasks}
+\ReportAnalysis{Figure~\ref{fig:background-tasks} compares three descriptions derived from the same reference annotation. The left panel records presence alone. The middle panel encloses all foreground voxels on the slice in one rectangle, including some normal tissue. The right panel follows each annotated focus separately. Only the last representation supports direct voxel counting for the marked tissue.}
+\end{figure}
+
+\subsection{Manual, semi-automatic, and automatic delineation}
+
+In manual delineation, an expert traces lesion boundaries across slices and reconciles the contours across sequences. Semi-automatic methods use an initial cue, such as a seed point or a bounding box, to estimate a contour for refinement~\cite{ma2024medsam}. Automatic segmentation predicts a mask without a separate prompt for each focus. These approaches differ in when the annotator supplies spatial information. An automatically generated contour can still undergo manual correction before measurement or reporting.
+
+\subsection{Supervised learning and volumetric convolution}
+
+Supervised learning estimates a mapping from images to expert annotations by minimizing a loss over labeled examples. During training, backpropagation computes gradients that guide updates to the network parameters. During inference, the learned mapping estimates labels for an unseen image. The reference annotation defines which image findings count as foreground, so differences in annotation practice can affect both learning and evaluation~\cite{hernandez2022isles,unet2015}.
+
+A convolutional neural network (CNN) applies the same learned filter at many spatial locations. Successive layers combine local patterns into features with larger receptive fields. A two-dimensional filter operates within one slice, whereas a three-dimensional filter also samples neighboring slices~\cite{kamnitsas_2017_deepmedic}. A volumetric neighborhood can reveal whether a faint focus continues across slices. Its physical extent depends on voxel spacing, so identical filter dimensions can cover different amounts of tissue across scanners.
+
+\subsection{Voxel-wise prediction}
+\label{sec:problem}
+
+Voxel-wise segmentation assigns a binary label \(y_v\) to each spatial location \(v\). The Ischemic Stroke Lesion Segmentation (ISLES-2022) dataset illustrates this task with expert-reviewed masks~\cite{hernandez2022isles}. Three aligned MRI sequences form a tensor \(\mathbf{X}\in\mathbb{R}^{3\times H\times W\times D}\), where \(H\), \(W\), and \(D\) denote spatial dimensions. A network with parameters \(\theta\) estimates a logit at each voxel. A sigmoid converts each logit to a score, and a decision threshold \(\tau_{\mathrm{seg}}\) determines the predicted label.
+\begin{equation}
+    p_v = \sigma\bigl(f_\theta(\mathbf{X})_v\bigr),
+    \qquad
+    \hat{y}_v = \mathbf{1}[p_v \geq \tau_{\mathrm{seg}}].
+    \label{eq:ch2-prediction}
+\end{equation}
+
+\subsection{Encoder--decoder architecture}
+
+A three-dimensional encoder--decoder applies convolutions across all spatial dimensions. The encoder successively reduces spatial resolution to extract contextual features. The decoder restores resolution and uses skip connections from the encoder to recover spatial detail, following the U-Net design~\cite{unet2015}. This combination makes multiscale context and fine spatial detail available to the decoder for lesion delineation.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\small,>=Stealth,flow/.style={->,thick,blue!45!black},box/.style={draw=blue!45!black,fill=blue!6,minimum height=8mm,minimum width=24mm,align=center}]
+\foreach \x/\y/\n/\l in {0/0/a/Encoder,2/-1.45/b/Encoder,5/-2.9/c/Bottleneck,8/-1.45/d/Decoder,10/0/e/Decoder}
+\node[box] (\n) at (\x,\y) {\l};
+\draw[flow] (a.south)|-(b.west);
+\draw[flow] (b.south)|-(c.west);
+\draw[flow] (c.east)-|(d.south);
+\draw[flow] (d.east)-|(e.south);
+\draw[flow,dashed] (a)--node[above]{Full resolution skip} (e);
+\draw[flow,dashed] (b)--node[above]{Skip} (d);
+\node at (1,-3.55) {Downsampling};
+\node at (9,-3.55) {Upsampling};
+\end{tikzpicture}
+    \caption[3D U-Net]{3D U-Net~\cite{unet2015,kamnitsas_2017_deepmedic}}
+    \label{fig:background-unet}
+\ReportAnalysis{Figure~\ref{fig:background-unet} shows how skip connections carry fine spatial detail to the decoder. Within a residual block, a shortcut adds the input to a learned transformation and provides a direct path for gradients. Squeeze-and-excitation modules assign weights to feature channels. Spatial attention gates use decoder context to weight individual locations along a skip connection~\cite{oktay_2018_attention}.}
+\end{figure}
+
+Auxiliary heads use the same encoder features to learn different targets. A distance head estimates how far each voxel lies from the lesion boundary. A projection head maps features into a shared space for contrastive learning.
+
+\subsection{Class imbalance and the segmentation loss}
+
+Lesion voxels occupy a small fraction of the image, so the many easy background voxels can dominate a voxel-wise loss. Soft Dice loss measures disagreement in foreground overlap across the volume. Focal loss reduces the influence of confidently classified voxels~\cite{lin2017focal}. Their combination gives both global overlap and local classification errors a role in optimization. Let \(y_v\) be the reference label and define \(p_{t,v}=y_vp_v+(1-y_v)(1-p_v)\). For a voxel set \(\mathcal{V}\), the focal loss is
+\begin{equation}
+    \mathcal{L}_{\mathrm{focal}} =
+    -\frac{1}{|\mathcal{V}|}\sum_{v\in\mathcal{V}}
+        w_{y_v}(1-p_{t,v})^\gamma\log(p_{t,v}),
+    \label{eq:focal}
+\end{equation}
+where \(w_{y_v}\) is a class-dependent weight and \(\gamma\) controls the reduction of the contribution from easy voxels. For \(\gamma=0\), the focal term reduces to weighted cross-entropy. Increasing \(\gamma\) suppresses contributions from voxels with high \(p_{t,v}\). The soft Dice term compares the predicted foreground mass with the reference through their soft intersection. A small constant \(\epsilon>0\) prevents division by zero when both are empty. An additive objective takes the form
+\begin{equation}
+    \mathcal{L}_{\mathrm{seg}} =
+    1-\frac{2\sum_{v\in\mathcal{V}} p_vy_v+\epsilon}
+            {\sum_{v\in\mathcal{V}}p_v+\sum_{v\in\mathcal{V}}y_v+\epsilon}
+    +\mathcal{L}_{\mathrm{focal}}.
+    \label{eq:seg}
+\end{equation}
+
+\subsection{Signed distance supervision}
+\label{sec:ch2-sdf}
+
+Overlap and voxel classification provide limited information about how far a prediction lies from the lesion boundary. A signed distance field encodes that spatial relationship~\cite{xue2020sdm,kervadec2021}. For a nonempty lesion with nonempty background, let \(d(v,M)\) and \(d(v,M^{c})\) denote the shortest Euclidean distances to foreground and background voxel centers. Physical coordinates account for unequal voxel spacings~\cite{maurer2003edt}. A discrete signed distance function (SDF) is
+\begin{equation}
+    \Phi_M(v)=d(v,M)-d(v,M^{c}).
+    \label{eq:sdf}
+\end{equation}
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\small,>=Stealth,flow/.style={->,thick,blue!45!black},box/.style={draw=blue!45!black,fill=blue!6,minimum height=8mm,minimum width=24mm,align=center}]
+\foreach \i/\v in {0/3,1/2,2/1,3/-1,4/-2,5/-3,6/-2,7/-1,8/1,9/2,10/3}{
+\ifnum\v<0 \fill[teal!23] (\i,0) rectangle +(1,1);\fi
+\draw[black!60] (\i,0) rectangle +(1,1);
+\node at (\i+.5,.5) {$\v$};}
+\draw[very thick] (3,-.25)--(3,1.25) (8,-.25)--(8,1.25);
+\node at (5.5,1.65) {Lesion};
+\node at (1.5,1.65) {Background};
+\node at (9.5,1.65) {Background};
+\node at (5.5,-.65) {Signed distance (\(\mathrm{mm}\)) at \(1\,\mathrm{mm}\) spacing};
+\end{tikzpicture}
+    \caption[Signed distance function]{Signed distance function~\cite{maurer2003edt,xue2020sdm}}
+    \label{fig:background-distance}
+\ReportAnalysis{Figure~\ref{fig:background-distance} gives the distance to the nearest voxel center of the opposite class. The field is negative inside the lesion and positive outside. Its magnitude distinguishes voxels close to the interface from those deep inside either region.}
+\end{figure}
+
+An auxiliary regression head can learn this field alongside the binary labels. Clipping large distances concentrates the regression target on a band around the interface. The same distance ordering can identify background examples that are easy to confuse with lesion tissue.

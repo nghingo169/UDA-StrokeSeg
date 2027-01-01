@@ -1,0 +1,54 @@
+\section{Related software, tools, and systems}\label{sec:comparative-analysis}\label{sec:comparative-synthesis}
+
+\subsection{Clinical stroke imaging systems}
+
+Segmentation metrics describe agreement with a reference contour. To understand how a radiologist could use that contour, we next consider the tools available for comparing sequences, estimating tissue volumes and inspecting lesion boundaries. RapidAI and Brainomix 360 both describe MRI functions, whereas Viz CTP provides a useful comparison for the exchange of perfusion maps. The following review limits claims to the functions documented for each module.
+
+\subsubsection{Imaging outputs and clinical interpretation}
+
+\begin{itemize}
+\item The RapidAI perfusion imaging module presents quantitative diffusion and perfusion maps. Its mismatch display relates estimated ischemic core to tissue with delayed perfusion~\cite{rapidai2026}.
+\item The Brainomix 360 Stroke MRI module places DWI, ADC, and perfusion series side by side. It also analyzes DWI--FLAIR mismatch, allowing the radiologist to compare lesion appearance across sequences~\cite{brainomix2026}.
+\item Viz CTP processes brain CT perfusion data and exports parameter maps in DICOM format for review in compatible viewers~\cite{vizindications2026}. Its export workflow is relevant to interoperability, although the input modality differs from diffusion MRI.
+\end{itemize}
+
+\subsubsection{Comparison of stroke imaging products}
+
+The term \emph{mismatch} has different meanings in these workflows. A diffusion--perfusion comparison relates tissue estimates derived from different imaging measurements. A DWI--FLAIR comparison concerns the visibility of corresponding findings on two MRI sequences~\cite{thomalla2011preflair,thomalla2018wakeup}. Neither comparison directly measures agreement between a predicted lesion contour and an expert mask. Table~\ref{tab:software-comparison} therefore separates the imaging question from the record produced during review.
+
+\begin{table}[H]\centering
+\footnotesize\linespread{1.08}\selectfont\renewcommand{\arraystretch}{1.2}
+\caption{MRI and CT functions in commercial stroke imaging products}\label{tab:software-comparison}
+\begin{tabularx}{\linewidth}{@{}P{2.8cm}YYY@{}}\toprule
+Criteria & RapidAI~\cite{rapidai2026} & Brainomix 360 Stroke~\cite{brainomix2026} & Viz CTP~\cite{vizindications2026} \\
+\midrule
+Imaging input & Diffusion and perfusion MRI & DWI, ADC, FLAIR, and perfusion series & Dynamic CT perfusion scans \\
+Clinical question & How do core and hypoperfusion estimates differ? & Do DWI findings have a FLAIR correlate? & How does perfusion vary across brain regions? \\
+Displayed result & Quantitative tissue maps & Series comparison and mismatch analysis & CT perfusion maps \\
+Quantity or finding & Core and perfusion mismatch estimates & DWI--FLAIR mismatch & Tissue blood flow and blood volume \\
+Review operation & Inspect color-coded maps and quality indicators & Compare MRI series side by side & View exported DICOM maps \\
+Comparison limit & Map estimates depend on the perfusion model & Sequence mismatch does not define a contour & CT input differs from diffusion MRI \\
+\bottomrule
+\end{tabularx}
+
+\ReportAnalysis{RapidAI and Brainomix 360 are the closer comparators for diffusion MRI review. Viz CTP illustrates how derived measurements can reach a radiologist through an existing DICOM viewer. The cited descriptions leave open whether a clinician can recover the exact edited mask behind a signed volume. Establishing that capability would require documentation of revision history or a demonstration using a corrected case.}
+\end{table}
+
+\subsection{Research software and image review tools}
+
+DeepISLES provides a research reference for generating a stroke mask~\cite{deepisles2025}. The OHIF Viewer organizes imaging studies and review workflows~\cite{ohifdocs2026}. Cornerstone3D supplies lower-level rendering and segmentation tools for web applications~\cite{cornerstonedocs2026}. Figure~\ref{fig:rw-review} distinguishes the questions each tool can address when a radiologist investigates a discrepancy between a contour and a reported volume.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,tool/.style={draw=black!60,fill=black!5,text width=.23\linewidth,align=center,inner sep=4pt},question/.style={text width=.53\linewidth,align=left,inner sep=3pt}]
+\foreach \y/\toolname/\questiontext in {
+  0/DeepISLES/Which voxels form the predicted lesion?,
+  -1.15/OHIF Viewer/Which study and series are on screen?,
+  -2.3/Cornerstone3D/How is the contour displayed and edited?}{
+  \node[tool] (tool) at (0,\y) {\toolname};
+  \node[question,anchor=west] (q) at (.21\linewidth,\y) {\questiontext};
+  \draw[-{Stealth}] (tool.east) -- (q.west);
+}
+\end{tikzpicture}
+\caption[Roles of segmentation and review software]{Distinct roles of a segmentation model, an imaging viewer, and a rendering library~\cite{deepisles2025,ohifdocs2026,cornerstonedocs2026}.}\label{fig:rw-review}
+\ReportAnalysis{Consider a radiologist who removes a false-positive focus after consulting a colleague. The revised volume should reflect the smaller mask, while the original prediction remains the basis for estimating model accuracy. An evaluation that substitutes the corrected contour for the original would credit the model for the radiologist's intervention. Distinguishing the two versions is therefore important for both clinical documentation and retrospective research.}
+\end{figure}

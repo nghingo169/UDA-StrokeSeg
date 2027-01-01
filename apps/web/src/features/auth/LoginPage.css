@@ -1,173 +1,192 @@
-.login-card {
+:where(.landing) .login-card {
   display: grid;
-  gap: var(--ds-space-12);
-  width: 100%;
+  gap: var(--ds-space-16);
   min-width: 0;
-  padding: clamp(20px, 2.6vw, 32px);
-  border: var(--ds-border-width) solid var(--ds-control-border);
-  border-radius: var(--ds-radius-panel);
-  background: var(--ds-surface);
-  color: var(--ds-text);
-  text-align: start;
-}
-
-.login-card h2 {
-  margin: 0;
-  font: var(--ds-type-page);
-  letter-spacing: -.025em;
-}
-
-.login-card-description,
-.login-recovery p {
-  margin: 0;
-  color: var(--ds-text-secondary);
-  font: var(--ds-type-compact);
-}
-
-.login-card :is(.login-primary, .login-secondary) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--ds-space-8);
   width: 100%;
-  min-height: var(--ds-control-touch);
-  padding: var(--ds-space-8) var(--ds-space-12);
-  border: var(--ds-border-width) solid var(--ds-control-border);
-  border-radius: var(--ds-radius-control);
-  font: var(--ds-type-label);
-  transition: background-color var(--motion-feedback) ease-out, border-color var(--motion-feedback) ease-out;
+  padding: clamp(var(--ds-space-16), 3vw, var(--ds-space-48));
+  border: 1px solid var(--ds-login-edge);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--ds-login-card) 82%, transparent);
+  backdrop-filter: blur(16px);
+  color: var(--ds-text);
 }
 
-.login-card .login-primary {
-  border-color: var(--ds-action-bg);
-  background: var(--ds-action-bg);
-  color: var(--ds-action-ink);
+:where(.landing) .login-card h2 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.2vw, 2rem);
   font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.23;
+  margin-bottom: 4px;
 }
 
-.login-card .login-primary:hover:not([aria-disabled="true"]) {
-  background: var(--ds-action-bg-hover);
+:where(.landing) .login-card .login-card-description,
+:where(.landing) .login-hrm-status {
+  font-size: 0.88rem;
 }
 
-.login-card button:is(:disabled, [aria-disabled="true"]) {
-  cursor: wait;
+.landing .login-card .login-hrm {
+  width: 100%;
+  border-radius: 12px;
+  margin-top: 4px;
 }
 
-.login-card .login-secondary:hover:not(:disabled) {
-  border-color: var(--ds-amber);
-  background: var(--ds-surface-raised);
+:where(.landing) .login-card button:disabled {
+  cursor: default;
 }
 
-.login-divider {
+:where(.landing) .login-card .landing-primary:disabled {
+  background: color-mix(in srgb, var(--ds-action-bg) 40%, var(--ds-surface));
+  color: var(--ds-text);
+}
+
+:where(.landing) .login-divider {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: var(--ds-space-12);
   color: var(--ds-text-secondary);
-  font: var(--ds-type-label);
+  font-size: 0.875rem;
 }
 
-.login-divider::before,
-.login-divider::after {
+:where(.landing) .login-divider::before,
+:where(.landing) .login-divider::after {
   content: "";
-  border-top: var(--ds-border-width) solid var(--ds-divider);
+  border-top: 1px solid var(--ds-divider);
 }
 
-.login-hrm-status {
-  color: var(--ds-text-secondary);
-  font: var(--ds-type-compact);
-}
-
-.login-hrm-status:empty {
+:where(.landing) .login-hrm-status:empty {
   position: absolute;
 }
 
-.login-credentials,
-.login-credentials label {
+:where(.landing) .login-credentials,
+:where(.landing) .login-credentials label {
   display: grid;
-  gap: var(--ds-space-8);
+  gap: var(--ds-space-12);
 }
 
-.login-credentials label {
-  gap: var(--ds-space-4);
-  font: var(--ds-type-label);
+:where(.landing) .login-credentials label {
+  gap: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
-.login-credentials input {
+:where(.landing) .login-credentials input {
   width: 100%;
   min-width: 0;
-  min-height: var(--ds-control-touch);
-  padding: var(--ds-space-8) var(--ds-space-12);
-  border: var(--ds-border-width) solid var(--ds-control-border);
-  border-radius: var(--ds-radius-control);
-  background: var(--ds-canvas);
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--ds-control-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ds-canvas) 60%, transparent);
   color: var(--ds-text);
-  font: var(--ds-type-body);
+  font: inherit;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.login-credentials .login-primary {
-  margin-top: var(--ds-space-4);
+:where(.landing) .login-credentials input:focus-visible {
+  border-color: var(--ds-action-bg);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ds-action-bg) 28%, transparent);
 }
 
-.login-card .login-recovery-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--ds-control-min);
-  width: fit-content;
+:where(.landing) .login-credentials input::placeholder {
   color: var(--ds-text-secondary);
-  cursor: pointer;
-  font: var(--ds-type-compact);
-  list-style: none;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  opacity: 1;
 }
 
-.login-recovery-link::-webkit-details-marker {
+/* Ẩn nút reveal/clear mặc định của Edge / IE và icon autofill mặc định trên WebKit */
+:where(.landing) .login-password-field input::-ms-reveal,
+:where(.landing) .login-password-field input::-ms-clear {
   display: none;
 }
 
-.login-card .login-recovery-link:hover {
+:where(.landing) .login-password-field input::-webkit-credentials-auto-fill-button {
+  visibility: hidden;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+}
+
+:where(.landing) .login-password-field {
+  position: relative;
+  margin-top: 4px;
+}
+
+:where(.landing) .login-password-field input {
+  padding-right: 48px;
+}
+
+:where(.landing) .login-password-toggle {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  width: var(--ds-space-48);
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
   color: var(--ds-text);
+  cursor: pointer;
+  outline: none;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.login-error,
-.login-reference {
-  margin: 0;
-  padding: var(--ds-space-8) var(--ds-space-12);
-  border: var(--ds-border-width) solid var(--ds-divider);
-  border-radius: var(--ds-radius-control);
+:where(.landing) .login-password-toggle:hover {
+  color: var(--ds-action-bg);
 }
 
-.login-error {
+:where(.landing) .login-password-toggle:focus-visible {
+  color: var(--ds-action-bg);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ds-action-bg) 35%, transparent);
+}
+
+:where(.landing) .login-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-8) var(--ds-space-16);
+  /* Align the action row to the input border. */
+  margin-top: calc(var(--ds-space-4) - var(--ds-border-width));
+}
+
+:where(.landing) .login-card .login-recovery-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--ds-text);
+  font-size: 0.875rem;
+  text-underline-offset: 3px;
+}
+
+:where(.landing) .login-card .login-recovery-link:hover {
+  color: var(--ds-action-bg);
+}
+
+:where(.landing) .login-card .login-recovery {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+}
+
+:where(.landing) .login-card .login-error {
+  padding: 8px 12px;
+  border: 1px solid var(--ds-divider);
+  border-radius: 8px;
   background: var(--ds-status-critical-bg);
   color: var(--ds-status-critical);
-  font: var(--ds-type-compact);
+  font-size: 0.875rem;
 }
 
-.login-reference {
-  font: var(--ds-type-data);
-  font-variant-numeric: tabular-nums slashed-zero;
-}
-
-.login-spinner {
-  width: 22px;
-  height: 22px;
-  border: 2px solid var(--ds-divider);
-  border-top-color: var(--ds-amber);
-  border-radius: 50%;
-  animation: login-spin .85s linear infinite;
-}
-
-@keyframes login-spin {
-  to { transform: rotate(1turn); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .login-spinner {
-    animation: none;
-  }
-
-  .login-card :is(.login-primary, .login-secondary) {
-    transition: none;
-  }
+:where(.landing) .login-card .login-secondary {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--ds-control-border);
+  border-radius: 8px;
+  background: var(--ds-surface-raised);
+  color: var(--ds-text);
 }

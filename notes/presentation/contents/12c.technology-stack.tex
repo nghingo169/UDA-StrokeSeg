@@ -1,0 +1,18 @@
+\begin{frame}{Technology stack for the proposed system}
+\centering\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.24}
+\footnotesize
+\begin{tabular}{@{}p{0.18\linewidth}p{0.39\linewidth}p{0.39\linewidth}@{}}\toprule
+\rowcolor{BKTemplate!13}\textbf{Layer} & \textbf{Selected technologies} & \textbf{Responsibility} \\\midrule
+Image review & React 19, TypeScript, Vite and Cornerstone3D & Display aligned MRI series and preserve edits during review. \\
+Clinical services & FastAPI, JWT and PostgreSQL & Check access and link signed reports to mask revisions. \\
+Segmentation & NiBabel, SimpleITK and PyTorch & Align scans and run the adapted 3D U-Net. \\
+Consultation & WebSockets, LiveKit and local faster-whisper & Support case discussions, live media and dictation. \\
+Operations & PostgreSQL task queue, watchdog, Git and Docker Compose & Dispatch jobs, flag delays and reproduce service builds. \\
+\bottomrule\end{tabular}\par\medskip\raggedright\small Object keys identify MRI files. The SQL registry tracks model versions. The proposed Kafka bus distributes task notifications.
+\end{frame}
+
+% Speaker note: Follow the browser request to the API, then the queued inference job and stored result. The figure describes the target architecture.
+\begin{frame}{System Architecture}
+\centering \includegraphics[width=\linewidth,height=.69\textheight,keepaspectratio]{figures/fig26}
+\end{frame}
+

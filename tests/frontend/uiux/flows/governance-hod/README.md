@@ -1,13 +1,4 @@
-﻿# FLOW 4 - HoD Governance & SLA
+# Governance-Hod · Workflow tests
 
-* **Nguồn:** `notes/UIUX/testing_uiux.md`
-* **Layer:** Frontend UI/UX flows (task-level)
-
-## Test cases
-
-| Mã | Tên | Status |
-| :--- | :--- | :---: |
-| `TC-GOV-01` | SLA Reassignment Fallback | TODO |
-| `TC-GOV-02` | Pause Inference Circuit Breaker | TODO |
-
-Chi tiết từng TC nằm trong file `TC-*.md` cùng thư mục.
+- [TC-GOV-01 — Giám sát SLA 180s & Điều phối Khẩn cấp Ca Quá hạn (Manual Fallback Reassignment)](TC-GOV-01.md)
+- [TC-GOV-02 — Tạm dừng Khẩn cấp Dịch vụ AI (Circuit Breaker AI Suspension)](TC-GOV-02.md)

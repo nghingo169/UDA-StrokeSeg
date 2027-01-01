@@ -1,0 +1,112 @@
+\section{Backend evaluation}\label{sec:evaluation-backend}
+
+Part of the delay a reader experiences arises before the browser receives any data. The backend returns worklist metadata synchronously, whereas a segmentation request places a job in a queue. A clinician can therefore receive a successful acknowledgement while the mask is still unavailable. The experiments use distinct endpoints for these operations.
+
+\subsection{Evaluation cohorts and comparison conditions}
+
+The first workload reused one authenticated token for seven bursts of worklist reads on loopback. The second used ten distinct radiologist accounts for two minutes, with a 250 ms pause after each response. Both experiments queried a seeded list without new submissions.
+
+A third workload combined ten reader sessions with 50 distinct ISLES-2022 studies (0001--0050). Each reader requested the worklist again one second after the previous response, with a five-second timeout. IT requested inference and one of the ten readers downloaded the output. The script submitted the next study after verifying the preceding mask. The worker claimed each job immediately after dispatch. This schedule compresses the daily case count into one run. The processing window runs from the first intake submission to the last mask download.
+
+For comparison, the baseline processed public studies 0001--0005 sequentially without background readers. Both trained-model runs used FastAPI, a disposable PostgreSQL 17 cluster and four CPU threads. Loading the checkpoint took 0.278 s before the baseline clock started. A separate engineering checkpoint tested worker registration on case 0004. Reuse of these studies adds no independent subjects to the accuracy benchmark in Section~\ref{sec:evaluation-ai}.
+
+\subsection{Outcome measures and statistical analysis}
+
+The read-only tests timed requests through receipt of the complete response body. Throughput counts successful responses per elapsed second, and the error denominator includes all attempts. For the combined workload, the unit of analysis is a study. Reader sessions generate background traffic. The two outcomes are time to draft publication and time to mask retrieval.
+
+Both study clocks start before metadata submission and include registration of the local files. The first stops when the worker returns after database publication. The second continues through artifact lookup and authenticated download. With 50 studies, the nearest-rank p95 is the 48th sorted value. The five-case baseline is reported individually because its sample is too small to characterize tail latency. Repeated observations share a workstation and database, so comparisons are descriptive.
+
+\subsection{Available results}
+
+\subsubsection{Worklist retrieval without new submissions}\label{sec:ten-readers}
+\begin{table}[H]\centering\small
+\caption{Worklist response time and throughput by concurrent request stream}\label{tab:api-burst}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Streams & HTTP 200 / sent & Duration (s) & Mean (ms) & p95 (ms) & RPS\\
+\midrule
+1 & 100 / 100 & 2.10 & 21.0 & 23.5 & 47.7\\
+5 & 100 / 100 & 1.24 & 57.3 & 63.5 & 80.5\\
+10 & 100 / 100 & 1.30 & 110.1 & 323.3 & 77.2\\
+20 & 100 / 100 & 1.50 & 260.4 & 526.5 & 66.7\\
+30 & 150 / 150 & 2.34 & 420.8 & 719.8 & 64.1\\
+50 & 250 / 250 & 3.77 & 683.8 & 1004.1 & 66.3\\
+1 & 100 / 100 & 2.23 & 22.3 & 26.7 & 44.9\\
+\bottomrule
+\end{tabular}
+
+\end{table}
+All 900 burst requests succeeded. In the separate paced run ten accounts completed 4,167 successful requests over 120.27 s. Throughput was 34.65 requests per second. Median, p95 and p99 latencies were 29.47, 50.67 and 66.12 ms, respectively.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{review/lighthouse/worklist-performance.png}\par\medskip
+\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{review/lighthouse/ten-readers.png}
+\caption{Worklist response during short bursts with one account (top) and paced reads by ten distinct accounts (bottom).}
+\label{fig:worklist-load-comparison}
+\end{figure}
+The upper panel of Figure~\ref{fig:worklist-load-comparison} groups responses by the number of simultaneous request streams. The lower panel shows how the 4,167 successful reads were distributed across accounts. Each reader completed 415 to 418 requests, with individual p95 values ranging from 49.0 to 53.2 ms.
+
+\subsubsection{Worker registration and baseline inference}
+The smoke checkpoint took 8.52 ms to claim a task and 2.147 s for the duplicate-claim guard and processing of case 0004. Table~\ref{tab:trained-path} reports the separate trained-model baseline. Its median total was 6.138 s.
+\begin{table}[H]\centering\small
+\caption{Elapsed seconds from intake to authenticated retrieval with trained weights}\label{tab:trained-path}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Case & Intake & Dispatch & Worker & Retrieval & Total\\
+\midrule
+0001 & 0.117 & 0.087 & 5.877 & 0.057 & 6.138\\
+0002 & 0.047 & 0.025 & 5.165 & 0.043 & 5.281\\
+0003 & 0.064 & 0.034 & 8.099 & 0.046 & 8.243\\
+0004 & 0.061 & 0.046 & 9.021 & 0.038 & 9.166\\
+0005 & 0.050 & 0.030 & 6.009 & 0.035 & 6.124\\
+\bottomrule
+\end{tabular}
+
+\ReportAnalysis{The worker accounted for most of the elapsed time in all five studies. The slowest case spent 9.021 of its 9.166 seconds in that stage. Reducing retrieval time alone would have little effect on this path.}
+\end{table}
+
+\subsubsection{Daily case volume with ten reader sessions}
+
+Over 1,083.03 s, the worker published 50 drafts and the reader account retrieved all 50 binary masks. Table~\ref{tab:day-run} reports both endpoints for the same submissions.
+
+\begin{table}[H]\centering\small
+\caption{Latency during the compressed daily workload}\label{tab:day-run}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+Operation & Count & Median & p95 & Maximum\\
+\midrule
+Intake to draft (s) & 50 & 19.790 & 27.681 & 45.956\\
+Intake to mask download (s) & 50 & 20.111 & 27.965 & 70.300\\
+\bottomrule
+\end{tabularx}
+\ReportAnalysis{The p95 for downloading the mask was 0.284~s above the p95 for draft publication. These percentiles summarize two distributions. The paired times below show how much longer each individual download took.}
+\end{table}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=.272cm,y=.059cm,font=\small]
+\foreach \y in {0,20,40,60,80}{
+\draw[gray!30] (1,\y)--(50,\y);
+\node[anchor=east] at (0.8,\y){\y};}
+\foreach \x in {1,10,20,30,40,50}
+\node[anchor=north] at (\x,-1){\x};
+\node[rotate=90] at (-3,40){Elapsed time (s)};
+\node at (25,-14){Study in submission order};
+\draw[black,thick] plot coordinates {(1,25.624) (2,24.031) (3,20.853) (4,20.230) (5,19.550) (6,19.903) (7,19.319) (8,20.969) (9,17.663) (10,20.296) (11,19.697) (12,22.506) (13,22.649) (14,18.139) (15,22.903) (16,20.098) (17,16.885) (18,19.959) (19,20.369) (20,19.231) (21,20.162) (22,20.829) (23,20.584) (24,27.965) (25,16.282) (26,20.243) (27,20.672) (28,19.186) (29,18.793) (30,15.286) (31,14.959) (32,19.657) (33,20.124) (34,15.751) (35,19.183) (36,15.789) (37,20.492) (38,19.314) (39,18.571) (40,20.981) (41,18.786) (42,18.778) (43,21.004) (44,21.868) (45,17.149) (46,18.671) (47,27.291) (48,23.472) (49,43.111) (50,70.300)};
+\draw[gray!70!black,thick,densely dashed] plot coordinates {(1,25.477) (2,23.879) (3,20.724) (4,20.112) (5,19.122) (6,19.758) (7,19.126) (8,20.752) (9,17.400) (10,19.957) (11,19.489) (12,22.163) (13,22.514) (14,17.962) (15,22.652) (16,19.823) (17,16.725) (18,19.637) (19,20.080) (20,18.974) (21,19.785) (22,20.477) (23,20.241) (24,27.681) (25,15.973) (26,19.953) (27,20.356) (28,19.132) (29,18.689) (30,15.135) (31,14.864) (32,19.256) (33,19.795) (34,15.645) (35,18.995) (36,15.482) (37,20.193) (38,19.239) (39,18.176) (40,20.862) (41,18.411) (42,18.412) (43,20.673) (44,21.482) (45,16.661) (46,17.779) (47,24.098) (48,20.070) (49,29.428) (50,45.956)};
+\draw[black,thick] (3,87)--(7,87);
+\node[anchor=west] at (7,87){Mask downloaded};
+\draw[gray!70!black,thick,densely dashed] (28,87)--(32,87);
+\node[anchor=west] at (32,87){Draft published};
+\end{tikzpicture}
+\caption{Time to publication and download for fifty consecutive studies}\label{fig:processing-series}
+\ReportAnalysis{Each pair starts at the same intake request. The final study reached publication in 45.96 s and completed download in 70.30 s.}
+\end{figure}
+
+\subsection{Interpretation and limitations}
+
+In the burst experiment, throughput peaked at five streams and the longest p95 occurred at fifty. Once the client returned to one stream, p95 fell to 26.7 ms. The paced experiment also changed the interval between requests, so its latency difference cannot be attributed to account separation alone.
+
+In the combined experiment the median time to publication was 19.790 s, compared with 20.111 s through download. Figure~\ref{fig:processing-series} shows why a median alone would obscure the gap between publication and retrieval toward the end of the run. The p95 of 27.681 s to publication applies to local files and immediate dispatch. A hospital deployment must also account for scanner transfer, scheduled polling and queue contention.
+
+The run covered the target daily volume in approximately 18 minutes. Because the next study arrived only after verification of the previous mask, the run provides limited information about bursts of simultaneous admissions. NFR-09 still requires a sustained workload with realistic arrival patterns and independent assessment of service availability.

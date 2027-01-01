@@ -1,0 +1,25 @@
+% Training flow from the scientific_strokeseg research modules and notebook.
+\begingroup\selectcolormodel{rgb}
+\definecolor{UDASource}{RGB}{232,241,250}
+\definecolor{UDATarget}{RGB}{252,238,225}
+\definecolor{UDATraining}{RGB}{228,241,230}
+\begin{tikzpicture}[
+    font=\linespread{1}\fontsize{11pt}{12.5pt}\selectfont,
+    block/.style={draw,rounded corners=2pt,align=center,text width=4.35cm,minimum height=1.15cm},
+    flow/.style={-{Stealth},semithick}
+]
+\node[block,fill=UDASource] (source) at (0,0) {Labeled source MRI\\and lesion masks};
+\node[block,fill=UDATarget] (target) at (5.35,0) {Unlabeled target MRI\\DWI, ADC and FLAIR};
+\node[block,fill=UDASource] (supervised) at (0,-2.25) {Segmentation and\\signed distance losses};
+\node[block,fill=UDATraining] (fourier) at (5.35,-2.25) {Selective Fourier\\adaptation};
+\node[block,fill=UDATarget] (teacher) at (10.7,-2.25) {EMA consistency and\\diffusion-gated pairing};
+\node[block,fill=UDATraining] (student) at (5.35,-4.55) {Residual 3D U-Net\\student checkpoint};
+\draw[flow] (source) -- (supervised);
+\draw[flow] (source.south east) -- (fourier.north west);
+\draw[flow] (target) -- (fourier);
+\draw[flow] (target.south east) -- (teacher.north west);
+\draw[flow] (supervised.south) |- (student.west);
+\draw[flow] (fourier) -- (student);
+\draw[flow] (teacher.south) |- (student.east);
+\end{tikzpicture}
+\endgroup

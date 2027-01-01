@@ -34,7 +34,9 @@ export function sameClinician(
 ): boolean {
   if (!person) return false;
   const userId = String(person.user_id || "");
-  const username = String(person.username || "").trim().toLowerCase();
+  const username = String(person.username || "")
+    .trim()
+    .toLowerCase();
   const employeeId = String(person.employee_id || "").trim();
   return (
     (userId !== "" && userId === actor.id) ||
@@ -44,11 +46,15 @@ export function sameClinician(
 }
 
 export interface ConsultationViewport {
+  layout?: "single" | "triple";
+  sequence?: number;
   slice: number;
   zoom: number;
   pan_x: number;
   pan_y: number;
 }
+
+export type OutlineOpinion = "Agree" | "Partially agree" | "Disagree";
 
 export interface ConsultationMember {
   user_id: string;
@@ -57,6 +63,7 @@ export interface ConsultationMember {
   employee_id?: string;
   initials: string;
   role_in_session: RoleInSession;
+  department?: string;
   presence: MemberPresence;
   joined_at: string | null;
   agreement_with_ai: AgreementWithAI;
@@ -76,6 +83,35 @@ export interface DiscussionMessage {
 }
 
 export interface Consultationession {
+  viewport_revision?: number;
+  mask_revision?: number;
+  mask_pending?: boolean;
+  mask_overrides?: Record<string, 0 | 1>;
+  reopened?: boolean;
+  invitation_status?: "pending" | "declined" | "expired" | "withdrawn";
+  accepted_invitation?: boolean;
+  declines?: string[];
+  inviter?: string;
+  department?: string;
+  consultation_form?: string;
+  meeting_method?: string;
+  venue?: string;
+  issues?: string;
+  case_summary?: Record<string, string | number | null>;
+  secretary_id?: string;
+  invited?: { user_id: string; display_name: string; department?: string | null }[];
+  external?: { id: string; name: string; unit: string }[];
+  opinions?: {
+    choice?: OutlineOpinion;
+    author_id?: string;
+    id: string;
+    author: string;
+    role: string;
+    unit?: string;
+    recorded_by?: string;
+    sent_at: string;
+    text: string;
+  }[];
   id: string;
   study_id: string;
   study_priority?: string;
@@ -96,7 +132,7 @@ export interface Consultationession {
     username: string;
     employee_id: string;
     display_name: string;
-    zoom_role: string;
+    media_role: string;
     joined_at: string;
   }>;
   discussion?: DiscussionMessage[];
@@ -105,31 +141,16 @@ export interface Consultationession {
   scheduled_at?: string | null;
   scheduled_end_at?: string | null;
   created_at: string | null;
-  zoom_meeting_number: string | null;
-  zoom_join_url: string | null;
   viewport: ConsultationViewport;
 }
 
-export interface ZoomJoinPayload {
-  meeting_number: string;
-  password: string;
-  signature: string;
-  sdk_key: string;
-  sdk_lib_version?: string;
-  user_name: string;
-  user_email: string;
-  staff_id: string;
-  role: number;
-  zak: string | null;
-}
+export type MeetingDevices = ReadonlyMap<string, { mic: boolean; camera: boolean }>;
 
-export interface DirectoryUser {
-  id: string;
-  username: string;
-  display_name: string;
-  employee_id: string;
-  role: string;
-  initials: string;
+export interface LiveKitJoinPayload {
+  url: string;
+  token: string;
+  room: string;
+  role: "chair" | "member";
 }
 
 export const CLOSED_CONSULTATION_STATUSES: ConsultationStatus[] = [
@@ -138,13 +159,6 @@ export const CLOSED_CONSULTATION_STATUSES: ConsultationStatus[] = [
   "CANCELLED",
   "ENDED_WITHOUT_CONSENSUS",
 ];
-
-export function formatMeetingNumber(value: string | null | undefined): string {
-  const digits = String(value || "").replace(/\D/g, "");
-  if (digits.length === 11) return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
-  if (digits.length === 10) return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
-  return value || "-";
-}
 
 export function displayTriggerReason(reason: string): string {
   const known: Record<string, string> = {
@@ -161,9 +175,9 @@ export function displayTriggerReason(reason: string): string {
 export function ConsultationStatusLabel(status: ConsultationStatus | string): string {
   switch (status) {
     case "PENDING_ASSIGNMENT":
-      return "Awaiting chairman";
+      return "Waiting for chair";
     case "ASSIGNED":
-      return "Chairman assigned";
+      return "Assigned";
     case "SCHEDULED":
       return "Scheduled";
     case "WAITING":
@@ -174,7 +188,7 @@ export function ConsultationStatusLabel(status: ConsultationStatus | string): st
       return "Awaiting conclusion";
     case "COMPLETED":
     case "FINALIZED":
-      return "Completed";
+      return "Finalized";
     case "CANCELLED":
       return "Cancelled";
     default:

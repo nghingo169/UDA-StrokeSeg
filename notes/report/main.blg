@@ -1,0 +1,19 @@
+[0] Config.pm:344> INFO - This is Biber 2.24
+[1] Config.pm:347> INFO - Logfile is 'main.blg'
+[129] biber-MSWIN64:357> INFO - === 
+[169] Biber.pm:434> INFO - Reading 'main.bcf'
+[521] Biber.pm:1017> INFO - Found 98 citekeys in bib section 0
+[563] Biber.pm:4507> INFO - Processing section 0
+[590] Biber.pm:4700> INFO - Looking for bibtex file 'refs/ref.bib' for section 0
+[644] bibtex.pm:1752> INFO - LaTeX decoding ...
+[927] bibtex.pm:1558> INFO - Found BibTeX data source 'refs/ref.bib'
+[3443] UCollate.pm:95> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
+[3444] UCollate.pm:95> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[3444] Biber.pm:4336> INFO - Sorting list 'none/apasortcite//global/global/global' of type 'entry' with template 'none' and locale 'en-US'
+[3444] Biber.pm:4342> INFO - No sort tailoring available for locale 'en-US'
+[4020] UCollate.pm:95> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[4020] UCollate.pm:95> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
+[4020] Biber.pm:4336> INFO - Sorting list 'none/global//global/global/global' of type 'entry' with template 'none' and locale 'en-US'
+[4020] Biber.pm:4342> INFO - No sort tailoring available for locale 'en-US'
+[4256] bbl.pm:707> INFO - Writing 'main.bbl' with encoding 'UTF-8'
+[6584] bbl.pm:810> INFO - Output to main.bbl

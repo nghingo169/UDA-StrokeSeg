@@ -1,24 +1,18 @@
-﻿# TC-GOV-02: Pause Inference Circuit Breaker
+# TC-GOV-02 — Tạm dừng Khẩn cấp Dịch vụ AI (Circuit Breaker AI Suspension)
 
-* **Hệ thống:** frontend/uiux
-* **Phân hệ:** flows/governance-hod
-* **Ưu tiên:** P0–P1 (xem testing_uiux)
-* **Nguồn:** `notes/UIUX/testing_uiux.md`
+P0 · UC · Not run · [TC-BREAK](../../../../backend/event-bus/circuit-breaker/README.md#tc-break)
 
-## Mục tiêu
-Xác minh: **Pause Inference Circuit Breaker**.
+Kịch bản UI theo testing_uiux.md §3. Dùng tài khoản thử nghiệm tương ứng. Đối chiếu tiêu chí báo cáo ở liên kết trên khi khác cấu hình.
 
-## Tiền điều kiện
-Theo spec gốc trong `testing_uiux.md` cho `TC-GOV-02`.
+* **Mục tiêu:** Xác minh chức năng ngắt mạch dừng toàn bộ hệ thống AI khi phát hiện nguy cơ sai lệch lâm sàng.
+* **Các bước thực hiện:**
+  1. Trưởng khoa nhấn nút `[Ngắt mạch Khẩn cấp Dịch vụ AI (Suspend AI Service)]`.
+  2. Nhập lý do bắt buộc: *"Phát hiện tỷ lệ dương tính giả bất thường trên scanner 1.5T mới tiếp nhận"*.
+  3. Bấm `[Xác nhận Dừng Dịch vụ]`.
+* **Kết quả mong đợi:**
+  * Gửi yêu cầu `POST /api/v1/operations/suspension`.
+  * Trạng thái toàn cục chuyển sang `SUSPENDED`.
+  * Mọi ca chụp mới từ PACS đẩy vào sẽ tự động gắn cờ `Manual Reading`, không đưa vào worker AI inference.
+  * Biểu tượng trạng thái trên thanh điều hướng toàn hệ thống chuyển sang màu cam nhấp nháy: *"AI Service Suspended by Clinical Governance"*.
 
-## Các bước
-1. Thực hiện theo kịch bản `TC-GOV-02` trong test plan.
-2. Ghi evidence (screenshot / toast / network nếu có).
-
-## Kết quả mong đợi
-Theo mục *Kết quả mong đợi* của `TC-GOV-02` trong `notes/UIUX/testing_uiux.md`.
-
-## Kết quả chạy
-* **Status:** TODO
-* **Ngày:**
-* **Ghi chú:**
+**Bằng chứng** — Ghi trạng thái trước và sau, ảnh đã che dữ liệu và mã yêu cầu vào [nhật ký](../../../../reports/execution-logs/README.md).
