@@ -836,7 +836,7 @@ export function CaseWorkspace({
             {!emptyMask && (
               <dl className="clinical-facts" aria-label="Lesion measurements">
                 <div>
-                  <dt>System-generated mask</dt>
+                  <dt>Original mask</dt>
                   <dd className={hasVolume ? "data-figure clinical-volume" : undefined}>
                     {study.measurementAvailable ? `${study.volume.toFixed(2)} mL` : "Unavailable"}
                   </dd>
