@@ -451,7 +451,7 @@
   width: 100%;
   height: var(--report-control-height);
   padding: 0 var(--ds-space-8);
-  border: var(--ds-border-width) solid var(--ds-control-border);
+  border: var(--ds-border-width) solid transparent;
   border-radius: var(--ds-radius-control);
   background: transparent;
   text-align: start;

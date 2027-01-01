@@ -970,6 +970,17 @@
   border-style: solid;
   border-width: var(--ds-border-width);
 }
+/* Keep the control box without painting currentColor around text or nested inputs. */
+.radiologist-portal :is(main, aside, dialog, [role="dialog"]) :is(
+  button.ph-link,
+  .ph-search input,
+  .hd-table .hd-plain,
+  .it-portal td button[aria-pressed],
+  .it-portal button.it-row,
+  .rad-sort-options button
+) {
+  border-color: transparent;
+}
 @media (pointer: coarse), (max-width:390px) {
   .radiologist-portal button:not(.rail-collapse,.consult-rail-resizer) {
     min-width: var(--ds-control-touch);
