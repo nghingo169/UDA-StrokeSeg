@@ -9,7 +9,7 @@ export const requireTest = createRequire(
 );
 export const launch = async () =>
   guardBrowser(await requireTest("playwright").chromium.launch(
-    process.env.CI ? {} : { channel: "chrome" },
+    process.env.CI && process.platform !== "win32" ? {} : { channel: "chrome" },
   ));
 import { out } from "./ui-scope.ts";
 export { out };

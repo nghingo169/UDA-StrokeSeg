@@ -5,7 +5,11 @@ env:
   DO_NOT_TRACK: "1"
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # Match the desktop Chrome rendering used for Login and review PNGs.
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - name: Fetch only the Login reference images
@@ -15,7 +19,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm ci --prefix tests/e2e && npm ci --prefix scripts/ui-tools
-      - run: tests/e2e/node_modules/.bin/playwright install --with-deps chromium
+      - run: tests/e2e/node_modules/.bin/playwright install chromium
       - id: preflight
         run: npm run ui:preflight
       - run: npm run typecheck --prefix apps/web

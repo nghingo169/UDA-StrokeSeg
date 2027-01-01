@@ -10,7 +10,7 @@ uses the new manifest. Any failed step keeps the command unsuccessful.
 After recording observations for unchanged PNGs, use `npm run ui:review-status`
 to recount reviews without recapturing. This does not clear other failures.
 
-Use Node 22.18+ with npm ci at the repository root, tests/e2e and scripts/ui-tools. Local Playwright uses installed Chrome. CI installs Chromium. Vite binds to loopback and serves the role portals against the intercepted sketch-service API. No clinical database is needed. Clocks use 26 December 2026 and the Asia/Ho_Chi_Minh zone. Capture waits for fonts with reduced motion.
+Use Node 22.18+ with npm ci at the repository root, tests/e2e and scripts/ui-tools. Local Playwright and the Windows UI job use installed Chrome for matching font rasterization. CI also installs Chromium for standalone tests. Vite binds to loopback and serves the role portals against the intercepted sketch-service API. No clinical database is needed. Clocks use 26 December 2026 and the Asia/Ho_Chi_Minh zone. Capture waits for fonts with reduced motion.
 
 ## Step 5 contracts
 
