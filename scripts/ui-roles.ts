@@ -66,7 +66,7 @@ try {
           assert.equal(
             await p
               .getByRole("button", {
-                name: /Sign report|Request consultation|Join meeting|Reassign case/,
+                name: /Sign report|Request consultation|Join meeting|Join consultation|Reassign case/,
               })
               .count(),
             0,
@@ -181,7 +181,7 @@ try {
       for (const heading of [
         "People (6)",
         "In meeting (3)",
-        "Members (1)",
+        "Not in meeting (1)",
         "Invited (1)",
         "External participants (1)",
       ]) {

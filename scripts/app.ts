@@ -185,16 +185,17 @@ export async function open(p, role, key, state = "default") {
   for (const step of steps) {
     if (step === "@request") {
       const d = p.getByRole("dialog");
-      await d.locator("select").first().selectOption({ index: 1 });
+      await d.locator('input[role="combobox"]').click();
+      await d.getByRole("option").filter({ hasText: "STU-2026-0042" }).click();
       if (key === "in-person")
-        await d
-          .getByLabel("Meeting method")
-          .selectOption({ label: "In person" });
-      if (key === "emergency-chair") await d.locator("[name=chair]").check();
+        await d.getByRole("button", { name: "In person", exact: true }).click();
+      if (key === "emergency-chair") {
+        const chair = d.locator("[name=chair]");
+        if (!(await chair.isChecked())) await d.getByText("Take chair for this emergency consultation").click();
+        if (!(await chair.isChecked())) throw Error("Emergency chair not selected");
+      }
       if (["duplicate", "duplicate-nonmember", "sent"].includes(key)) {
-        await d
-          .getByPlaceholder("What should the panel review?")
-          .fill("Review imaging");
+        await d.locator("select[name=reason]").selectOption({ index: 1 });
         await d.locator("[name=issues]").fill("Review findings");
         await d.locator("[name=venue]").fill("https://example.org/meeting");
         await d.locator("[name=schedule]").fill("2026-12-27T12:30");
@@ -203,11 +204,17 @@ export async function open(p, role, key, state = "default") {
           .getByText(
             key === "sent"
               ? /requested|request sent/i
-              : /existing (consultation|session)/i,
+              : /A consultation already exists/i,
           )
           .first()
           .waitFor();
       }
+      continue;
+    }
+    if (step === "@review") {
+      const caption = role === "hod" ? "Review participants and opinions" : "Submitted opinions";
+      await p.locator("#consult-panel-vote").getByText(caption, { exact: true }).click();
+      await settle(p);
       continue;
     }
     if (step === "@finalize")

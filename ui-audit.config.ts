@@ -73,18 +73,18 @@ export const extras = {
   details: "consultation",
   invitation: "consultation|Invitations|@invite",
   notifications: "consultation|Invitations|Notifications",
-  join: "consultation|Join meeting",
-  room: "consultation|Join meeting|Join meeting|Chat",
+  join: "consultation|Join consultation",
+  room: "consultation|Join consultation|Join meeting|Chat",
   ...Object.fromEntries(
     [
       "Opinions",
-      "Decision",
+      "Opinions|@review",
       "People",
       "End meeting",
       "People|Invite clinician",
       "People|Add external participant",
       "People|Assign as secretary",
-      "Decision|@finalize",
+      "Opinions|@finalize",
     ].map((v, i) => [
       [
         "opinions",
@@ -96,7 +96,7 @@ export const extras = {
         "secretary",
         "finalize",
       ][i],
-      "consultation|Join meeting|Join meeting|" + v,
+      "consultation|Join consultation|Join meeting|" + v,
     ]),
   ),
   awaiting: "consultation|Finalize consensus",
