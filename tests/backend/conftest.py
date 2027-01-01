@@ -1,11 +1,32 @@
 import pytest
 from sqlalchemy import text
 
+from app.core.config import settings
 from app.db.session import SessionLocal
 
 
 @pytest.fixture
-def registered_grid(seeded_db):
+def close_seeded_room(seeded_db):
+    """Make a study available for a fresh consultation, only in the isolated test schema."""
+    from app.db import state
+
+    def close(room_id, expected_status):
+        def cancel(workspace):
+            room = next(r for r in workspace["Consultation"] if r["id"] == room_id)
+            assert room["status"] == expected_status
+            room.update(status="CANCELLED", lifecycle_phase="closure")
+
+        state.mutate_room(room_id, cancel)
+
+    return close
+
+
+@pytest.fixture
+def registered_grid(seeded_db, monkeypatch):
+    # Seeded DWI rows contain object keys only. Supply the same URL resolver
+    # input as a configured installation, without contacting a live bucket.
+    monkeypatch.setattr(settings, "isles_base_url", "https://fixture.invalid/series")
+
     def register(study_id):
         affine = [[2, 0, 0, 0], [0, 3, 0, 0], [0, 0, 4, 0], [0, 0, 0, 1]]
         with SessionLocal.begin() as db:
@@ -33,6 +54,10 @@ def demo36(seeded_db, postgres_schema, tmp_path):
     from ops.scripts.demo36.runner import run
     from ops.scripts.demo36.manifest import build
 
-    anchor = datetime.now(timezone(timedelta(hours=7))).replace(hour=9, minute=0, second=0, microsecond=0)
+    # The seeded parent mask must predate sign-off even before 09:00 local time.
+    now = datetime.now(timezone(timedelta(hours=7)))
+    anchor = now.replace(hour=9, minute=0, second=0, microsecond=0)
+    if anchor > now:
+        anchor -= timedelta(days=1)
     run(postgres_schema[1], anchor, tmp_path, "apply")
     return build(anchor)

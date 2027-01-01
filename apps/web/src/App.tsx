@@ -1435,7 +1435,7 @@ function AuthViews({
     }}>
       <label htmlFor="login-username">
         Username
-        <input id="login-username" type="text" name="username" inputMode="username" placeholder="Username" autoComplete="username" autoCapitalize="none" spellCheck={false} dir="auto" required readOnly={submitting} />
+        <input id="login-username" type="text" name="username" placeholder="Username" autoComplete="username" autoCapitalize="none" spellCheck={false} dir="auto" required readOnly={submitting} />
       </label>
       <div>
         <label htmlFor="login-password">Password</label>

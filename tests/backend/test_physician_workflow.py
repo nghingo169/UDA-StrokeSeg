@@ -5,7 +5,8 @@ from app.db.session import SessionLocal
 from app.main import app
 
 
-def test_report_threads_consultation_and_decision(seeded_db):
+def test_report_threads_consultation_and_decision(close_seeded_room):
+    close_seeded_room("CON-0913-013", "ASSIGNED")
     study = "AIS-240913-063"
     with SessionLocal.begin() as db:
         version = db.execute(text("""

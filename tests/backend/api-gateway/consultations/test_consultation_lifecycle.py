@@ -370,7 +370,8 @@ def test_consultation_lifecycle_with_livekit(registered_grid, monkeypatch):
     assert case.json()["consultation_addenda"] == [done["emr_entry"]]
 
 
-def test_radiologist_requests_and_physician_opens_critical_only(seeded_db, monkeypatch):
+def test_radiologist_requests_and_physician_opens_critical_only(close_seeded_room, monkeypatch):
+    close_seeded_room("CON-0913-015", "AWAITING_CONCLUSION")
     _stub_media(monkeypatch)
     radiologist = _token("lena.morgan", "radiologist")
     physician = _token("maya.harris", "physician")
@@ -532,7 +533,9 @@ def test_private_room_lifecycle(monkeypatch):
     assert ended.value.status_code == 409
 
 
-def test_invitation_response(seeded_db):
+def test_invitation_response(close_seeded_room):
+    close_seeded_room("CON-0913-013", "ASSIGNED")
+
     def auth(name, role):
         return {"Authorization": "Bearer " + _token(name, role)}
     chair = auth("thomas.nguyen", "hod")
