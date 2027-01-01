@@ -1,3 +1,37 @@
+# --- Dependencies & Virtual Environments (ngốn nhiều file nhất) ---
+node_modules/
+**/node_modules/
+.venv/
+**/.venv/
+venv/
+**/venv/
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+
+# --- Build & Test Artifacts ---
+dist/
+**/dist/
+build/
+**/build/
+coverage/
+**/coverage/
+playwright-report/
+test-results/
+.vercel/
+.cache/
+**/.cache/
+
+# --- Git & IDE / Agent Folders ---
+.git/
+.github/
+.vscode/
+.idea/
+.codex/
+.cursor/
+
+# --- Non-Frontend Repo Folders ---
 api/
 apps/server/
 apps/ai_pipeline/
@@ -7,8 +41,16 @@ notes/
 tests/
 diagrams/
 sql/
-.cache/
+docs/
+
+# --- Secrets, Logs & Heavy ML/Medical Data ---
 **/.env*
-**/.venv/
+**/*.log
 **/*.pt
+**/*.pth
+**/*.ckpt
+**/*.onnx
 **/*.nii*
+**/*.dcm
+**/*.zip
+**/*.tar.gz

@@ -93,3 +93,5 @@ ops/docker/.env
 /artifacts/ui/*
 /artifacts/ui-desktop/
 !/artifacts/ui/baseline.json
+.vercel
+.env*
