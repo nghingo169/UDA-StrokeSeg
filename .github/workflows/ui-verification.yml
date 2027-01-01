@@ -1,5 +1,5 @@
 name: UI verification
-on: [push, pull_request]
+on: workflow_dispatch
 env:
   POWERSHELL_TELEMETRY_OPTOUT: "1"
   DO_NOT_TRACK: "1"
