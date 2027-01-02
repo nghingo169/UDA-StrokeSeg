@@ -802,25 +802,33 @@ def consultation_summaries(db, state_key):
                s.external_id AS study_code, s.status AS study_priority, chair.username AS chair_username,
                c.trigger_reason, c.requested_by, c.lead_chair_id, c.status, c.consensus_notes,
                c.digital_signature, c.created_at, c.started_at, c.ended_at,
-               CASE WHEN saved.id IS NULL THEN c.provider_metadata - 'discussion' - 'mask_overrides' END
-                   AS provider_metadata
+               CASE WHEN saved.id IS NULL THEN c.provider_metadata - 'discussion' - 'mask_overrides' - '_mask_ref' END
+                   AS provider_metadata,
+               CASE WHEN saved.id IS NULL THEN (
+                   SELECT jsonb_agg(jsonb_build_object(
+                       'user_id', cm.user_id, 'external_user_id', cm.external_user_id,
+                       'member_metadata', cm.member_metadata, 'role_in_session', cm.role_in_session,
+                       'username', u.username, 'full_name', u.full_name, 'employee_id', u.employee_id
+                   ) ORDER BY cm.external_user_id)
+                   FROM consultation_member cm LEFT JOIN app_user u ON u.user_id = cm.user_id
+                   WHERE cm.consultation_id = c.consultation_id
+               ) END AS roster
         FROM consultation_session c
         JOIN study s ON s.study_id = c.study_id
         LEFT JOIN app_user chair ON chair.user_id = c.lead_chair_id
         LEFT JOIN saved ON saved.id = COALESCE(c.external_id, c.consultation_id::text)
         ORDER BY c.created_at DESC, c.consultation_id
     """), {"key": state_key}).mappings().all()
-    missing = [row["consultation_id"] for row in sessions if row["summary"] is None]
-    members = []
-    if missing:
-        members = db.execute(text("""
-            SELECT cm.consultation_id, cm.user_id, cm.external_user_id, cm.member_metadata,
-                   cm.role_in_session, u.username, u.full_name, u.employee_id
-            FROM consultation_member cm LEFT JOIN app_user u ON u.user_id = cm.user_id
-            WHERE cm.consultation_id = ANY(:ids)
-            ORDER BY cm.consultation_id, cm.external_user_id
-        """), {"ids": missing}).mappings().all()
-    return _assemble_rooms(sessions, members)
+    members = [
+        {**member, "consultation_id": row["consultation_id"]}
+        for row in sessions for member in row["roster"] or []
+    ]
+    rooms = _assemble_rooms(sessions, members)
+    # empty_session also initializes viewer-only keys on normalized rooms.
+    for room in rooms:
+        for field in ("_mask_ref", "mask_overrides", "discussion"):
+            room.pop(field, None)
+    return rooms
 
 
 def _assemble_rooms(sessions, members):

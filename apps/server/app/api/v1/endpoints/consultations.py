@@ -20,7 +20,7 @@ from typing import Any
 import asyncio
 from time import perf_counter
 from app.core.logging import logger
-from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, HTTPException, Response, WebSocket, WebSocketDisconnect
 
 from typing import Literal
 from uuid import uuid4
@@ -381,12 +381,15 @@ def _apply_conclusion(
 @router.get(
     "",
     summary="List consultation sessions",
-    description="Clinical staff and department heads can browse sessions without private meeting credentials.",
+    description="Lists room summaries by default. Use the room detail endpoint for mask and chat, "
+                "or summary=false for the legacy full list.",
     response_model=list[out.Consultation],
     response_model_exclude_unset=True,
     responses=out.errors(401, 403, 503),
 )
-def list_Consultation(_user: CurrentUser = Depends(get_current_user), summary: bool = False):
+def list_Consultation(response: Response, _user: CurrentUser = Depends(get_current_user), summary: bool = True):
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Consultation-View"] = "summary" if summary else "full"
     if _user.role == "it":
         raise HTTPException(status_code=403, detail="Clinical access required")
     rooms = store.room_summaries() if summary else store.snapshot()["Consultation"]

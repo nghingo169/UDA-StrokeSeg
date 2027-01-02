@@ -3,13 +3,15 @@
 from collections.abc import Generator
 from contextlib import contextmanager
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
 from app.core.timing import observe_queries
 
-engine = create_engine(settings.database_url, pool_pre_ping=True, pool_use_lifo=True)
+# The health probe relies on the pool validating every reused connection.
+PRE_PING = True
+engine = create_engine(settings.database_url, pool_pre_ping=PRE_PING, pool_use_lifo=True)
 observe_queries(engine)
 
 
@@ -45,3 +47,12 @@ def single_statement_session() -> Generator[Session, None, None]:
 
 
 read_session = single_statement_session
+
+def probe_database() -> None:
+    """One real DB round trip on warm probes, including the pool's own ping."""
+    with read_session() as db:
+        # read_session has already checked out a connection. On this pool
+        # psycopg executes SELECT 1 on reuse, or SET search_path + COMMIT
+        # on a new connection. Other bindings need an explicit check.
+        if db.get_bind() is not engine or not PRE_PING:
+            db.execute(text("SELECT 1"))

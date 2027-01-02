@@ -638,6 +638,16 @@ def test_large_frozen_mask_survives_workspace_writes_and_signing(seeded_db):
     assert "_mask_ref" not in consultations._public_session(detail)
     assert all("_mask_ref" not in r and "mask_overrides" not in r for r in state.room_summaries())
 
+    headers = {"Authorization": "Bearer " + _token("thomas.nguyen", "hod")}
+    path = "/api/v1/consultation"
+    listing = client.get(path, headers=headers)
+    listed = next(row for row in listing.json() if row["id"] == room_id)
+    assert "mask_overrides" not in listed and "discussion" not in listed
+    assert len(listing.content) < 50000
+    legacy = client.get(path + "?summary=false", headers=headers).json()
+    assert next(row for row in legacy if row["id"] == room_id)["mask_overrides"] == overrides
+    assert client.get(path + "/" + room_id, headers=headers).json()["mask_overrides"] == overrides
+
     def verify(workspace):
         room = next(r for r in workspace["Consultation"] if r["id"] == room_id)
         assert room["mask_overrides"] == overrides

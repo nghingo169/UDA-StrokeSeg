@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 
 from app.schemas import responses as out
 from app.api.deps import CurrentUser, require_roles
 from app.db import domain
-from app.db.session import SessionLocal, read_session
+from app.db.session import SessionLocal, probe_database
 from sqlalchemy import text
 from app.schemas.telemetry_schema import SuspendRequest
 
@@ -13,12 +13,17 @@ router = APIRouter(prefix="/operations", tags=["operations"])
 @router.get(
     "/health",
     summary="Check API and database health",
-    description="Public probe executes a database connectivity check.",
+    description="Public API and database probe. A successful result may be served by the edge for "
+                "up to five seconds. Use fresh=true to check the origin directly.",
     response_model=out.Health,
 )
-def health():
-    with read_session() as db:
-        db.execute(text("SELECT 1"))
+def health(response: Response, fresh: bool = False):
+    probe_database()
+    # The CDN may reuse only public successes. The browser always revalidates.
+    response.headers["Cache-Control"] = "no-store" if fresh else "public, max-age=0, must-revalidate"
+    response.headers["Vercel-CDN-Cache-Control"] = (
+        "no-store" if fresh else "public, s-maxage=5, must-revalidate"
+    )
     return {
         "status": "ok",
         "components": {"api": "healthy", "database": "healthy"},
