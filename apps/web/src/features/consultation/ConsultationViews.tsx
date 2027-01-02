@@ -180,8 +180,9 @@ export function JoinCheck({
                 </svg>
                 <div className="cx-preview">
                   <video muted autoPlay playsInline hidden={!labels.video} ref={video} />
-                  {error && <span className="cx-check__error" role="alert">{error}</span>}
-                  {!labels.video && !error && (
+                  {joining && <span role="status">{live ? "Joining…" : "Starting…"}</span>}
+                  {!joining && error && <span className="cx-check__error" role="alert">{error}</span>}
+                  {!joining && !labels.video && !error && (
                     <div className="cx-preview__status">
                       <span>
                         <Icon name="user" size={44} />

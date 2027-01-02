@@ -10,6 +10,7 @@ import {
   initialPage,
   savePage,
   listConsultation,
+  JoinUnconfirmed,
   joinConsultation,
   prepareRoom,
   enterConsultationLobby,
@@ -139,7 +140,9 @@ export function HodPortal({
     setBusy(true);
     try {
       if (s.status === "LIVE") {
-        const result = await joinConsultation(s.id);
+        const member = profile && s.members.find(m =>
+          sameClinician({ id: profile.id, username: profile.username, employeeId: profile.employee_id }, m));
+        const result = await joinConsultation(s.id, undefined, member?.user_id);
         if (!result || result.waiting) throw Error();
         prepareRoom(s.id, result.session as Session);
         setRoom({ id: s.id, media: result.livekit });
@@ -148,8 +151,8 @@ export function HodPortal({
         prepareRoom(s.id, lobby);
         setRoom({ id: s.id });
       }
-    } catch {
-      notify("Could not enter consultation. Check your invitation and try again.");
+    } catch (cause) {
+      notify(cause instanceof JoinUnconfirmed ? cause.message : "Could not enter consultation. Check your invitation and try again.");
     } finally {
       setBusy(false);
     }

@@ -40,6 +40,8 @@ import {
   getStudyDetails,
   fetchCurrentUser,
   getConsultation,
+  getAuthSessionVersion,
+  JoinUnconfirmed,
   openConsultation,
   joinConsultation,
   leaveConsultation,
@@ -291,6 +293,10 @@ function RoomContent({
   }, [roomMask, applyDelta, sharedView]);
 
   const latestRoomEvent = useRef(0);
+  const admission = useRef<AbortController | null>(null);
+  const confirmPresence = useRef<((snapshot: Consultationession) => void) | null>(null);
+  const [connectingMedia, setConnectingMedia] = useState(false);
+  useEffect(() => () => admission.current?.abort(), [sessionId]);
   useEffect(() => {
     let cancelled = false;
     const version = latestRoomEvent.current;
@@ -363,6 +369,8 @@ function RoomContent({
             setSavingRevision(consultation.mask_pending ? consultation.mask_revision ?? 0 : 0);
           }
           applySession(consultation);
+          if (event === "member.presence" || event === "session.snapshot")
+            confirmPresence.current?.(consultation);
           setHands((previous) =>
             Object.fromEntries(
               Object.entries(previous).filter(([name]) =>
@@ -386,6 +394,8 @@ function RoomContent({
           payload.status === "AWAITING_CONCLUSION" ||
           String(payload.status).startsWith("ENDED")
         ) {
+          admission.current?.abort();
+          setConnectingMedia(false);
           setMedia(null);
           notifyRef.current(
             payload.status === "AWAITING_CONCLUSION"
@@ -526,25 +536,50 @@ function RoomContent({
     notify("Consultation is live");
   };
 
-  const admission = useRef<AbortController | null>(null);
-  useEffect(() => () => admission.current?.abort(), [sessionId]);
   const handleJoin = async () => {
     if (admission.current) return;
     const controller = new AbortController();
     admission.current = controller;
-    const result = await joinConsultation(sessionId, controller.signal).finally(() => {
-      if (admission.current === controller) admission.current = null;
-    });
-    if (controller.signal.aborted) return;
-    if (!result) throw new Error("API offline");
-    applySession(result.session as Consultationession);
-    if (result.waiting) {
-      notify("Waiting in the lobby until the Chairman starts");
-      setMedia(undefined);
-      return;
+    const version = getAuthSessionVersion();
+    let confirmed = false;
+    // The server publishes presence after committing the join, before it
+    // returns the HTTP body. Only a fresh transition for this click counts.
+    confirmPresence.current = snapshot => {
+      if (confirmed || media !== undefined || !me?.user_id || controller.signal.aborted ||
+          getAuthSessionVersion() !== version || snapshot.id !== sessionId ||
+          snapshot.status !== "LIVE" || snapshot.invitation_status) return;
+      const member = snapshot.members.find(m => m.user_id === me.user_id);
+      if (member?.presence !== "IN_ROOM" ||
+          (me.presence === "IN_ROOM" && (!member.joined_at || member.joined_at === me.joined_at))) return;
+      confirmed = true;
+      setConnectingMedia(true);
+      setMedia(null);
+    };
+    try {
+      const result = await joinConsultation(sessionId, controller.signal, me?.user_id);
+      if (controller.signal.aborted || version !== getAuthSessionVersion()) return;
+      if (!result) throw new Error("Sign in to join the consultation.");
+      // A delayed POST must not roll back a newer live session snapshot.
+      if (!confirmed) applySession(result.session);
+      if (result.waiting && !confirmed) {
+        notify("Waiting in the lobby until the Chairman starts");
+        setMedia(undefined);
+        return;
+      }
+      setMedia(result.livekit ?? null);
+      if (media === undefined) notify("Joined consultation room");
+    } catch (cause) {
+      if (controller.signal.aborted || version !== getAuthSessionVersion()) return;
+      if (confirmed && cause instanceof JoinUnconfirmed) return;
+      if (confirmed) setMedia(undefined);
+      throw cause;
+    } finally {
+      if (admission.current === controller) {
+        admission.current = null;
+        confirmPresence.current = null;
+        setConnectingMedia(false);
+      }
     }
-    setMedia(result.livekit ?? null);
-    notify("Joined consultation room");
   };
 
   const [devices, setDevices] = useState<Devices>({ audio: false, video: false });
@@ -698,6 +733,7 @@ function RoomContent({
   }
 
   const video = session.meeting_method !== "In person" && inRoom && media !== undefined && (
+    connectingMedia ? <span role="status">Connecting audio and video…</span> :
     <RoomBoundary label="media">
       <RoomVideo
         devices={devices}

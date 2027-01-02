@@ -654,10 +654,20 @@ export async function retryTransport<T>(send: () => Promise<T>, signal?: AbortSi
   }
 }
 
-export async function joinConsultation(consultationId: string, signal?: AbortSignal) {
+export class JoinUnconfirmed extends Error {
+  constructor() {
+    super("Join not confirmed. Tap Join to reconnect.");
+  }
+}
+
+export async function joinConsultation(consultationId: string, signal?: AbortSignal, memberId?: string) {
   if (!accessToken) return null;
   const version = authSessionVersion;
-  const result = await retryTransport(async () => {
+  const checkSession = () => {
+    signal?.throwIfAborted();
+    if (version !== authSessionVersion) throw new Error("Session changed.");
+  };
+  const admit = () => retryTransport(async () => {
     const controller = new AbortController();
     const cancel = () => controller.abort();
     signal?.throwIfAborted();
@@ -673,9 +683,42 @@ export async function joinConsultation(consultationId: string, signal?: AbortSig
       signal?.removeEventListener("abort", cancel);
     }
   }, signal);
-  signal?.throwIfAborted();
-  if (version !== authSessionVersion || result.session?.id !== consultationId) throw new Error("Session changed.");
-  return result;
+  try {
+    const result = await admit();
+    checkSession();
+    if (result?.session?.id === consultationId) return result;
+  } catch (cause) {
+    checkSession();
+    // A rejection is definitive. A lost response or gateway error is not.
+    if (cause instanceof WorkspaceApiError && cause.status < 500 && cause.status !== 408) throw cause;
+  }
+  // The write may have succeeded even if the response body was lost.
+  // Never infer admission from LIVE alone, cached lobby data, or another member.
+  checkSession();
+  if (memberId) {
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    signal?.addEventListener("abort", cancel, { once: true });
+    const timer = setTimeout(cancel, 3500);
+    try {
+      const session = await request<Consultationession>(
+        `consultation/${encodeURIComponent(consultationId)}`,
+        { cache: "no-store", signal: controller.signal },
+      );
+      checkSession();
+      if (session?.id === consultationId && session.status === "LIVE" && !session.invitation_status &&
+          session.members.some(m => m.user_id === memberId && m.presence === "IN_ROOM")) {
+        return { session, livekit: null, waiting: false };
+      }
+    } catch (cause) {
+      checkSession();
+      if (cause instanceof WorkspaceApiError && [401, 403, 404].includes(cause.status)) throw cause;
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", cancel);
+    }
+  }
+  throw new JoinUnconfirmed();
 }
 
 export async function leaveConsultation(consultationId: string) {

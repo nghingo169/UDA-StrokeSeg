@@ -219,3 +219,41 @@ test("leaving or changing session cancels admission recovery", async t => {
   await assert.rejects(second);
   assert.equal(attempts, 2);
 });
+
+test("missing Join responses are reconciled against the signed-in member in a fresh room read", async t => {
+  const api = await import(apiModule + "#check-admission");
+  const calls = [];
+  let session = { id: "room", status: "LIVE", members: [{ user_id: "me", presence: "IN_ROOM" }] };
+  t.mock.method(globalThis, "fetch", async (path, options) => {
+    if (path.endsWith("/login")) return signedIn();
+    calls.push([options.method ?? "GET", path, options.cache]);
+    if (path.endsWith("/join")) throw new TypeError("Load failed");
+    return Response.json(session);
+  });
+  await api.loginApi("reader", "password");
+  const joined = await api.joinConsultation("room", undefined, "me");
+  assert.deepEqual(joined.session, session);
+  assert.equal(joined.livekit, null);
+  assert.deepEqual(calls.map(c => c[0]), ["POST", "POST", "GET"]);
+  assert.deepEqual(calls.at(-1), ["GET", "/api/v1/consultation/room", "no-store"]);
+  session.members = [{ user_id: "other", presence: "IN_ROOM" }, { user_id: "me", presence: "LEFT" }];
+  await assert.rejects(api.joinConsultation("room", undefined, "me"), api.JoinUnconfirmed);
+  session.members[1].presence = "IN_ROOM";
+  session.status = "COMPLETED";
+  await assert.rejects(api.joinConsultation("room", undefined, "me"), api.JoinUnconfirmed);
+});
+
+test("a valid Join response returns immediately, a denial never falls through to presence", async t => {
+  const api = await import(apiModule + "#confirmed-admission");
+  let requests = 0;
+  t.mock.method(globalThis, "fetch", async path => {
+    if (path.endsWith("/login")) return signedIn();
+    if (++requests === 1) return Response.json({ session: { id: "r" }, livekit: { token: "media" } });
+    return Response.json({ detail: "Invitation revoked" }, { status: 403 });
+  });
+  await api.loginApi("reader", "password");
+  assert.equal((await api.joinConsultation("r", undefined, "me")).livekit.token, "media");
+  assert.equal(requests, 1);
+  await assert.rejects(api.joinConsultation("r", undefined, "me"), /Invitation revoked/);
+  assert.equal(requests, 2);
+});
