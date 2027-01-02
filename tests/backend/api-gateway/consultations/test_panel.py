@@ -18,8 +18,8 @@ class PanelTest(IsolatedAsyncioTestCase):
         self.chair = self.people["chair"]
         self.reader = self.people["reader"]
         for obj, name, fake in (
-            (api.store, "mutate", lambda fn: fn(self.state)),
-            (api.store, "mutate_room", lambda _, fn: fn(self.state)),
+            (api.store, "mutate", lambda fn, **kwargs: fn(self.state)),
+            (api.store, "mutate_room", lambda _, fn, **kwargs: fn(self.state)),
             (api.store, "snapshot", lambda: self.state),
             (api.store, "room_snapshot", lambda _: self.state),
             (api.store, "audit", lambda *args: None),

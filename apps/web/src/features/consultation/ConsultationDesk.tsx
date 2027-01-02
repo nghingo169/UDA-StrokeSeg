@@ -17,6 +17,7 @@ import {
 import {
   assignConsultation,
   enterConsultationLobby,
+  prepareRoom,
   listDirectoryUsers,
 } from "../../services/workspaceApi";
 import "./consultation-desk.css";
@@ -209,8 +210,12 @@ function Detail({
     if (busy) return;
     setBusy(true);
     try {
-      if (!live && !closed(s) && !pending && !signing) await enterConsultationLobby(s.id);
-      if (ref.current) props.openRoom(s.id);
+      const lobby = !live && !closed(s) && !pending && !signing
+        ? await enterConsultationLobby(s.id) : undefined;
+      if (ref.current) {
+        prepareRoom(s.id, lobby);
+        props.openRoom(s.id);
+      }
     } catch {
       setFailed(true);
     } finally {
@@ -624,7 +629,8 @@ export function ConsultationDesk(props: Props) {
   ];
   async function joinInvited(s: Session) {
     try {
-      if (s.status !== "LIVE") await enterConsultationLobby(s.id);
+      const lobby = s.status !== "LIVE" ? await enterConsultationLobby(s.id) : undefined;
+      prepareRoom(s.id, lobby);
       props.openRoom(s.id);
     } catch {
       setNotice("Couldn't open the consultation. Try again.");

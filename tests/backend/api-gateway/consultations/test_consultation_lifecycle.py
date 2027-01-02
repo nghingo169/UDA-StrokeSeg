@@ -55,8 +55,7 @@ def test_room_signals_are_ephemeral_and_bound_to_sender(monkeypatch):
     account = {"username": "reader", "role": "radiologist", "display_name": "Reader"}
     session = {"id": "test-room", "status": "LIVE",
                "members": [{"username": "reader", "presence": "IN_ROOM"}]}
-    monkeypatch.setattr(consultations, "parse_token", lambda _: ("radiologist", "reader"))
-    monkeypatch.setattr(consultations.domain, "find_user", lambda *_: account)
+    monkeypatch.setattr(consultations, "authenticated_user", lambda _: account)
     monkeypatch.setattr(consultations.store, "room_snapshot", lambda _: {"Consultation": [session]})
     with client.websocket_connect("/api/v1/consultation/test-room/ws?token=test") as room:
         assert room.receive_json()["event"] == "session.snapshot"
@@ -76,9 +75,8 @@ def test_live_viewport_shared_by_all_present_members(monkeypatch):
     session = {"id": "shared", "status": "LIVE", "members": members,
                "viewport": {"slice": 0, "zoom": 1, "pan_x": 0, "pan_y": 0}}
     state = {"Consultation": [session]}
-    monkeypatch.setattr(consultations, "parse_token", lambda token: ("radiologist", token))
-    monkeypatch.setattr(consultations.domain, "find_user", lambda name, role: {
-        "username": name, "display_name": name, "role": role,
+    monkeypatch.setattr(consultations, "authenticated_user", lambda name: {
+        "username": name, "display_name": name, "role": "radiologist",
     })
     monkeypatch.setattr(consultations.store, "room_snapshot", lambda _: state)
     persisted = Event()
@@ -150,9 +148,8 @@ def test_slow_persistence_does_not_block_live_canvas(monkeypatch):
         release.wait(5)
         return write(session, None)
 
-    monkeypatch.setattr(consultations, "parse_token", lambda name: ("radiologist", name))
-    monkeypatch.setattr(consultations.domain, "find_user", lambda name, role: {
-        "username": name, "display_name": name, "role": role,
+    monkeypatch.setattr(consultations, "authenticated_user", lambda name: {
+        "username": name, "display_name": name, "role": "radiologist",
     })
     monkeypatch.setattr(consultations.store, "room_snapshot", lambda _: {"Consultation": [session]})
     monkeypatch.setattr(consultations.store, "mutate_canvas", slow_save)
@@ -511,7 +508,7 @@ def test_private_room_lifecycle(monkeypatch):
     member = CurrentUser(username="member", display_name="Member", id="2")
     session = dict(id="demo", lead_chair_id="1", status="ASSIGNED",
                    members=[dict(chair), dict(member)])
-    monkeypatch.setattr(consultations.store, "mutate_room", lambda _, fn: fn({"Consultation": [session]}))
+    monkeypatch.setattr(consultations.store, "mutate_room", lambda _, fn, **kwargs: fn({"Consultation": [session]}))
     monkeypatch.setattr(consultations.store, "audit", lambda *args: None)
     broadcast = AsyncMock()
     monkeypatch.setattr(consultations.consultation_hub, "broadcast", broadcast)
@@ -521,9 +518,13 @@ def test_private_room_lifecycle(monkeypatch):
         run(consultations.start_consultation("demo", member))
     assert denied.value.status_code == 403
     _claims(run(consultations.start_consultation("demo", chair)), True)
+    _claims(run(consultations.start_consultation("demo", chair)), True)
+    assert len(session["attendance"]) == 1
     before_join = broadcast.await_count
     _claims(run(consultations.join_consultation("demo", member)), False)
     assert broadcast.await_count == before_join + 1
+    _claims(run(consultations.join_consultation("demo", member)), False)
+    assert len(session["attendance"]) == 2
     assert broadcast.await_args.args[1] == "member.presence"
     assert "token" not in repr(broadcast.await_args_list)
     assert run(consultations.end_consultation("demo", chair))["status"] == "AWAITING_CONCLUSION"
@@ -610,3 +611,58 @@ def test_reopen_concurrent_requests_and_protect_membership(seeded_db):
     rooms = [s for s in consultations.store.snapshot()["Consultation"] if s["study_id"] == data["study_id"]]
     assert len([s for s in rooms if s["status"] not in consultations._TERMINAL]) == 1
     assert all("reopened" not in s for s in rooms)
+
+
+def test_large_frozen_mask_survives_workspace_writes_and_signing(seeded_db):
+    from app.db import state
+    from app.db.session import SessionLocal
+    from sqlalchemy import text
+    import pytest
+
+    room_id = "CON-0913-018"
+    overrides = {str(i): i % 2 for i in range(10000)}
+
+    def freeze(workspace):
+        room = next(r for r in workspace["Consultation"] if r["id"] == room_id)
+        room.update(status="AWAITING_CONCLUSION", mask_revision=5, mask_overrides=overrides,
+                    mask_base_id="fixture", mask_grid_hash="fixture-grid")
+
+    state.mutate(freeze)
+    state.mutate(lambda workspace: None)
+    with SessionLocal() as db:
+        raw = db.scalar(text("SELECT state FROM app_state WHERE state_key = 'workspace'"))
+    compact = next(r for r in raw["Consultation"] if r["id"] == room_id)
+    assert "_mask_ref" in compact and "mask_overrides" not in compact
+    detail = state.room_snapshot(room_id)["Consultation"][0]
+    assert detail["mask_overrides"] == overrides
+    assert "_mask_ref" not in consultations._public_session(detail)
+    assert all("_mask_ref" not in r and "mask_overrides" not in r for r in state.room_summaries())
+
+    def verify(workspace):
+        room = next(r for r in workspace["Consultation"] if r["id"] == room_id)
+        assert room["mask_overrides"] == overrides
+
+    state.mutate(verify, signing_room=room_id)
+    with SessionLocal.begin() as db:
+        db.execute(text("UPDATE app_state SET state = jsonb_set(state, '{revision}', '6') WHERE state_key = :key"),
+                   {"key": compact["_mask_ref"]})
+    with pytest.raises(RuntimeError, match="does not match"):
+        state.mutate(verify, signing_room=room_id)
+
+
+def test_room_write_rolls_back_if_audit_fails(seeded_db, monkeypatch):
+    from app.db import state
+    import pytest
+
+    room_id = "CON-0913-018"
+    state.mutate(lambda _: None)
+    prior = state.room_snapshot(room_id)
+
+    def fail(*args):
+        raise RuntimeError("audit unavailable")
+
+    monkeypatch.setattr(state, "insert_audit", fail)
+    with pytest.raises(RuntimeError, match="audit unavailable"):
+        state.mutate_room(room_id, lambda ws: ws["Consultation"][0].update(status="CANCELLED"),
+                          audit_entry=("CONSULT_END", "reader", room_id))
+    assert state.room_snapshot(room_id) == prior

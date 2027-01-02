@@ -11,6 +11,7 @@ import {
   savePage,
   listConsultation,
   joinConsultation,
+  prepareRoom,
   enterConsultationLobby,
 } from "../../services/workspaceApi";
 import type { SessionProfile } from "../../types/account.types";
@@ -25,12 +26,8 @@ import { type Route, type Overview, type Study, pages, duration, initials, signe
 import { OverviewScreen } from "./OverviewScreen";
 import "./hod.css";
 
-const ConsultationDesk = lazy(() =>
-  import("../consultation/ConsultationDesk").then((module) => ({ default: module.ConsultationDesk })),
-);
-const VirtualReviewRoom = lazy(() =>
-  import("../consultation/VirtualReviewRoom").then((module) => ({ default: module.VirtualReviewRoom })),
-);
+import { ConsultationDesk } from "../consultation/ConsultationDesk";
+import { VirtualReviewRoom } from "../consultation/VirtualReviewRoom";
 const Cases = lazy(() => import("./Cases").then((module) => ({ default: module.Cases })));
 const Doctors = lazy(() => import("./Doctors").then((module) => ({ default: module.Doctors })));
 const Policy = lazy(() => import("./Policy").then((module) => ({ default: module.Policy })));
@@ -144,9 +141,11 @@ export function HodPortal({
       if (s.status === "LIVE") {
         const result = await joinConsultation(s.id);
         if (!result || result.waiting) throw Error();
+        prepareRoom(s.id, result.session as Session);
         setRoom({ id: s.id, media: result.livekit });
       } else {
-        if (s.status !== "AWAITING_CONCLUSION") await enterConsultationLobby(s.id);
+        const lobby = s.status !== "AWAITING_CONCLUSION" ? await enterConsultationLobby(s.id) : undefined;
+        prepareRoom(s.id, lobby);
         setRoom({ id: s.id });
       }
     } catch {
@@ -159,7 +158,7 @@ export function HodPortal({
     return (
       <Suspense fallback={<p role="status">Joining consultation…</p>}>
         <div className="radiologist-portal reading-mode dark-glass">
-          <VirtualReviewRoom
+          <VirtualReviewRoom profile={profile}
             sessionId={room.id}
             initialMedia={room.media}
             role="hod"

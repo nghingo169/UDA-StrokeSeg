@@ -1,4 +1,4 @@
-from app.db.session import SessionLocal
+from app.db.session import SessionLocal, read_session
 from app.services.admin import directory
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
@@ -6,7 +6,6 @@ from sqlalchemy import text
 from uuid import UUID
 from app.core.config import settings
 from app.core.security import verified_claims
-from app.db import domain
 
 from app.schemas import responses as out
 from app.api.deps import Credentials, CurrentUser, get_current_user, require_roles
@@ -63,11 +62,9 @@ def resume(request: Request, response: Response) -> dict[str, str | None]:
     token = request.cookies.get("workspace_" + sid)
     if not token or verified_claims(token).get("sid") != sid:
         raise HTTPException(401, "Missing session")
-    role, username = auth_service.authenticate_token(token)
-    user = domain.find_user(username, role)
-    if not user:
-        raise HTTPException(401, "Account unavailable")
-    with SessionLocal() as db:
+    user = auth_service.authenticated_user(token)
+    role = user["role"]
+    with read_session() as db:
         page = db.scalar(text("""SELECT last_state->>'page' FROM user_session
             WHERE session_id=:sid AND user_id=:uid"""), {"sid":sid, "uid":user["id"]})
     response.headers["Cache-Control"] = "no-store"

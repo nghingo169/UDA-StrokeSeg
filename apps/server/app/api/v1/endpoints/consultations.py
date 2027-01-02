@@ -31,7 +31,7 @@ from app.schemas import responses as out
 from app.api.deps import CurrentUser, get_current_user, require_roles
 from pydantic import BaseModel, Field
 from app.core.config import settings
-from app.services.auth_service import authenticate_token as parse_token
+from app.services.auth_service import authenticated_user
 from app.db import domain, state as store
 from app.models.consultation import RoleInSession, empty_member, empty_session
 from app.schemas.consultation_schema import (
@@ -107,7 +107,7 @@ def _now() -> str:
 
 def _public_session(item: dict[str, Any]) -> dict[str, Any]:
     # Filter legacy provider credentials from older snapshots.
-    public = {k: v for k, v in item.items() if k != "invitations" and not k.startswith("zoom_")}
+    public = {k: v for k, v in item.items() if k not in {"invitations", "_mask_ref"} and not k.startswith("zoom_")}
     public["invited"] = [
         {"user_id": uid, "display_name": invite.get("display_name", "Clinician"),
          "department": invite.get("department")}
@@ -564,8 +564,10 @@ async def assign_consultation(
             )
         return _public_session(session)
 
-    result = store.mutate(write)
-    store.audit("CONSULT_ASSIGN", f"{user.username}|{_staff_id(user)}", consultation_id)
+    result = await asyncio.to_thread(
+        store.mutate, write,
+        audit_entry=("CONSULT_ASSIGN", user.username, consultation_id),
+    )
     await consultation_hub.broadcast(
         consultation_id,
         "session.status",
@@ -587,14 +589,17 @@ async def enter_lobby(consultation_id: str, user: CurrentUser = Depends(get_curr
         session = _find_session(state, consultation_id)
         _require_assigned(session)
         member = _require_member(session, user)
-        member["presence"] = "IN_LOBBY"
+        if member.get("presence") != "IN_ROOM":
+            member["presence"] = "IN_LOBBY"
         if session["status"] in {"WAITING", "SCHEDULED", "DRAFT"}:
             session["status"] = "ASSIGNED"
             session["lifecycle_phase"] = "assignment"
         return _public_session(session)
 
-    result = await asyncio.to_thread(store.mutate_room, consultation_id, write)
-    await asyncio.to_thread(store.audit, "CONSULT_LOBBY", f"{user.username}|{_staff_id(user)}", consultation_id)
+    result = await asyncio.to_thread(
+        store.mutate_room, consultation_id, write,
+        audit_entry=("CONSULT_LOBBY", user.username, consultation_id),
+    )
     await consultation_hub.broadcast(
         consultation_id,
         "member.presence",
@@ -622,14 +627,17 @@ async def start_consultation(consultation_id: str, user: CurrentUser = Depends(g
         session["status"] = "LIVE"
         session["lifecycle_phase"] = "active"
         session["started_at"] = session.get("started_at") or _now()
-        member["presence"] = "IN_ROOM"
-        member["joined_at"] = _now()
-        _presence_message(session, member, "joined")
-        _record_attendance(session, user, "host")
+        if member.get("presence") != "IN_ROOM":
+            member["presence"] = "IN_ROOM"
+            member["joined_at"] = _now()
+            _presence_message(session, member, "joined")
+            _record_attendance(session, user, "host")
         return {"session": _public_session(session), "livekit": issue_token(consultation_id, user, True)}
 
-    result = await asyncio.to_thread(store.mutate_room, consultation_id, write)
-    await asyncio.to_thread(store.audit, "CONSULT_START", f"{user.username}|{_staff_id(user)}", consultation_id)
+    result = await asyncio.to_thread(
+        store.mutate_room, consultation_id, write,
+        audit_entry=("CONSULT_START", user.username, consultation_id),
+    )
     await consultation_hub.broadcast(
         consultation_id,
         "session.status",
@@ -676,12 +684,12 @@ async def join_consultation(consultation_id: str, user: CurrentUser = Depends(ge
             _record_attendance(session, user, "host" if is_host else "participant")
         return {"session": _public_session(session), "livekit": issue_token(consultation_id, user, is_host), "waiting": False}
 
-    result = await asyncio.to_thread(store.mutate_room, consultation_id, write)
+    result = await asyncio.to_thread(
+        store.mutate_room, consultation_id, write,
+        audit_entry=("CONSULT_JOIN", user.username, consultation_id),
+    )
     persisted_at = perf_counter()
     logger.info("consultation.join stage=persisted db_ms=%.0f", (persisted_at - joined_at) * 1000)
-    await asyncio.to_thread(store.audit, "CONSULT_JOIN", f"{user.username}|{_staff_id(user)}", consultation_id)
-    audited_at = perf_counter()
-    logger.info("consultation.join stage=audited audit_ms=%.0f", (audited_at - persisted_at) * 1000)
     await consultation_hub.broadcast(
         consultation_id,
         "member.presence",
@@ -694,7 +702,7 @@ async def join_consultation(consultation_id: str, user: CurrentUser = Depends(ge
             {"status": "LIVE", "consultation": result["session"]},
         )
     logger.info("consultation.join stage=complete broadcast_ms=%.0f total_ms=%.0f",
-                (perf_counter() - audited_at) * 1000, (perf_counter() - joined_at) * 1000)
+                (perf_counter() - persisted_at) * 1000, (perf_counter() - joined_at) * 1000)
     return result
 
 
@@ -720,10 +728,12 @@ async def leave_consultation(consultation_id: str, user: CurrentUser = Depends(g
     canvas = consultation_hub.canvases.get(consultation_id)
     if canvas:
         await canvas.flush()
-    result = await asyncio.to_thread(store.mutate_room, consultation_id, write)
+    result = await asyncio.to_thread(
+        store.mutate_room, consultation_id, write,
+        audit_entry=("CONSULT_LEAVE", user.username, consultation_id),
+    )
     if canvas:
         canvas.presence(result)
-    await asyncio.to_thread(store.audit, "CONSULT_LEAVE", f"{user.username}|{_staff_id(user)}", consultation_id)
     await consultation_hub.broadcast(
         consultation_id,
         "member.presence",
@@ -761,11 +771,16 @@ async def end_consultation(consultation_id: str, user: CurrentUser = Depends(get
             await canvas.flush()
             if canvas.failed:
                 raise HTTPException(status_code=409, detail="Reload the saved outline before ending the meeting")
-            result = await asyncio.to_thread(store.mutate_room, consultation_id, write)
+            result = await asyncio.to_thread(
+                store.mutate_room, consultation_id, write,
+                audit_entry=("CONSULT_END", user.username, consultation_id),
+            )
             canvas.presence(result["session"])
     else:
-        result = await asyncio.to_thread(store.mutate_room, consultation_id, write)
-    await asyncio.to_thread(store.audit, "CONSULT_END", f"{user.username}|{_staff_id(user)}", consultation_id)
+        result = await asyncio.to_thread(
+            store.mutate_room, consultation_id, write,
+            audit_entry=("CONSULT_END", user.username, consultation_id),
+        )
     await consultation_hub.broadcast(
         consultation_id,
         "session.status",
@@ -811,10 +826,12 @@ async def respond_to_invitation(consultation_id: str, body: InvitationResponse,
                 body=f"{user.username} {decision} the invitation.", consultation_id=session["id"])
         return _visible_session(session, user)
 
-    result = store.mutate(write)
+    result = await asyncio.to_thread(
+        store.mutate, write,
+        audit_entry=("CONSULT_INVITATION_RESPONSE", user.username, consultation_id),
+    )
     await consultation_hub.broadcast(consultation_id, "member.presence",
-        {"consultation": _public_session(_find_session(store.room_snapshot(consultation_id), consultation_id))})
-    store.audit("CONSULT_INVITATION_RESPONSE", user.username, consultation_id)
+        {"consultation": _public_session(_find_session(await asyncio.to_thread(store.room_snapshot, consultation_id), consultation_id))})
     return result
 
 
@@ -878,8 +895,10 @@ async def invite_member(
         )
         return _public_session(session)
 
-    result = store.mutate(write)
-    store.audit("CONSULT_INVITE", f"{user.username}|{_staff_id(user)}", consultation_id)
+    result = await asyncio.to_thread(
+        store.mutate, write,
+        audit_entry=("CONSULT_INVITE", user.username, consultation_id),
+    )
     await consultation_hub.broadcast(
         consultation_id,
         "member.presence",
@@ -921,8 +940,10 @@ async def post_discussion(
         session.setdefault("discussion", []).append(entry)
         return {"entry": entry, "session": _public_session(session)}
 
-    result = store.mutate(write)
-    store.audit("CONSULT_NOTE", f"{user.username}|{_staff_id(user)}", consultation_id)
+    result = await asyncio.to_thread(
+        store.mutate_room, consultation_id, write,
+        audit_entry=("CONSULT_NOTE", user.username, consultation_id),
+    )
     await consultation_hub.broadcast(
         consultation_id,
         "discussion.message",
@@ -963,8 +984,10 @@ async def save_agreement(
         }
         return _public_session(session)
 
-    result = store.mutate(write)
-    store.audit("CONSULT_AGREEMENT", f"{user.username}|{_staff_id(user)}", consultation_id)
+    result = await asyncio.to_thread(
+        store.mutate_room, consultation_id, write,
+        audit_entry=("CONSULT_AGREEMENT", user.username, consultation_id),
+    )
     await consultation_hub.broadcast(consultation_id, "poll.updated", {"consultation": result})
     return result
 
@@ -994,8 +1017,10 @@ async def save_conclusion(
             agreement_note=body.agreement_note,
         )
 
-    result = store.mutate(write)
-    store.audit("CONSULT_CONCLUSION", f"{user.username}|{_staff_id(user)}", consultation_id)
+    result = await asyncio.to_thread(
+        store.mutate, write, signing_room=consultation_id,
+        audit_entry=("CONSULT_CONCLUSION", user.username, consultation_id),
+    )
     await consultation_hub.broadcast(
         consultation_id,
         "session.status",
@@ -1030,8 +1055,10 @@ async def save_consensus(
             agreement_note=body.agreement_note,
         )
 
-    result = store.mutate(write)
-    store.audit("CONSULT_CONSENSUS", f"{user.username}|{_staff_id(user)}", consultation_id)
+    result = await asyncio.to_thread(
+        store.mutate, write, signing_room=consultation_id,
+        audit_entry=("CONSULT_CONSENSUS", user.username, consultation_id),
+    )
     await consultation_hub.broadcast(
         consultation_id,
         "session.status",
@@ -1119,8 +1146,10 @@ async def update_panel(consultation_id: str, body: PanelEntry, user: CurrentUser
             })
         return _public_session(session)
 
-    result = store.mutate(write)
-    store.audit("CONSULT_" + body.action.upper(), user.username, consultation_id)
+    result = await asyncio.to_thread(
+        store.mutate_room, consultation_id, write,
+        audit_entry=("CONSULT_" + body.action.upper(), user.username, consultation_id),
+    )
     await consultation_hub.broadcast(consultation_id, "member.presence", {"consultation": result})
     return result
 
@@ -1174,13 +1203,9 @@ async def consultation_ws(websocket: WebSocket, consultation_id: str):
             await websocket.close(code=4401)
             return
     try:
-        role, username = await asyncio.to_thread(parse_token, token)
+        user = await asyncio.to_thread(authenticated_user, token)
+        role, username = user["role"], user["username"]
     except Exception:
-        await websocket.close(code=4401)
-        return
-
-    user = await asyncio.to_thread(domain.find_user, username, role)
-    if not user:
         await websocket.close(code=4401)
         return
 

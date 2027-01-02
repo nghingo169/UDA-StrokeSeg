@@ -89,3 +89,46 @@ test("login profile avoids a redundant current-user prefetch", async (t) => {
   assert.deepEqual(login.user, profile);
   assert.equal(requested.includes("/api/v1/auth/me"), false);
 });
+
+test("page persistence does not invalidate in-flight clinical reads", async (t) => {
+  const api = await import(apiModule + "#navigation");
+  let complete;
+  let reads = 0;
+  const pending = new Promise(resolve => { complete = resolve; });
+  t.mock.method(globalThis, "fetch", async (path) => {
+    if (path === "/api/v1/auth/login") return signedIn();
+    if (path === "/api/v1/auth/location") return new Response(null, { status: 204 });
+    reads++;
+    return pending;
+  });
+  await api.loginApi("user", "password");
+  const a = api.listConsultation();
+  api.savePage("Consultation");
+  await new Promise(resolve => setImmediate(resolve));
+  const b = api.listConsultation();
+  assert.equal(reads, 1);
+  complete(Response.json([]));
+  await Promise.all([a, b]);
+});
+
+test("consume lobby once and isolate room handoff on re-login", async (t) => {
+  const api = await import(apiModule + "#handoff");
+  const previous = globalThis.window;
+  globalThis.window = { setTimeout };
+  t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous; });
+  let reads = 0;
+  t.mock.method(globalThis, "fetch", async (path) => {
+    if (path === "/api/v1/auth/login") return signedIn();
+    if (path === "/api/v1/auth/logout") return new Response(null, { status: 204 });
+    return Response.json({ id: "a", revision: ++reads });
+  });
+  await api.loginApi("user", "password");
+  const signal = new AbortController().signal;
+  api.prepareRoom("a", { id: "a", revision: 0 });
+  assert.equal((await api.openConsultation("a", signal)).revision, 0);
+  assert.equal((await api.openConsultation("a", signal)).revision, 1);
+  api.prepareRoom("a", { id: "a", revision: 0 });
+  api.logoutApi();
+  await api.loginApi("other", "password");
+  assert.equal((await api.openConsultation("a", signal)).revision, 2);
+});

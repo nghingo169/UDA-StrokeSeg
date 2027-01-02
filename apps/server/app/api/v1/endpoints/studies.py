@@ -15,7 +15,7 @@ from sqlalchemy import text
 from app.schemas import responses as out
 from app.api.deps import CurrentUser, get_current_user, require_roles
 from app.api.study_access import ImagingReader, can_read_working_mask, resolve_study_id
-from app.db.session import SessionLocal
+from app.db.session import SessionLocal, read_session
 from app.schemas.study_schema import NoteDraftRequest
 from app.services import study_service
 
@@ -28,7 +28,7 @@ def _authorize_inference_watch(token: str):
 
 
 def _finished_inference(ids: list[str]) -> str | None:
-    with SessionLocal() as db:
+    with read_session() as db:
         return db.scalar(text("""
             SELECT job.status FROM study s
             JOIN LATERAL (
@@ -131,7 +131,7 @@ def list_signed(_user: CurrentUser = Depends(require_roles("radiologist", "physi
     studies = study_service.list_signed()
     if _user.role == "radiologist" and studies:
         # Aggregate only this signer's feedback, scoped to the release shown on each row.
-        with SessionLocal() as db:
+        with read_session() as db:
             rows = db.execute(text("""
                 SELECT s.external_id, r.report_version, r.correction_reason, count(m.message_id) AS total
                 FROM report r JOIN study s ON s.study_id = r.study_id
@@ -148,7 +148,7 @@ def list_signed(_user: CurrentUser = Depends(require_roles("radiologist", "physi
     if _user.role != "physician" or not studies:
         return studies
     # Feedback without a treatment must never supersede a recorded decision.
-    with SessionLocal() as db:
+    with read_session() as db:
         rows = db.execute(text("""
             SELECT DISTINCT ON (f.study_id) s.external_id, f.treatment_decision,
                    f.comments, f.created_at, u.full_name
@@ -190,7 +190,7 @@ def list_signed(_user: CurrentUser = Depends(require_roles("radiologist", "physi
     responses=out.errors(401, 403, 404, 503),
 )
 def get_study(study_id: str, user: ImagingReader, consultation_id: str | None = None):
-    with SessionLocal() as db:
+    with read_session() as db:
         study_uuid = resolve_study_id(db, study_id)
         include_working_mask = can_read_working_mask(db, study_uuid, user, consultation_id)
         study = domain.get_study_by_uuid(db, study_uuid)

@@ -40,6 +40,7 @@ import {
   getStudyDetails,
   fetchCurrentUser,
   getConsultation,
+  openConsultation,
   joinConsultation,
   leaveConsultation,
   postConsultationNote,
@@ -84,6 +85,7 @@ type Role = "radiologist" | "physician" | "hod" | "it";
 
 type Props = {
   sessionId: string;
+  profile?: SessionProfile | null;
   initialMedia?: LiveKitJoinPayload | null;
   role: Role;
   onBack: () => void;
@@ -136,6 +138,7 @@ export function VirtualReviewRoom(props: Props) {
 
 function RoomContent({
   sessionId,
+  profile,
   initialMedia,
   role,
   onBack,
@@ -168,7 +171,8 @@ function RoomContent({
   const [railWidth, setRailWidth] = useState<number | null>(null);
   const [resizingRail, setResizingRail] = useState(false);
   const resizeState = useRef<{ startX: number; startWidth: number } | null>(null);
-  const [currentUser, setCurrentUser] = useState<SessionProfile | null>(null);
+  const [resolvedUser, setCurrentUser] = useState<SessionProfile | null>(null);
+  const currentUser = profile?.username ? profile : resolvedUser;
   const [currentUserError, setCurrentUserError] = useState("");
   const consensusNotesDirtyRef = useRef(false);
 
@@ -247,6 +251,10 @@ function RoomContent({
   useEffect(() => {
     if (!studyId || !showStudy) return;
     let active = true;
+    // Only prepare an authorized room's metadata and viewer code. The
+    // revision is still validated against the DWI grid before display.
+    void import("../viewer/CornerstoneMaskViewer").catch(() => {});
+    void import("../../services/niftiDataset").then(m => m.fetchStudySeriesPaths(studyId, sessionId)).catch(() => {});
     setStudyFailed(false);
     setStudy(undefined);
     void getStudyDetails<ApiStudyRecord>(studyId, sessionId)
@@ -290,7 +298,9 @@ function RoomContent({
       await Promise.resolve();
       if (cancelled) return;
       try {
-        const data = await getConsultation<Consultationession>(sessionId, AbortSignal.timeout(ROOM_REQUEST_TIMEOUT_MS));
+        const signal = AbortSignal.timeout(ROOM_REQUEST_TIMEOUT_MS);
+        const data = await (attempt ? getConsultation<Consultationession>(sessionId, signal)
+          : openConsultation(sessionId, signal));
         if (!cancelled && version === latestRoomEvent.current) {
           if (data) applySession(data);
           else setLoadState((state) => (state === "success" ? state : "empty"));
@@ -305,6 +315,7 @@ function RoomContent({
   }, [sessionId, applySession, attempt]);
 
   useEffect(() => {
+    if (profile?.username) return;
     let active = true;
     void Promise.resolve().then(() => active ? fetchCurrentUser(AbortSignal.timeout(ROOM_REQUEST_TIMEOUT_MS)) : null)
       .then((user) => {
@@ -320,7 +331,7 @@ function RoomContent({
     return () => {
       active = false;
     };
-  }, []);
+  }, [profile]);
 
   useEffect(() => {
     if (!actor.username) return;

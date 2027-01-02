@@ -6,7 +6,7 @@ import type { LiveKitJoinPayload } from "../../types/consultation.types";
 import { CornerstoneMaskViewer, Icon, PagePager, PriorityBadge, type NotifyFn } from "../shared/WorkspacePrimitives";
 import { useStudies, mapLiveStudy, type LiveStudy } from "../../hooks/useStudies";
 import type { SessionProfile } from "../../types/account.types";
-import { listConsultation } from "../../services/workspaceApi";
+import { listConsultation, prepareRoom } from "../../services/workspaceApi";
 import { ConsultationStatusLabel, type Consultationession } from "../../types/consultation.types";
 import { sexInitial, territoryPhrase } from "../../utils/studyPresentation";
 
@@ -14,9 +14,9 @@ import "./radiologist-portal.css";
 import { LockedReport, reportDate } from "./SignedWorklistCase";
 
 import { downloadSignedReport, initialPage, savePage } from "@/services/workspaceApi";
-const CaseWorkspace = lazy(() => import("./CaseWorkspace").then((module) => ({ default: module.CaseWorkspace })));
-const VirtualReviewRoom = lazy(() => import("../consultation/VirtualReviewRoom").then((module) => ({ default: module.VirtualReviewRoom })));
-const ConsultationDesk = lazy(() => import("../consultation/ConsultationDesk").then((module) => ({ default: module.ConsultationDesk })));
+import { CaseWorkspace } from "./CaseWorkspace";
+import { VirtualReviewRoom } from "../consultation/VirtualReviewRoom";
+import { ConsultationDesk } from "../consultation/ConsultationDesk";
 const RadiologistScheduleView = lazy(() => import("./ShiftCalendar").then((module) => ({ default: module.RadiologistScheduleView })));
 const RequestConsultationDialog = lazy(() => import("../consultation/RequestConsultationDialog").then((module) => ({ default: module.RequestConsultationDialog })));
 type Page = "Home" | "Worklist" | "Reports" | "Consultation" | "Schedule";
@@ -192,7 +192,13 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
 
   const calendarDay = new Date(now).toDateString();
   const signedToday = useMemo(() => signedStudies.filter((s) => today(s.signed)), [signedStudies, calendarDay]);
-  const openStudy = (id: string) => { setStudyId(id); const url = new URL(location.href); url.searchParams.set("study", id); history.replaceState({}, "", url); };
+  const openStudy = (id: string) => {
+    const study = studies.find(item => item.id === id);
+    if (study?.seriesAvailable && !isSigned(study)) {
+      void import("../viewer/CornerstoneMaskViewer").catch(() => {});
+      void import("../../services/niftiDataset").then(m => m.fetchStudySeriesPaths(id)).catch(() => {});
+    }
+    setStudyId(id); const url = new URL(location.href); url.searchParams.set("study", id); history.replaceState({}, "", url); };
   const navigate = (next: Page) => {
     // A taller dashboard can leave the next page scrolled past its heading.
     if (next !== page) window.scrollTo({ top: 0, behavior: "instant" });
@@ -276,7 +282,7 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
   if (roomId) return (
     <Suspense fallback={<p role="status">Joining consultation…</p>}>
       <div className="radiologist-portal reading-mode dark-glass">
-        <VirtualReviewRoom navigate={navigate} sessionId={roomId} initialMedia={room?.media} role="radiologist" onBack={() => setRoomId(null)} notify={notify} />
+        <VirtualReviewRoom profile={profile} navigate={navigate} sessionId={roomId} initialMedia={room?.media} role="radiologist" onBack={() => setRoomId(null)} notify={notify} />
       </div>
     </Suspense>
   );
@@ -385,7 +391,7 @@ export function RadiologistPortal({ profile, notify, onLogout, onUnsavedChange }
                 : consultations.length ? consultations.slice(0, 3).map((room) => (
                   <div className="rad-row rad-compact-row" key={room.id}>
                     <div><strong>{room.id}</strong>{room.status === "LIVE" && <small>Live</small>}</div>
-                    {room.invitation_status ? <button onClick={() => { navigate("Consultation"); setInvitationId(room.id); }}>View invitation</button> : room.status === "LIVE" ? <button onClick={() => setRoomId(room.id)}>Join</button>
+                    {room.invitation_status ? <button onClick={() => { navigate("Consultation"); setInvitationId(room.id); }}>View invitation</button> : room.status === "LIVE" ? <button onClick={() => { prepareRoom(room.id); setRoomId(room.id); }}>Join</button>
                       : <span>{ConsultationStatusLabel(room.status)}</span>}
                   </div>
                 )) : <p>No consultations to show.</p>}

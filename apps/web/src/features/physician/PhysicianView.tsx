@@ -5,7 +5,7 @@ import { useStudies } from "@/hooks/useStudies";
 import { Icon, type NotifyFn } from "../shared/WorkspacePrimitives";
 
 import { useEntrance } from "../consultation/useEntrance";
-import { initialPage, listConsultation, savePage } from "@/services/workspaceApi";
+import { initialPage, listConsultation, prepareRoom, savePage } from "@/services/workspaceApi";
 import {
   pages,
   stamp,
@@ -22,15 +22,8 @@ import { Home, StudyList } from "./StudyList";
 import "../radiologist/radiologist-portal.css";
 import "./physician.css";
 
-const VirtualReviewRoom = lazy(() =>
-  import("../consultation/VirtualReviewRoom").then((module) => ({ default: module.VirtualReviewRoom })),
-);
-const Consultations = lazy(() =>
-  import("./Consultations").then((module) => ({ default: module.Consultations })),
-);
-const RequestDialog = lazy(() =>
-  import("./Consultations").then((module) => ({ default: module.RequestDialog })),
-);
+import { VirtualReviewRoom } from "../consultation/VirtualReviewRoom";
+import { Consultations, RequestDialog } from "./Consultations";
 const Schedule = lazy(() => import("./Schedule").then((module) => ({ default: module.Schedule })));
 const SignedResult = lazy(() =>
   import("./SignedResult").then((module) => ({ default: module.SignedResult })),
@@ -149,6 +142,7 @@ export function PhysicianView({ profile, notify, onLogout, onUnsavedChange, sett
     join: (s) => {
       select(s.id);
       if (s.invitation_status) { go("Consultation"); return; }
+      if (page !== "Consultation") prepareRoom(s.id);
       setRoom(s.id);
     },
     refresh: () => reload((n) => n + 1),
@@ -167,7 +161,7 @@ export function PhysicianView({ profile, notify, onLogout, onUnsavedChange, sett
     return (
       <Suspense fallback={<p role="status">Joining consultation…</p>}>
         <div className="radiologist-portal reading-mode dark-glass">
-          <VirtualReviewRoom
+          <VirtualReviewRoom profile={profile}
             sessionId={room}
             role="physician"
             notify={notify}
@@ -209,10 +203,9 @@ export function PhysicianView({ profile, notify, onLogout, onUnsavedChange, sett
         )}
         {page === "Settings" ? (
           <div className="ph-body">{settings}</div>
-        ) : showReports && reports.error ? (
+        ) : page !== "Consultation" && showReports && reports.error ? (
           <ErrorState message={reports.error} retry={reports.reload} label="Retry results"/>
-        ) : (showReports && reports.loading) ||
-          (showQueue && queue.loading) ||
+        ) : (page !== "Consultation" && ((showReports && reports.loading) || (showQueue && queue.loading))) ||
           (shouldLoadConsultations && !sessions && !sessionError) ? (
           <p role="status">Loading {page.toLowerCase()}…</p>
         ) : study ? (
@@ -229,7 +222,11 @@ export function PhysicianView({ profile, notify, onLogout, onUnsavedChange, sett
           <Home desk={desk} queueReady={!queue.error} />
         ) : page === "Consultation" ? (
           <Suspense fallback={<p role="status">Loading consultations…</p>}>
-            <Consultations error={sessions ? "" : sessionError} key={consultationView} desk={desk} selected={selected} select={select} />
+            <Consultations
+              studiesLoading={reports.loading || queue.loading}
+              studiesError={Boolean(reports.error || queue.error)}
+              retryStudies={() => { void reports.reload(); void queue.reload(); }}
+              error={sessions ? "" : sessionError} key={consultationView} desk={desk} selected={selected} select={select} />
           </Suspense>
         ) : page === "My schedule" ? (
           <Suspense fallback={<p role="status">Loading schedule…</p>}>

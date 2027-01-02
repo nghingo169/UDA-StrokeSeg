@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from app.schemas import responses as out
 from app.api.deps import CurrentUser, require_roles
 from app.db import domain
-from app.db.session import SessionLocal
+from app.db.session import SessionLocal, read_session
 from sqlalchemy import text
 from app.schemas.telemetry_schema import SuspendRequest
 
@@ -17,7 +17,7 @@ router = APIRouter(prefix="/operations", tags=["operations"])
     response_model=out.Health,
 )
 def health():
-    with SessionLocal() as db:
+    with read_session() as db:
         db.execute(text("SELECT 1"))
     return {
         "status": "ok",

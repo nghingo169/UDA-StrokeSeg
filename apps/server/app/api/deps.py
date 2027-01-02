@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 from typing import Annotated
+from time import perf_counter
+
+from app.core.timing import timing
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -31,7 +34,13 @@ class CurrentUser(dict):
 def get_current_user(authorization: Credentials) -> CurrentUser:
     if not authorization:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing bearer token")
-    return CurrentUser(authenticated_user(authorization.credentials.strip()))
+    started = perf_counter()
+    try:
+        return CurrentUser(authenticated_user(authorization.credentials.strip()))
+    finally:
+        current = timing.get()
+        if current is not None:
+            current.auth += perf_counter() - started
 
 
 def get_optional_user(authorization: Credentials) -> CurrentUser | None:

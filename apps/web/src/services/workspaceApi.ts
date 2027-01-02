@@ -20,9 +20,12 @@ export function initialPage<T extends string>(pages: readonly T[]): T {
   return pages.find(page => page === resumedPage) ?? pages[0];
 }
 let navigation = Promise.resolve();
+let navigationVersion = 0;
 export function savePage(page: string) {
   const version = authSessionVersion;
+  const sequence = ++navigationVersion;
   navigation = navigation.then(async () => {
+    if (sequence !== navigationVersion) return;
     if (version !== authSessionVersion || !accessToken) return;
     await request("/auth/location", {method:"PUT", body: JSON.stringify({page}), keepalive:true});
   }).catch(() => console.warn("Could not save workspace location"));
@@ -83,6 +86,7 @@ function clearSession() {
   accessToken = null;
   currentRole = null;
   initialReads.clear();
+  opening = undefined;
   authSessionVersion++;
 }
 
@@ -102,6 +106,7 @@ export async function loginApi(username: string, password: string, role?: Role) 
   resumedPage = null;
   noteActivity();
   initialReads.clear();
+  opening = undefined;
   authSessionVersion++;
   return data;
 }
@@ -136,7 +141,7 @@ export class WorkspaceApiError extends Error {
 // after settlement, or share an abort signal across callers.
 const reads = new Map<string, Promise<unknown>>();
 const sharedReads = new Set([
-  "/auth/me", "/operations/health", "/studies", "/studies/signed",
+  "/notifications", "/auth/me", "/operations/health", "/studies", "/studies/signed",
   "/consultation?summary=true", "/admin/overview", "/admin/events?", "/users",
 ]);
 
@@ -167,6 +172,11 @@ export async function request<T>(
 ): Promise<T> {
   const method = (init.method ?? "GET").toUpperCase();
   const normalized = path.startsWith("/") ? path : "/" + path;
+  // Workspace navigation only updates user_session.last_state. Invalidating
+  // in-flight clinical reads here doubled traffic on every page transition.
+  if (normalized === "/auth/location" && method === "PUT") {
+    return performRequest<T>(path, init, auth, format);
+  }
   if (method !== "GET") {
     initialReads.clear();
     reads.clear();
@@ -490,6 +500,28 @@ export async function listConsultation<T = unknown>() {
   return request<T[]>("consultation?summary=true");
 }
 
+// Bridge only the navigation that started this read. Never reuse a result
+// across auth sessions or for subsequent mask recovery / manual refreshes.
+let opening: { id: string; version: number; result: Promise<Consultationession> } | undefined;
+
+export function prepareRoom(id: string, lobby?: Consultationession) {
+  if (!accessToken) return;
+  const result = lobby?.id === id ? Promise.resolve(lobby)
+    : getConsultation<Consultationession>(id, AbortSignal.timeout(20_000));
+  const entry = opening = { id, version: authSessionVersion, result };
+  const expire = () => { if (opening === entry) opening = undefined; };
+  result.then(() => window.setTimeout(expire, 1000), expire);
+}
+
+export function openConsultation(id: string, signal: AbortSignal) {
+  if (opening?.id === id && opening.version === authSessionVersion && accessToken) {
+    const { result } = opening;
+    opening = undefined;
+    return result;
+  }
+  return getConsultation<Consultationession>(id, signal);
+}
+
 export async function getConsultation<T = unknown>(consultationId: string, signal?: AbortSignal) {
   if (!accessToken) throw new Error("Sign in to load the consultation.");
   return request<T>(`consultation/${consultationId}`, { signal });
@@ -579,7 +611,7 @@ export async function postConsultationNote(consultationId: string, text: string)
 
 export async function enterConsultationLobby(consultationId: string) {
   if (!accessToken) throw new Error("Sign in to enter the consultation lobby.");
-  return request(`consultation/${consultationId}/lobby`, { method: "POST" });
+  return request<Consultationession>(`consultation/${consultationId}/lobby`, { method: "POST" });
 }
 
 export async function startConsultation(consultationId: string, signal?: AbortSignal) {

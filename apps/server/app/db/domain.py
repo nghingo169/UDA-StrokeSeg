@@ -10,7 +10,7 @@ from fastapi import HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.db.session import SessionLocal
+from app.db.session import SessionLocal, read_session
 from app.services.governance import assign_intake, serialize
 from app.services.imaging_sources import MRI_MODALITIES, imaging_url
 from app.services.retained_measurements import attach_measurements
@@ -58,7 +58,7 @@ def _directory_user(row: Any) -> dict[str, Any]:
 
 
 def list_users() -> list[dict[str, Any]]:
-    with SessionLocal() as db:
+    with read_session() as db:
         rows = db.execute(text(f"""
             SELECT {_USER_COLUMNS}
             FROM app_user u
@@ -84,7 +84,7 @@ def find_user(username: str, role: str | None = None) -> dict[str, Any] | None:
     params: dict[str, Any] = {"username": username}
     if role:
         params["role"] = role
-    with SessionLocal() as db:
+    with read_session() as db:
         row = db.execute(text(f"""
             SELECT {_USER_COLUMNS}
             FROM app_user u
@@ -99,7 +99,7 @@ def find_user(username: str, role: str | None = None) -> dict[str, Any] | None:
 
 def session_user(username: str, role: str, digest: str, sid: str, legacy: bool):
     """Check revocation, expiry and the current directory role in one round trip."""
-    with SessionLocal() as db:
+    with read_session() as db:
         row = db.execute(text(f"""
             SELECT {_USER_COLUMNS}
             FROM app_user u
@@ -118,7 +118,7 @@ def session_user(username: str, role: str, digest: str, sid: str, legacy: bool):
 
 
 def password_hash_for(username: str) -> str | None:
-    with SessionLocal() as db:
+    with read_session() as db:
         return db.execute(text("""
             SELECT password_hash FROM app_user
             WHERE username = :username AND is_active = true
@@ -130,7 +130,7 @@ def get_directory_user(user_id: str) -> dict[str, Any] | None:
     key = str(user_id or "").strip()
     if not key:
         return None
-    with SessionLocal() as db:
+    with read_session() as db:
         row = db.execute(text(f"""
             SELECT {_USER_COLUMNS}
             FROM app_user u
@@ -150,13 +150,18 @@ def get_directory_user(user_id: str) -> dict[str, Any] | None:
 
 def write_audit(action: str, actor: str, resource: str, result: str = "OK", *, reason: str | None = None) -> None:
     with SessionLocal.begin() as db:
-        user_id = db.execute(text("SELECT user_id FROM app_user WHERE username = :username"), {"username": actor}).scalar_one_or_none()
-        db.execute(text("""
-            INSERT INTO audit_log(user_id, study_id, action, entity_type, payload_snapshot)
-            VALUES (:user_id, (SELECT study_id FROM study WHERE external_id = :entity_type),
-                    :action, :entity_type, CAST(:payload AS jsonb))
-        """), {"user_id": user_id, "action": action, "entity_type": resource,
-               "payload": json.dumps({"result": result, "reason": reason} if reason else {"result": result})})
+        insert_audit(db, action, actor, resource, result, reason=reason)
+
+
+def insert_audit(db, action, actor, resource, result="OK", *, reason=None):
+    db.execute(text("""
+        INSERT INTO audit_log(user_id, study_id, action, entity_type, payload_snapshot)
+        VALUES ((SELECT user_id FROM app_user WHERE username = :username),
+                (SELECT study_id FROM study WHERE external_id = :entity_type),
+                :action, :entity_type, CAST(:payload AS jsonb))
+    """), {"username": actor, "action": action, "entity_type": resource,
+           "payload": json.dumps({"result": result, "reason": reason} if reason else {"result": result})})
+
 
 
 def list_audit(limit: int = 50) -> list[dict[str, Any]]:
@@ -362,7 +367,7 @@ def physician_worklist(user_id, priority=None, query=None):
     if query:
         conditions.append("(lower(s.external_id) LIKE lower(:q) OR lower(p.external_patient_ref) LIKE lower(:q))")
         params["q"] = f"%{query}%"
-    with SessionLocal() as db:
+    with read_session() as db:
         rows = db.execute(text(f"""
             SELECT s.external_id, s.status, sr.user_id IS NOT NULL AS ordered
             FROM study s JOIN patient p ON p.patient_id = s.patient_id
@@ -392,7 +397,7 @@ def list_studies(priority: str | None = None, query: str | None = None) -> list[
         WHERE {' AND '.join(conditions)}
         ORDER BY (s.clinical_data->>'sla')::int ASC NULLS LAST, s.created_at DESC
     """
-    with SessionLocal() as db:
+    with read_session() as db:
         rows = db.execute(text(sql), params).all()
     return [_study(row) for row in rows]
 
@@ -714,7 +719,7 @@ def consultation_summaries(db, state_key):
     sessions = db.execute(text("""
         WITH saved AS (
             SELECT DISTINCT ON (room->>'id') room->>'id' AS id,
-                   room - 'mask_overrides' - 'discussion' AS summary
+                   room - 'mask_overrides' - '_mask_ref' - 'discussion' AS summary
             FROM app_state a CROSS JOIN LATERAL jsonb_array_elements(a.state->'Consultation')
                 WITH ORDINALITY AS rooms(room, pos)
             WHERE a.state_key = :key

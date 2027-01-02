@@ -12,7 +12,7 @@ from sqlalchemy import text
 
 from app.api.study_access import ClinicalReader, ImagingReader, can_read_working_mask, require_working_mask, resolve_study_id
 from app.core.config import settings
-from app.db.session import SessionLocal
+from app.db.session import read_session
 from app.schemas import responses as out
 from app.schemas.mask_schema import MaskApproval, MaskType
 from app.services.imaging_sources import local_isles_file, imaging_url
@@ -41,7 +41,7 @@ def local_file(kind: str, object_id: UUID, user: ImagingReader, consultation_id:
         """
     else:
         raise HTTPException(status_code=404, detail="Unknown imaging source")
-    with SessionLocal() as db:
+    with read_session() as db:
         row = db.execute(text(query), {"id": object_id}).mappings().first()
         if not row:
             raise HTTPException(status_code=404, detail="Unknown imaging source")
@@ -79,7 +79,7 @@ def inference_artifact(
     if settings.inference_artifact_dir is None:
         raise HTTPException(status_code=404, detail="Inference artifact not found")
     key = f"{task_id}/{attempt_id}/mask.nii.gz"
-    with SessionLocal() as db:
+    with read_session() as db:
         study_uuid = db.execute(text("""
             SELECT study_id FROM inference_task WHERE task_id = :task AND status = 'COMPLETED'
                 AND output_metadata->>'artifact_key' = :key
@@ -109,6 +109,7 @@ def list_series(
         SELECT
             st.study_id::text AS db_study_id,
             COALESCE(st.accession_no, st.accession_number, st.external_id) AS accession_no,
+            EXISTS (SELECT 1 FROM report WHERE study_id=st.study_id AND status='SIGNED') AS signed,
             se.series_id::text AS series_id,
             se.series_instance_uid,
             se.modality,
@@ -165,22 +166,22 @@ def list_series(
         LIMIT 1
     """)
 
-    with SessionLocal() as db:
+    with read_session() as db:
         db_study_uuid = resolve_study_id(db, study_id)
         include_working_mask = can_read_working_mask(db, db_study_uuid, user, consultation_id, original_series=True)
-        if include_working_mask and consultation_id is None:
-            include_working_mask = not db.execute(text("""
-                SELECT EXISTS (SELECT 1 FROM report WHERE study_id = :study AND status = 'SIGNED')
-            """), {"study": db_study_uuid}).scalar_one()
         rows = db.execute(series_sql, {"study_id": db_study_uuid}).mappings().all()
         if not rows:
             return {"study_id": study_id.strip(), "series": []}
 
+        if consultation_id is None and rows[0]["signed"]:
+            include_working_mask = False
         accession_no = rows[0]["accession_no"] or study_id
         base_id = None
         if consultation_id:
             room = db.execute(text("""
-                SELECT item FROM app_state, jsonb_array_elements(state->'Consultation') item
+                SELECT jsonb_build_object('mask_base_id', item->'mask_base_id',
+                                          'mask_grid_hash', item->'mask_grid_hash')
+                FROM app_state, jsonb_array_elements(state->'Consultation') item
                 WHERE state_key = 'workspace' AND item->>'id' = :room
             """), {"room": consultation_id}).scalar_one_or_none()
             if room:
@@ -289,7 +290,7 @@ def signed_mask(
     study_id: str, response: Response, user: ClinicalReader, report_version: int | None = Query(None, ge=1),
 ) -> dict[str, Any]:
     response.headers["Cache-Control"] = "no-store"
-    with SessionLocal() as db:
+    with read_session() as db:
         study_uuid = resolve_study_id(db, study_id)
         can_read_working_mask(db, study_uuid, user)
     return {"mask": get_signed_mask(str(study_uuid), report_version)}

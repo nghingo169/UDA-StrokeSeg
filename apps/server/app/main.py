@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import settings
+from app.core.timing import ServerTiming
 from app.core.logging import logger
 from app.schemas.responses import ServiceInfo
 
@@ -25,6 +26,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.add_middleware(ServerTiming)
 app.include_router(api_router, prefix=settings.api_prefix)
 
 

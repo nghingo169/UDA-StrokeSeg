@@ -73,11 +73,15 @@ export function Badge({ s, desk }: Props) {
     className={pending ? "ph-pending" : s.status === "LIVE" ? "ph-good" : "ph-tag"} />;
 }
 export function Consultations({
+  studiesLoading, studiesError, retryStudies,
   error,
   desk,
   selected,
 }: {
   desk: Desk;
+  studiesLoading: boolean;
+  studiesError: boolean;
+  retryStudies: () => void;
   error: string;
   selected: string;
   select: (id: string) => void;
@@ -96,9 +100,9 @@ export function Consultations({
       loading={false}
       error={error}
       retry={desk.refresh}
-      studiesLoading={false}
-      studiesError={false}
-      retryStudies={desk.refresh}
+      studiesLoading={studiesLoading}
+      studiesError={studiesError}
+      retryStudies={retryStudies}
       notify={desk.notify}
       created={desk.refresh}
       openStudy={(id) => {

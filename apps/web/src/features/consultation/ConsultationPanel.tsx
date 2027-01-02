@@ -200,7 +200,7 @@ export function Invite({ s, update, close }: Props & { close: () => void }) {
   const candidates = data?.clinicians
     .map((c) => ({
       ...c,
-      department: (c as { department?: string | null }).department || roleLabels[c.role] || c.role,
+      department: (c as { department?: string | null }).department || (c.role ? roleLabels[c.role] || c.role : ""),
     }))
     .filter((c) => `${c.display_name} ${c.department}`.toLowerCase().includes(query));
   return (

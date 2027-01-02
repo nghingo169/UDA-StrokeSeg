@@ -2,6 +2,7 @@
 !apps/server/requirements.txt
 !apps/server/app/**
 !apps/ai_pipeline/pipeline/clinical_output.py
+!apps/ai_pipeline/pipeline/stage7.py
 apps/server/app/db/migrations/**
 **/__pycache__/**
 **/*.pyc
