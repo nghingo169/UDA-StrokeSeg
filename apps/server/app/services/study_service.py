@@ -11,11 +11,8 @@ def list_studies(priority: str | None = None, query: str | None = None) -> list[
     return domain.list_studies(priority, query)
 
 
-def list_signed() -> list[dict]:
-    studies = [study for study in domain.list_studies("SignedOff") if study["report_version"] is not None]
-    for study in studies:
-        study.pop("clinical_note_draft", None)
-    return studies
+def list_signed(role: str, actor: str) -> list[dict]:
+    return domain.signed_worklist(role, actor)
 
 
 def get_study(study_id: str) -> dict:

@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, require_roles
-from app.db.session import SessionLocal
+from app.db.session import SessionLocal, read_session
 from app.schemas import responses as out
 from app.services.admin import backups, directory, overview, registry
 from app.services.admin.common import audit, lock, message, require
@@ -26,14 +26,22 @@ def transaction():
 DB = Annotated[Session, Depends(transaction)]
 
 
+def read_only():
+    with read_session() as db:
+        yield db
+
+
+ReadDB = Annotated[Session, Depends(read_only)]
+
+
 @router.get("/overview")
-def read_workspace(user: Admin, db: DB) -> dict:
+def read_workspace(user: Admin, db: ReadDB) -> dict:
     """Read operational counts, exceptions, identity metadata, backup history and personal maintenance."""
     return overview.snapshot(db, user)
 
 
 @router.get("/events")
-def read_events(user: Admin, db: DB, before: UUID | None = None, target: str | None = None,
+def read_events(user: Admin, db: ReadDB, before: UUID | None = None, target: str | None = None,
                 limit: int = Query(200, ge=1, le=500)) -> list[dict]:
     """Read a cursor page of audit metadata, optionally restricted to one resource."""
     return overview.events(db, before, limit, target)

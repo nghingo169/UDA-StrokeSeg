@@ -128,56 +128,10 @@ def list_studies(
     responses=out.errors(401, 403, 503),
 )
 def list_signed(_user: CurrentUser = Depends(require_roles("radiologist", "physician", "hod"))):
-    studies = study_service.list_signed()
-    if _user.role == "radiologist" and studies:
-        # Aggregate only this signer's feedback, scoped to the release shown on each row.
-        with read_session() as db:
-            rows = db.execute(text("""
-                SELECT s.external_id, r.report_version, r.correction_reason, count(m.message_id) AS total
-                FROM report r JOIN study s ON s.study_id = r.study_id
-                LEFT JOIN report_message m ON m.report_id = r.report_id AND m.kind = 'feedback'
-                WHERE r.signed_by = :actor AND r.status = 'SIGNED' AND s.external_id = ANY(:ids)
-                GROUP BY s.external_id, r.report_version, r.correction_reason
-            """), {"actor": _user["id"], "ids": [s["id"] for s in studies]}).mappings()
-            counts = {(r["external_id"], r["report_version"]): r for r in rows}
+    studies = study_service.list_signed(_user.role, _user["id"])
+    if _user.role == "radiologist":
         for study in studies:
-            row = counts.get((study["id"], study["report_version"]))
-            study["feedback_count"] = row["total"] if row else None
-            study["correction_reason"] = row["correction_reason"] if row else None
             study["review_gaps"] = review_gaps(study.get("clinical_note"))
-    if _user.role != "physician" or not studies:
-        return studies
-    # Feedback without a treatment must never supersede a recorded decision.
-    with read_session() as db:
-        rows = db.execute(text("""
-            SELECT DISTINCT ON (f.study_id) s.external_id, f.treatment_decision,
-                   f.comments, f.created_at, u.full_name
-            FROM clinical_feedback f
-            JOIN study s ON s.study_id = f.study_id
-            JOIN app_user u ON u.user_id = f.author_id
-            WHERE u.username = :username AND s.external_id = ANY(:ids)
-              AND NULLIF(trim(f.treatment_decision), '') IS NOT NULL
-            ORDER BY f.study_id, f.created_at DESC, f.feedback_id DESC
-        """), {"username": _user.username, "ids": [s["id"] for s in studies]}).mappings()
-        plans = {row["external_id"]: {
-            "treatment": row["treatment_decision"], "assessment": row["comments"] or "",
-            "recorded": row["created_at"].isoformat(), "author": row["full_name"],
-        } for row in rows}
-        replies = db.execute(text("""
-            SELECT s.external_id, r.report_version, max(m.created_at) AS latest
-            FROM report_message m
-            JOIN report r ON r.report_id = m.report_id
-            JOIN study s ON s.study_id = r.study_id
-            WHERE m.kind = 'reply' AND m.physician_id = :physician AND r.status = 'SIGNED'
-            GROUP BY s.external_id, r.report_version
-        """), {"physician": _user["id"]}).mappings()
-        latest = {(r["external_id"], r["report_version"]): r["latest"].isoformat() for r in replies}
-    for study in studies:
-        if study["id"] in plans:
-            study["plan"] = plans[study["id"]]
-        reply = latest.get((study["id"], study["report_version"]))
-        if reply:
-            study["reply_at"] = reply
     return studies
 
 

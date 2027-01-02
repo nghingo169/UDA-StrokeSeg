@@ -132,3 +132,56 @@ test("consume lobby once and isolate room handoff on re-login", async (t) => {
   await api.loginApi("other", "password");
   assert.equal((await api.openConsultation("a", signal)).revision, 2);
 });
+
+test("Home preloads only the data consumed by each role", async (t) => {
+  const previous = globalThis.window;
+  globalThis.window = { location: { hostname: "localhost" }, setTimeout: () => 0 };
+  t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous; });
+  const clinical = ["consultation?summary=true", "studies", "studies/signed"];
+  let role;
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async path => {
+    if (path.endsWith("/auth/login")) return Response.json({ access_token: "test-token", role });
+    calls.push(path.slice("/api/v1/".length));
+    return Response.json([]);
+  });
+  for (const [name, expected] of Object.entries({
+    it: ["admin/overview"],
+    hod: ["governance/overview?time_range=all", "consultation?summary=true"],
+    radiologist: clinical, physician: clinical,
+  })) {
+    role = name;
+    const api = await import(apiModule + "#preload-" + role);
+    await api.loginApi("user", "password");
+    api.preloadWorkspace(role, true);
+    await Promise.all(expected.map(path => api.request(path)));
+    assert.deepEqual(calls.splice(0), expected);
+  }
+});
+
+test("resume consumes the verified profile once and skips unused worklists", async (t) => {
+  const saved = { window: globalThis.window, sessionStorage: globalThis.sessionStorage };
+  globalThis.window = { location: { hostname: "localhost" }, setTimeout: () => 0 };
+  globalThis.sessionStorage = { getItem: key => key === "uda-last-activity" ? String(Date.now()) : "sid" };
+  t.after(() => {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete globalThis[key];
+      else globalThis[key] = value;
+    }
+  });
+  const api = await import(apiModule + "#resume-page");
+  const calls = [];
+  const user = { username: "doctor", role: "physician" };
+  t.mock.method(globalThis, "fetch", async path => {
+    calls.push(path);
+    if (path.endsWith("/auth/resume")) return Response.json({
+      user, role: user.role, access_token: "test-token", page: "My schedule",
+    });
+    return Response.json(path.endsWith("/auth/me") ? user : []);
+  });
+  api.preloadWorkspace(await api.resumeWorkspace());
+  assert.deepEqual(await api.fetchCurrentUser(), user);
+  assert.deepEqual(calls, ["/api/v1/auth/resume", "/api/v1/consultation?summary=true"]);
+  await api.fetchCurrentUser();
+  assert.equal(calls.at(-1), "/api/v1/auth/me");
+});

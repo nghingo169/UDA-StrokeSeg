@@ -1,4 +1,4 @@
-from app.db.session import SessionLocal, read_session
+from app.db.session import single_statement_session
 from app.services.admin import directory
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
@@ -43,7 +43,7 @@ class Location(BaseModel):
 def save_location(body: Location, authorization: Credentials, user: CurrentUser = Depends(get_current_user)):
     """Save the current page for this authenticated workspace session."""
     sid = verified_claims(authorization.credentials.strip()).get("sid")
-    with SessionLocal.begin() as db:
+    with single_statement_session() as db:
         result = db.execute(text("""UPDATE user_session
             SET last_state=jsonb_set(last_state,'{page}',to_jsonb(CAST(:page AS text)))
             WHERE session_id=:sid AND user_id=:uid AND status='ACTIVE' AND expires_at>now()
@@ -53,7 +53,7 @@ def save_location(body: Location, authorization: Credentials, user: CurrentUser 
 
 
 @router.post("/resume", responses=out.errors(401, 503))
-def resume(request: Request, response: Response) -> dict[str, str | None]:
+def resume(request: Request, response: Response) -> dict:
     """A cookie alone must never authenticate an API call from another tab or site."""
     try:
         sid = str(UUID(request.headers.get("x-workspace-session", "")))
@@ -62,19 +62,16 @@ def resume(request: Request, response: Response) -> dict[str, str | None]:
     token = request.cookies.get("workspace_" + sid)
     if not token or verified_claims(token).get("sid") != sid:
         raise HTTPException(401, "Missing session")
-    user = auth_service.authenticated_user(token)
-    role = user["role"]
-    with read_session() as db:
-        page = db.scalar(text("""SELECT last_state->>'page' FROM user_session
-            WHERE session_id=:sid AND user_id=:uid"""), {"sid":sid, "uid":user["id"]})
+    user = auth_service.authenticated_user(token, include_page=True)
     response.headers["Cache-Control"] = "no-store"
-    return {"access_token": token, "role": role, "page": page}
+    return {"access_token": token, "role": user["role"], "page": user["page"],
+            "user": SessionProfileOut.model_validate(user)}
 
 
 @router.get("/hrm/status", responses=out.errors(401,403,503))
 def hrm_status(user: CurrentUser = Depends(require_roles("it"))) -> dict:
     """Read the most recent successful hospital export sync."""
-    with SessionLocal() as db:
+    with single_statement_session() as db:
         return directory.status(db)
 
 

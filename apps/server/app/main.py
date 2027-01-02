@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.gzip import GZipMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import settings
@@ -26,6 +27,23 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+class WorkspaceCompression:
+    """Compress large list responses only. Leave tokens, media and streams alone."""
+    paths = {f"{settings.api_prefix}/{path}" for path in (
+        "studies", "studies/signed", "consultation", "admin/overview",
+        "admin/events", "governance/overview", "users", "notifications",
+    )}
+
+    def __init__(self, app):
+        self.app = app
+        self.compressed = GZipMiddleware(app, minimum_size=2048, compresslevel=3)
+
+    async def __call__(self, scope, receive, send):
+        compress = scope.get("method") == "GET" and scope.get("path") in self.paths
+        await (self.compressed if compress else self.app)(scope, receive, send)
+
+
+app.add_middleware(WorkspaceCompression)
 app.add_middleware(ServerTiming)
 app.include_router(api_router, prefix=settings.api_prefix)
 

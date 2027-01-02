@@ -39,13 +39,16 @@ def serialize(db):
     db.execute(text("SELECT pg_advisory_xact_lock(hashtext('hod-assignment'))"))
 
 
-def leave_rows(db):
-    return db.execute(text("""
+LEAVE_ROWS_SQL = """
         SELECT id::text, staff_id::text AS "staffId", starts AS "from", ends AS "to",
                kind, status, revision,
                (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN starts AND ends AS current
         FROM hod_leave ORDER BY starts, id
-    """)).mappings().all()
+    """
+
+
+def leave_rows(db):
+    return db.execute(text(LEAVE_ROWS_SQL)).mappings().all()
 
 
 def save_leave(db, user, body, leave_id=None):
@@ -93,11 +96,14 @@ def save_leave(db, user, body, leave_id=None):
     return {"id": str(leave_id), "status": status}
 
 
-def current_policy(db):
-    row = db.execute(text("""
+CURRENT_POLICY_SQL = """
         SELECT method, minutes, routine, revision, last_reader::text AS cursor
         FROM hod_policy ORDER BY revision DESC LIMIT 1
-    """)).mappings().first()
+    """
+
+
+def current_policy(db):
+    row = db.execute(text(CURRENT_POLICY_SQL)).mappings().first()
     return dict(row) if row else None
 
 
@@ -174,8 +180,7 @@ def assign_intake(db, study_id):
         db.execute(text("UPDATE hod_policy SET last_reader=:reader WHERE revision=:revision"), params)
 
 
-def escalations(db):
-    return db.execute(text("""
+ESCALATIONS_SQL = """
         SELECT s.external_id FROM hod_assignment a JOIN study s USING(study_id)
         JOIN hod_policy p ON p.revision=a.revision
         WHERE NOT EXISTS (SELECT FROM report r WHERE r.study_id=s.study_id AND r.status='SIGNED')
@@ -184,5 +189,9 @@ def escalations(db):
           AND (lower(coalesce(s.clinical_data->>'priority',s.status))='critical'
                OR (p.routine AND lower(coalesce(s.clinical_data->>'priority',s.status))='routine'))
           AND now() >= s.created_at + make_interval(mins => p.minutes)
-    """)).scalars().all()
+    """
+
+
+def escalations(db):
+    return db.execute(text(ESCALATIONS_SQL)).scalars().all()
 

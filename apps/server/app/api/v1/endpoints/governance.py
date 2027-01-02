@@ -11,7 +11,7 @@ from app.schemas import responses as out
 from app.api.deps import CurrentUser, require_roles
 from app.db import domain
 
-from app.db.session import SessionLocal
+from app.db.session import SessionLocal, read_session
 from app.schemas.telemetry_schema import ReassignRequest
 from sqlalchemy import text
 
@@ -34,11 +34,21 @@ def _database_overview(time_range: str) -> dict:
     now = datetime.now(timezone.utc)
     window = {"all": None, "shift": timedelta(hours=12), "24h": timedelta(hours=24), "7d": timedelta(days=7)}[time_range]
     cutoff = now - window if window else None
-    with SessionLocal() as db:
-        leave = service.leave_rows(db)
+    with read_session() as db:
+        # Fetch small projections together. Keep native timestamp types for the case rows.
+        feedback = db.execute(text(f"""
+            SELECT COUNT(*) AS feedback_count, AVG(clinical_utility_rating) AS mean_utility,
+                (SELECT jsonb_agg(l) FROM ({service.LEAVE_ROWS_SQL}) l) AS absences,
+                (SELECT to_jsonb(p) FROM ({service.CURRENT_POLICY_SQL}) p) AS policy,
+                ARRAY({service.ESCALATIONS_SQL}) AS late,
+                (SELECT jsonb_agg(u) FROM ({domain.ACTIVE_USERS_SQL}) u) AS directory
+            FROM clinical_feedback
+        """)).mappings().one()
+        users = domain.directory_profiles(feedback["directory"] or [])
+        leave = feedback["absences"] or []
         unavailable = {row["staffId"] for row in leave if row["current"] and row["status"] == "Approved"}
-        policy = service.current_policy(db)
-        late = set(service.escalations(db))
+        policy = feedback["policy"]
+        late = set(feedback["late"])
         studies = db.execute(text("""
             SELECT s.external_id AS id,
                    COALESCE(s.clinical_data->>'patient', p.external_patient_ref, '') AS patient,
@@ -69,11 +79,6 @@ def _database_overview(time_range: str) -> dict:
                OR s.created_at >= CAST(:cutoff AS timestamptz)
             ORDER BY (s.clinical_data->>'sla')::int ASC NULLS LAST, s.created_at DESC
         """), {"cutoff": cutoff}).mappings().all()
-        feedback = db.execute(text("""
-            SELECT COUNT(*) AS feedback_count, AVG(clinical_utility_rating) AS mean_utility
-            FROM clinical_feedback
-        """)).mappings().one()
-    users = domain.list_users()
     active_cases = []
     durations: list[int] = []
     by_day: dict[str, list[int]] = {}
@@ -250,14 +255,14 @@ hod = Depends(require_roles("hod"))
 @router.get("/policies", responses=out.errors(401, 403, 404, 409, 503))
 def policies(_user: CurrentUser = hod) -> dict:
     """Read the current policy and configured threshold limit."""
-    with SessionLocal() as db:
+    with read_session() as db:
         return {"policy": service.current_policy(db), "criticalLimit": settings.critical_limit_minutes}
 
 
 @router.post("/policies/validate", responses=out.errors(401, 403, 404, 409, 503))
 def validate_policy(body: service.Policy, _user: CurrentUser = hod) -> dict:
     """Check coverage and project workload using recent intake volume."""
-    with SessionLocal() as db:
+    with read_session() as db:
         return service.validate_policy(db, body)
 
 
@@ -271,7 +276,7 @@ def activate_policy(body: service.Policy, user: CurrentUser = hod) -> dict:
 @router.get("/escalations", responses=out.errors(401, 403, 404, 409, 503))
 def alerts(_user: CurrentUser = hod) -> list[str]:
     """List unread studies past their assigned escalation threshold."""
-    with SessionLocal() as db:
+    with read_session() as db:
         return service.escalations(db)
 
 

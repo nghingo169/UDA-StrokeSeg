@@ -33,8 +33,8 @@ def get_db() -> Generator[Session, None, None]:
 
 
 @contextmanager
-def read_session() -> Generator[Session, None, None]:
-    """SELECTs without a transaction scope. Keep checkout liveness checks.
+def single_statement_session() -> Generator[Session, None, None]:
+    """Autocommit for reads or one atomic SQL statement. Keep checkout liveness checks.
 
     psycopg otherwise sends BEGIN and ROLLBACK even for a single remote
     SELECT. SQLAlchemy restores the isolation level on pool return.
@@ -42,3 +42,6 @@ def read_session() -> Generator[Session, None, None]:
     with SessionLocal() as db:
         db.connection(execution_options={"isolation_level": "AUTOCOMMIT"})
         yield db
+
+
+read_session = single_statement_session

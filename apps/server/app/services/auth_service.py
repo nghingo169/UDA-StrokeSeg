@@ -7,23 +7,29 @@ from sqlalchemy import text
 from fastapi import HTTPException, status
 
 from app.core.security import issue_token, verified_claims, verify_password
-from app.db.session import SessionLocal
+from app.db.session import SessionLocal, single_statement_session
 from app.db import domain
 
 
 def login(username: str, password: str, role: str | None = None) -> dict:
-    user = domain.find_user(username, role)
-    if not user or not verify_password(password, domain.password_hash_for(username)):
+    user = domain.find_user(username, role, password) if password else None
+    if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
     sid = str(uuid4())
     expiry = int(time()) + 3600
     token = issue_token(user["role"], user["username"], session_id=sid, expires_at=expiry)
-    with SessionLocal.begin() as db:
+    # The session and audit entry succeed or roll back as one statement.
+    with single_statement_session() as db:
         db.execute(text("""
-            INSERT INTO user_session(session_id, user_id, token_hash, expires_at)
-            VALUES (:sid, :uid, :digest, to_timestamp(:expiry))
-        """), {"sid": sid, "uid": user["id"], "digest": sha256(token.encode()).hexdigest(), "expiry": expiry})
-        _audit(db, "LOGIN", user)
+            WITH issued AS (
+                INSERT INTO user_session(session_id, user_id, token_hash, expires_at)
+                VALUES (:sid, :uid, :digest, to_timestamp(:expiry))
+                RETURNING user_id
+            )
+            INSERT INTO audit_log(user_id, action, entity_type, payload_snapshot)
+            SELECT user_id, 'LOGIN', :role, '{"result":"OK"}'::jsonb FROM issued
+        """), {"sid": sid, "uid": user["id"], "digest": sha256(token.encode()).hexdigest(),
+               "expiry": expiry, "role": user["role"]})
     return {"access_token": token, "token_type": "bearer", "role": user["role"],
             "user": {**user, "identity_source": "postgresql-directory", "account_provisioned_locally": False}}
 
@@ -40,10 +46,10 @@ def _audit(db, action: str, user: dict) -> None:
     '''), {"uid": user["id"], "action": action, "role": user["role"]})
 
 
-def authenticated_user(token: str) -> dict:
+def authenticated_user(token: str, *, include_page=False) -> dict:
     claims = verified_claims(token)
     user = domain.session_user(claims["sub"], claims["role"], sha256(token.encode()).hexdigest(),
-                               claims.get("sid", ""), "sid" not in claims)
+                               claims.get("sid", ""), "sid" not in claims, include_page=include_page)
     if not user:
         raise HTTPException(status_code=401, detail="Invalid token")
     return user

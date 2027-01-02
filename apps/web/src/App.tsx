@@ -13,6 +13,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentType,
   type FormEvent,
 } from "react";
 import {
@@ -43,19 +44,42 @@ import {
   territoryPhrase,
 } from "./utils/studyPresentation";
 
+// Keep role bundles separate, but mount the first screen as soon as its
+// import resolves, without another Suspense fallback/reveal interval.
+function rolePortal<P extends object>(role: Role, load: () => Promise<{ default: ComponentType<P> }>) {
+  let loaded: ComponentType<P> | undefined;
+  return function Portal(props: P) {
+    const [View, setView] = useState(() => loaded);
+    const [failure, setFailure] = useState<Error>();
+    useEffect(() => {
+      if (View) return;
+      let active = true;
+      void load().then(({ default: component }) => {
+        loaded = component;
+        if (active) setView(() => component);
+      }, error => {
+        if (active) setFailure(error instanceof Error ? error : new Error("Workspace unavailable"));
+      });
+      return () => { active = false; };
+    }, [View]);
+    if (failure) throw failure;
+    return View ? <View {...props} /> : <PortalLoadingScreen role={role} />;
+  };
+}
+
 const loadHodPortal = () => import("./features/governance/HodPortal").then(m => ({ default: m.HodPortal }));
 const loadPhysicianPortal = () => import("./features/physician/PhysicianView").then(m => ({ default: m.PhysicianView }));
 const loadRadiologistPortal = () => import("./features/radiologist/RadiologistPortal").then(m => ({ default: m.RadiologistPortal }));
 const loadAdminPortal = () => import("./features/admin/AdminPortal").then(m => ({ default: m.AdminPortal }));
-const HodPortal = lazy(loadHodPortal);
+const HodPortal = rolePortal("hod", loadHodPortal);
 const LiveReviewerRosterView = lazy(() => import("./features/governance/LiveReviewerRosterView").then(m => ({ default: m.LiveReviewerRosterView })));
-const PhysicianView = lazy(loadPhysicianPortal);
+const PhysicianView = rolePortal("physician", loadPhysicianPortal);
 const CaseWorkspace = lazy(() => import("./features/radiologist/CaseWorkspace").then(m => ({ default: m.CaseWorkspace })));
-const RadiologistPortal = lazy(loadRadiologistPortal);
+const RadiologistPortal = rolePortal("radiologist", loadRadiologistPortal);
 const SignedWorklistCase = lazy(() => import("./features/radiologist/SignedWorklistCase").then(m => ({ default: m.SignedWorklistCase })));
 const ConsultationDesk = lazy(() => import("./features/consultation/ConsultationDesk").then(m => ({ default: m.ConsultationDesk })));
 const RadiologistScheduleView = lazy(() => import("./features/radiologist/ShiftCalendar").then(m => ({ default: m.RadiologistScheduleView })));
-const AdminPortal = lazy(loadAdminPortal);
+const AdminPortal = rolePortal("it", loadAdminPortal);
 
 type AuthScreen = "login" | "expired" | "no-role";
 type GateState = "sign-in" | "redirecting" | "no-access" | "expired";

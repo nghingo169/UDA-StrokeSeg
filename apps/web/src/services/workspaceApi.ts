@@ -36,7 +36,7 @@ export async function resumeWorkspace() {
     const sid = sessionStorage.getItem(sessionKey);
     const last = Number(sessionStorage.getItem(activityKey));
     if (!sid || !last || Date.now() - last >= 15 * 60_000) return null;
-    const data = await request<{access_token:string; role:Role; page:string|null}>("/auth/resume", {
+    const data = await request<{access_token:string; role:Role; page:string|null; user?:SessionProfile}>("/auth/resume", {
       method:"POST", credentials:"include", headers:{"X-Workspace-Session":sid},
     },false);
     if (version !== authSessionVersion) return null;
@@ -45,6 +45,7 @@ export async function resumeWorkspace() {
     resumedPage = data.page;
     initialReads.clear();
     authSessionVersion++;
+    if (data.user?.role === data.role) stageRead("/auth/me", Promise.resolve(data.user));
     return data.role;
   } catch {
     return null;
@@ -142,25 +143,40 @@ export class WorkspaceApiError extends Error {
 const reads = new Map<string, Promise<unknown>>();
 const sharedReads = new Set([
   "/notifications", "/auth/me", "/operations/health", "/studies", "/studies/signed",
-  "/consultation?summary=true", "/admin/overview", "/admin/events?", "/users",
+  "/consultation?summary=true", "/admin/overview", "/admin/events?", "/users", "/governance/overview?time_range=all",
 ]);
 
 // Start first-screen reads while the role's JS chunk downloads. A prefetched
 // response can be consumed once, within one second, in this session only.
 const initialReads = new Map<string, Promise<unknown>>();
+function stageRead(path: string, pending: Promise<unknown>) {
+  initialReads.set(path, pending);
+  const expire = () => {
+    if (initialReads.get(path) === pending) initialReads.delete(path);
+  };
+  pending.then(() => window.setTimeout(expire, 1000), expire);
+}
+
 export function preloadWorkspace(role: Role, profileAvailable = false) {
   if (!accessToken || role !== currentRole) return;
-  const paths = role === "it"
-    ? ["/admin/overview", "/admin/events?"]
-    : ["/consultation?summary=true", "/studies", "/studies/signed"];
-  for (const path of [...(profileAvailable ? [] : ["/auth/me"]), ...paths]) {
-    const pending = request(path);
-    initialReads.set(path, pending);
-    const expire = () => {
-      if (initialReads.get(path) === pending) initialReads.delete(path);
-    };
-    pending.catch(expire);
-    window.setTimeout(expire, 1000);
+  const page = resumedPage ?? "Home";
+  const paths: string[] = [];
+  if (!profileAvailable && !initialReads.has("/auth/me")) paths.push("/auth/me");
+  if (role === "it") {
+    paths.push("/admin/overview");
+  } else if (role === "hod") {
+    paths.push("/governance/overview?time_range=all", "/consultation?summary=true");
+    if (page === "Department cases" || page === "Consultation") paths.push("/studies", "/studies/signed");
+  } else {
+    const queue = role === "radiologist" || ["Home", "Patient worklist", "Consultation"].includes(page);
+    if (page === "Home" || page === "Consultation" || (role === "physician" && page === "My schedule")) {
+      paths.push("/consultation?summary=true");
+    }
+    if (queue) paths.push("/studies");
+    if (queue || page === "Cases") paths.push("/studies/signed");
+  }
+  for (const path of paths) {
+    if (!initialReads.has(path)) stageRead(path, request(path));
   }
 }
 

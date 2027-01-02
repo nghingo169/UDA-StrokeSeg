@@ -57,16 +57,22 @@ def _directory_user(row: Any) -> dict[str, Any]:
     }
 
 
-def list_users() -> list[dict[str, Any]]:
-    with read_session() as db:
-        rows = db.execute(text(f"""
+ACTIVE_USERS_SQL = f"""
             SELECT {_USER_COLUMNS}
             FROM app_user u
             LEFT JOIN user_role ur ON ur.user_id = u.user_id
             LEFT JOIN role r ON r.role_id = ur.role_id
             WHERE u.is_active = true
             ORDER BY u.user_id, r.access_level DESC NULLS LAST
-        """)).mappings().all()
+        """
+
+
+def list_users() -> list[dict[str, Any]]:
+    with read_session() as db:
+        return directory_profiles(db.execute(text(ACTIVE_USERS_SQL)).mappings().all())
+
+
+def directory_profiles(rows):
     users: dict[str, dict[str, Any]] = {}
     for row in rows:
         key = str(row["user_id"])
@@ -79,14 +85,16 @@ def list_users() -> list[dict[str, Any]]:
     return sorted(users.values(), key=lambda item: (item.get("display_name") or "").lower())
 
 
-def find_user(username: str, role: str | None = None) -> dict[str, Any] | None:
+def find_user(username: str, role: str | None = None, password: str | None = None) -> dict[str, Any] | None:
+    # The credential never enters the directory profile, even on login.
+    credential = ", u.password_hash" if password is not None else ""
     role_filter = "AND COALESCE(NULLIF(r.role_name, ''), r.role_code) = :role" if role else ""
     params: dict[str, Any] = {"username": username}
     if role:
         params["role"] = role
     with read_session() as db:
         row = db.execute(text(f"""
-            SELECT {_USER_COLUMNS}
+            SELECT {_USER_COLUMNS}{credential}
             FROM app_user u
             JOIN user_role ur ON ur.user_id = u.user_id
             JOIN role r ON r.role_id = ur.role_id
@@ -94,14 +102,18 @@ def find_user(username: str, role: str | None = None) -> dict[str, Any] | None:
               {role_filter}
             ORDER BY r.access_level DESC LIMIT 1
         """), params).mappings().first()
+    if row and password is not None:
+        from app.core.security import verify_password
+        if not verify_password(password, row["password_hash"]):
+            return None
     return _directory_user(row) if row else None
 
 
-def session_user(username: str, role: str, digest: str, sid: str, legacy: bool):
+def session_user(username: str, role: str, digest: str, sid: str, legacy: bool, *, include_page=False):
     """Check revocation, expiry and the current directory role in one round trip."""
     with read_session() as db:
         row = db.execute(text(f"""
-            SELECT {_USER_COLUMNS}
+            SELECT {_USER_COLUMNS}, us.last_state->>'page' AS saved_page
             FROM app_user u
             JOIN user_role ur ON ur.user_id = u.user_id
             JOIN role r ON r.role_id = ur.role_id
@@ -114,7 +126,12 @@ def session_user(username: str, role: str, digest: str, sid: str, legacy: bool):
             ORDER BY r.access_level DESC LIMIT 1
         """), {"username": username, "role": role, "digest": digest,
                "sid": sid, "legacy": legacy}).mappings().first()
-        return _directory_user(row) if row else None
+        if not row:
+            return None
+        profile = _directory_user(row)
+        if include_page:
+            profile["page"] = row["saved_page"]
+        return profile
 
 
 def password_hash_for(username: str) -> str | None:
@@ -400,6 +417,61 @@ def list_studies(priority: str | None = None, query: str | None = None) -> list[
     with read_session() as db:
         rows = db.execute(text(sql), params).all()
     return [_study(row) for row in rows]
+
+
+def signed_worklist(role: str, actor: str) -> list[dict[str, Any]]:
+    """Join only this actor's release data in the same snapshot as the signed study."""
+    extra, join = "", ""
+    if role == "radiologist":
+        extra = ", feedback.total, feedback.correction_reason"
+        join = """
+            LEFT JOIN (
+                SELECT r.study_id, r.report_version, r.correction_reason, count(m.message_id) AS total
+                FROM report r
+                LEFT JOIN report_message m ON m.report_id = r.report_id AND m.kind = 'feedback'
+                WHERE r.signed_by = :actor AND r.status = 'SIGNED'
+                GROUP BY r.study_id, r.report_version, r.correction_reason
+            ) feedback USING (study_id, report_version)
+        """
+    elif role == "physician":
+        extra = ", plan.treatment_decision, plan.comments, plan.recorded, plan.full_name, replies.latest"
+        join = """
+            LEFT JOIN (
+                SELECT DISTINCT ON (f.study_id) f.study_id, f.treatment_decision, f.comments,
+                       f.created_at AS recorded, u.full_name
+                FROM clinical_feedback f JOIN app_user u ON u.user_id = f.author_id
+                WHERE f.author_id = :actor AND NULLIF(trim(f.treatment_decision), '') IS NOT NULL
+                ORDER BY f.study_id, f.created_at DESC, f.feedback_id DESC
+            ) plan USING (study_id)
+            LEFT JOIN (
+                SELECT r.study_id, r.report_version, max(m.created_at) AS latest
+                FROM report_message m JOIN report r ON r.report_id = m.report_id
+                WHERE m.kind = 'reply' AND m.physician_id = :actor AND r.status = 'SIGNED'
+                GROUP BY r.study_id, r.report_version
+            ) replies USING (study_id, report_version)
+        """
+    with read_session() as db:
+        rows = db.execute(text(f"""
+            SELECT base.*{extra}
+            FROM ({_STUDY_SELECT} WHERE s.status = 'SignedOff'
+                  AND latest_report.report_version IS NOT NULL) base
+            {join}
+            ORDER BY (base.clinical_data->>'sla')::int ASC NULLS LAST, base.created_at DESC
+        """), {"actor": actor}).all()
+    studies = []
+    for row in rows:
+        study = _study(row)
+        study.pop("clinical_note_draft", None)
+        if role == "radiologist":
+            study.update(feedback_count=row.total, correction_reason=row.correction_reason)
+        elif role == "physician":
+            if row.treatment_decision:
+                study["plan"] = {"treatment": row.treatment_decision, "assessment": row.comments or "",
+                                 "recorded": row.recorded.isoformat(), "author": row.full_name}
+            if row.latest:
+                study["reply_at"] = row.latest.isoformat()
+        studies.append(study)
+    return studies
 
 
 def get_study(study_id: str) -> dict[str, Any] | None:

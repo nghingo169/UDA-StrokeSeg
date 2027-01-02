@@ -7,11 +7,12 @@ import { useWorkspaceMotion } from "../../hooks/useWorkspaceMotion";
 import { AdminRefresh } from "./Actions";
 import { Icon } from "../shared/WorkspacePrimitives";
 import { empty, loadAdmin, type Data, type Page, type Props } from "./data";
+import { Home, Operations } from "./Overview";
 import "./admin.css";
 
 const screens = {
-  Home: lazy(() => import("./Overview").then((module) => ({ default: module.Home }))),
-  "Ops dashboard": lazy(() => import("./Overview").then((module) => ({ default: module.Operations }))),
+  Home,
+  "Ops dashboard": Operations,
   Accounts: lazy(() => import("./Records").then((module) => ({ default: module.Accounts }))),
   "Model versions": lazy(() => import("./Infrastructure").then((module) => ({ default: module.Models }))),
   "Quarantine & backups": lazy(() => import("./Infrastructure").then((module) => ({ default: module.Quarantine }))),
