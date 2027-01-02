@@ -53,6 +53,7 @@ export function JoinCheck({
   const tracks = useRef<Partial<Record<Input, MediaStreamTrack>>>({});
   const [labels, setLabels] = useState({ audio: "", video: "" });
   const [busy, setBusy] = useState(false);
+  const admitting = useRef(false);
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState("");
   const remote = session.meeting_method !== "In person";
@@ -131,7 +132,8 @@ export function JoinCheck({
     }
   }
   async function join() {
-    if (busy) return;
+    if (busy || admitting.current) return;
+    admitting.current = true;
     setError("");
     setJoining(true);
     setBusy(true);
@@ -141,10 +143,11 @@ export function JoinCheck({
     try {
       await enter(devices);
     } catch (cause) {
-      setError(cause instanceof Error && cause.name === "TimeoutError"
-        ? "No response from the meeting service. Reopen the consultation to check your status."
+      setError(cause instanceof TypeError || (cause instanceof Error && ["TimeoutError", "NetworkError"].includes(cause.name))
+        ? "Connection interrupted. Check your network and try again."
         : cause instanceof Error ? cause.message : "Could not enter the meeting. Please retry.");
     } finally {
+      admitting.current = false;
       setJoining(false);
       setBusy(false);
     }

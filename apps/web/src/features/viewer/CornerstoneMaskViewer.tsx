@@ -64,7 +64,7 @@ import {
   ZoomTool,
 } from "@cornerstonejs/tools";
 import { ANNOTATION_TOOLS, MASK_EDIT_TOOLS, type ViewerTool } from "./viewerToolCatalog";
-import { loadAlignedIslesSeries } from "@/services/niftiDataset";
+import { invalidateStudySeriesCache, loadAlignedIslesSeries } from "@/services/niftiDataset";
 import { measureMask, measureMaskSlice } from "@/services/maskMeasurements";
 import { MASK_BRUSH_RADIUS_MM, type DwiGrid } from "@/types/mask.types";
 
@@ -139,6 +139,7 @@ type Props = {
   onSliceChange: (index: number) => void;
   onDepthChange?: (depth: number) => void;
   onReady?: () => void;
+  onLoadError?: () => void;
   onMaskSource?: (source: import("../../types/mask.types").MaskSource | null) => void;
   onMaskChange: (change: { volumeMl: number; clusters: number; dirty: boolean }) => void;
   onStrokeCommit?: (stroke: RemoteMaskStroke) => void;
@@ -227,6 +228,9 @@ function ensureCornerstone() {
       addTool(BrushTool);
       for (const tool of Object.values(PRIMARY_TOOLS)) addTool(tool);
       for (const tool of OVERLAY_TOOLS) addTool(tool);
+    }).catch(cause => {
+      cornerstoneReady = null;
+      throw cause;
     });
   }
   return cornerstoneReady;
@@ -257,6 +261,7 @@ type Session = {
 };
 
 function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
+  const [reload, setReload] = useState(0);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [maskAvailable, setMaskAvailable] = useState(false);
@@ -307,7 +312,9 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
 
     const fail = (cause: unknown) => {
       if (disposed) return;
-      setError(cause instanceof Error ? cause.message : "Could not load the imaging series.");
+      propsRef.current.onLoadError?.();
+      setError(cause instanceof TypeError ? "The MRI connection was interrupted."
+        : cause instanceof Error ? cause.message : "Could not load the imaging series.");
     };
 
     setError("");
@@ -1127,7 +1134,7 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
       utilities.HistoryMemo.DefaultHistoryMemo.size = 50;
       setReady(false);
     };
-  }, [props.studyId, props.signed, props.consultationId, props.reportVersion, props.originalsOnly]);
+  }, [props.studyId, props.signed, props.consultationId, props.reportVersion, props.originalsOnly, reload]);
 
   useEffect(() => {
     sessionRef.current?.followCamera();
@@ -1194,7 +1201,11 @@ function CornerstoneMaskViewer(props: Props, ref: Ref<MaskViewerHandle>) {
       {!ready && !error && <p className="cs-viewer-status" role="status">Loading MRI series…</p>}
       {error && (
         <p className="cs-viewer-status" role="alert">
-          {error}
+          {error}{" "}
+          {!ready && <button type="button" className="secondary-button" onClick={() => {
+            invalidateStudySeriesCache(props.studyId);
+            setReload(count => count + 1);
+          }}>Retry MRI viewer</button>}
         </p>
       )}
       {ready && props.signed && !props.originalsOnly && !maskAvailable && (

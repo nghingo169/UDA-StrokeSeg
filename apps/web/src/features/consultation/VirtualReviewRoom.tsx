@@ -49,7 +49,7 @@ import {
   submitConsultationConclusion,
 } from "../../services/workspaceApi";
 import { connectConsultationRoom } from "../../services/websocketService";
-import { CollaborativeCanvas, type CursorPeer, type CollaborativeCanvasHandle } from "./CollaborativeCanvas";
+import { CollaborativeCanvas, loadViewer, type CursorPeer, type CollaborativeCanvasHandle } from "./CollaborativeCanvas";
 import { MemberPollPanel } from "./MemberPollPanel";
 import { ConsensusFinalizeModal } from "./ConsensusFinalizeModal";
 import "../radiologist/reading-station.css";
@@ -156,6 +156,7 @@ function RoomContent({
   const [unacknowledged, setPendingEdits] = useState(0);
   const [savingRevision, setSavingRevision] = useState(0);
   const pendingEdits = unacknowledged + (savingRevision ? 1 : 0);
+  const [viewerFailed, setViewerFailed] = useState(false);
   const [syncFailed, setSyncError] = useState(false);
   const [disconnected, setDisconnected] = useState(false);
   const syncError = syncFailed || disconnected;
@@ -253,7 +254,7 @@ function RoomContent({
     let active = true;
     // Only prepare an authorized room's metadata and viewer code. The
     // revision is still validated against the DWI grid before display.
-    void import("../viewer/CornerstoneMaskViewer").catch(() => {});
+    void loadViewer().catch(() => {});
     void import("../../services/niftiDataset").then(m => m.fetchStudySeriesPaths(studyId, sessionId)).catch(() => {});
     setStudyFailed(false);
     setStudy(undefined);
@@ -525,8 +526,16 @@ function RoomContent({
     notify("Consultation is live");
   };
 
+  const admission = useRef<AbortController | null>(null);
+  useEffect(() => () => admission.current?.abort(), [sessionId]);
   const handleJoin = async () => {
-    const result = await joinConsultation(sessionId, AbortSignal.timeout(ROOM_REQUEST_TIMEOUT_MS));
+    if (admission.current) return;
+    const controller = new AbortController();
+    admission.current = controller;
+    const result = await joinConsultation(sessionId, controller.signal).finally(() => {
+      if (admission.current === controller) admission.current = null;
+    });
+    if (controller.signal.aborted) return;
     if (!result) throw new Error("API offline");
     applySession(result.session as Consultationession);
     if (result.waiting) {
@@ -552,6 +561,7 @@ function RoomContent({
 
   const handleLeave = async (destination?: "Worklist" | "Reports" | "Consultation") => {
     try {
+      admission.current?.abort();
       setMedia(undefined);
       await leaveConsultation(sessionId);
       notify("Left consultation");
@@ -679,7 +689,7 @@ function RoomContent({
         back={() => void handleLeave("Consultation")}
         enter={async (choices) => {
           // Fetch the viewer module in parallel with admission, never patient data.
-          void import("../viewer/CornerstoneMaskViewer").catch(() => {});
+          void loadViewer().catch(() => {});
           setDevices(choices);
           await (inRoom ? handleJoin() : handleStart());
         }}
@@ -781,7 +791,7 @@ function RoomContent({
                 <button
                   type="button"
                   className="primary-button"
-                  disabled={pendingEdits > 0 || syncError}
+                  disabled={pendingEdits > 0 || syncError || viewerFailed}
                   onClick={() => setFinalizeOpen(true)}
                 >
                   Finalize consensus
@@ -791,7 +801,7 @@ function RoomContent({
                 <button
                   type="button"
                   className="sketch-btn outline cx-end"
-                  disabled={pendingEdits > 0 || syncError}
+                  disabled={pendingEdits > 0 || syncError || viewerFailed}
                   onClick={() => setEnding(true)}
                 >
                   End meeting
@@ -809,11 +819,13 @@ function RoomContent({
           <div data-ui-region="content" data-ui-padding="none" className="consultation-layout">
             <div className="consultation-main-column">
               {canReadImaging ? (
-                <RoomBoundary label="MRI viewer" onFailure={() => { setMetrics(undefined); setSyncError(true); }}>
+                <RoomBoundary label="MRI viewer" onFailure={() => { setMetrics(undefined); setViewerFailed(true); }}>
                   <CollaborativeCanvas
                     key={session.id + ":" + session.study_id}
                     ref={canvasRef}
                     studyId={session.study_id}
+                    onViewerReady={() => setViewerFailed(false)}
+                    onViewerFailure={() => { setMetrics(undefined); setViewerFailed(true); }}
                     onMeasurements={setMetrics}
                     territory={study?.territory}
 
@@ -1111,7 +1123,7 @@ function RoomContent({
                         />
                         <button
                           className="primary-button"
-                          disabled={pendingEdits > 0 || syncError || !consensusNotes.trim()}
+                          disabled={pendingEdits > 0 || syncError || viewerFailed || !consensusNotes.trim()}
                           onClick={() => setFinalizeOpen(true)}
                         >
                           Finalize consensus
@@ -1174,6 +1186,7 @@ function RoomContent({
               <button
                 type="button"
                 className="cx-end-danger"
+                disabled={pendingEdits > 0 || syncError || viewerFailed}
                 onClick={() => {
                   setEnding(false);
                   void handleEnd();
@@ -1188,7 +1201,7 @@ function RoomContent({
       <ConsensusFinalizeModal
         session={session}
         key={finalizeOpen ? "open" : "closed"}
-        open={finalizeOpen && canWrite}
+        open={finalizeOpen && canWrite && !viewerFailed && !syncError && pendingEdits === 0}
         notes={consensusNotes}
         onNotesChange={(value) => {
           consensusNotesDirtyRef.current = true;

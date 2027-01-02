@@ -185,3 +185,37 @@ test("resume consumes the verified profile once and skips unused worklists", asy
   await api.fetchCurrentUser();
   assert.equal(calls.at(-1), "/api/v1/auth/me");
 });
+
+test("one interrupted admission recovers without retrying HTTP errors", async t => {
+  const api = await import(apiModule + "#admission");
+  let attempts = 0;
+  t.mock.method(globalThis, "fetch", async (path) => {
+    if (path.endsWith("/login")) return signedIn();
+    if (++attempts === 1) throw new TypeError("Load failed");
+    if (attempts === 2) return Response.json({ session: { id: "room" }, livekit: null });
+    return Response.json({ detail: "Meeting ended" }, { status: 409 });
+  });
+  await api.loginApi("reader", "password");
+  assert.equal((await api.joinConsultation("room")).session.id, "room");
+  await assert.rejects(api.joinConsultation("room"), /Meeting ended/);
+  assert.equal(attempts, 3);
+});
+
+test("leaving or changing session cancels admission recovery", async t => {
+  const api = await import(apiModule + "#cancel-join");
+  let attempts = 0;
+  t.mock.method(globalThis, "fetch", async path => {
+    if (path.endsWith("/login")) return signedIn();
+    attempts++;
+    throw new TypeError("Load failed");
+  });
+  await api.loginApi("reader", "password");
+  const controller = new AbortController();
+  const first = api.joinConsultation("room", controller.signal);
+  controller.abort();
+  await assert.rejects(first);
+  const second = api.joinConsultation("room");
+  await api.loginApi("another", "password");
+  await assert.rejects(second);
+  assert.equal(attempts, 2);
+});

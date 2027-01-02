@@ -15,7 +15,20 @@ import { MASK_EDIT_TOOLS } from "../viewer/viewerToolCatalog";
 import type { MaskSource } from "../../types/mask.types";
 import type { MaskViewerHandle, RemoteMaskStroke, RoomPoint } from "../viewer/CornerstoneMaskViewer";
 
-const loadViewer = () => import("../viewer/CornerstoneMaskViewer");
+// Device selection and the canvas share one module load. Release failed
+// imports so a retry can mount a fresh lazy component in the same room.
+const importViewer = () => import("../viewer/CornerstoneMaskViewer");
+let viewerModule: ReturnType<typeof importViewer> | undefined;
+export function loadViewer() {
+  return viewerModule ??= importViewer().catch(async cause => {
+    if (!(cause instanceof TypeError)) throw cause;
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return importViewer();
+  }).catch(cause => {
+    viewerModule = undefined;
+    throw cause;
+  });
+}
 
 export type CursorPeer = {
   point?: RoomPoint;
@@ -44,6 +57,8 @@ type Props = {
   syncError: boolean;
   focus: boolean;
   toggleFocus: () => void;
+  onViewerReady: () => void;
+  onViewerFailure: () => void;
   onMeasurements: (
     metrics: { studyId: string; volume: number; clusters: number } | undefined,
   ) => void;
@@ -69,6 +84,8 @@ export const CollaborativeCanvas = forwardRef<CollaborativeCanvasHandle, Props>(
       focus,
       toggleFocus,
       onMeasurements,
+      onViewerReady,
+      onViewerFailure,
       viewport,
       readOnly = false,
       companion,
@@ -323,7 +340,9 @@ export const CollaborativeCanvas = forwardRef<CollaborativeCanvasHandle, Props>(
                     onCameraChange={onViewportChange}
                     slice={localSlice}
                     referenceWorkingCopy={!readOnly}
+                    onLoadError={onViewerFailure}
                     onReady={() => {
+                      onViewerReady();
                       ready.current = true;
                       setViewerReady(true);
                       for (const stroke of pending.current.splice(0))

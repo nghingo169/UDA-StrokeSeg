@@ -540,7 +540,7 @@ export function openConsultation(id: string, signal: AbortSignal) {
 
 export async function getConsultation<T = unknown>(consultationId: string, signal?: AbortSignal) {
   if (!accessToken) throw new Error("Sign in to load the consultation.");
-  return request<T>(`consultation/${consultationId}`, { signal });
+  return retryTransport(() => request<T>(`consultation/${encodeURIComponent(consultationId)}`, { signal }), signal);
 }
 
 export function panelEntry(id:string, body:{action:"external"|"opinion"|"secretary"|"withdraw"; choice?:OutlineOpinion; text?:string; target?:string; organization?:string}){
@@ -638,12 +638,44 @@ export async function startConsultation(consultationId: string, signal?: AbortSi
   );
 }
 
+// Only use for reads and the idempotent live-room admission endpoint.
+// Never replay permission failures, invalid payloads, or a cancelled session.
+export async function retryTransport<T>(send: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  const version = authSessionVersion;
+  try {
+    return await send();
+  } catch (cause) {
+    const transient = cause instanceof TypeError ||
+      (cause instanceof Error && ["TimeoutError", "NetworkError"].includes(cause.name));
+    if (!transient || signal?.aborted || version !== authSessionVersion) throw cause;
+    await new Promise(resolve => setTimeout(resolve, 240));
+    if (signal?.aborted || version !== authSessionVersion) throw cause;
+    return send();
+  }
+}
+
 export async function joinConsultation(consultationId: string, signal?: AbortSignal) {
   if (!accessToken) return null;
-  return request<{ session: unknown; livekit: LiveKitJoinPayload | null; waiting?: boolean }>(
-    `consultation/${consultationId}/join`,
-    { method: "POST", signal },
-  );
+  const version = authSessionVersion;
+  const result = await retryTransport(async () => {
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    signal?.throwIfAborted();
+    signal?.addEventListener("abort", cancel, { once: true });
+    const timer = setTimeout(() => controller.abort(new DOMException("Join timed out", "TimeoutError")), 7000);
+    try {
+      return await request<{ session: Consultationession; livekit: LiveKitJoinPayload | null; waiting?: boolean }>(
+        `consultation/${encodeURIComponent(consultationId)}/join`,
+        { method: "POST", signal: controller.signal },
+      );
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", cancel);
+    }
+  }, signal);
+  signal?.throwIfAborted();
+  if (version !== authSessionVersion || result.session?.id !== consultationId) throw new Error("Session changed.");
+  return result;
 }
 
 export async function leaveConsultation(consultationId: string) {

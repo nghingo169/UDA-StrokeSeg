@@ -3,7 +3,7 @@ import type { DwiGrid, MaskApproval, MaskSource, MaskType, SignedMaskMeasurement
 import { missingMriModalities, type MriModality } from "./mriModalities";
 import { voxelVolumeMl } from "./maskMeasurements";
 import { readMaskSnapshot } from "./maskSnapshot";
-import { API_BASE_URL as API_ORIGIN, getAccessToken, getAuthSessionVersion, getLatestMaskRevision, getSignedMask } from "./workspaceApi";
+import { API_BASE_URL as API_ORIGIN, getAccessToken, getAuthSessionVersion, getLatestMaskRevision, getSignedMask, retryTransport } from "./workspaceApi";
 
 export type Mat4 = [
   number, number, number, number,
@@ -129,15 +129,14 @@ export async function fetchStudySeriesPaths(
     const endpoint = `${API_ORIGIN}/api/v1/series/${encodeURIComponent(studyId)}${query}`;
     const token = getAccessToken();
 
-    const res = await fetch(endpoint, {
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-      cache: "no-store",
+    const payload = await retryTransport(async () => {
+      const res = await fetch(endpoint, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        cache: "no-store", signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) throw new Error(`Failed to fetch series metadata for ${studyId} (${res.status})`);
+      return await res.json() as SeriesApiResponse;
     });
-    if (!res.ok) {
-      throw new Error(`Failed to fetch series metadata for ${studyId} (${res.status})`);
-    }
-
-    const payload = (await res.json()) as SeriesApiResponse;
     let dwiUrl = "";
     let dwiIdentity: StudySeriesPaths["dwiIdentity"] = null;
     let adcUrl = "";
@@ -194,10 +193,11 @@ export async function fetchStudySeriesPaths(
 }
 
 async function fetchRawNifti(url: string, modality: ModalityKind, consultationId?: string): Promise<ArrayBuffer> {
-  const res = await fetchNiftiFile(url, consultationId);
-  if (!res.ok) throw new Error(`Could not load ${modality.toUpperCase()} imaging data (HTTP ${res.status}).`);
-
-  return res.arrayBuffer();
+  return retryTransport(async () => {
+    const res = await fetchNiftiFile(url, consultationId);
+    if (!res.ok) throw new Error(`Could not load ${modality.toUpperCase()} imaging data (HTTP ${res.status}).`);
+    return res.arrayBuffer();
+  });
 }
 
 // Transfer buffers without copying. The worker has no session token or network access to the API.
